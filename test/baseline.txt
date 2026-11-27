@@ -1,39 +1,137 @@
 year    pop  births  deaths  disab  food(d/p)  wood/p  fire%  trees  fat%  harvest%  land(d/p)  gath(d/p)  return%  coldest  winter-dead
-  25     91      99      48      1        119       8    100    652   100       125        281        281       99   -11.3C            0
-  50    159     245     126      5        119       8    100   1147   100        84         64        291       86   -16.8C            1
-  75    203     403     240      9        119       8    100   1151   100       114         28        357       82   -13.5C            0
- 100     74     501     467     12        120       8    100   1336   100        82        238        691       99   -15.3C            1
- 125    103     590     527     13        120       7    100   1339   100        85        163        316       98   -15.1C            0
- 150    161     739     618     14        119       7    100   1299   100       124         94        303       96   -15.1C            1
- 175    190     872     722     15        120       7    100   1193    99       120         26        355       73   -14.8C            1
- 200     96    1016     960     16        120       8    100   1174   100        80        206        639       95   -13.5C            2
- 225    125    1132    1047     19        120       7    100   1316   100        95        128        341       89   -13.7C            0
- 250    160    1268    1148     21        119       7    100   1221   100        89         60        347       92   -11.6C            1
- 275    179    1403    1264     24        120       7    100   1213   100        93         58        375       86   -11.5C            4
- 300    130    1527    1437     26        119       8    100   1231    99        97        128        457       97   -17.5C            2
+  25    103      80      17      0        119       5    100    628   100       124        250        269       99   -12.1C            0
+  50    184     229      85      0        119       5    100   1110   100       116         78        298       88   -16.9C            0
+  75     39     322     323      1        116       5    100   1250    98       107        673       1715       99   -12.3C            0
+ 100     59     365     346      1        120       5    100   1437    99       100        319        300       99   -12.3C            0
+ 125    116     456     380      1        120       5    100   1320   100       121        165        278       99   -16.8C            1
+ 150    172     579     447      1        119       5    100   1238   100        85         36        348       87   -11.6C            0
+ 175    177     691     554      3        119       5    100   1217   100       106         42        366       91   -12.5C            3
+ 200    107     783     716      4        120       4    100   1316    99       122        150        416       98   -13.3C            0
+ 225    147     890     783      6        119       5    100   1300   100        89         82        326       91   -16.8C            2
+ 250    180     996     856      6        117       4    100   1186   100        87          8        381       76   -15.6C            0
+ 275    111    1115    1044      9        120       5    100   1178    99       114        166        650       98   -15.5C            3
+ 300    136    1222    1126      9        120       5    100   1273   100        85         81        357       92   -15.6C            0
 
-deaths by age:  <1 354  1-14 380  15-49 302  50-69 267  70+ 134
-infant deaths per 1000 births: 231
-mean age at death (all): 25   (those who reached 15): 50
-deaths by season:  winter 276  spring 618  summer 281  autumn 262
-causes of death:
-  Old age                307
-  Organ failure            1
-  Common cold             29
-  Influenza                9
-  Gastroenteritis         58
-  Pneumonia              335
-  Tuberculosis            63
-  Measles                 12
-  Cancer                  19
-  Axe cut                  1
-  Crushed by tree         23
-  Broken leg              62
-  Birth hemorrhage        20
-  Premature birth        135
-  Birth asphyxia          13
-  Newborn sepsis          27
-  Starvation             323
-how person-days were spent:  forage 44.3%  chop wood 1.4%  rest 8.4%  idle 34.6%  with mother 10.8%  in bed 0.6%
-tiles walked per person-day: 0.70
-person-days simulated: 14901993
+deaths by age:  <1 221  1-14 224  15-49 286  50-69 274  70+ 121
+infant deaths per 1000 births: 180
+mean age at death (all): 31   (those who reached 15): 50
+deaths by season:  winter 231  spring 567  summer 160  autumn 168
+causes of death:                       deaths  under-15  mean age
+  Old age                                257         0        66
+  Organ failure                            1         1         0
+  Starvation                             385       154        25
+  Suicide                                  5         0        55
+  Diabetic coma                            1         0        25
+  Axe cut                                  1         0        15
+  Crushed by tree                          9         2        24
+  Burn                                    18        18         2
+  Collapsed lung                           3         0        34
+  Influenza                                2         1        24
+  Gastroenteritis                        104        46        19
+  Pneumonia                              134       132         1
+  Appendicitis                             1         0        37
+  Polio                                    1         1         1
+  Measles                                  2         2         0
+  Diphtheria                              14        14         0
+  Rheumatic fever                          1         1         1
+  Chickenpox                               1         1         1
+  Cholera                                 13         4        29
+  Dysentery                               29        29         1
+  Hepatitis A                              1         0        76
+  Urinary tract infection                  3         0        32
+  Pressure ulcer                          13         0        68
+  Neonatal tetanus                         6         6         0
+  Meningitis                               2         2         1
+  Ear infection                            7         4        15
+  Heart attack                             4         0        67
+  Cardiomyopathy                           1         0        48
+  Type 1 diabetes                          3         1        13
+  Gestational diabetes                     1         0        25
+  Chronic pancreatitis                     1         0        61
+  Lymphoma                                 2         0        66
+  Myeloma                                  1         0        74
+  Bowel cancer                             3         0        64
+  Stomach cancer                           2         0        53
+  Liver cancer                             3         0        38
+  Pancreatic cancer                        1         0        65
+  Cervical cancer                          2         0        55
+  Womb cancer                              3         0        72
+  Oesophageal cancer                       3         0        71
+  Brain tumour                             2         0        27
+  Bone metastases                          1         0        63
+  Liver metastases                         8         0        59
+  Brain metastases                         8         0        53
+  Epilepsy                                 1         0        61
+  Miscarriage                              2         0        40
+  Ectopic pregnancy                       11         0        26
+  Birth haemorrhage                       14         0        31
+  Scurvy                                   1         0        54
+  Premature birth                          2         2         0
+  Birth asphyxia                          11        11         0
+  Newborn sepsis                          13        13         0
+  Alzheimer's disease                      8         0        68
+how person-days were spent:  forage 43.6%  chop wood 1.4%  rest 22.8%  idle 21.2%  with mother 9.7%  in bed 1.3%
+tiles walked per person-day: 0.55
+
+health (living: 90 adults, 46 children)
+  suicides 5 = 12.7 per 100k person-years   stillbirths 5   miscarriages 325
+  fractures 396 = 1.01 per 100 person-years   osteoporosis in women 50+: 5 of 12
+  most broken bones: R radius 25, L radius 21, L ulna 14, R clavicle 12, L fibula 11, L clavicle 10
+  mind (mean of the living): mood 2 anxiety 36 energy 58 clarity 76 impulse 29 aggression 13 social 11 psychosis 0
+  body (mean of the living): walk 90 L hand 95 R hand 94 sight 98 hearing 99 stamina 92 brain 83 speech 94 work 61
+  conditions dropped because all 16 slots were full: 103
+  by group:                    cases   now  prevalence%
+    Infectious                  250273    71
+    Injury                        3834     5
+    Heart & vessels                672    34
+    Lungs                         2470    13
+    Endocrine & metabolic          914    20
+    Digestive                     1174    19
+    Kidney & urinary               369    10
+    Blood                         2398    29
+    Cancer                          91     2
+    Bones, joints & muscles       1765    21
+    Neurological                 11063    21
+    Eyes & ears                    208    17
+    Skin                          1749    32
+    Pregnancy & reproductive       553     7
+    Nutritional                    607     1
+    Congenital & genetic           246     4
+    Mental & behavioural          8103   111
+    Emergent state               86941    28
+  commonest now (prevalence among the living):
+    Specific phobia                            30   22.1%   (615 cases in run)
+    Iron-deficiency anaemia                    29   21.3%   (2394 cases in run)
+    Anaemia                                    28   20.6%   (86666 cases in run)
+    Intestinal worms                           22   16.2%   (3569 cases in run)
+    Generalised anxiety disorder               22   16.2%   (532 cases in run)
+    Tooth decay                                21   15.4%   (2431 cases in run)
+    Eczema                                     21   15.4%   (1002 cases in run)
+    Migraine                                   19   14.0%   (358 cases in run)
+    High blood pressure                        16   11.8%   (188 cases in run)
+    Common cold                                15   11.0%   (150171 cases in run)
+    Varicose veins                             15   11.0%   (161 cases in run)
+    Insomnia disorder                          12    8.8%   (573 cases in run)
+    Major depressive disorder                  11    8.1%   (575 cases in run)
+    Asthma                                     10    7.4%   (248 cases in run)
+    Underactive thyroid                        10    7.4%   (140 cases in run)
+    Short sight                                 9    6.6%   (64 cases in run)
+    Gallstones                                  8    5.9%   (90 cases in run)
+    Irritable bowel syndrome                    7    5.1%   (316 cases in run)
+    Osteoporosis                                7    5.1%   (156 cases in run)
+    Acne                                        7    5.1%   (704 cases in run)
+    Inguinal hernia                             5    3.7%   (55 cases in run)
+    Goitre                                      5    3.7%   (172 cases in run)
+    Incontinence                                5    3.7%   (109 cases in run)
+    Fibromyalgia                                5    3.7%   (56 cases in run)
+    Social anxiety disorder                     5    3.7%   (60 cases in run)
+  mental & behavioural, cases in run:
+    Major depressive disorder 575   Persistent depressive disorder 92   Bipolar disorder 5   Manic episode 40
+    Bipolar depression 56   Generalised anxiety disorder 532   Panic disorder 155   Social anxiety disorder 60
+    Specific phobia 615   Post-traumatic stress disorder 26   Obsessive-compulsive disorder 15   Schizophrenia 3
+    Psychotic episode 33   Postpartum depression 135   Postpartum psychosis 2   Grief 4126
+    Prolonged grief disorder 580   Post-traumatic stress (bereavement) 199   Insomnia disorder 573   ADHD 62
+    Autism 17   Tourette syndrome 3   Conduct disorder 107   Antisocial personality disorder 40
+    Borderline personality disorder 19   Anorexia nervosa 1   Bulimia nervosa 3   Alzheimer's disease 19
+    Vascular dementia 1   Chronic fatigue syndrome 9
+person-days simulated: 14321594

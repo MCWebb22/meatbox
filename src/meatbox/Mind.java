@@ -28,6 +28,10 @@ import static meatbox.World.*;
  *  into each tile. A person then just steps to any neighbour with a smaller
  *  number: 8 reads per step, however many people there are. Same for trees.
  *
+ *  Health inputs (v0.3): FN_WORK scales the forage and chop urges, FN_MOBILITY
+ *  the tiles walked per day, low PSY_ENERGY raises the urge to rest, and an
+ *  exhausted day adds to w.stress through Health.addStress.
+ *
  *  Everything a person "thinks" lives in World.mind (16 bytes each, M_xxx).
  */
 final class Mind {
@@ -153,6 +157,14 @@ final class Mind {
         }
         if (tired >= SEEK_REST) uRest = tired;
 
+        // health inputs (Health/Psych, v0.3): work capacity scales both jobs (body,
+        // energy and pain in one number); low energy makes a day off more tempting.
+        int work = w.func[p * NFN + FN_WORK];
+        uFood = (int) ((long) uFood * work / HP_MAX);
+        uWork = (int) ((long) uWork * work / HP_MAX);
+        int energy = w.psy[p * NPSY + PSY_ENERGY];
+        if (energy < LOW_ENERGY) uRest = clamp(Math.max(uRest, (LOW_ENERGY - energy) / 40));
+
         // temperament: some people lean toward felling, some toward gathering (+-32)
         int lean = ((mind[mb + M_LEAN] & 0xFF) - 128) >> 2;
         if (uWork > 0) uWork = clamp(uWork + lean);
@@ -160,7 +172,10 @@ final class Mind {
 
         // ---- 2. choose -----------------------------------------------------------------------
         int pick;
-        if (tired >= EXHAUSTED) pick = G_REST;
+        if (tired >= EXHAUSTED) {
+            pick = G_REST;
+            Health.addStress(w, p, EXHAUST_STRESS);                 // worn out: it tells
+        }
         else if (goal == G_REST && tired > REST_DONE) pick = G_REST;  // finish the rest
         else {
             if (goal == G_FORAGE && uFood > 0) uFood += STICKY;
@@ -187,7 +202,7 @@ final class Mind {
         // ---- 3. act ----------------------------------------------------------------------------
         int steps = 0;
         boolean worked = false;
-        int maxSteps = stepsToday(c);
+        int maxSteps = stepsToday(c, p);
         switch (pick) {
             case G_REST -> {
                 mind[mb + M_TIRED] = (byte) Math.max(0, tired - REST_RECOVER);
@@ -229,9 +244,9 @@ final class Mind {
     static int clamp(int v) { return Math.max(0, Math.min(255, v)); }
 
     /** Tiles a day with a purpose: two legs WALK_STEPS, one leg a third, none = crawl. */
-    int stepsToday(int c) {
+    int stepsToday(int c, int p) {
         int legs = Integer.bitCount(c & LEGS);
-        if (legs == 2) return WALK_STEPS;
+        if (legs == 2) return Math.max(1, WALK_STEPS * w.func[p * NFN + FN_MOBILITY] / HP_MAX);
         if (legs == 1) return Math.max(1, WALK_STEPS / 3);
         return (rng.next32() & 3) == 0 ? 1 : 0;
     }

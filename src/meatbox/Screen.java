@@ -228,6 +228,11 @@ final class Screen extends JPanel {
         put(" #" + p + (w.sex[p] == SEX_M ? "  male  " : "  female") + "  age " + Config.years(w.age[p]));
 
         at(3, PANEL_COL);
+        int mb = p * 16;                                       // the mind: what and why
+        put(GOAL_NAME[w.mind[mb + M_GOAL] & 0xFF], BCYAN);
+        put(" " + (w.mind[mb + M_GDAYS] & 0xFF) + "d  tired ");
+        pctBad((w.mind[mb + M_TIRED] & 0xFF) * HP_MAX / 255);
+        put("  ");
         if (w.bed[p]) put("BEDRIDDEN ", BRED);
         int cap = w.cap[p];
         if ((cap & Sim.LEGS) == 0) put("can't walk ", BRED);

@@ -30,6 +30,7 @@ v0.2 adds seasons, wild food, a shared food store, firewood heating, and what hu
 | `Headless.java` | the statistics report | `headless_run` |
 | `Climate.java` | v0.2: seasonal temperature curve, growing degree days | (new) |
 | `Food.java` | v0.2: wild food on tiles, gathering, daily need, reserve size | (new) |
+| `Mind.java` | needs -> goal (forage / chop / rest / idle) -> walk to it and work | (new, was `act`) |
 
 To add an illness, add one `add(new Aff(...))` entry in `Afflictions.java`. Its id is its position in the list.
 
@@ -74,3 +75,22 @@ Fertility also falls when foraging returns drop (gatherers finding under 95 % of
 **Firewood and forests.** One day of chopping gives 12 loads, and there is a 1 in 12 chance it uses up the tree tile (about 150 loads per tile). People chop while the stock is under 8 loads per person. Forests regrow: 75 % of stumps resprout as saplings (coppicing), open ground gets wind-blown seed about 2.5 % a year, and seed to mature tree takes about 16 years.
 
 **Reading the headless report.** See the comment at the top of `Headless.java` for the columns. `-Devery=1` prints every year.
+
+## How people decide what to do (Mind.java)
+
+Each day every person who can act turns needs into three urges (0..255):
+
+| Urge | Comes from |
+|---|---|
+| forage | the shared store under `STORE_DAYS`; emptier = stronger, own low reserve sharpens it |
+| chop | wood stock under `WOOD_TARGET` per person; being cold sharpens it |
+| rest | tiredness: walking, gathering and felling build it, nights and days off clear it |
+
+Exhausted people always rest. Otherwise forage vs. chop is a weighted lottery (chance ~ urge squared), so the work splits across the tribe instead of everyone doing the same job on the same day. A fixed temperament (`M_LEAN`) makes some people prefer felling and others gathering, and the job in hand gets a bonus so people finish a trip. With nothing pressing, people idle near camp.
+
+To get there, once a day two **distance maps** are flood-filled: steps to the nearest spot with a full day's haul within reach, and steps to the nearest mature tree. People walk downhill on them, up to 6 tiles a day; a short walk still leaves time to gather (`Food.forageAct`) or chop.
+
+Everything a person thinks lives in `World.mind` (16 bytes each, slots `M_xxx`; 7..15 are free). Numbers marked `[guess]` in `Config.java` are first-pass tuning.
+
+Compare with the v0.2 behaviour (gather where you stand, step to the richest neighbour) using `java -Dmeatbox.mind=off -jar meatbox.jar --headless`.
+

@@ -38,7 +38,7 @@ final class World {
     final char[]  hp      = new char[MAX_POP * NPARTS];  // 16 parts each
     final int[]   aff     = new int[MAX_POP * NSLOTS];   // id | part<<8 | days<<16
     final char[]  blood   = new char[MAX_POP * 8];       // B_* below
-    final byte[]  mind    = new byte[MAX_POP * 16];      // RESERVED: mood, wants
+    final byte[]  mind    = new byte[MAX_POP * 16];      // needs + goal: mind[p*16 + M_xxx]
     final long[]  immune  = new long[MAX_POP];           // bit n = immune to aff n
     final char[]  age     = new char[MAX_POP];           // days
     final short[] preg    = new short[MAX_POP];          // >0 pregnant, <0 postpartum
@@ -91,6 +91,19 @@ final class World {
     final int[] seasonDeaths = new int[4];
 
     final Rng rng;
+    Sim sim;                     // set by Sim's constructor (Mind needs rollTrigger)
+
+    // ---- mind slots: mind[person*16 + M_xxx], read as unsigned (& 0xFF) --------------------
+    //   goal  : G_xxx, what they are doing      gdays : days on that goal
+    //   tired : 0 fresh .. 255 spent            lean  : temperament, fixed at birth
+    //   food/work/rest : today's urge for each goal (0..255), kept for the screen
+    //   slots 7..15 are free (mood, family, remembered places ...)
+    static final int M_GOAL = 0, M_TIRED = 1, M_U_FOOD = 2, M_U_WORK = 3, M_U_REST = 4, M_GDAYS = 5,
+                     M_LEAN = 6;      // >128 prefers felling, <128 gathering
+    static final int G_NONE = 0, G_FORAGE = 1, G_CHOP = 2, G_REST = 3, G_IDLE = 4,
+                     G_FOLLOW = 5, G_BED = 6, NGOALS = 7;
+    static final String[] GOAL_NAME =
+        {"-", "forage", "chop wood", "rest", "idle", "with mother", "in bed"};
     World(long seed) { rng = new Rng(seed); }
 
     // =====================================================================================
@@ -166,6 +179,7 @@ final class World {
         for (int i = 0; i < NPARTS; i++) hp[p * NPARTS + i] = HP_MAX;
         for (int i = 0; i < NSLOTS; i++) aff[p * NSLOTS + i] = 0;
         for (int i = 0; i < 16; i++) mind[p * 16 + i] = 0;
+        mind[p * 16 + M_LEAN] = (byte) rng.next32();
         int b = p * 8;
         blood[b + B_VOL] = HP_MAX;  blood[b + B_O2] = HP_MAX;  blood[b + B_PERF] = HP_MAX;
         blood[b + B_PATH] = 0;      blood[b + B_WASTE] = 0;    blood[b + B_TEMP] = 3700;

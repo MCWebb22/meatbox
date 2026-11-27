@@ -27,7 +27,9 @@ final class Sim {
     final World w;
     final Rng rng;
 
-    Sim(World w) { this.w = w; this.rng = w.rng; }
+    final Mind mind;
+
+    Sim(World w) { this.w = w; this.rng = w.rng; w.sim = this; this.mind = new Mind(w); }
 
     // =====================================================================================
     //  ONE DAY
@@ -53,6 +55,7 @@ final class Sim {
 
         treeTick();
         Food.growDay(w);
+        mind.dayStart();                 // distance maps to food and trees (Mind.java)
 
         // ---- the fire: cooking all year, heating when the hut is colder than comfort.
         // Wood is in loads; burnAcc holds the hundredths of a load left over.
@@ -490,7 +493,11 @@ final class Sim {
     static final int ARMS = (1 << LARM) | (1 << RARM);
     static final int LEGS = (1 << LLEG) | (1 << RLEG);
 
-    void act(int p, int years) {
+    /** Each person's daily choice and action: see Mind.java. */
+    void act(int p, int years) { mind.act(p, years); }
+
+    /** The v0.2 behaviour without a mind, kept as a baseline (-Dmeatbox.mind=off). */
+    void actBaseline(int p, int years) {
         if (w.bed[p]) return;                                  // bedridden: stays put
         int c = w.cap[p];
 

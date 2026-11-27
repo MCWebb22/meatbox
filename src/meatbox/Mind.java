@@ -29,7 +29,7 @@ import static meatbox.World.*;
  *  number: 8 reads per step, however many people there are. Same for trees.
  *
  *  Health inputs (v0.3): FN_WORK scales the forage and chop urges, FN_MOBILITY
- *  the tiles walked per day, low PSY_ENERGY raises the urge to rest, and an
+ *  the tiles walked per day, low PSY_ENERGY makes tiredness build faster, and an
  *  exhausted day adds to w.stress through Health.addStress.
  *
  *  Everything a person "thinks" lives in World.mind (16 bytes each, M_xxx).
@@ -162,8 +162,9 @@ final class Mind {
         int work = w.func[p * NFN + FN_WORK];
         uFood = (int) ((long) uFood * work / HP_MAX);
         uWork = (int) ((long) uWork * work / HP_MAX);
+        // Low energy has no hard cut-off: it makes tiredness build faster (below),
+        // so low-energy people reach SEEK_REST sooner and take more days off.
         int energy = w.psy[p * NPSY + PSY_ENERGY];
-        if (energy < LOW_ENERGY) uRest = clamp(Math.max(uRest, (LOW_ENERGY - energy) / 40));
 
         // temperament: some people lean toward felling, some toward gathering (+-32)
         int lean = ((mind[mb + M_LEAN] & 0xFF) - 128) >> 2;
@@ -229,6 +230,7 @@ final class Mind {
         if (steps > 0) rollWalk(p, years);
 
         tired += TIRED_DAY - SLEEP_RECOVER + steps * TIRED_STEP + (worked ? TIRED_WORK : 0);
+        if (energy < LOW_ENERGY) tired += (LOW_ENERGY - energy) / LOW_ENERGY_DIV;   // sliding, 0..LOW/DIV
         mind[mb + M_TIRED] = (byte) Math.max(0, Math.min(255, tired));
         stepsWalked += steps;
     }

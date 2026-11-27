@@ -180,7 +180,8 @@ final class Config {
     static final int  SEEK_REST     = 150;  // [guess] tired enough to want a day off
     static final int  EXHAUSTED     = 230;  // must rest, whatever else is going on
     static final int  REST_DONE     = 40;
-    static final int  LOW_ENERGY    = 5000; // [guess] PSY_ENERGY under this: days off more tempting
+    static final int  LOW_ENERGY    = 5000; // [guess] PSY_ENERGY under this: tiredness builds faster...
+    static final int  LOW_ENERGY_DIV = 500; // [guess] ...by up to 5000/500 = +10 a day at zero energy
     static final int  EXHAUST_STRESS = 20;  // [guess] w.stress added per exhausted day
     static final int  WALK_STEPS    = 6;    // [guess] tiles a day when heading somewhere (~3 km)
 

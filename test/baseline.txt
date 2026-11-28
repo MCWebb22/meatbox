@@ -1,142 +1,147 @@
 year    pop  births  deaths  disab  food(d/p)  wood/p  fire%  trees  fat%  harvest%  land(d/p)  gath(d/p)  return%  coldest  winter-dead
-  25     84      73      29      1        119       5    100    626   100       123        334        297       99   -10.3C            1
-  50    142     182      80      1        119       5    100   1162   100        95        115        317       96   -10.9C            1
-  75    175     277     142      1        120       5    100   1216   100        88         50        374       82   -13.9C            0
- 100    162     336     214      1        120       5    100   1203   100       117         77        434       80   -13.8C            0
- 125    140     412     312      2        120       5    100   1258   100        55         43        426       84   -11.7C            0
- 150    129     500     411      3        120       5    100   1281   100       105        120        394       94   -10.3C            0
- 175    154     587     473      5        120       5    100   1302   100        98         66        380       83   -14.0C            0
- 200    153     665     552      5        120       5    100   1239   100       108         79        403       84   -13.0C            0
- 225    166     763     637      6        120       5    100   1244   100       115         72        390       85   -14.0C            2
- 250    181     862     721      6        120       5    100   1190   100        96         49        390       79   -16.0C            0
- 275    169     937     808      7        120       5    100   1235   100        95         37        423       77    -8.5C            1
- 300    132    1003     911      7        120       5    100   1234    99        92        103        457       92   -10.5C            2
+  25     65      53      28      1        119       4    100    700   100       110        432        324       99   -13.8C            1
+  50     67     101      74      1        120       5    100   1315   100       119        336        362       99   -10.2C            1
+  75     56     142     126      1        120       5    100   1406   100        77        355        430       99    -9.0C            1
+ 100     56     178     162      2        120       4    100   1428   100       115        367        429       99   -17.1C            2
+ 125     50     208     198      3        120       5    100   1417   100        55        338        467       98   -16.5C            1
+ 150     38     232     234      3        120       4    100   1453   100        79        571        472       99   -16.1C            0
+ 175     39     264     265      3        120       4    100   1471   100       124        567        365       99   -11.1C            1
+ 200     50     305     295      3        120       4    100   1454   100       107        433        326       99   -13.3C            1
+ 225     48     333     325      3        120       4    100   1447   100       100        432        405       99   -12.2C            0
+ 250     51     367     356      3        120       4    100   1430   100       102        444        396       99   -15.9C            1
+ 275     61     413     392      4        119       4    100   1425   100        83        298        356       99   -15.6C            1
+ 300     66     462     436      4        120       4    100   1396   100        55        192        395       98   -11.4C            0
 
-deaths by age:  <1 197  1-14 79  15-49 103  50-69 314  70+ 218
-infant deaths per 1000 births: 196
-mean age at death (all): 43   (those who reached 15): 62
-deaths by season:  winter 233  spring 244  summer 243  autumn 191
+deaths by age:  <1 96  1-14 79  15-49 87  50-69 108  70+ 66
+infant deaths per 1000 births: 207
+mean age at death (all): 33   (those who reached 15): 54
+deaths by season:  winter 107  spring 117  summer 110  autumn 102
 causes of death:                       deaths  under-15  mean age
-  Old age                                430         0        67
-  Starvation                              18        18         0
-  Suicide                                  2         0        64
-  Diabetic coma                            2         2         3
-  Crushed by tree                         10         0        32
-  Burn                                    11        11         0
-  Collapsed lung                           1         0        63
-  Influenza                                3         2         5
-  Gastroenteritis                         64        27        23
-  Pneumonia                              116       115         1
-  Polio                                    1         1         0
-  Measles                                  2         2         0
-  Smallpox                                 2         2         0
-  Diphtheria                               7         7         1
-  Chickenpox                               4         4         0
-  Cholera                                 10         1        41
-  Dysentery                               32        29         5
-  Urinary tract infection                  3         0        53
-  Pressure ulcer                          20         0        69
-  Osteomyelitis                            1         0        67
+  Old age                                132         0        67
+  Starvation                              17        17         0
+  Suicide                                  3         0        53
+  Diabetic coma                            1         0        16
+  Crushed by tree                          4         1        23
+  Burn                                     7         7         1
+  Collapsed lung                           1         0        20
+  Influenza                                6         2        28
+  Gastroenteritis                         83        37        18
+  Pneumonia                               65        64         2
+  Whooping cough                           2         2         0
+  Diphtheria                               2         2         2
+  Chickenpox                               1         1         0
+  Cholera                                  4         1        34
+  Dysentery                               10        10         2
+  Urinary tract infection                 12         2        26
+  Pressure ulcer                           6         0        71
   Neonatal tetanus                         3         3         0
-  Congenital syphilis                      2         2         0
-  Meningitis                               3         3         0
-  Ear infection                           11        10         5
-  Heart attack                             8         0        65
-  Cardiomyopathy                           2         0        34
-  Aortic aneurysm                          2         0        66
-  Asthma attack                            1         0        15
-  Type 1 diabetes                          4         3        10
-  Chronic pancreatitis                     1         0        77
-  Inflammatory bowel disease               2         0        48
-  Lymphoma                                 1         0        62
-  Myeloma                                  1         0        50
-  Lung cancer                              3         0        69
-  Breast cancer                            3         0        62
-  Bowel cancer                             5         0        70
-  Stomach cancer                           4         0        73
-  Liver cancer                             1         0        70
-  Cervical cancer                          2         0        69
-  Ovarian cancer                           1         0        69
-  Bladder cancer                           1         0        74
-  Oesophageal cancer                       5         0        69
-  Brain tumour                             1         0        72
-  Bone metastases                          4         0        68
-  Liver metastases                        14         0        51
-  Brain metastases                         3         0        48
-  Epilepsy                                 1         0        28
-  Hydrocephalus                            1         1         0
-  Sudden infant death                      1         1         0
-  Miscarriage                              4         0        30
-  Ectopic pregnancy                       10         0        35
-  Birth haemorrhage                       18         0        31
-  Childbed fever                           1         0        42
-  Premature birth                          6         6         0
-  Birth asphyxia                           9         9         0
-  Newborn sepsis                          17        17         0
-  Cleft lip and palate                     1         0        21
-  Alzheimer's disease                     15         0        69
-how person-days were spent:  forage 48.8%  chop wood 1.4%  rest 9.9%  idle 31.6%  with mother 7.0%  in bed 1.2%
-tiles walked per person-day: 0.82
+  Meningitis                               1         1         0
+  Ear infection                            8         7         4
+  Heart attack                             5         0        54
+  Cardiomyopathy                           3         1        15
+  Asthma attack                            2         0        31
+  Type 2 diabetes                          3         0        61
+  Gestational diabetes                     2         0        22
+  Crohn's disease                          1         0        30
+  Lung cancer                              2         0        73
+  Bowel cancer                             1         0        69
+  Stomach cancer                           1         0        75
+  Bladder cancer                           2         0        68
+  Kidney cancer                            2         0        65
+  Oesophageal cancer                       1         0        77
+  Brain tumour                             1         0        70
+  Bone metastases                          1         0        68
+  Liver metastases                         7         0        60
+  Miscarriage                              1         0        34
+  Ectopic pregnancy                        2         0        29
+  Birth haemorrhage                        6         0        24
+  Childbed fever                           1         0        32
+  Premature birth                          5         5         0
+  Birth asphyxia                           4         4         0
+  Newborn sepsis                           7         7         0
+  Alzheimer's disease                      2         0        70
+  Nasopharynx cancer                       1         0        57
+  Ulcerative colitis                       2         0        64
+  Frontotemporal dementia                  2         0        65
+  Drowning                                 1         1         3
+how person-days were spent:  forage 35.8%  chop wood 1.4%  rest 6.4%  idle 45.9%  with mother 8.6%  in bed 1.8%
+tiles walked per person-day: 0.48
 
-health (living: 95 adults, 37 children)
-  suicides 2 = 4.5 per 100k person-years   stillbirths 3   miscarriages 290
-  fractures 733 = 1.67 per 100 person-years   osteoporosis in women 50+: 4 of 15
-  most broken bones: L radius 45, R radius 41, L clavicle 27, R clavicle 22, R ulna 22, L ulna 20
-  mind (mean of the living): mood -6 anxiety 28 energy 57 clarity 77 impulse 29 aggression 15 social 9 psychosis 0
-  body (mean of the living): walk 85 L hand 94 R hand 93 sight 98 hearing 100 stamina 90 brain 85 speech 91 work 58
-  conditions dropped because all 16 slots were full: 33
+health (living: 46 adults, 20 children)
+  suicides 3 = 19.0 per 100k person-years   stillbirths 2   miscarriages 149
+  fractures 215 = 1.36 per 100 person-years   osteoporosis in women 50+: 0 of 6
+  most broken bones: R radius 12, L clavicle 10, L radius 10, L ulna 9, L humerus 6, R humerus 6
+  mind (mean of the living): mood -12 anxiety 25 energy 61 clarity 78 impulse 33 aggression 18 social -3 psychosis 1
+  body (mean of the living): walk 87 L hand 75 R hand 75 sight 99 hearing 99 stamina 92 brain 85 speech 91 work 55
+  conditions dropped because all 20 slots were full: 224
   by group:                    cases   now  prevalence%
-    Infectious                  260341    72
-    Injury                        5776     4
-    Heart & vessels                714    36
-    Lungs                         3180    22
-    Endocrine & metabolic         1184    28
-    Digestive                     1518    20
-    Kidney & urinary               507    19
-    Blood                         2330    22
-    Cancer                         121     3
-    Bones, joints & muscles       2293    23
-    Neurological                 17057    20
-    Eyes & ears                    279    16
-    Skin                          1620    26
-    Pregnancy & reproductive       489     7
-    Nutritional                     32     0
-    Congenital & genetic           232     4
-    Mental & behavioural          9161    93
-    Emergent state               85899    29
+    Infectious                   99325    76
+    Injury                        2505     1
+    Heart & vessels                321    13
+    Lungs                         1213    16
+    Endocrine & metabolic          453    11
+    Digestive                     1349    19
+    Kidney & urinary               214     6
+    Blood                          830    10
+    Cancer                         116     4
+    Bones, joints & muscles       1257    10
+    Neurological                  6012    23
+    Eyes & ears                    254    15
+    Skin                          2494    12
+    Pregnancy & reproductive       411     9
+    Nutritional                     12     1
+    Congenital & genetic            98     3
+    Mental & behavioural          5106    71
+    Emergent state               28421     8
   commonest now (prevalence among the living):
-    Specific phobia                            27   20.5%   (590 cases in run)
-    Anaemia                                    24   18.2%   (85419 cases in run)
-    Tooth decay                                22   16.7%   (2835 cases in run)
-    Iron-deficiency anaemia                    22   16.7%   (2327 cases in run)
-    Intestinal worms                           21   15.9%   (3856 cases in run)
-    Varicose veins                             20   15.2%   (145 cases in run)
-    Eczema                                     19   14.4%   (914 cases in run)
-    Asthma                                     18   13.6%   (260 cases in run)
-    Generalised anxiety disorder               16   12.1%   (485 cases in run)
-    Common cold                                15   11.4%   (153903 cases in run)
-    High blood pressure                        15   11.4%   (242 cases in run)
-    Migraine                                   15   11.4%   (366 cases in run)
-    Insomnia disorder                          13    9.8%   (785 cases in run)
-    Gallstones                                 12    9.1%   (109 cases in run)
-    Underactive thyroid                        11    8.3%   (122 cases in run)
-    Major depressive disorder                  11    8.3%   (852 cases in run)
-    Incontinence                                9    6.8%   (125 cases in run)
-    Irritable bowel syndrome                    8    6.1%   (333 cases in run)
-    Fibromyalgia                                8    6.1%   (83 cases in run)
-    Short sight                                 8    6.1%   (57 cases in run)
-    Polycystic ovary syndrome                   7    5.3%   (33 cases in run)
-    Enlarged prostate                           7    5.3%   (107 cases in run)
-    Grief                                       6    4.5%   (4513 cases in run)
-    Chronic ear infection                       5    3.8%   (111 cases in run)
-    Goitre                                      5    3.8%   (172 cases in run)
+    Leprosy                                    42   63.6%   (159 cases in run)
+    Tension-type headache                      14   21.2%   (337 cases in run)
+    Gum disease                                14   21.2%   (149 cases in run)
+    Presbyopia                                 13   19.7%   (161 cases in run)
+    Asthma                                      9   13.6%   (107 cases in run)
+    Iron-deficiency anaemia                     9   13.6%   (821 cases in run)
+    Migraine                                    8   12.1%   (118 cases in run)
+    Major depressive disorder                   8   12.1%   (370 cases in run)
+    Anaemia                                     8   12.1%   (28272 cases in run)
+    Generalised anxiety disorder                6    9.1%   (107 cases in run)
+    Roundworm infection                         5    7.6%   (635 cases in run)
+    Tooth decay                                 5    7.6%   (964 cases in run)
+    Eczema                                      5    7.6%   (380 cases in run)
+    Insomnia disorder                           5    7.6%   (268 cases in run)
+    Genital herpes                              5    7.6%   (42 cases in run)
+    Painful periods                             5    7.6%   (69 cases in run)
+    Common cold                                 4    6.1%   (58957 cases in run)
+    High blood pressure                         4    6.1%   (95 cases in run)
+    Varicose veins                              4    6.1%   (49 cases in run)
+    Acne                                        4    6.1%   (284 cases in run)
+    Specific phobia                             4    6.1%   (83 cases in run)
+    Hookworm disease                            4    6.1%   (448 cases in run)
+    Chronic sinusitis                           4    6.1%   (75 cases in run)
+    Underactive thyroid                         3    4.5%   (43 cases in run)
+    Goitre                                      3    4.5%   (58 cases in run)
   mental & behavioural, cases in run:
-    Major depressive disorder 852   Persistent depressive disorder 138   Bipolar disorder 4   Manic episode 56
-    Bipolar depression 57   Generalised anxiety disorder 485   Panic disorder 139   Social anxiety disorder 55
-    Specific phobia 590   Post-traumatic stress disorder 61   Obsessive-compulsive disorder 12   Schizophrenia 8
-    Psychotic episode 125   Postpartum depression 132   Postpartum psychosis 8   Grief 4513
-    Prolonged grief disorder 629   Post-traumatic stress (bereavement) 144   Insomnia disorder 785   ADHD 68
-    Autism 12   Tourette syndrome 6   Conduct disorder 138   Antisocial personality disorder 56
-    Borderline personality disorder 35   Anorexia nervosa 1   Bulimia nervosa 2   Alzheimer's disease 36
-    Vascular dementia 3   Chronic fatigue syndrome 11
-person-days simulated: 16062384
+    Major depressive disorder 370   Persistent depressive disorder 61   Bipolar disorder 3   Manic episode 33
+    Bipolar depression 52   Generalised anxiety disorder 107   Panic disorder 43   Social anxiety disorder 15
+    Specific phobia 83   Post-traumatic stress disorder 19   Obsessive-compulsive disorder 3   Schizophrenia 5
+    Psychotic episode 76   Postpartum depression 70   Postpartum psychosis 2   Grief 1976
+    Prolonged grief disorder 293   Post-traumatic stress (bereavement) 68   Insomnia disorder 268   ADHD 25
+    Autism 4   Tourette syndrome 1   Conduct disorder 43   Antisocial personality disorder 15
+    Borderline personality disorder 7   Bulimia nervosa 1   Alzheimer's disease 6   Chronic fatigue syndrome 4
+    Language disorder 20   Speech sound disorder 15   Stuttering 22   Social communication disorder 6
+    Specific learning disorder 25   Developmental coordination disorder 22   Stereotypic movement disorder 1   Persistent tic disorder 4
+    Provisional tic disorder 91   Schizotypal personality disorder 3   Bipolar II disorder 1   Hypomanic episode 10
+    Cyclothymic disorder 2   Disruptive mood dysregulation disorder 20   Premenstrual dysphoric disorder 14   Separation anxiety disorder 58
+    Selective mutism 2   Agoraphobia 12   Body dysmorphic disorder 3   Hoarding disorder 10
+    Hair-pulling disorder 8   Skin-picking disorder 3   Disinhibited social engagement disorder 2   Acute stress disorder 26
+    Adjustment disorder 220   Dissociative identity disorder 5   Dissociative amnesia 6   Depersonalisation-derealisation disorder 4
+    Somatic symptom disorder 65   Illness anxiety disorder 22   Functional neurological disorder 2   Factitious disorder 1
+    Pica 41   Rumination disorder 3   Avoidant-restrictive food intake disorder 26   Binge-eating disorder 15
+    Bedwetting 76   Soiling 21   Circadian rhythm sleep disorder 14   Sleepwalking and night terrors 189
+    Nightmare disorder 61   REM sleep behaviour disorder 3   Restless legs syndrome 44   Erectile disorder 23
+    Premature ejaculation 26   Delayed ejaculation 3   Male low sexual desire disorder 16   Female sexual interest/arousal disorder 22
+    Female orgasmic disorder 16   Genito-pelvic pain disorder 15   Oppositional defiant disorder 72   Intermittent explosive disorder 18
+    Pyromania 1   Kleptomania 3   Gambling disorder 2   Paranoid personality disorder 6
+    Schizoid personality disorder 2   Histrionic personality disorder 2   Narcissistic personality disorder 3   Avoidant personality disorder 3
+    Dependent personality disorder 2   Obsessive-compulsive personality disorder 3   Voyeuristic disorder 3   Exhibitionistic disorder 8
+    Frotteuristic disorder 6
+person-days simulated: 5763772

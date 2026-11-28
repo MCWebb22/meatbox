@@ -160,6 +160,7 @@ final class World {
 
     final Rng rng;
     Sim sim;                     // set by Sim's constructor (Mind needs rollTrigger)
+    java.util.function.IntConsumer onDeath;   // optional watcher, told just before a death is recorded
 
     // ---- mind slots: mind[person*16 + M_xxx], read as unsigned (& 0xFF) --------------------
     //   goal  : G_xxx, what they are doing      gdays : days on that goal
@@ -271,6 +272,7 @@ final class World {
 
     /** Death: statistics, then the number goes back on the free stack. */
     void kill(int p) {
+        if (onDeath != null) onDeath.accept(p);     // the text browser's journal (reads only)
         alive[p] = false;
         popCount--;
         deaths++;

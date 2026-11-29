@@ -40,9 +40,9 @@ public final class Body {
     public static final int NPARTS = 52;
 
     // ---- legacy capability bits --------------------------------------------------
-    // Sim.act() (and the behaviour code that replaces it) reads w.cap[p] as the
-    // old 16-bit "usable parts" mask. These keep their v0.1 bit numbers so that
-    // code keeps working; Health fills cap from the function scores each day.
+    // Mind and BaselineBehaviour read w.cap[p] as the old 16-bit "usable parts"
+    // mask. These keep their v0.1 bit numbers; Abilities.compute fills cap from
+    // the function scores each day. ARMS / LEGS = both arms / both legs.
     public static final int EYES = 2, SPINE = 3, LARM = 10, RARM = 11, LLEG = 12, RLEG = 13;
     public static final int ARMS = (1 << LARM) | (1 << RARM), LEGS = (1 << LLEG) | (1 << RLEG);
 

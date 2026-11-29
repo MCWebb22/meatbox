@@ -19,8 +19,9 @@ import static meatbox.core.World.*;
  *  The year's harvest luck (w.harvestPct) scales the growth.
  *
  *  Gatherers carry what they find to one shared tribe store (w.food).
- *  Everyone eats rations from that store in Sim.update(); when it runs short,
- *  everyone gets the same share of their need (w.foodQ).
+ *  Everyone eats from that store in PersonDay.eat(). When it runs short,
+ *  rations shrink (w.foodQ, set each morning by openStore), and not equally:
+ *  people with a low standing (w.rank) go short first.
  *
  *  Simplification: the store is one pile for the whole tribe, and carrying
  *  food back costs nothing however far away it was found.

@@ -1,0 +1,16 @@
+/**
+ * Meatbox: a tribe of people living, working, falling ill and dying on a 64 x 24 tile map.
+ *
+ * <p>START HERE: {@link meatbox.Main} (how a run starts), then docs/CODE_MAP.md.
+ *
+ * <pre>
+ *   core/     the state (World), the daily loop (Sim, PersonDay), tuning (Config), randomness (Rng)
+ *   land/     seasons, forest, wild food, the store, the fire, places, animals
+ *   body/     organs, bones, blood chemistry, abilities, genes, the illnesses a person has
+ *   illness/  the condition engine, the catalogue of 550 conditions, risk channels
+ *   mind/     what people decide to do (Mind) and their state of mind (Psych)
+ *   report/   the --headless statistics
+ *   ui/       the windows (Browser, Screen) and the journals
+ * </pre>
+ */
+package meatbox;

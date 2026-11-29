@@ -37,56 +37,56 @@ public final class BodyChemistry {
 
     /** Haemoglobin, glucose, blood pressure, metabolism. Call before perfusion. */
     public void update(int p, int years, int fat) {
-        final int hb0 = p * NPARTS, b2 = p * BLOOD2_N;
+        final int hb = p * NPARTS, b2 = p * BLOOD2_N;
         final char[] hp = w.hp;
         // haemoglobin: marrow makes red cells (needs kidney EPO and food); ~1/60 per day toward target
         int target = (w.sex[p] == SEX_F && years >= 13 ? 9300 : HP_MAX) + h.blOff[B2_HB];
-        int kid = Math.min(HP_MAX, hp[hb0 + L_KIDNEY] + hp[hb0 + R_KIDNEY]);
-        long prod = (long) target * hp[hb0 + MARROW] / HP_MAX * (5000 + kid / 2) / HP_MAX;
+        int kid = Math.min(HP_MAX, hp[hb + L_KIDNEY] + hp[hb + R_KIDNEY]);
+        long prod = (long) target * hp[hb + MARROW] / HP_MAX * (5000 + kid / 2) / HP_MAX;
         if (fat < 3000) prod = prod * (6000 + fat * 4 / 3) / HP_MAX;
         prod = Math.max(1500, prod);
-        int hb = w.blood2[b2 + B2_HB];
-        hb += (int) ((prod - hb) / 60);
-        w.blood2[b2 + B2_HB] = (char) Math.max(500, Math.min(12000, hb));
+        int hgb = w.blood2[b2 + B2_HB];
+        hgb += (int) ((prod - hgb) / 60);
+        w.blood2[b2 + B2_HB] = (char) Math.max(500, Math.min(12000, hgb));
 
         // glucose: pancreas under ~40% can't make enough insulin; starvation, liver and
         // adrenal failure drop it [src~ physiology]
-        int panc = hp[hb0 + PANCREAS];
+        int panc = hp[hb + PANCREAS];
         int glu = 500 + h.blOff[B2_GLU] + (panc < 4000 ? (4000 - panc) / 3 : 0);
         if (fat < 1000) glu -= (1000 - fat) / 5;
         // the pituitary drives the thyroid and the adrenals' cortisol: losing it fails both [src~]
-        final int pit = hp[hb0 + PITUITARY];
-        int liver = hp[hb0 + LIVER], adr = Math.min(hp[hb0 + ADRENALS], pit);
+        final int pit = hp[hb + PITUITARY];
+        int liver = hp[hb + LIVER], adr = Math.min(hp[hb + ADRENALS], pit);
         if (liver < 2500) glu -= (2500 - liver) / 15;
         if (adr < 2500) glu -= (2500 - adr) / 20;
         w.blood2[b2 + B2_GLU] = (char) Math.max(150, Math.min(6000, glu));
 
         // metabolic rate: thyroid output
-        int thy = Math.min(hp[hb0 + THYROID], pit);
+        int thy = Math.min(hp[hb + THYROID], pit);
         int meta = HP_MAX + h.blOff[B2_META] - (thy < 5000 ? (5000 - thy) / 2 : 0);
         w.blood2[b2 + B2_META] = (char) Math.max(3000, Math.min(20000, meta));
     }
 
     /** Blood pressure from heart, volume, adrenals and conditions. Call after volume is known. */
     public void pressure(int p, int vol) {
-        final int hb0 = p * NPARTS;
+        final int hb = p * NPARTS;
         int bp = 120 + h.blOff[B2_BP];
         if (vol < 9000) bp -= (9000 - vol) / 50;
-        int heart = w.hp[hb0 + HEART], adr = w.hp[hb0 + ADRENALS];
+        int heart = w.hp[hb + HEART], adr = w.hp[hb + ADRENALS];
         if (heart < 5000) bp -= (5000 - heart) / 100;
         if (adr < 3000) bp -= (3000 - adr) / 60;
-        int kid = w.hp[hb0 + L_KIDNEY] + w.hp[hb0 + R_KIDNEY];
+        int kid = w.hp[hb + L_KIDNEY] + w.hp[hb + R_KIDNEY];
         if (kid < 8000) bp += (8000 - kid) / 250;                     // failing kidneys raise pressure
         w.blood2[p * BLOOD2_N + B2_BP] = (char) Math.max(30, Math.min(280, bp));
     }
 
     /** Immune strength today, 0..10000 relative to a healthy adult. */
     public int immunity(int p, int years) {
-        final int hb0 = p * NPARTS;
+        final int hb = p * NPARTS;
         long im = (long) immuneStrength(years) * HP_MAX / IMMUNE_CLEAR;
-        im = im * (7000 + w.hp[hb0 + SPLEEN] * 3 / 10) / HP_MAX;       // no spleen: ~70%
-        im = im * (3000 + w.hp[hb0 + MARROW] * 7 / 10) / HP_MAX;
-        im = im * (8000 + w.hp[hb0 + LYMPH] / 5) / HP_MAX;              // lymph nodes: ~80% without them [guess]
+        im = im * (7000 + w.hp[hb + SPLEEN] * 3 / 10) / HP_MAX;       // no spleen: ~70%
+        im = im * (3000 + w.hp[hb + MARROW] * 7 / 10) / HP_MAX;
+        im = im * (8000 + w.hp[hb + LYMPH] / 5) / HP_MAX;              // lymph nodes: ~80% without them [guess]
         im = im * (100 - h.immunoPct) / 100;
         int glu = w.blood2[p * BLOOD2_N + B2_GLU];
         if (glu > 1000) im = im * 8 / 10;                              // [src~] hyperglycaemia impairs neutrophils

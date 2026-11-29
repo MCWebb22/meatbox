@@ -20,35 +20,22 @@ v0.2 adds seasons, wild food, a shared food store, firewood heating, and what hu
 
 ## Where things live
 
-| File | What it holds | The asm section it replaces |
-|---|---|---|
-| `Config.java` | every tuning number | section 1 (`equ`s) |
-| `Body.java` | v0.3: 52 body parts (organs, sense organs, glands, muscles, joints): regen, vital, ageing, O2 need, pain | `part_table` |
-| `Bones.java` | v0.3: all 206 named bones in 22 regions: strength, healing speed, spinal level | (new) |
-| `Skeleton.java` | v0.3: impacts, fractures and their complications, healing, bone density | (new) |
-| `Afflictions.java` | v0.3: the illness engine: the condition DSL, the registry and the fast rate tables | `aff_table` and its macros |
-| `Catalogue.java` | v0.3: the first 270 conditions, physical and mental, each with its sources and effects | `aff_table` |
-| `CatalogueGbd.java` | v0.4: the GBD 2021 causes the first catalogue lacked (infections, tropical, cancers, heart, injuries...) | (new) |
-| `CatalogueDsm.java` | v0.4: the DSM-5-TR disorders the first catalogue lacked | (new) |
-| `Coverage.java` | v0.4: the inclusion lists, every GBD cause and DSM disorder mapped to its conditions; writes `docs/coverage.md` | (new) |
-| `Health.java` | v0.3: running conditions each day, blood chemistry, blood pressure, immunity, the 9 body functions | (new) |
-| `Genes.java` | v0.3: inherited risk (10 polygenic families) and 11 single-gene conditions | (new) |
-| `Psych.java` | v0.3: the 8 dimensions of mind, stress, grief, suicide hazard | (new) |
-| `HealthReport.java` | v0.3: the health part of the headless report | (new) |
-| `World.java` | all state: map, people (one array per field), counters, log | `.bss`, `new_person`, `kill_person` |
-| `Sim.java` | the rules: one day, one person's day, damage, disease rolls, acting, birth | sections 7 and up |
-| `Rng.java` | the xorshift random generator | `rand32`, `rand_below` |
-| `Screen.java` | the map window (`--map`): the same 120x30 layout as the console | `render`, `poll_input` |
-| `Browser.java` | the default window: lists of places and people, a person's health and journal; also `--text` | (new) |
-| `Places.java` | the map cut into 24 named places of 8x8 tiles | (new) |
-| `Journal.java` | each person's journal: what they did and thought, illnesses, births, deaths | (new) |
-| `Wildlife.java` | animals per place (deer, boar, hares, squirrels, foxes, badgers, wolves, bears, grouse) | (new) |
-| `Headless.java` | the statistics report | `headless_run` |
-| `Climate.java` | v0.2: seasonal temperature curve, growing degree days | (new) |
-| `Food.java` | v0.2: wild food on tiles, gathering, daily need, reserve size | (new) |
-| `Mind.java` | needs -> goal (forage / chop / rest / idle) -> walk to it and work | (new, was `act`) |
+**Start with [`docs/CODE_MAP.md`](docs/CODE_MAP.md)**: the folders, a "where do I go to change X" table, one day in order, and how to read the numbers.
 
-To add an illness, add one `add(new Aff(...))` entry in `Catalogue.java`, in the section for its kind. See the section on health below.
+| Folder | What lives there |
+|---|---|
+| `src/meatbox/Main.java` | how a run starts (window, `--map`, `--text`, `--headless`) |
+| `core/` | `Config` (every tuning number), `World` (all state), `Sim` (one day), `PersonDay` (one person's day, 9 steps), `Rng` |
+| `land/` | `Climate`, `Trees`, `Food`, `Fire`, `Places`, `Wildlife` |
+| `body/` | `Body` (52 parts), `Bones` (206 bones), `Skeleton`, `Health` (a person's conditions), `BodyChemistry`, `Abilities`, `Genes` |
+| `illness/` | `Afflictions` (the condition engine), `Catalogue`, `CatalogueGbd`, `CatalogueDsm` (550 conditions), `Risk` (risk channels), `Coverage` |
+| `mind/` | `Mind` (decisions), `Psych` (state of mind), `BaselineBehaviour` (the old v0.2 rules) |
+| `report/` | `Headless`, `HealthReport` (the statistics) |
+| `ui/` | `Browser` (default window), `Journal`, `Screen` (`--map`) |
+
+To add an illness, add one `add(new Aff(...))` entry in `illness/Catalogue.java`, in the section for its kind. See the section on health below.
+
+The asm port: `World` replaces `.bss`, `new_person`, `kill_person`; `Sim` + `PersonDay` replace sections 7 and up; `Rng` is `rand32` / `rand_below`; `Config` is section 1; `Body` is `part_table`; `Afflictions` + `Catalogue` are `aff_table`; `Screen` is `render` / `poll_input`; `Headless` is `headless_run`.
 
 ## Proof that the port is faithful
 
@@ -58,7 +45,7 @@ Once you change any rule, the numbers will stop matching. That is expected: the 
 
 ## Regression test
 
-`test.bat` (or `./test.sh` on Linux/macOS) runs the 300-year fixed-seed headless simulation and compares it line by line with `test/baseline.txt`, ignoring the timing lines. It takes about 25 seconds and exits with 1 on any difference, printing the lines that moved. GitHub runs it on every push.
+`test.bat` (or `./test.sh` on Linux/macOS) runs the 300-year fixed-seed headless simulation and compares it line by line with `test/baseline.txt`, ignoring the timing lines. The whole `test.sh` takes about 45 seconds (the shortage test uses every core) and exits with 1 on any difference, printing the lines that moved. GitHub runs it on every push.
 
 The first baseline was a copy of `asm_reference.txt`. v0.2 changed the rules, so the baseline now holds the v0.2 output.
 
@@ -68,7 +55,7 @@ When you change a rule on purpose, the test will fail. Check that the new number
 
 ## Food, seasons and cold (v0.2)
 
-Every number below lives in `Config.java`. `[src]` means it comes from a real-world figure, `[src~]` loosely so, and `[tune]` is a guess chosen to make the world behave plausibly.
+Every number below lives in `core/Config.java`. `[src]` means it comes from a real-world figure, `[src~]` loosely so, and `[tune]` is a guess chosen to make the world behave plausibly.
 
 **Seasons.** Day 0 is 1 January. The outdoor temperature follows a cosine (mean 8 C, about -5 C in late January and 21 C in late July) plus weather that drifts day to day, so cold snaps last about a week. Each March the year's harvest luck is drawn: 75-125 %, with 1 year in 12 a bad one at 55 %.
 
@@ -90,7 +77,7 @@ Fertility also falls when foraging returns drop (gatherers finding under 95 % of
 
 **Firewood and forests.** One day of chopping gives 12 loads, and there is a 1 in 12 chance it uses up the tree tile (about 150 loads per tile). People chop while the stock is under 8 loads per person. Forests regrow: 75 % of stumps resprout as saplings (coppicing), open ground gets wind-blown seed about 2.5 % a year, and seed to mature tree takes about 16 years.
 
-**Reading the headless report.** See the comment at the top of `Headless.java` for the columns. `-Devery=1` prints every year.
+**Reading the headless report.** See the comment at the top of `report/Headless.java` for the columns. `-Devery=1` prints every year.
 
 ## Health, anatomy and illness (v0.3)
 
@@ -104,15 +91,15 @@ Labels as above, plus `[guess]` for a number with no source behind it. A full li
 
 **Functions.** Each day the parts and bones are combined into 9 functions: walking, left hand, right hand, sight, hearing, stamina, thinking, speech and work capacity. The behaviour code reads these (`w.func`). The old capability bits are still set from them, so v0.1 behaviour code works unchanged.
 
-**Illnesses.** Each condition in `Catalogue.java` is one chain: how often it starts (per 100,000 people per year, by age and sex), what raises or lowers the risk (risk channels such as smoking, crowding, dirty water, hunger, cold, immobility, other conditions, genes), what it does to which part, how long it lasts, whether it is chronic, episodic or progressive, whether it spreads, what it leads to, and what it does to the mind and to the functions. Illnesses can be triggered by events instead of time: chopping, walking, giving birth, being born, losing someone, and severe injury. Rolling 270 conditions for every person every day would be slow, so the engine pre-adds the worst-case rates by age band and sex, draws once to see whether anything starts, and only then works out which condition and whether the real risk accepts it. Each person carries up to 20 conditions at once.
+**Illnesses.** Each condition in `illness/Catalogue.java` is one chain: how often it starts (per 100,000 people per year, by age and sex), what raises or lowers the risk (risk channels such as smoking, crowding, dirty water, hunger, cold, immobility, other conditions, genes), what it does to which part, how long it lasts, whether it is chronic, episodic or progressive, whether it spreads, what it leads to, and what it does to the mind and to the functions. Illnesses can be triggered by events instead of time: chopping, walking, giving birth, being born, losing someone, and severe injury. Rolling 270 conditions for every person every day would be slow, so the engine pre-adds the worst-case rates by age band and sex, draws once to see whether anything starts, and only then works out which condition and whether the real risk accepts it. Each person carries up to 20 conditions at once.
 
 **Mind.** 8 dimensions, rebuilt every day: mood, anxiety, energy, clarity, impulsivity, aggression, social drive and psychosis. Each comes from temperament (genes), stress, pain, disability, fever, blood chemistry, hunger, cold and every active condition. These are outputs for the behaviour code; nothing in the health code acts on them except the suicide hazard and stress. When someone dies their parents, children and siblings grieve, which can become prolonged grief or depression; children who lose a parent carry it as an adverse childhood experience.
 
 **Genes.** Ten polygenic risk families (heart, metabolic, cancer, mood, psychosis, anxiety, neurodevelopmental, addiction, autoimmune, dementia): a child gets the parents' average plus fresh noise, so risk runs in families. Eleven single-gene conditions (sickle cell, cystic fibrosis, PKU, haemophilia, Duchenne, Huntington's, achondroplasia, thalassaemia, brittle bone disease, albinism, G6PD deficiency) are inherited properly, including X-linked ones.
 
-**Environment hooks.** `Config.java` has switches for things the world does not model yet: alcohol, opiates, tobacco, indoor smoke, salt, obesity, dirty water, mosquitoes, rodents, animals, sunlight, UV and iodine. Set them to try another kind of society; later code can drive them per person.
+**Environment hooks.** `core/Config.java` has switches for things the world does not model yet: alcohol, opiates, tobacco, indoor smoke, salt, obesity, dirty water, mosquitoes, rodents, animals, sunlight, UV and iodine. Set them to try another kind of society; later code can drive them per person.
 
-## How people decide what to do (Mind.java)
+## How people decide what to do (mind/Mind.java)
 
 Each day every person who can act turns needs into three urges (0..255):
 
@@ -132,7 +119,7 @@ Compare with the v0.2 behaviour (gather where you stand, step to the richest nei
 
 ## Every disease and mental disorder (v0.4)
 
-What goes in is decided by two published lists, not by taste. The **GBD 2021 cause list** (IHME) has 305 leaf causes of illness, injury and death that together cover every ICD-10 code. The **DSM-5-TR** names every recognised mental disorder. `Coverage.java` maps each entry to the conditions that stand for it, or gives the reason there are none, and `docs/coverage.md` is generated from it. Today 292 of 305 GBD causes and 114 of 119 DSM-5-TR disorders have conditions, 550 in all. The rest are folded into other rows (for example "other leukaemia") or need a system that is not there yet: drug-resistant TB needs TB drugs, transport injuries need transport, executions need a state.
+What goes in is decided by two published lists, not by taste. The **GBD 2021 cause list** (IHME) has 305 leaf causes of illness, injury and death that together cover every ICD-10 code. The **DSM-5-TR** names every recognised mental disorder. `illness/Coverage.java` maps each entry to the conditions that stand for it, or gives the reason there are none, and `docs/coverage.md` is generated from it. Today 292 of 305 GBD causes and 114 of 119 DSM-5-TR disorders have conditions, 550 in all. The rest are folded into other rows (for example "other leukaemia") or need a system that is not there yet: drug-resistant TB needs TB drugs, transport injuries need transport, executions need a state.
 
 "Every disease known to man" taken literally is the ICD-11 list, about 17,000 codes, most of them sub-types (which bone, which side, which organism strain). The sim models at the level where the body and the mind behave differently, and the GBD list is built at that level.
 
@@ -146,6 +133,8 @@ What goes in is decided by two published lists, not by taste. The **GBD 2021 cau
 
 **Speed.** 550 conditions run at about 600 ns per person-day, about the same as v0.3's 270 (580 ns). Healing now visits only damaged parts, the condition loop stops after the last condition a person has, and the rare daily chances of each condition share one random draw.
 
+**Speed, later.** With only 100-250 people alive, the map work each morning cost more than the people did: two breadth-first searches over all 1536 tiles to build the distance maps took about 60 % of run time. They are now two straight sweeps over the map (the same numbers), and the tree map is only rebuilt after a tree grows or is felled. A 300-year run takes about half as long as before.
+
 **Calibration.** Over 12 seeds x 300 years the suicide rate sits around 7-13 per 100,000 (WHO: about 9). Single runs swing a lot because suicides are rare in a village of 150. Prevalences were checked against published figures; the largest corrections were specific phobia (now about 5 %), agoraphobia, ARFID, Raynaud's and the worms.
 
 ## Places, people and journals (the text window)
@@ -158,8 +147,8 @@ What goes in is decided by two published lists, not by taste. The **GBD 2021 cau
 
 The sim keeps running while you browse; use Pause, `+1 day`, `+1 year` and the speed box. A selected person stays selected when they walk to another place.
 
-**Where thoughts come from.** `Journal.java` compares everyone with yesterday after each day. A new goal becomes a line ("Went to fell trees in Hazel Wood"); the reason comes from the real urges and stocks ("The woodpile is nearly gone"). Hunger, cold, tiredness, mood, anxiety, pain and psychosis crossing a threshold become thoughts; so do new illnesses, recoveries, pregnancies, births and deaths in the family, the seasons, rationing, a failing fire, and animals seen nearby. Routine (the same job in the same place within a month) is summed up once a month instead of every day. Thoughts are a window on the state; they do not change what people do (`Mind.java` decides that).
+**Where thoughts come from.** `ui/Journal.java` compares everyone with yesterday after each day. A new goal becomes a line ("Went to fell trees in Hazel Wood"); the reason comes from the real urges and stocks ("The woodpile is nearly gone"). Hunger, cold, tiredness, mood, anxiety, pain and psychosis crossing a threshold become thoughts; so do new illnesses, recoveries, pregnancies, births and deaths in the family, the seasons, rationing, a failing fire, and animals seen nearby. Routine (the same job in the same place within a month) is summed up once a month instead of every day. Thoughts are a window on the state; they do not change what people do (`Mind.java` decides that).
 
 **It changes nothing.** The browser only reads the world and uses its own random numbers, so a seed plays out exactly the same with or without it. `JournalTest` checks this, and that every death lands in "Recently died" with its cause.
 
-**Animals are a first pass** (`Wildlife.java`, numbers marked `[guess]`/`[src~]`): each place carries what its trees, grass and wild food can feed, shy species avoid busy places, and animals wander between places. Nobody hunts them yet and they bite nobody (rabies bites still come from `Config.ANIMALS`).
+**Animals are a first pass** (`land/Wildlife.java`, numbers marked `[guess]`/`[src~]`): each place carries what its trees, grass and wild food can feed, shy species avoid busy places, and animals wander between places. Nobody hunts them yet and they bite nobody (rabies bites still come from `Config.ANIMALS`).

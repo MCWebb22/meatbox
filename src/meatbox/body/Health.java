@@ -226,8 +226,8 @@ public final class Health {
         int bb = p * BLOOD_N;
         int vol = w.blood[bb + B_VOL];
         w.blood[bb + B_VOL] = (char) Math.max(0, vol - amount);
-        int hb = w.blood2[p * BLOOD2_N + B2_HB];                              // lost red cells: refilled with plasma
-        w.blood2[p * BLOOD2_N + B2_HB] = (char) Math.max(500, hb - hb * amount / HP_MAX);
+        int hgb = w.blood2[p * BLOOD2_N + B2_HB];                              // lost red cells: refilled with plasma
+        w.blood2[p * BLOOD2_N + B2_HB] = (char) Math.max(500, hgb - hgb * amount / HP_MAX);
         w.bleeder[p] = (char) id;
     }
 
@@ -397,22 +397,22 @@ public final class Health {
     public void monthly(int p, int years) {
         Skeleton.monthly(w, p, years, bmdMonth);
         w.labour[p] = (char) (w.labour[p] * 4 / 5);
-        final int hb0 = p * NPARTS;
+        final int hb = p * NPARTS;
         final char[] hp = w.hp;
         if (w.bmd[p] < OSTEO_BMD) giveAff(p, Catalogue.OSTEOPOROSIS.id, SAME, -1);
         if (w.blood2[p * BLOOD2_N + B2_HB] < HB_ANAEMIA) giveAff(p, Catalogue.ANAEMIA.id, SAME, -1);
-        if (hp[hb0 + L_KIDNEY] + hp[hb0 + R_KIDNEY] < HP_MAX) giveAff(p, Catalogue.CKD.id, SAME, -1);
-        if (hp[hb0 + HEART] < 4000) giveAff(p, Catalogue.HF.id, SAME, -1);
-        if (hp[hb0 + VESSELS] < 6000) giveAff(p, Catalogue.ATHERO.id, SAME, -1);
-        if (hp[hb0 + NERVES] < 6000) giveAff(p, Catalogue.NEUROPATHY.id, SAME, -1);
+        if (hp[hb + L_KIDNEY] + hp[hb + R_KIDNEY] < HP_MAX) giveAff(p, Catalogue.CKD.id, SAME, -1);
+        if (hp[hb + HEART] < 4000) giveAff(p, Catalogue.HF.id, SAME, -1);
+        if (hp[hb + VESSELS] < 6000) giveAff(p, Catalogue.ATHERO.id, SAME, -1);
+        if (hp[hb + NERVES] < 6000) giveAff(p, Catalogue.NEUROPATHY.id, SAME, -1);
         if (years >= 3 && w.func[p * NFN + FN_VISION] < 1000) giveAff(p, Catalogue.BLINDNESS.id, SAME, -1);
         if (years >= 3 && w.func[p * NFN + FN_HEARING] < 1000) giveAff(p, Catalogue.DEAFNESS.id, SAME, -1);
-        if (years >= 50 && (hp[hb0 + L_LEG_M] + hp[hb0 + R_LEG_M] + hp[hb0 + L_ARM_M] + hp[hb0 + R_ARM_M]) < 2 * HP_MAX)
+        if (years >= 50 && (hp[hb + L_LEG_M] + hp[hb + R_LEG_M] + hp[hb + L_ARM_M] + hp[hb + R_ARM_M]) < 2 * HP_MAX)
             giveAff(p, Catalogue.SARCOPENIA.id, SAME, -1);
-        if (Math.min(Math.min(hp[hb0 + L_KNEE], hp[hb0 + R_KNEE]), Math.min(hp[hb0 + L_HIP], hp[hb0 + R_HIP])) < 5000)
+        if (Math.min(Math.min(hp[hb + L_KNEE], hp[hb + R_KNEE]), Math.min(hp[hb + L_HIP], hp[hb + R_HIP])) < 5000)
             giveAff(p, Catalogue.OA_LABEL.id, SAME, -1);
         if (nutrition(w, p) < 2500) giveAff(p, Catalogue.MALNUTRITION.id, SAME, -1);
-        if (years >= 30 && hp[hb0 + MOUTH] < 3000) giveAff(p, CatalogueGbd.EDENTULISM.id, SAME, -1);
+        if (years >= 30 && hp[hb + MOUTH] < 3000) giveAff(p, CatalogueGbd.EDENTULISM.id, SAME, -1);
     }
 
     /** Daily: acute delirium in the vulnerable (elderly, small children) when the blood is failing the brain. */

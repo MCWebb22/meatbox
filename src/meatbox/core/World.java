@@ -53,9 +53,9 @@ public final class World {
     public final char[]  affDays = new char[MAX_POP * NSLOTS];  // days left (acute) / so far (chronic)
     public final char[]  affSev  = new char[MAX_POP * NSLOTS];  // severity 0..10000; bit 15 = dormant phase
     public final byte[]  affN    = new byte[MAX_POP];           // slots in use
-    public final char[]  blood   = new char[MAX_POP * 8];       // B_* below (stride 8 kept for v0.1 code)
-    public final char[]  blood2  = new char[MAX_POP * 4];       // B2_* below: haemoglobin, glucose, BP, metabolism
-    public final byte[]  mind    = new byte[MAX_POP * 16];      // needs + goal: mind[p*16 + M_xxx] (Mind.java)
+    public final char[]  blood   = new char[MAX_POP * BLOOD_N]; // B_* below (stride 8 kept from v0.1)
+    public final char[]  blood2  = new char[MAX_POP * BLOOD2_N]; // B2_* below: haemoglobin, glucose, BP, metabolism
+    public final byte[]  mind    = new byte[MAX_POP * MIND_N];  // needs + goal: mind[p*MIND_N + M_xxx] (Mind.java)
     public final long[]  immune  = new long[MAX_POP];           // bit n = immune to the n-th IMMUNE condition
     public final char[]  age     = new char[MAX_POP];           // days
     public final short[] preg    = new short[MAX_POP];          // >0 pregnant, <0 postpartum

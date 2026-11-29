@@ -323,7 +323,7 @@ public final class Browser {
             sb.append('\n');
             camp(sb);
         }
-        sb.append("\nAnimals around (not hunted yet):\n  ").append(wrap(wild.describe(b), 50, "  ")).append('\n');
+        sb.append("\nAnimals around:\n  ").append(wrap(wild.describe(b), 50, "  ")).append('\n');
         if (b == Places.CAMP) sb.append("Kept and camp animals:\n  ").append(wrap(wild.kept(), 50, "  ")).append('\n');
         int busy[] = new int[NGOALS], n = 0, kids = 0;
         for (int p = 0; p < w.popHi; p++) {

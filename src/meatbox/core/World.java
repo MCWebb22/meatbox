@@ -160,6 +160,14 @@ public final class World {
     public int marriedIn, marriedOut, familiesJoined, tradeVisits, tradeLoads;   // statistics
     public int leavingTo = -1;            // band the person being removed by leave() is going to
 
+    // ---- wild animals and hunting (land/Game) ---------------------------------------------
+    public final int[] game = new int[meatbox.land.Places.N * meatbox.land.Game.NS];   // head x100 per place and species
+    public int gameMonth;
+    public final short[] lastKill = new short[MAX_POP];     // species (Game.SPECIES) of their last kill, -1 none
+    public final int[]   killDay  = new int[MAX_POP];       // day of it
+    public int hunts, hunted, huntInjuries;                 // hunter-days, kills, hunters hurt (statistics)
+    public long huntedKg;
+
     // ---- strides: how many slots each person has in the packed arrays --------------
     public static final int BLOOD_N = 8, BLOOD2_N = 4, MIND_N = 16;
     /** "No such person" in mother[] / father[] (and any other person-number field). */
@@ -248,10 +256,10 @@ public final class World {
                      M_LEAN = 6;      // >128 prefers felling, <128 gathering
     public static final int G_NONE = 0, G_FORAGE = 1, G_CHOP = 2, G_REST = 3, G_IDLE = 4,
                      G_FOLLOW = 5, G_BED = 6, G_WATER = 7, G_BUILD = 8, G_CRAFT = 9, G_GATHER = 10,
-                     G_TRADE = 11, NGOALS = 12;
+                     G_TRADE = 11, G_HUNT = 12, NGOALS = 13;
     public static final String[] GOAL_NAME =
         {"-", "forage", "chop wood", "rest", "idle", "with mother", "in bed", "fetch water", "build",
-         "craft", "gather materials", "work at trade"};
+         "craft", "gather materials", "work at trade", "hunt"};
     public World(long seed) {
         rng = new Rng(seed);
         java.util.Arrays.fill(bType, (short) -1);
@@ -311,6 +319,7 @@ public final class World {
         meatbox.build.Settlement.startCamp(this);             // ...and its tents
         meatbox.society.Neighbours.start(this);               // the bands around us
         water = waterCap;                                    // and full water bags
+        meatbox.land.Game.start(this);                        // the animals around
     }
 
     // =====================================================================================
@@ -348,7 +357,7 @@ public final class World {
         father[p] = NOBODY; doomed[p] = false;
         serial[p] = ++lastSerial; momSerial[p] = 0; dadSerial[p] = 0;
         fat[p] = FAT_NEWBORN; warmth[p] = HP_MAX; hydr[p] = HP_MAX;
-        home[p] = NOBODY; job[p] = NOBODY; origin[p] = 0;
+        home[p] = NOBODY; job[p] = NOBODY; origin[p] = 0; lastKill[p] = -1; killDay[p] = -1;
         rank[p] = (byte) rng.below(256);
         immune[p] = 0;
         mother[p] = NOBODY;

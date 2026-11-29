@@ -12,6 +12,8 @@ import meatbox.core.Rng;
 import meatbox.core.World;
 import meatbox.illness.Afflictions;
 import meatbox.land.Food;
+import meatbox.land.Game;
+import meatbox.land.Places;
 
 import static meatbox.core.Config.*;
 import static meatbox.body.Body.*;
@@ -223,7 +225,7 @@ public final class Mind {
     }
 
     /** Today's urges for the person being decided (0..255, before the STICKY bonus is clamped). */
-    int uFood, uWork, uRest, uWater, uBuild, uCraft, uGather, uTrade;
+    int uFood, uWork, uRest, uWater, uBuild, uCraft, uGather, uTrade, uHunt;
     int gatherMat = -1;    // what a gatherer goes for today
 
     /** 1. Needs -> urges. Sets uFood, uWork, uRest. */
@@ -253,6 +255,23 @@ public final class Mind {
         if (uWork > 0) uWork = clamp(uWork + lean);
         if (uFood > 0) uFood = clamp(uFood - lean);
         this.uFood = uFood; this.uWork = uWork; this.uRest = uRest;
+        uHunt = huntUrge(p, years, c, uFood);
+    }
+
+    /**
+     * Hunting is the other half of getting food. Its urge is a share of the food
+     * urge (HUNT_SHARE_M / _F), more when hides are short, and it fades where
+     * there is little game (Game.quarryKg). Needs two legs, an arm and eyes.
+     */
+    int huntUrge(int p, int years, int c, int food) {
+        if (years < HUNT_AGE || Integer.bitCount(c & LEGS) < 2 || (c & ARMS) == 0 || (c & (1 << EYES)) == 0) return 0;
+        if (distFood[tile(p)] == FAR) return 0;
+        int share = w.sex[p] == SEX_M ? HUNT_SHARE_M : HUNT_SHARE_F;
+        int u = food * share / 100;
+        if (w.mat[Materials.S_HIDE] < w.needMat[Materials.S_HIDE]) u += 60;   // hides wanted for clothes, tents
+        long kg = Game.quarryKg(w, Places.ofPerson(w, p));
+        u = (int) (u * Math.min(HP_MAX, kg * HP_MAX / HUNT_FULL_KG) / HP_MAX);
+        return clamp((int) ((long) u * w.func[p * NFN + FN_WORK] / HP_MAX));
     }
 
     /**
@@ -306,6 +325,7 @@ public final class Mind {
         switch (goal) {
             case G_WATER -> { if (uWater > 0) uWater += STICKY; }
             case G_FORAGE -> { if (uFood > 0) uFood += STICKY; }
+            case G_HUNT -> { if (uHunt > 0) uHunt += STICKY; }
             case G_CHOP -> { if (uWork > 0) uWork += STICKY; }
             case G_BUILD -> { if (uBuild > 0) uBuild += STICKY; }
             case G_CRAFT -> { if (uCraft > 0) uCraft += STICKY; }
@@ -324,6 +344,7 @@ public final class Mind {
         n = 0;
         offer(G_WATER, uWater, TIER_WATER);
         offer(G_FORAGE, uFood, TIER_FOOD);
+        offer(G_HUNT, uHunt, TIER_FOOD);
         if (shelter || freezing) offer(G_CHOP, uWork, 1);
         if (shelter) {
             offer(G_BUILD, uBuild, 1);
@@ -370,6 +391,9 @@ public final class Mind {
                 Food.forageAct(w, p, years, c);
                 worked = true;
             }
+        } else if (pick == G_HUNT) {
+            steps = walkDown(p, distFood, 0, maxSteps);                // game feeds where wild food grows
+            if (steps <= WALK_STEPS / 2) { Game.hunt(w, p, years); worked = true; }
         } else if (pick == G_CHOP) {
             steps = walkDown(p, distTree, 1, maxSteps);
             if (distTree[tile(p)] <= 1) {

@@ -247,6 +247,22 @@ public final class Config {
     public static final int TRADE_LOADS = 20;        // [guess] most loads of one material a visit brings
     public static final int TRADE_KCAL = 5_000;      // [guess] food paid per load when there are no hides or bones to spare
 
+    // =====================================================================================
+    //  HUNTING  (land/Game: wild animals per place; Mind goal G_HUNT)
+    // =====================================================================================
+    public static final int HUNT_AGE = 14;           // [src~] boys join hunts in their teens (Hadza, !Kung)
+    public static final int HUNT_SHARE_M = 100, HUNT_SHARE_F = 35;   // [src~] % of the food urge that turns to hunting:
+        // most large game is hunted by men, but women hunt too (Agta, Martu; Anderson et al. 2023)
+    public static final double HUNT_MIN_KG = 1;      // [guess] smaller animals are snared with the gathering (forage floor)
+    public static final int HUNT_PCT = 30;           // [tune] chance a hunter-day kills, at full density with stone spears
+    public static final int HUNT_FULL_KG = 6_000;    // [tune] kg of quarry in a place (16 km2) for full success and a full urge
+    public static final double HUNT_SMALL_KG = 6;    // [guess] a day's catch of small animals (several hares or birds)
+    public static final int MEAT_PCT = 50;           // [src~] edible share of live weight (deer ~50-55 %)
+    public static final int KCAL_PER_KG = 1500;      // [src~] lean wild meat and fat, USDA venison 1,200-1,600
+    public static final double HIDE_MIN_KG = 10;     // [guess] a hide worth tanning
+    public static final int BONE_KG = 50;            // [guess] one load of bone per 50 kg of animal
+    public static final int HURT_DANGEROUS_PCT = 2, HURT_DEADLY_PCT = 5;   // [guess] a kill of a boar, aurochs or bear hurts the hunter
+
     public static final int SEX_F = 0, SEX_M = 1;
 
     // --- health: the world around the body ([hook] = knobs for experiments) -------------

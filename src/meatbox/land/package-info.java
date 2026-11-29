@@ -7,7 +7,8 @@
  *   Food       wild food on tiles, gathering, the shared store, daily need
  *   Fire       firewood burnt for cooking and heat
  *   Places     the map cut into 24 named places (for the browser)
- *   Wildlife   animals per place (shown only; nobody hunts yet)
+ *   Game       wild animals per place: breeding, wandering, hunting
+ *   Wildlife   words about the animals, for the browser
  * </pre>
  */
 package meatbox.land;

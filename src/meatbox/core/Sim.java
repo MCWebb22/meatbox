@@ -66,6 +66,7 @@ public final class Sim {
         Food.foldReturn(w);
         Trees.tick(w);
         Food.growDay(w);
+        meatbox.land.Game.day(w);        // monthly: the wild animals breed, wander, and feel the hunting
         Research.day(w);                 // the tech year moves on; new techs learned
         Crafting.day(w);                 // kit wears out; what to make next
         Settlement.day(w);               // monthly: decay, plans, homes, jobs; daily: workplace bonuses

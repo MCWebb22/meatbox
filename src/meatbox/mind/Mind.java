@@ -202,26 +202,9 @@ public final class Mind {
                 && (c & (1 << EYES)) != 0 && (c & ARMS) != 0;
         boolean canForage = years >= GATHER_AGE
                 && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK && (c & ARMS) != 0;
-
-        int uFood = 0, uWork = 0, uRest = 0;
-        // Everyone eats from the shared store, so gathering only helps while the
-        // store is under its target (STORE_DAYS). The emptier it is, the stronger
-        // the urge; a person's own hunger sharpens it.
-        long perDay = Math.max(1, (long) w.popCount * RATION);
-        long storeDays = w.food / perDay;
-        if (canForage && distFood[tile(p)] != FAR && storeDays < STORE_DAYS) {
-            int tribe = 40 + (int) ((STORE_DAYS - storeDays) * 200 / STORE_DAYS);
-            int own = FAT_OK - w.fat[p];
-            uFood = clamp(tribe + (own > 0 ? own / 32 : 0));
-        }
-        if (canChop && distTree[tile(p)] != FAR) {
-            int target = w.popCount * WOOD_TARGET;
-            int shortBy = target - w.wood;
-            int stock = shortBy > 0 ? shortBy * 160 / Math.max(1, target) : 0;
-            int cold = WARM_OK - w.warmth[p];                          // cold makes fuel urgent
-            uWork = clamp(Math.max(stock, shortBy > 0 && cold > 0 ? cold / 16 + 80 : 0));
-        }
-        if (tired >= SEEK_REST) uRest = tired;
+        int uFood = canForage && distFood[tile(p)] != FAR ? foodUrge(p) : 0;
+        int uWork = canChop && distTree[tile(p)] != FAR ? woodUrge(p) : 0;
+        int uRest = tired >= SEEK_REST ? tired : 0;
 
         // health inputs (Health/Psych, v0.3): work capacity scales both jobs (body,
         // energy and pain in one number). Low energy has no hard cut-off: it makes
@@ -235,6 +218,29 @@ public final class Mind {
         if (uWork > 0) uWork = clamp(uWork + lean);
         if (uFood > 0) uFood = clamp(uFood - lean);
         this.uFood = uFood; this.uWork = uWork; this.uRest = uRest;
+    }
+
+    /**
+     * Everyone eats from the shared store, so gathering only helps while the
+     * store is under its target (STORE_DAYS). The emptier it is, the stronger
+     * the urge; a person's own hunger sharpens it. 0..255.
+     */
+    int foodUrge(int p) {
+        long perDay = Math.max(1, (long) w.popCount * RATION);
+        long storeDays = w.food / perDay;
+        if (storeDays >= STORE_DAYS) return 0;
+        int tribe = 40 + (int) ((STORE_DAYS - storeDays) * 200 / STORE_DAYS);
+        int own = FAT_OK - w.fat[p];
+        return clamp(tribe + (own > 0 ? own / 32 : 0));
+    }
+
+    /** The woodpile under its target makes felling urgent, more so for someone cold. 0..255. */
+    int woodUrge(int p) {
+        int target = w.popCount * WOOD_TARGET;
+        int shortBy = target - w.wood;
+        int stock = shortBy > 0 ? shortBy * 160 / Math.max(1, target) : 0;
+        int cold = WARM_OK - w.warmth[p];                          // cold makes fuel urgent
+        return clamp(Math.max(stock, shortBy > 0 && cold > 0 ? cold / 16 + 80 : 0));
     }
 
     /** 2. Urges -> goal: rest if exhausted or resting, else a lottery between the jobs, else idle. */

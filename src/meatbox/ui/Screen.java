@@ -223,15 +223,27 @@ public final class Screen extends JPanel {
     }
 
     // ---- the selected person: rows 2-25, from column 67 ----
+    /** The side panel, top to bottom. Each row group is one method below. */
     public void panel() {
-        int p = sel, bb = p * BLOOD_N;
-        char[] b = w.blood;
+        int p = sel;
         at(2, PANEL_COL);
         if (w.popCount == 0) {
             put("Everyone has died.", BRED);
             causes();
             return;
         }
+        panelWho(p);        // rows 2-3
+        panelBlood(p);      // rows 4-6
+        panelAbilities(p);  // row 7
+        panelMind(p);       // row 8
+        panelBody(p);       // rows 9-18
+        panelBones(p);      // row 19
+        panelConditions(p); // rows 20-24
+        causes();
+    }
+
+    /** Row 2: name, sex, age. Row 3: what they are doing, and warning flags. */
+    void panelWho(int p) {
         put(w.personName(p), WHITE);
         put(" #" + p + (w.sex[p] == SEX_M ? "  male  " : "  female") + "  age " + Config.years(w.age[p]));
 
@@ -249,7 +261,12 @@ public final class Screen extends JPanel {
         int f = w.fat[p];
         if (f < FAT_IMMUNE) put(f < FAT_WASTING ? "STARVING " : "hungry ", f < FAT_WASTING ? BRED : YELLOW);
         if (b(p, B_TEMP) < HYPO_T) put("hypothermic ", BCYAN);
+    }
 
+    /** Rows 4-6: blood, oxygen, heart, temperature, infection, sugar, pressure. */
+    void panelBlood(int p) {
+        int bb = p * BLOOD_N;
+        char[] b = w.blood;
         at(4, PANEL_COL);
         put("Blood ");          pctGood(b[bb + B_VOL]);
         put(" SpO2 ");          pctGood(b[bb + B_O2]);
@@ -272,13 +289,19 @@ public final class Screen extends JPanel {
         put(" BP " + bp, bp >= 160 || bp < 80 ? RED : bp >= 140 ? YELLOW : GREEN);
         put(" Food ");   pctGood(w.fat[p]);
         put(" Warm ");   pctGood(w.warmth[p]);
+    }
 
+    /** Row 7: the function scores (walk, hands, sight...). */
+    void panelAbilities(int p) {
         at(7, PANEL_COL);
         int fb = p * NFN;
         String[] fl = {"Walk", "LH", "RH", "Eyes", "Ears", "Stam", "Work"};
         int[] fi = {FN_MOBILITY, FN_MANIP_L, FN_MANIP_R, FN_VISION, FN_HEARING, FN_STAMINA, FN_WORK};
         for (int i = 0; i < fl.length; i++) { put(fl[i] + " "); pctShort(w.func[fb + fi[i]]); put(" "); }
+    }
 
+    /** Row 8: mood, anxiety, energy, aggression, psychosis, stress. */
+    void panelMind(int p) {
         at(8, PANEL_COL);
         int pb = p * NPSY;
         int mood = w.psy[pb + PSY_MOOD];
@@ -289,7 +312,10 @@ public final class Screen extends JPanel {
         int re = w.psy[pb + PSY_REALITY];
         if (re > 3000) put(" PSYCHOSIS", BRED);
         put(" Stress " + w.stress[p] / 100, w.stress[p] > 5000 ? RED : FG);
+    }
 
+    /** Rows 9-18: every body part, 6 columns of 9. */
+    void panelBody(int p) {
         at(9, PANEL_COL);
         put("Body %", WHITE);
         put("  (red = can't be used today)", GRAY);
@@ -300,7 +326,10 @@ public final class Screen extends JPanel {
                 at(10 + r, PANEL_COL + c * 9);
                 partCell(p, part);
             }
+    }
 
+    /** Row 19: bone density and the first two damaged bones. */
+    void panelBones(int p) {
         at(19, PANEL_COL);
         int dens = w.bmd[p];
         put("Bones: density "); put(dens / 100 + "%", dens < Config.OSTEO_BMD ? RED : dens < 8500 ? YELLOW : GREEN);
@@ -314,7 +343,10 @@ public final class Screen extends JPanel {
             shown++;
         }
         if (w.boneHurt[p] > 2) put(" +" + (w.boneHurt[p] - 2));
+    }
 
+    /** Rows 20-24: up to 4 conditions. */
+    void panelConditions(int p) {
         at(20, PANEL_COL);
         put("Conditions", WHITE);
         put(" (" + w.affN[p] + ")");
@@ -336,7 +368,6 @@ public final class Screen extends JPanel {
             lines++;
         }
         if (lines == 0) { at(21, PANEL_COL); put("none", GREEN); }
-        causes();
     }
 
     /** "Brai 99" - red name if the part can't be used today, grey if lost/absent. */

@@ -1,7 +1,5 @@
 package meatbox.ui;
 
-import meatbox.body.Body;
-import meatbox.body.Bones;
 import meatbox.core.Config;
 import meatbox.core.Rng;
 import meatbox.core.World;

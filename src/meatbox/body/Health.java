@@ -77,10 +77,18 @@ public final class Health {
     // =====================================================================================
     //  RUN ACTIVE CONDITIONS
     // =====================================================================================
+    /**
+     * Every condition p holds does today's work. For each slot, in order:
+     *   1 noteSeverity  disabled parts, bed, pain, and which condition is worst
+     *   2 doDamage      tissue damage, bleeding, infection, spreading to others
+     *   3 addEffects    effects on abilities, mind, blood, immunity, fertility
+     *   4 rareEvents    one draw: a complication, sudden death, or remission
+     *   5 passTime      count down, recover, flare up / settle, or progress
+     * Dormant (between-episode) conditions skip 1-3. The order matters: draws.
+     */
     public void afflictions(int p, int years, boolean monthly) {
         if (w.affN[p] == 0) return;
         final int sb = p * NSLOTS;
-        final int bb = p * BLOOD_N;
         int left = w.affN[p];                                          // stop after the last one held this morning
         for (int s = 0; s < NSLOTS && left > 0; s++) {
             int id = w.affId[sb + s];
@@ -91,96 +99,120 @@ public final class Health {
             int raw = w.affSev[sb + s];
             boolean dormant = (raw & 0x8000) != 0;
             int sv = raw & 0x7FFF;
-            boolean onBone = a.has(ON_BONE);
-
             if (!dormant) {
-                if (a.has(DISABLE)) {
-                    if (onBone) disReg |= 1 << Bones.REGION[part];
-                    else dis |= 1L << part;
-                }
-                if (a.has(BEDRIDDEN)) bedAff = true;
-                painSum += a.pain * sv / HP_MAX;
-                int score = ((a.dot + a.bleed + a.sepsis) * sv) / HP_MAX + 1;
-                for (int i = 0; i < a.nbl; i++) if (a.blSlot[i] == B2_GLU) score += a.blD[i] * sv / HP_MAX / 10;
-                if (score > sev) { sev = score; drv = id; }
-
-                if (a.dot != 0) {
-                    int c = Math.max(1, a.dot * sv / HP_MAX);
-                    c = ageScale(c, years);
-                    int amt = (c >>> 1) + rng.below(c);                 // 50%..150%
-                    if (onBone) Skeleton.hurtBone(w, this, p, part, amt, id, years);
-                    else {
-                        hurt(p, part, amt, id);
-                        if (a.has(BOTH) && MIRROR[part] >= 0) hurt(p, MIRROR[part], amt, id);
-                    }
-                    for (int k : a.alsoHit) hurt(p, k, amt >>> 1, id);
-                }
-                if (a.bleed != 0) {
-                    int amt = ageScale(Math.max(1, a.bleed * sv / HP_MAX), years);
-                    if (a.has(FLUID)) fluidLoss(p, amt, id); else bleed(p, amt, id);
-                }
-                if (a.sepsis != 0)
-                    w.blood[bb + B_PATH] = (char) Math.min(HP_MAX, w.blood[bb + B_PATH] + a.sepsis * sv / HP_MAX);
-                if (a.spread != 0) {
-                    int j = rng.below(w.popHi);
-                    if (w.alive[j]
-                            && Math.abs((w.x[j] & 0xFF) - (w.x[p] & 0xFF)) <= SPREAD_DIST
-                            && Math.abs((w.y[j] & 0xFF) - (w.y[p] & 0xFF)) <= SPREAD_DIST
-                            && (rng.next32() & 0xFF) < a.spread)
-                        giveAff(j, a.spreadId, SAME, -1);
-                }
-                for (int i = 0; i < a.npsy; i++) psyAcc[a.psySlot[i]] += a.psyD[i] * sv / HP_MAX;
-                for (int i = 0; i < a.nfn; i++) {
-                    int pen = a.fnPen[i] * sv / HP_MAX;
-                    if (a.fnSlot[i] == FN_MANIP) { fnPen[FN_MANIP_L] += pen; fnPen[FN_MANIP_R] += pen; }
-                    else fnPen[a.fnSlot[i]] += pen;
-                }
-                for (int i = 0; i < a.nbl; i++) blOff[a.blSlot[i]] += a.blD[i] * sv / HP_MAX;
-                stressAdd += a.stressDay;
-                immunoPct = Math.max(immunoPct, a.immunoPct);
-                fertPct = fertPct * a.fertPct / 100;
-                bleedxPct = Math.max(bleedxPct, a.bleedxPct);
-                if (monthly) bmdMonth += a.bmdMonth * sv / HP_MAX;
+                boolean onBone = a.has(ON_BONE);
+                noteSeverity(a, part, sv, onBone);
+                doDamage(p, a, part, sv, onBone, years);
+                addEffects(a, sv, monthly);
             }
-
-            // ---- one draw for today's rare events: leads, death, remission. The chances are tiny, so
-            // splitting a single draw into intervals keeps each one right while drawing once, not 2-6 times.
-            long act = dormant ? 0 : a.act32;
-            boolean remitNow = false;
-            if (act + a.remit32 != 0) {
-                long r = rng.next32();
-                if (r < act) {
-                    for (int i = 0; i < a.nlead; i++) {
-                        if (r < a.lead32[i]) { giveAff(p, a.leadId[i], SAME, -1); r = -1; break; }
-                        r -= a.lead32[i];
-                    }
-                    if (r >= 0 && !w.doomed[p]) { w.doomed[p] = true; w.cause[p] = (char) id; }
-                } else remitNow = r < act + a.remit32;
-            }
-
-            // ---- time passes
+            boolean remitNow = rareEvents(p, a, dormant);
             if (w.affId[sb + s] != id) continue;                       // replaced meanwhile
-            int days = w.affDays[sb + s];
-            if (a.episodic()) {
-                if (--days <= 0) {
-                    dormant = !dormant;
-                    days = dormant ? a.epiOff + rng.below(a.epiOffRng + 1) : a.epiOn + rng.below(a.epiOnRng + 1);
-                }
-            } else if (a.has(CHRONIC)) {
-                if (days < 0xFFFF) days++;
-            } else if (--days <= 0) {                                   // recovered
-                clearSlot(p, s);
-                if (a.immIdx >= 0) w.immune[p] |= 1L << a.immIdx;
-                if (a.thenId >= 0 && (a.then16 >= 65536 || (rng.next32() >>> 16) < a.then16))
-                    giveAff(p, a.thenId, SAME, -1);
-                continue;
-            }
-            if (remitNow) { clearSlot(p, s); continue; }
-            if (monthly && a.progress != 0) sv = Math.min(HP_MAX, sv + a.progress / 12);
-            w.affDays[sb + s] = (char) Math.max(1, days);
-            w.affSev[sb + s] = (char) (sv | (dormant ? 0x8000 : 0));
+            passTime(p, s, a, sv, dormant, remitNow, monthly);
         }
         if (drv != 0 && sev >= SERIOUS_SEV) w.recent[p] = (char) drv;
+    }
+
+    /** 1. What the condition stops today, its pain, and whether it is the worst one so far. */
+    void noteSeverity(Aff a, int part, int sv, boolean onBone) {
+        if (a.has(DISABLE)) {
+            if (onBone) disReg |= 1 << Bones.REGION[part];
+            else dis |= 1L << part;
+        }
+        if (a.has(BEDRIDDEN)) bedAff = true;
+        painSum += a.pain * sv / HP_MAX;
+        int score = ((a.dot + a.bleed + a.sepsis) * sv) / HP_MAX + 1;
+        for (int i = 0; i < a.nbl; i++) if (a.blSlot[i] == B2_GLU) score += a.blD[i] * sv / HP_MAX / 10;
+        if (score > sev) { sev = score; drv = a.id; }
+    }
+
+    /** 2. Damage to its part (and the mirror part, and alsoHit parts), bleeding, infection, contagion. */
+    void doDamage(int p, Aff a, int part, int sv, boolean onBone, int years) {
+        final int id = a.id;
+        if (a.dot != 0) {
+            int c = Math.max(1, a.dot * sv / HP_MAX);
+            c = ageScale(c, years);
+            int amt = (c >>> 1) + rng.below(c);                 // 50%..150%
+            if (onBone) Skeleton.hurtBone(w, this, p, part, amt, id, years);
+            else {
+                hurt(p, part, amt, id);
+                if (a.has(BOTH) && MIRROR[part] >= 0) hurt(p, MIRROR[part], amt, id);
+            }
+            for (int k : a.alsoHit) hurt(p, k, amt >>> 1, id);
+        }
+        if (a.bleed != 0) {
+            int amt = ageScale(Math.max(1, a.bleed * sv / HP_MAX), years);
+            if (a.has(FLUID)) fluidLoss(p, amt, id); else bleed(p, amt, id);
+        }
+        if (a.sepsis != 0) {
+            int i = p * BLOOD_N + B_PATH;
+            w.blood[i] = (char) Math.min(HP_MAX, w.blood[i] + a.sepsis * sv / HP_MAX);
+        }
+        if (a.spread != 0) {                                     // one random person: close enough?
+            int j = rng.below(w.popHi);
+            if (w.alive[j]
+                    && Math.abs((w.x[j] & 0xFF) - (w.x[p] & 0xFF)) <= SPREAD_DIST
+                    && Math.abs((w.y[j] & 0xFF) - (w.y[p] & 0xFF)) <= SPREAD_DIST
+                    && (rng.next32() & 0xFF) < a.spread)
+                giveAff(j, a.spreadId, SAME, -1);
+        }
+    }
+
+    /** 3. Add this condition's effects into today's accumulators (read by Psych, Abilities, BodyChemistry...). */
+    void addEffects(Aff a, int sv, boolean monthly) {
+        for (int i = 0; i < a.npsy; i++) psyAcc[a.psySlot[i]] += a.psyD[i] * sv / HP_MAX;
+        for (int i = 0; i < a.nfn; i++) {
+            int pen = a.fnPen[i] * sv / HP_MAX;
+            if (a.fnSlot[i] == FN_MANIP) { fnPen[FN_MANIP_L] += pen; fnPen[FN_MANIP_R] += pen; }
+            else fnPen[a.fnSlot[i]] += pen;
+        }
+        for (int i = 0; i < a.nbl; i++) blOff[a.blSlot[i]] += a.blD[i] * sv / HP_MAX;
+        stressAdd += a.stressDay;
+        immunoPct = Math.max(immunoPct, a.immunoPct);
+        fertPct = fertPct * a.fertPct / 100;
+        bleedxPct = Math.max(bleedxPct, a.bleedxPct);
+        if (monthly) bmdMonth += a.bmdMonth * sv / HP_MAX;
+    }
+
+    /**
+     * 4. One draw for today's rare events: a complication (leads), sudden death (fatal),
+     * or remission. The chances are tiny, so splitting one draw into intervals keeps each
+     * chance right while drawing once, not 2-6 times. Returns true if it remits today.
+     */
+    boolean rareEvents(int p, Aff a, boolean dormant) {
+        long act = dormant ? 0 : a.act32;
+        if (act + a.remit32 == 0) return false;
+        long r = rng.next32();
+        if (r >= act) return r < act + a.remit32;
+        for (int i = 0; i < a.nlead; i++) {
+            if (r < a.lead32[i]) { giveAff(p, a.leadId[i], SAME, -1); return false; }
+            r -= a.lead32[i];
+        }
+        if (!w.doomed[p]) { w.doomed[p] = true; w.cause[p] = (char) a.id; }
+        return false;
+    }
+
+    /** 5. A day passes for the condition in slot s: count down, recover, switch episode, or grow worse. */
+    void passTime(int p, int s, Aff a, int sv, boolean dormant, boolean remitNow, boolean monthly) {
+        final int i = p * NSLOTS + s;
+        int days = w.affDays[i];
+        if (a.episodic()) {
+            if (--days <= 0) {
+                dormant = !dormant;
+                days = dormant ? a.epiOff + rng.below(a.epiOffRng + 1) : a.epiOn + rng.below(a.epiOnRng + 1);
+            }
+        } else if (a.has(CHRONIC)) {
+            if (days < 0xFFFF) days++;
+        } else if (--days <= 0) {                                   // recovered
+            clearSlot(p, s);
+            if (a.immIdx >= 0) w.immune[p] |= 1L << a.immIdx;
+            if (a.thenId >= 0 && (a.then16 >= 65536 || (rng.next32() >>> 16) < a.then16))
+                giveAff(p, a.thenId, SAME, -1);
+            return;
+        }
+        if (remitNow) { clearSlot(p, s); return; }
+        if (monthly && a.progress != 0) sv = Math.min(HP_MAX, sv + a.progress / 12);
+        w.affDays[i] = (char) Math.max(1, days);
+        w.affSev[i] = (char) (sv | (dormant ? 0x8000 : 0));
     }
 
     public void clearSlot(int p, int s) {

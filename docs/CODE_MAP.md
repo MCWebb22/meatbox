@@ -115,6 +115,7 @@ Name prefixes: `T_` tile, `G_` goal, `M_` mind slot, `B_` / `B2_` blood slot, `F
 ## Checking a change
 
 - `./test.sh` (or `test.bat`): about 50 seconds. It runs the 300-year fixed-seed run against `test/baseline.txt`, the 6-seed world fingerprint against `test/fingerprints.txt`, then the shortage, coverage and journal tests.
+- `./test.sh --quick`: about 10 seconds. Only the fingerprint, coverage and journal tests. Use it after each small step while tidying; run the full one before you commit.
 - **Tidying code without changing rules?** The fingerprint must not move. It catches a moved random draw that the one-seed statistics can miss for decades.
 - If you changed a rule on purpose, the regression test fails and shows the lines that moved. If the new numbers look right, accept them with `./test.sh --update` and commit `test/baseline.txt` and `test/fingerprints.txt` with your change.
 - `java -jar meatbox.jar --headless` prints the 300-year statistics; `-Devery=1` prints every year.

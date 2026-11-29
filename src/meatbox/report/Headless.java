@@ -28,7 +28,6 @@ public final class Headless {
     /** Same as above, but writes to {@code out} - the regression test captures it this way. */
     public static void run(World w, Sim sim, int years, java.io.PrintStream out) {
         long t0 = System.nanoTime();
-        StringBuilder sb = new StringBuilder(4096);
         int every = Integer.getInteger("every", years <= 100 ? 5 : 25);
         out.println("year    pop  births  deaths  disab  food(d/p)  wood/p  fire%  trees  fat%  harvest%"
                   + "  land(d/p)  gath(d/p)  return%  coldest  winter-dead");
@@ -43,24 +42,40 @@ public final class Headless {
                 if (Climate.season(w.day % 365) == 0) winterDead += w.deaths - before;
             }
             if (yr % every == 0) {
-                int trees = 0;
-                for (byte t : w.map) if (t == Config.T_TREE) trees++;
-                long fatSum = 0;
-                for (int i = 0; i < w.popHi; i++) if (w.alive[i]) fatSum += w.fat[i];
-                int pop = Math.max(1, w.popCount);
-                long land = 0;
-                for (int f : w.forage) land += f;
-                out.printf("%4d  %5d  %6d  %6d  %5d  %9d  %6d  %5d  %5d  %4d  %8d  %9d  %9d  %7d  %6.1fC  %11d%n",
-                        yr, w.popCount, w.births, w.deaths, w.disabledN,
-                        w.food / Config.RATION / pop, w.wood / pop, minFire * 100 / 65536, trees,
-                        fatSum / pop / 100, w.harvestPct, land / Config.RATION / pop,
-                        (w.gathered - gath0) / Config.RATION / pop / every, w.returnQ * 100 / 65536,
-                        minT / 100.0, winterDead);
+                yearRow(out, w, yr, every, gath0, minT, minFire, winterDead);
                 gath0 = w.gathered;
             }
         }
         long ms = (System.nanoTime() - t0) / 1_000_000;
 
+        StringBuilder sb = new StringBuilder(4096);
+        deaths(sb, w);
+        timeUse(sb, sim);
+        HealthReport.append(w, sb);
+        footer(sb, w, ms);
+        out.print(sb);
+        out.flush();
+    }
+
+    /** One row of the yearly table. gath0 = w.gathered at the last row. */
+    static void yearRow(java.io.PrintStream out, World w, int yr, int every, long gath0, int minT, int minFire, int winterDead) {
+        int trees = 0;
+        for (byte t : w.map) if (t == Config.T_TREE) trees++;
+        long fatSum = 0;
+        for (int i = 0; i < w.popHi; i++) if (w.alive[i]) fatSum += w.fat[i];
+        int pop = Math.max(1, w.popCount);
+        long land = 0;
+        for (int f : w.forage) land += f;
+        out.printf("%4d  %5d  %6d  %6d  %5d  %9d  %6d  %5d  %5d  %4d  %8d  %9d  %9d  %7d  %6.1fC  %11d%n",
+                yr, w.popCount, w.births, w.deaths, w.disabledN,
+                w.food / Config.RATION / pop, w.wood / pop, minFire * 100 / 65536, trees,
+                fatSum / pop / 100, w.harvestPct, land / Config.RATION / pop,
+                (w.gathered - gath0) / Config.RATION / pop / every, w.returnQ * 100 / 65536,
+                minT / 100.0, winterDead);
+    }
+
+    /** Deaths by age and season, infant deaths, mean age at death, and every cause of death. */
+    static void deaths(StringBuilder sb, World w) {
         int[] b = w.ageBucket;
         sb.append(String.format("%ndeaths by age:  <1 %d  1-14 %d  15-49 %d  50-69 %d  70+ %d%n",
                 b[0], b[1], b[2], b[3], b[4]));
@@ -78,13 +93,20 @@ public final class Headless {
             if (n != 0) sb.append(String.format("  %-36s%6d  %8d  %8d%n", Afflictions.TABLE[id].name, n,
                     w.causeKids[id], w.causeAgeSum[id] / n));
         }
+    }
+
+    /** Share of person-days per goal, and tiles walked per person-day. */
+    static void timeUse(StringBuilder sb, Sim sim) {
         long all = 0;
         for (long g : sim.mind.goalDays) all += g;
         sb.append("how person-days were spent:");
         for (int g = 1; g < World.NGOALS; g++)
             sb.append(String.format("  %s %.1f%%", World.GOAL_NAME[g], all == 0 ? 0 : sim.mind.goalDays[g] * 100.0 / all));
         sb.append(String.format("%ntiles walked per person-day: %.2f%n", all == 0 ? 0 : sim.mind.stepsWalked * 1.0 / all));
-        HealthReport.append(w, sb);
+    }
+
+    /** A sanity check on the alive flags, and the speed. */
+    static void footer(StringBuilder sb, World w, long ms) {
         int aliveFlags = 0;
         for (int i = 0; i < w.popHi; i++) if (w.alive[i]) aliveFlags++;
         if (aliveFlags != w.popCount) sb.append("INVARIANT FAILED: alive flags != pop_count\n");
@@ -92,7 +114,5 @@ public final class Headless {
         sb.append("elapsed ms: ").append(ms).append('\n');
         if (w.personDays > 0)
             sb.append(String.format("ns per person-day: %.1f%n", ms * 1e6 / w.personDays));
-        out.print(sb);
-        out.flush();
     }
 }

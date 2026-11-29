@@ -280,49 +280,79 @@ public final class Health {
         return false;
     }
 
-    /** Give condition id to p. override = a part (or bone) or SAME; sevOverride = -1 for random. */
+    /**
+     * Give condition id to p. override = a part (or bone) or SAME; sevOverride = -1 for random.
+     * In order: can they get it, which slot, where, how long, how bad; then the
+     * hit, lasting damage, follow-on conditions, death, pregnancy, and the log.
+     * Returns false if they could not get it (wrong sex, immune, age, already have it, no slot).
+     */
     public boolean giveAff(int p, int id, int override, int sevOverride) {
         Aff a = TABLE[id];
-        boolean male = w.sex[p] == SEX_M;
-        if ((male ? a.mMul : a.fMul) == 0) return false;
-        if (a.immIdx >= 0 && ((w.immune[p] >>> a.immIdx) & 1) != 0) return false;
         int years = Config.years(w.age[p]);
-        if (a.trigger == NONE && (years < a.minAge || years > a.maxAge)) return false;
-        int sb = p * NSLOTS, free = -1;
-        for (int s = 0; s < NSLOTS; s++) {
-            int cur = w.affId[sb + s];
-            if (cur == id) return false;
-            if (cur == 0 && free == -1) free = s;
-        }
-        if (free == -1) { w.slotFull++; return false; }
+        int free = freeSlot(p, id, a, years);
+        if (free < 0) return false;
 
-        int part;
         boolean onBone = a.has(ON_BONE);
-        if (override != SAME && !(onBone && override >= Bones.NBONES)) part = override;
-        else {
-            int site = a.sites[rng.below(a.sites.length)];
-            part = onBone ? Bones.pickBone(rng, site) : site;
-        }
-        int days;
-        if (a.episodic()) days = a.epiOn + rng.below(a.epiOnRng + 1);
-        else if (a.has(CHRONIC)) days = 1;
-        else days = Math.max(1, Math.min(0xFFFF, a.durMin + rng.below(a.durRng + 1)));
+        int part = pickSite(a, onBone, override);
+        int days = a.episodic() ? a.epiOn + rng.below(a.epiOnRng + 1)
+                 : a.has(CHRONIC) ? 1
+                 : Math.max(1, Math.min(0xFFFF, a.durMin + rng.below(a.durRng + 1)));
         int sv = sevOverride >= 0 ? sevOverride : a.sevMin + rng.below(a.sevMax - a.sevMin + 1);
-        int i = sb + free;
+        int i = p * NSLOTS + free;
         w.affId[i] = (char) id; w.affPart[i] = (char) part; w.affDays[i] = (char) days;
         w.affSev[i] = (char) Math.max(1, Math.min(HP_MAX, sv));
         w.affN[p]++;
         w.caseCount[id]++;
 
-        if (a.hit != 0) {
-            int h = a.hit * sv / HP_MAX;
-            if (onBone) Skeleton.hurtBone(w, this, p, part, h, id, years);
-            else {
-                hurt(p, part, h, id);
-                if (a.has(BOTH) && MIRROR[part] >= 0) hurt(p, MIRROR[part], h, id);
-            }
-            for (int k : a.alsoHit) hurt(p, k, h, id);
+        firstHit(p, id, a, onBone, part, sv, years);
+        lastingDamage(p, a, onBone, part, sv);
+        if (a.mech >= 0) Skeleton.injure(w, this, p, a.mech, a.energy, a.impacts, id, years);
+        for (int k = 0; k < a.nonset; k++)
+            if ((rng.next32() >>> 16) < a.onset16[k]) giveAff(p, a.onsetId[k], SAME, -1);
+        if (a.has(SUDDEN) && !w.doomed[p]) { w.doomed[p] = true; w.cause[p] = (char) id; }
+        else if (a.caseFatal32 != 0 && !w.doomed[p] && rng.next32() < a.caseFatal32) { w.doomed[p] = true; w.cause[p] = (char) id; }
+        if (w.preg[p] > 0) duringPregnancy(p, a);
+        if (!a.has(QUIET) && (a.cat == C_CANCER || a.cat == C_MENTAL || a.cat == C_NEURO || a.cat == C_CONGEN))
+            w.log(w.personName(p) + ": " + a.name);
+        return true;
+    }
+
+    /** The first empty slot, or -1 if p can't get a right now. Draws no random numbers. */
+    private int freeSlot(int p, int id, Aff a, int years) {
+        if ((w.sex[p] == SEX_M ? a.mMul : a.fMul) == 0) return -1;
+        if (a.immIdx >= 0 && ((w.immune[p] >>> a.immIdx) & 1) != 0) return -1;
+        if (a.trigger == NONE && (years < a.minAge || years > a.maxAge)) return -1;
+        int sb = p * NSLOTS, free = -1;
+        for (int s = 0; s < NSLOTS; s++) {
+            int cur = w.affId[sb + s];
+            if (cur == id) return -1;
+            if (cur == 0 && free == -1) free = s;
         }
+        if (free == -1) w.slotFull++;
+        return free;
+    }
+
+    /** The part (or bone) it sits on: the override, or a random one of its sites. */
+    private int pickSite(Aff a, boolean onBone, int override) {
+        if (override != SAME && !(onBone && override >= Bones.NBONES)) return override;
+        int site = a.sites[rng.below(a.sites.length)];
+        return onBone ? Bones.pickBone(rng, site) : site;
+    }
+
+    /** The damage done on day one (Aff.hit, scaled by severity): the site, its mirror, alsoHit parts. */
+    private void firstHit(int p, int id, Aff a, boolean onBone, int part, int sv, int years) {
+        if (a.hit == 0) return;
+        int h = a.hit * sv / HP_MAX;
+        if (onBone) Skeleton.hurtBone(w, this, p, part, h, id, years);
+        else {
+            hurt(p, part, h, id);
+            if (a.has(BOTH) && MIRROR[part] >= 0) hurt(p, MIRROR[part], h, id);
+        }
+        for (int k : a.alsoHit) hurt(p, k, h, id);
+    }
+
+    /** A chance of a part disabled for good (Aff.perm), and a bone region deformed (Aff.deform). */
+    private void lastingDamage(int p, Aff a, boolean onBone, int part, int sv) {
         if (a.perm16 != 0 && (rng.next32() >>> 16) < a.perm16) {
             int pp = a.permPart == SAME ? (onBone ? -1 : part)
                    : a.permPart == ANY_LIMB ? LIMB_MUSCLES[rng.below(4)]
@@ -339,20 +369,14 @@ public final class Health {
             w.regCap[ri] = (byte) Math.max(20, (w.regCap[ri] & 0xFF) - loss);
             Skeleton.regionUpdate(w, p, a.deformReg);
         }
-        if (a.mech >= 0) Skeleton.injure(w, this, p, a.mech, a.energy, a.impacts, id, years);
-        for (int k = 0; k < a.nonset; k++)
-            if ((rng.next32() >>> 16) < a.onset16[k]) giveAff(p, a.onsetId[k], SAME, -1);
-        if (a.has(SUDDEN) && !w.doomed[p]) { w.doomed[p] = true; w.cause[p] = (char) id; }
-        else if (a.caseFatal32 != 0 && !w.doomed[p] && rng.next32() < a.caseFatal32) { w.doomed[p] = true; w.cause[p] = (char) id; }
-        if (w.preg[p] > 0) {
-            if (a.has(END_PREG)) { w.preg[p] = -90; w.miscarriages++; }
-            else if (a == Catalogue.RUBELLA) w.pregFlags[p] |= PF_RUBELLA;
-            else if (a == Catalogue.SYPHILIS) w.pregFlags[p] |= PF_SYPHILIS;
-            else if (a == CatalogueGbd.ZIKA) w.pregFlags[p] |= PF_ZIKA;
-        }
-        if (!a.has(QUIET) && (a.cat == C_CANCER || a.cat == C_MENTAL || a.cat == C_NEURO || a.cat == C_CONGEN))
-            w.log(w.personName(p) + ": " + a.name);
-        return true;
+    }
+
+    /** A pregnant woman: miscarriage, or a flag that will harm the baby at birth. */
+    private void duringPregnancy(int p, Aff a) {
+        if (a.has(END_PREG)) { w.preg[p] = -90; w.miscarriages++; }
+        else if (a == Catalogue.RUBELLA) w.pregFlags[p] |= PF_RUBELLA;
+        else if (a == Catalogue.SYPHILIS) w.pregFlags[p] |= PF_SYPHILIS;
+        else if (a == CatalogueGbd.ZIKA) w.pregFlags[p] |= PF_ZIKA;
     }
 
     // =====================================================================================

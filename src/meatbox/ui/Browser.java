@@ -15,7 +15,6 @@ import javax.swing.event.ListSelectionEvent;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import static meatbox.core.Config.*;
 import static meatbox.core.World.*;
@@ -367,7 +366,7 @@ public final class Browser {
 
         if (tabs.getSelectedIndex() == 0) {
             int pos = healthText.getCaretPosition();
-            healthText.setText(p >= 0 ? health(w, journal, p) : "Died " + Journal.date(l.diedDay) + " at " + l.diedAt + ", aged " + l.diedAge
+            healthText.setText(p >= 0 ? HealthText.of(w, journal, p) : "Died " + Journal.date(l.diedDay) + " at " + l.diedAt + ", aged " + l.diedAge
                     + ".\nCause: " + l.diedOf + "\n\nThe body is no longer simulated. See the Journal tab for their life.");
             healthText.setCaretPosition(Math.min(pos, healthText.getDocument().getLength()));
         } else if (journalShownUid != l.uid || journalShownSize != l.entries.size() + l.dropped) {
@@ -376,130 +375,5 @@ public final class Browser {
             journalText.setText(Journal.format(l));
             journalText.setCaretPosition(journalText.getDocument().getLength());   // newest at the bottom
         }
-    }
-
-    // ---- the health report, as plain text (also used by --text) -------------------------
-    public static String health(World w, Journal j, int p) {
-        StringBuilder sb = new StringBuilder();
-        int bb = p * BLOOD_N, b2 = p * BLOOD2_N, yrs = Config.years(w.age[p]);
-        Journal.Life l = j == null ? null : j.life[p];
-        sb.append(w.personName(p)).append(w.sex[p] == SEX_M ? ", male, " : ", female, ").append(yrs).append(" years\n");
-        if (l != null) {
-            sb.append("Mother: ").append(l.motherName.isEmpty() ? "-" : l.motherName + (j.isParent(w.mother[p], l.motherUid) ? "" : " (dead)"));
-            sb.append("   Father: ").append(l.fatherName.isEmpty() ? "unknown" : l.fatherName + (j.isParent(w.father[p], l.fatherUid) ? "" : " (dead)"));
-            List<Integer> kids = j.children(p);
-            sb.append("   Children living: ").append(kids.size());
-            if (!kids.isEmpty()) {
-                sb.append(" (");
-                for (int i = 0; i < kids.size(); i++) sb.append(i > 0 ? ", " : "").append(w.personName(kids.get(i)));
-                sb.append(')');
-            }
-            sb.append('\n');
-        }
-        int mb = p * MIND_N;
-        sb.append(String.format("Doing: %s (%d days)   tired %d%%   urges: food %d work %d rest %d%n", GOAL_NAME[w.mind[mb + M_GOAL] & 0xFF],
-                w.mind[mb + M_GDAYS] & 0xFF, (w.mind[mb + M_TIRED] & 0xFF) * 100 / 255,
-                w.mind[mb + M_U_FOOD] & 0xFF, w.mind[mb + M_U_WORK] & 0xFF, w.mind[mb + M_U_REST] & 0xFF));
-        List<String> st = new ArrayList<>();
-        if (w.bed[p]) st.add("BEDRIDDEN");
-        if (w.preg[p] > 0) st.add("pregnant, " + w.preg[p] + " days to go");
-        if (w.fat[p] < FAT_IMMUNE) st.add(w.fat[p] < FAT_WASTING ? "STARVING" : "hungry");
-        if (w.blood[bb + B_TEMP] < HYPO_T) st.add("HYPOTHERMIC");
-        if (w.cordLvl[p] > 0) st.add("spinal cord injury");
-        if (!st.isEmpty()) sb.append("State: ").append(String.join(", ", st)).append('\n');
-
-        int t = w.blood[bb + B_TEMP], g = w.blood2[b2 + B2_GLU];
-        sb.append("\nVITAL SIGNS\n");
-        sb.append(String.format("  blood volume %3d%%   oxygen sat %3d%%   tissue oxygen %3d%%   heart rate %d%n",
-                w.blood[bb + B_VOL] / 100, w.blood[bb + B_O2] / 100, w.blood[bb + B_PERF] / 100, (int) w.blood[bb + B_HR]));
-        sb.append(String.format("  temperature %d.%d C   infection %d%%   toxins %d%%   pain %d%%%n",
-                t / 100, (t % 100) / 10, w.blood[bb + B_PATH] / 100, w.blood[bb + B_WASTE] / 100, w.blood[bb + B_PAIN] / 100));
-        sb.append(String.format("  haemoglobin %d%%   glucose %d.%d mmol/L   blood pressure %d   metabolism %d%%%n",
-                w.blood2[b2 + B2_HB] / 100, g / 100, (g % 100) / 10, (int) w.blood2[b2 + B2_BP], w.blood2[b2 + B2_META] / 100));
-        sb.append(String.format("  nourishment %d%%   warmth %d%%   immunity %d%%   stress %d%%%n",
-                w.fat[p] / 100, w.warmth[p] / 100, w.immun[p] / 100, w.stress[p] / 100));
-
-        sb.append("\nWHAT THE BODY CAN DO (100 = full)");
-        for (int i = 0; i < NFN; i++) sb.append(i % 5 == 0 ? "\n  " : "").append(String.format("%-8s %3d   ", FN_NAME[i], w.func[p * NFN + i] / 100));
-        sb.append("\n\nMIND");
-        for (int i = 0; i < NPSY; i++) sb.append(i % 4 == 0 ? "\n  " : "").append(String.format("%-10s %4d   ", PSY_NAME[i], w.psy[p * NPSY + i] / 100));
-        sb.append("\n  (mood and social run -100..100, the rest 0..100)\n");
-
-        sb.append("\nORGANS, MUSCLES AND JOINTS (health %)\n");
-        long absent = w.sex[p] == SEX_M ? Body.femaleOnly : Body.maleOnly;
-        int col = 0;
-        for (int i = 0; i < Body.NPARTS; i++) {
-            if (((absent >>> i) & 1) != 0) continue;
-            int h = w.hp[p * Body.NPARTS + i];
-            boolean lame = ((w.lame[p] >>> i) & 1) != 0;
-            String v = h == 0 ? "LOST" : String.valueOf(h / 100) + (lame ? "!" : "") + (h < 3334 ? "<" : "");
-            sb.append(String.format("  %-16s %5s", Body.PARTS[i].name(), v));
-            if (++col % 3 == 0) sb.append('\n');
-        }
-        if (col % 3 != 0) sb.append('\n');
-        sb.append("  (! = can't be used for good, < = badly damaged)\n");
-
-        sb.append("\nBONES\n");
-        sb.append(String.format("  density %d%%   bone strength %d%%%n", w.bmd[p] / 100, w.boneStr[p]));
-        int base = p * Bones.NBONES, nb = 0;
-        for (int bn = 0; bn < Bones.NBONES; bn++) {
-            int v = w.bone[base + bn];
-            if (v >= HP_MAX) continue;
-            sb.append(nb++ == 0 ? "  damaged: " : ", ").append(Bones.name(bn)).append(' ').append(v / 100).append('%');
-        }
-        sb.append(nb == 0 ? "  all 206 bones whole\n" : "\n");
-
-        sb.append("\nCONDITIONS (").append(w.affN[p]).append(")\n");
-        int lines = 0;
-        for (int s = 0; s < NSLOTS; s++) {
-            int id = w.affId[p * NSLOTS + s];
-            if (id == 0) continue;
-            Afflictions.Aff a = Afflictions.TABLE[id];
-            int part = w.affPart[p * NSLOTS + s], sv = w.affSev[p * NSLOTS + s];
-            String site = a.has(Afflictions.ON_BONE) ? Bones.name(part) : part < Body.NPARTS ? Body.PARTS[part].name() : "";
-            String state = (sv & 0x8000) != 0 ? "dormant"
-                    : a.has(Afflictions.CHRONIC) || a.episodic() ? "severity " + (sv & 0x7FFF) / 100 + "%, for " + since(w.affDays[p * NSLOTS + s])
-                    : (int) w.affDays[p * NSLOTS + s] + " days left";
-            sb.append(String.format("  %-36s %-15s %s%n", a.name.length() > 36 ? a.name.substring(0, 35) + "." : a.name, site, state));
-            sb.append(String.format("      %s%s%s%n", Afflictions.CAT_NAME[a.cat], a.has(Afflictions.CHRONIC) ? ", chronic" : "",
-                    a.src == null || a.src.isEmpty() ? "" : "   source: " + a.src));
-            lines++;
-        }
-        if (lines == 0) sb.append("  none\n");
-        return sb.toString();
-    }
-
-    public static String since(int days) { return days >= 730 ? days / 365 + " years" : days >= 60 ? days / 30 + " months" : days + " days"; }
-
-    // =====================================================================================
-    //  --text N : run N years, then print every place and a few people, no window
-    // =====================================================================================
-    public static void text(World w, Sim sim, int years, java.io.PrintStream out) {
-        Browser b = new Browser(w, sim);
-        for (int d = 0; d < years * 365 && w.popCount > 0; d++) b.step();
-        out.println(b.headline().trim());
-        out.println();
-        int[] count = new int[Places.N];
-        for (int p = 0; p < w.popHi; p++) if (w.alive[p]) count[Places.ofPerson(w, p)]++;
-        for (int pl = 0; pl < Places.N; pl++) {
-            int[] t = Places.tiles(w, pl);
-            out.printf("%-17s %3d people  %3d trees  %6d kcal  %s%n", b.places.name[pl], count[pl], t[T_TREE],
-                    Places.forage(w, pl), b.wild.describe(pl));
-        }
-        out.println();
-        out.println("=== " + b.places.name[Places.CAMP] + " ===");
-        out.print(b.placeSummary(Places.CAMP));
-        for (Row r : b.peopleRows(Places.CAMP)) out.println("  " + r.text);
-        // the adult with the longest journal, and their health
-        int best = -1;
-        for (int p = 0; p < w.popHi; p++)
-            if (w.alive[p] && b.journal.life[p] != null && (best < 0 || b.journal.life[p].entries.size() > b.journal.life[best].entries.size())) best = p;
-        if (best >= 0) {
-            out.println("\n=== HEALTH ===");
-            out.print(health(w, b.journal, best));
-            out.println("\n=== JOURNAL of " + w.personName(best) + " ===");
-            out.print(Journal.format(b.journal.life[best]));
-        }
-        Objects.requireNonNull(out).flush();
     }
 }

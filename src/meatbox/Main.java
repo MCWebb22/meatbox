@@ -6,6 +6,7 @@ import meatbox.core.World;
 import meatbox.illness.Catalogue;
 import meatbox.report.Headless;
 import meatbox.ui.Browser;
+import meatbox.ui.TextMode;
 import meatbox.ui.Screen;
 
 /**
@@ -42,7 +43,7 @@ public final class Main {
             return;
         }
         if (args.length > 0 && args[0].equals("--text")) {        // the browser as plain text
-            Browser.text(w, sim, args.length > 1 ? Integer.parseInt(args[1]) : 20, System.out);
+            TextMode.run(w, sim, args.length > 1 ? Integer.parseInt(args[1]) : 20, System.out);
             return;
         }
         if (headless) Headless.run(w, sim, years);

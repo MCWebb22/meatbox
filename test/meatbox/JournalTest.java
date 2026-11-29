@@ -5,6 +5,7 @@ import meatbox.core.Sim;
 import meatbox.core.World;
 import meatbox.land.Places;
 import meatbox.ui.Browser;
+import meatbox.ui.HealthText;
 import meatbox.ui.Journal;
 
 /**
@@ -44,7 +45,7 @@ public final class JournalTest {
             if (j.life[p] == null) { missing++; continue; }
             for (Journal.Entry e : j.life[p].entries)
                 if (e.kind() == Journal.ACT) acts++; else if (e.kind() == Journal.THINK) thoughts++; else events++;
-            Browser.health(b, j, p);
+            HealthText.of(b, j, p);
         }
         System.out.printf("journal entries of the living: %d did, %d thought, %d events%n", acts, thoughts, events);
         if (missing > 0) { System.out.println("  FAIL: " + missing + " living people have no journal"); fails++; }

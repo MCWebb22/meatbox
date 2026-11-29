@@ -169,13 +169,19 @@ public final class Screen extends JPanel {
     // =====================================================================================
     //  BUILD ONE FRAME
     // =====================================================================================
+    /** One frame, top to bottom: header, map with people, side panel, event log, key help. */
     public void build() {
         for (int r = 0; r < ROWS; r++)
             for (int c = 0; c < COLS; c++) { ch[r][c] = ' '; col[r][c] = FG; inv[r][c] = false; }
-
         if (!w.alive[sel]) selectStep(1);
+        header();
+        map();
+        panel();
+        log();
+    }
 
-        // ---- header ----
+    /** Row 1: year, day, season, temperature, people, food, wood, trees, speed. */
+    void header() {
         at(1, 1);
         put(" MEATBOX ", WHITE);
         put(" Year " + (w.day / 365) + " Day ");
@@ -193,8 +199,10 @@ public final class Screen extends JPanel {
         for (byte t : w.map) if (t == T_TREE) trees++;
         put("  Trees " + trees + "  x" + SPEEDS[speedIdx] + "d");
         if (paused) put(" PAUSED", BYELLOW);
+    }
 
-        // ---- map, then people on top ----
+    /** Rows 2-25: the tiles, then everyone on top (the selected person drawn last, inverted). */
+    void map() {
         for (int i = 0; i < MAP_SIZE; i++) {
             int r = 1 + i / MAP_W, c = i % MAP_W;
             ch[r][c] = TILE_CH[w.map[i]];
@@ -202,10 +210,10 @@ public final class Screen extends JPanel {
         }
         for (int p = 0; p < w.popHi; p++) if (w.alive[p]) glyph(p, false);
         if (w.alive[sel]) glyph(sel, true);
+    }
 
-        panel();
-
-        // ---- event log ----
+    /** Rows 26-29: the last 4 log lines; row 30: the keys. */
+    void log() {
         for (int i = 0; i < LOG_N; i++) { at(26 + i, 1); put(w.logLines[i]); }
         at(30, 1);
         put("[Space] pause  [+/-] speed  [N/P or arrows] next/prev person  [Q] quit", GRAY);

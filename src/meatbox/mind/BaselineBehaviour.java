@@ -25,44 +25,52 @@ public final class BaselineBehaviour {
 
     /** The v0.2 behaviour without a mind, kept as a baseline (-Dmeatbox.mind=off). */
     public static void act(World w, int p, int years) {
-        final Rng rng = w.rng;
         if (w.bed[p]) return;                                  // bedridden: stays put
         int c = w.cap[p];
+        if (chop(w, p, years, c)) return;                      // a chopping day: no walk
+        boolean foraging = forage(w, p, years, c);
+        walk(w, p, years, c, foraging);
+    }
 
-        chop:
-        if (years >= CHOP_AGE
-                && w.wood < w.popCount * WOOD_TARGET           // wood actually needed
-                && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK         // not in too much pain
-                && (c & (1 << EYES)) != 0                      // can see the tree
-                && (c & ARMS) != 0) {                          // has a usable arm
-            if (rng.next32() >= CHOP_P32) break chop;
-            if ((c & ARMS) != ARMS && (rng.next32() & 1) == 0) break chop;   // one arm: half as often
-            int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF;
-            for (int d = 0; d < 8; d++) {
-                int nx = px + DIR_DX[d], ny = py + DIR_DY[d];
-                if (Integer.compareUnsigned(nx, MAP_W) >= 0) continue;
-                if (Integer.compareUnsigned(ny, MAP_H) >= 0) continue;
-                int i = ny * MAP_W + nx;
-                if (w.map[i] == T_TREE) {
-                    if (rng.next32() < CLEAR_P32) { w.map[i] = T_STUMP; w.treesMoved = true; }   // stand used up
-                    w.wood += CHOP_YIELD;
-                    w.health.rollTrigger(p, CHOP, false, years);        // axe accidents
-                    return;
-                }
+    /** 1. Chop a tree next to them, if wood is needed and they can. Returns true if they chopped. */
+    static boolean chop(World w, int p, int years, int c) {
+        final Rng rng = w.rng;
+        if (years < CHOP_AGE
+                || w.wood >= w.popCount * WOOD_TARGET          // wood actually needed
+                || w.blood[p * BLOOD_N + B_PAIN] >= PAIN_WORK  // not in too much pain
+                || (c & (1 << EYES)) == 0                      // can see the tree
+                || (c & ARMS) == 0) return false;              // has a usable arm
+        if (rng.next32() >= CHOP_P32) return false;
+        if ((c & ARMS) != ARMS && (rng.next32() & 1) == 0) return false;   // one arm: half as often
+        int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF;
+        for (int d = 0; d < 8; d++) {
+            int nx = px + DIR_DX[d], ny = py + DIR_DY[d];
+            if (Integer.compareUnsigned(nx, MAP_W) >= 0) continue;
+            if (Integer.compareUnsigned(ny, MAP_H) >= 0) continue;
+            int i = ny * MAP_W + nx;
+            if (w.map[i] == T_TREE) {
+                if (rng.next32() < CLEAR_P32) { w.map[i] = T_STUMP; w.treesMoved = true; }   // stand used up
+                w.wood += CHOP_YIELD;
+                w.health.rollTrigger(p, CHOP, false, years);   // axe accidents
+                return true;
             }
         }
+        return false;
+    }
 
-        // ---- forage (v0.2): only while the store is below target ----
-        boolean foraging = false;
-        if (years >= GATHER_AGE
-                && w.food < (long) w.popCount * RATION * STORE_DAYS
-                && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK
-                && (c & ARMS) != 0) {
-            Food.forageAct(w, p, years, c);
-            foraging = true;
-        }
+    /** 2. Gather food where they stand, only while the store is below target. Returns true if they did. */
+    static boolean forage(World w, int p, int years, int c) {
+        if (years < GATHER_AGE
+                || w.food >= (long) w.popCount * RATION * STORE_DAYS
+                || w.blood[p * BLOOD_N + B_PAIN] >= PAIN_WORK
+                || (c & ARMS) == 0) return false;
+        Food.forageAct(w, p, years, c);
+        return true;
+    }
 
-        // ---- walk ----
+    /** 3. One step: toddlers follow mother, foragers head for food half the time, the rest wander. */
+    static void walk(World w, int p, int years, int c, boolean foraging) {
+        final Rng rng = w.rng;
         int m = w.mother[p];
         if (years < FOLLOW_AGE && m != NOBODY && w.alive[m]) { // toddlers stay with mother
             w.x[p] = w.x[m];
@@ -82,6 +90,6 @@ public final class BaselineBehaviour {
             if (Integer.compareUnsigned(nx, MAP_W) < 0) w.x[p] = (byte) nx;
             if (Integer.compareUnsigned(ny, MAP_H) < 0) w.y[p] = (byte) ny;
         }
-        w.health.rollTrigger(p, WALK, false, years);                    // trips and falls
+        w.health.rollTrigger(p, WALK, false, years);           // trips and falls
     }
 }

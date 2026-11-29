@@ -257,7 +257,11 @@ public final class Afflictions {
         return m;
     }
 
-    /** Called once after Catalogue has registered everything. */
+    /**
+     * Called once after Catalogue has registered everything. In order:
+     * the table and the name index, then for each condition its links, daily
+     * chances and immunity bit, then the per-trigger lookup tables.
+     */
     public static void build() {
         TABLE = LIST.toArray(new Aff[0]);
         COUNT = TABLE.length;
@@ -267,42 +271,69 @@ public final class Afflictions {
         }
         int imm = 0;
         for (Aff a : TABLE) {
-            for (int i = 0; i < a.nafter; i++) a.afterId[i] = idOf(a, a.afterName[i]);
-            for (int i = 0; i < a.nlead; i++) { a.leadId[i] = idOf(a, a.leadName[i]); a.lead32[i] = perYear32(a.leadRaw[i]); }
-            for (int i = 0; i < a.nonset; i++) a.onsetId[i] = idOf(a, a.onsetName[i]);
-            if (a.thenName != null) a.thenId = idOf(a, a.thenName);
-            a.spreadId = a.spreadName != null ? idOf(a, a.spreadName) : a.id;
-            a.remit32 = perYear32(a.remitRaw);
-            a.fatal32 = perYear32(a.fatalRaw);
-            a.act32 = a.fatal32;
-            for (int i = 0; i < a.nlead; i++) a.act32 += a.lead32[i];
-            if (a.act32 + a.remit32 >= 1L << 32) throw new IllegalStateException(a.name + ": daily chances add past 1");
+            link(a);
+            dailyChances(a);
             if (a.has(IMMUNE)) {
                 if (imm >= 64) throw new IllegalStateException("immunity mask holds 64 conditions");
                 a.immIdx = imm++;
             }
-            // worst-case multiplier
-            double cap = Math.max(1, a.geneFold);
-            for (int i = 0; i < a.nch; i++) cap *= a.chMode[i] == 2 ? 1 : Math.max(1, a.chMax[i]);
-            for (int i = 0; i < a.nafter; i++) if (a.afterMul[i] > 1) cap *= a.afterMul[i];
-            a.cap = cap;
-            if (isEvent(a.trigger)) {
-                a.eventRate32 = Math.min(0xFFFFFFFFL, (long) (a.rateRaw * cap * 4294967296.0 / 100000));
-            } else if (a.trigger != NONE) {
-                boolean yearly = a.trigger == DISEASE || a.trigger == WALK;
-                for (int sex = 0; sex < 2; sex++) {
-                    double sm = sex == Config.SEX_F ? a.fMul : a.mMul;
-                    for (int b = 0; b < World.NBAND; b++) {
-                        double age = b * 5 + 2.5;
-                        if (b == 0) age = 1.5;
-                        double r = a.rateRaw * sm * ageMultBand(a, b) * cap;
-                        a.rate32[sex][b] = (long) (yearly ? r * 4294967296.0 / 36500000.0 : r * 4294967296.0 / 100000.0);
-                    }
-                }
-            }
+            a.cap = worstCase(a);
+            onsetRates(a);
         }
         IMM_COUNT = imm;
-        // cumulative tables
+        cumulativeTables();
+    }
+
+    /** Names written in the catalogue (after, lead, onset, then, spread) become ids. */
+    private static void link(Aff a) {
+        for (int i = 0; i < a.nafter; i++) a.afterId[i] = idOf(a, a.afterName[i]);
+        for (int i = 0; i < a.nlead; i++) { a.leadId[i] = idOf(a, a.leadName[i]); a.lead32[i] = perYear32(a.leadRaw[i]); }
+        for (int i = 0; i < a.nonset; i++) a.onsetId[i] = idOf(a, a.onsetName[i]);
+        if (a.thenName != null) a.thenId = idOf(a, a.thenName);
+        a.spreadId = a.spreadName != null ? idOf(a, a.spreadName) : a.id;
+    }
+
+    /** Per-year chances (remit, fatal, lead to...) as daily 2^32 chances; they must add up to less than 1. */
+    private static void dailyChances(Aff a) {
+        a.remit32 = perYear32(a.remitRaw);
+        a.fatal32 = perYear32(a.fatalRaw);
+        a.act32 = a.fatal32;
+        for (int i = 0; i < a.nlead; i++) a.act32 += a.lead32[i];
+        if (a.act32 + a.remit32 >= 1L << 32) throw new IllegalStateException(a.name + ": daily chances add past 1");
+    }
+
+    /** The largest a person's risk multiplier can get (genes x channels x "after" conditions). */
+    private static double worstCase(Aff a) {
+        double cap = Math.max(1, a.geneFold);
+        for (int i = 0; i < a.nch; i++) cap *= a.chMode[i] == 2 ? 1 : Math.max(1, a.chMax[i]);
+        for (int i = 0; i < a.nafter; i++) if (a.afterMul[i] > 1) cap *= a.afterMul[i];
+        return cap;
+    }
+
+    /**
+     * The chance a case starts, at the worst-case multiplier (the roll later
+     * thins it down to the person's real risk). Events: one chance per event.
+     * Others: one per sex and 5-year age band, per day.
+     */
+    private static void onsetRates(Aff a) {
+        double cap = a.cap;
+        if (isEvent(a.trigger)) {
+            a.eventRate32 = Math.min(0xFFFFFFFFL, (long) (a.rateRaw * cap * 4294967296.0 / 100000));
+            return;
+        }
+        if (a.trigger == NONE) return;
+        boolean yearly = a.trigger == DISEASE || a.trigger == WALK;
+        for (int sex = 0; sex < 2; sex++) {
+            double sm = sex == Config.SEX_F ? a.fMul : a.mMul;
+            for (int b = 0; b < World.NBAND; b++) {
+                double r = a.rateRaw * sm * ageMultBand(a, b) * cap;
+                a.rate32[sex][b] = (long) (yearly ? r * 4294967296.0 / 36500000.0 : r * 4294967296.0 / 100000.0);
+            }
+        }
+    }
+
+    /** For each trigger, sex and age band: running totals of the chances, so one draw picks a condition. */
+    private static void cumulativeTables() {
         CUM = new long[NTRIG][2][World.NBAND][];
         CUM_ID = new int[NTRIG][2][World.NBAND][];
         TOTAL = new long[NTRIG][2][World.NBAND];

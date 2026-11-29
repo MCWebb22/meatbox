@@ -4,7 +4,9 @@ package meatbox.core;
  * =============================================================================
  *  CONFIG  -  every tuning number in one place.
  * =============================================================================
- *  Same numbers, same meaning as section 1 of meatbox.asm.
+ *  Started as section 1 of meatbox.asm; from v0.2 on it has grown past it.
+ *  Labels: [src] sourced, [src~] loosely sourced, [tune] chosen to make it
+ *  behave, [guess] no source yet.
  *
  *  Units used everywhere in Meatbox:
  *    - HP and most blood values: 0..10000 = 0..100.00 %   (1 unit = 0.01 %)

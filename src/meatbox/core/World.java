@@ -64,10 +64,10 @@ public final class World {
     public final char[]  father  = new char[MAX_POP];           // NOBODY = unknown
     public final long[]  lame    = new long[MAX_POP];           // parts disabled for good (bit = part)
     public final char[]  cap     = new char[MAX_POP];           // legacy usable-parts bits (Body.EYES, LARM...)
-    public final boolean[] alive = new boolean[MAX_POP];
-    public final byte[]  sex     = new byte[MAX_POP];
-    public final byte[]  x       = new byte[MAX_POP];
-    public final byte[]  y       = new byte[MAX_POP];
+    public final boolean[] alive = new boolean[MAX_POP];        // false = a dead (free) number
+    public final byte[]  sex     = new byte[MAX_POP];           // SEX_F / SEX_M
+    public final byte[]  x       = new byte[MAX_POP];           // map column, read with & 0xFF
+    public final byte[]  y       = new byte[MAX_POP];           // map row, read with & 0xFF
     public final byte[]  konst   = new byte[MAX_POP];           // constitution 0..16
     public final char[]  cause   = new char[MAX_POP];           // what zeroed a vital organ
     public final char[]  bleeder = new char[MAX_POP];           // last thing that bled
@@ -84,7 +84,7 @@ public final class World {
     public final char[]  boneHurt = new char[MAX_POP];          // bones currently below 10000
     public final char[]  regInt   = new char[MAX_POP * Bones.NREG]; // worst-bone integrity per region (cached)
     public final byte[]  regCap   = new byte[MAX_POP * Bones.NREG]; // % a region can ever reach (malunion, deformity)
-    public final char[]  bonePain = new char[MAX_POP];
+    public final char[]  bonePain = new char[MAX_POP];          // pain from damaged bones, added to B_PAIN
     public final byte[]  cordLvl  = new byte[MAX_POP];          // highest spinal cord injury: 1=C1 .. 24=L5, 0 = none
     public final boolean[] boneBed = new boolean[MAX_POP];      // a broken weight-bearing bone keeps them in bed
 
@@ -147,8 +147,11 @@ public final class World {
 
     // ---- counters -------------------------------------------------------------------------
     public long menFertSum; public int menFertPrev = 100;   // men's mean fertility %, yesterday (random mating)
-    public int menCount, menPrev, day, births, deaths, wood, burnAcc, disabledN;
-    public final int[] causeCount = new int[4096];
+    public int menCount, menPrev;     // fertile men today / yesterday
+    public int day;                   // days since the start (day % 365 = day of year)
+    public int births, deaths, disabledN;   // run totals (disabledN = parts disabled for good)
+    public int wood, burnAcc;         // woodpile in loads, plus hundredths of a load in hand (Fire)
+    public final int[] causeCount = new int[4096];  // deaths, by condition id
     public final int[] caseCount  = new int[4096];  // new cases started, by condition
     public final int[] causeAgeSum = new int[4096], causeKids = new int[4096];   // by cause: sum of ages, deaths under 15
     public final int[] fracCount  = new int[Bones.NBONES];

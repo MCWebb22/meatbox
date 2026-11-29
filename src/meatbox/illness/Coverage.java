@@ -11,8 +11,10 @@ import static meatbox.body.Health.*;
 import static meatbox.illness.Risk.*;
 
 /**
- * WHAT IS IN THE GAME, AND WHY: the inclusion lists, and where each entry lives in the catalogue.
- *
+ * =============================================================================
+ *  COVERAGE  -  what is in the game, and why: the two inclusion lists, and
+ *               where each entry lives in the catalogue.
+ * =============================================================================
  * Two published lists decide what the sim models:
  *   - GBD 2021 cause list (IHME, Global Burden of Disease): every leaf cause of death and disability,
  *     310 of them, covering all of ICD-10/ICD-11 by mapping. This is the physical-illness and injury list.

@@ -272,8 +272,7 @@ public final class Config {
     public static final int FARM_AGE = 10;           // [src~] children weed, scare birds, herd goats
     public static final int FIELD_HA_PER_PERSON = 5; // [src~] tenths of a hectare: ~0.5 ha of grain per person (Neolithic)
     public static final int WORK_DAYS_HA = 40;       // [src~] hoe, sow, weed, reap, thresh: 30-60 person-days per ha
-    public static final int YIELD_KG_HA = 700;       // [src~] early emmer and einkorn, 0.5-1 t/ha; later techs multiply it
-    public static final int KCAL_PER_KG_GRAIN = 3300;// [src] USDA whole wheat ~3,300-3,400 kcal/kg
+    // yields and kcal of each crop are in tech/Crops (the rotation of the year's best field crops)
     public static final int SOW_DAY = 75, HARVEST_DAY = 220;   // [src~] mid-March sowing, early-August harvest
     public static final int STRAW_LOADS_HA = 10;     // [guess] fuel loads of straw, chaff and dung a cropped hectare gives a year
     public static final int FIELD_RADIUS = 6;        // [src~] tiles (3 km): farmers rarely walk further to their fields (Chisholm 1968)

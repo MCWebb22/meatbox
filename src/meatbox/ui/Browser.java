@@ -353,6 +353,10 @@ public final class Browser {
         if (w.fields > 0 || meatbox.land.Farming.herdHead(w) > 0) {
             sb.append(String.format("%nFarming: %d fields; this season %d ha worked of %d wanted; last harvest %d ha, %,d kcal%n",
                     w.fields, meatbox.land.Farming.croppedHa(w), meatbox.land.Farming.wantHa(w), w.lastHarvestHa, w.lastHarvest));
+            StringBuilder sown = new StringBuilder();
+            for (meatbox.tech.Crops.Crop c : meatbox.land.Farming.rotation(w))
+                sown.append(sown.length() == 0 ? "" : ", ").append(String.format("%s (%,d kg/ha)", c.name(), c.kgHa()));
+            if (sown.length() > 0) sb.append("  sown: ").append(wrap(sown.toString(), 50, "  ")).append('\n');
             sb.append("  herds: ").append(wrap(wild.kept(), 50, "  ")).append('\n');
         }
         int[] count = new int[Structures.N];

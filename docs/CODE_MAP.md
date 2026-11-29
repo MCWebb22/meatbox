@@ -8,7 +8,7 @@ Short sections. Read only the one you need.
 - **One day** is `Sim.day()` (`core/Sim.java`). It does the land, then runs `PersonDay.run(p)` for every living person.
 - **One person's day** is 9 short steps in `core/PersonDay.java`, in order.
 - **Every tuning number** is in `core/Config.java`.
-- **What can exist** (eras, techs, buildings, trades, items, materials, animals) is data in `tech/`. **What does happen** with it (water, kit, houses, the tech clock) is in `build/`.
+- **What can exist** (eras, techs, buildings, trades, items, materials, animals, crops) is data in `tech/`. **What does happen** with it (water, kit, houses, the tech clock) is in `build/`.
 - **The windows only look.** Nothing in `ui/` changes what happens.
 
 ## Folders
@@ -19,7 +19,7 @@ Short sections. Read only the one you need.
 | `core/` | state, the daily loop, tuning, randomness | `Config`, `World`, `Sim`, `PersonDay`, `Rng` |
 | `land/` | seasons, forest, river, wild food, store, fire, places, wild animals and hunting, fields and herds | `Climate`, `Trees`, `Food`, `Fire`, `Places`, `Game`, `Farming`, `Wildlife` (words for the window) |
 | `society/` | the neighbouring bands: marriages across band lines, families joining, trade | `Neighbours` |
-| `tech/` | the encyclopedia, data only: eras, techs, buildings, trades, items, materials, animals | `Units`, `Eras`, `Techs`, `Structures`, `Professions`, `Items`, `Materials`, `Animals`, `TechCatalogue` |
+| `tech/` | the encyclopedia, data only: eras, techs, buildings, trades, items, materials, animals, crops | `Units`, `Eras`, `Techs`, `Structures`, `Professions`, `Items`, `Materials`, `Animals`, `Crops`, `TechCatalogue` |
 | `build/` | what people make of it: water, materials, kit, houses and workplaces, the tech clock | `Water`, `Gathering`, `Crafting`, `Settlement`, `Research` |
 | `body/` | organs, bones, blood, abilities, genes, a person's illnesses | `Body`, `Bones`, `Skeleton`, `Health`, `BodyChemistry`, `Abilities`, `Genes` |
 | `illness/` | the condition engine and the 550 conditions | `Afflictions`, `Catalogue`, `CatalogueGbd`, `CatalogueDsm`, `Risk`, `Coverage` |
@@ -45,6 +45,7 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | add a building or a trade's workplace | one `s(...)` line in `tech/Structures.java` (`.home(people, warmth)` or `.work(trade, W_..., pct, minPop)`), and the trade in `tech/Professions.java` |
 | add a tool, weapon, garment or vessel | one `i(...)` line in `tech/Items.java`. `.kit(class, effect, ...)` makes the sim craft it |
 | add an animal | one `a(...)` line in `tech/Animals.java` (`.dom(year, perPerson)` for livestock) |
+| add a crop, or change what fields yield | one `c(...)` line in `tech/Crops.java`; the field rotation is `Crops.rotation`, used by `land/Farming.harvest` |
 | change how houses are planned, built, decay or filled | `build/Settlement.java`: `plan`, `work`, `decay`, `house`, `spread`, `bestHome` |
 | change hunting (success, quarry, danger) | `land/Game.java` (`hunt`, `month`) and `Mind.huntUrge`; numbers under HUNTING in Config |
 | change fields, harvests or herds | `land/Farming.java` (`planFields`, `work`, `harvest`, `herds`); numbers under FARMING in Config |

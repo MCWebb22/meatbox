@@ -5,7 +5,11 @@ import meatbox.build.Research;
 import meatbox.core.World;
 import meatbox.tech.Animals;
 import meatbox.tech.Animals.Animal;
+import meatbox.tech.Crops;
+import meatbox.tech.Crops.Crop;
 import meatbox.tech.Techs;
+
+import java.util.List;
 
 import static meatbox.core.Config.*;
 import static meatbox.tech.Materials.*;
@@ -23,10 +27,12 @@ import static meatbox.tech.Materials.*;
  *            to grass (fallow).
  *    spring to harvest   farm work (goal G_FARM) builds up w.fieldWork: each
  *            WORK_DAYS_HA person-days crops one hectare.
- *    HARVEST_DAY   every cropped hectare gives YIELD_KG_HA of grain x the
- *            tribe's farming technology (Techs.FX_FORAGE / 150) x this year's
- *            harvest luck, into the store, and straw and dung for the fire
- *            (STRAW_LOADS_HA a hectare). Then the work starts again at 0.
+ *    HARVEST_DAY   every cropped hectare gives the kcal of this year's
+ *            rotation (tech/Crops: the three best staples that exist and
+ *            ripen here, and the best pulse, averaged) x the tribe's farming
+ *            technology (Techs.FX_FORAGE / 150) x this year's harvest luck,
+ *            into the store, and straw and dung for the fire (STRAW_LOADS_HA
+ *            a hectare). Then the work starts again at 0.
  *
  *  HERDS (w.herd, by Animals id, in hundredths of a head)
  *    Each month: a species whose date has come starts with HERD_START head.
@@ -42,7 +48,11 @@ public final class Farming {
 
     public static final int FIELD_HA = 25;             // one tile is 0.25 km2
 
-    public static boolean farms(World w) { return w.known[Techs.get("farming").id]; }
+    /** Farming known, and something to sow (a crop that exists and ripens here). */
+    public static boolean farms(World w) { return w.known[Techs.get("farming").id] && Crops.kcalHa(Research.year(w)) > 0; }
+
+    /** What the fields grow this year. */
+    public static List<Crop> rotation(World w) { return Crops.rotation(Research.year(w)); }
 
     /** Field yield multiplier, %: farming = 100; ploughs, rotation, fertiliser raise it. */
     public static int techPct(World w) { return Math.max(100, w.fx[Techs.FX_FORAGE] * 100 / 150); }
@@ -133,14 +143,14 @@ public final class Farming {
 
     static void harvest(World w) {
         int ha = croppedHa(w);
-        long kcal = (long) ha * YIELD_KG_HA * techPct(w) / 100 * w.harvestPct / 100 * KCAL_PER_KG_GRAIN;
+        long kcal = (long) ha * Crops.kcalHa(Research.year(w)) * techPct(w) / 100 * w.harvestPct / 100;
         w.food += kcal;
         w.gathered += kcal;
         w.harvested += kcal;
         w.wood += ha * STRAW_LOADS_HA;                              // straw, chaff and dung cakes burn too
         w.lastHarvestHa = ha;
         w.lastHarvest = kcal;
-        if (kcal > 0) w.log("harvest: " + ha + " ha, " + kcal / 1_000_000 + "M kcal");
+        if (kcal > 0) w.log("harvest: " + ha + " ha of " + Crops.names(rotation(w)) + ", " + kcal / 1_000_000 + "M kcal");
         w.fieldWork = 0;
     }
 

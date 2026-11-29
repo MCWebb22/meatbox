@@ -45,11 +45,13 @@ Once you change any rule, the numbers will stop matching. That is expected: the 
 
 ## Regression test
 
-`test.bat` (or `./test.sh` on Linux/macOS) runs the 300-year fixed-seed headless simulation and compares it line by line with `test/baseline.txt`, ignoring the timing lines. The whole `test.sh` takes about 45 seconds (the shortage test uses every core) and exits with 1 on any difference, printing the lines that moved. GitHub runs it on every push.
+`test.bat` (or `./test.sh` on Linux/macOS) runs the 300-year fixed-seed headless simulation and compares it line by line with `test/baseline.txt`, ignoring the timing lines. The whole `test.sh` takes about 50 seconds (the shortage test uses every core) and exits with 1 on any difference, printing the lines that moved. GitHub runs it on every push.
 
 The first baseline was a copy of `asm_reference.txt`. v0.2 changed the rules, so the baseline now holds the v0.2 output.
 
-After the regression test, `CoverageTest` checks that every GBD cause and DSM disorder in `Coverage.java` names real conditions and that every condition belongs to a row. `ShortageTest` runs 10 other seeds for 300 years each (the tribe must never die out, and someone must starve at some point), then takes away all firewood for 5 winters (people must die of hypothermia).
+`FingerprintTest` then runs 6 seeds for 40 years and hashes everything in the world (every organ, bone, condition and thought of every person) against `test/fingerprints.txt`. It catches a moved random draw much sooner than the one-seed statistics do, so run it whenever you tidy code: it should never change unless you meant to change a rule. `--update` re-pins it together with the baseline.
+
+After that, `CoverageTest` checks that every GBD cause and DSM disorder in `Coverage.java` names real conditions and that every condition belongs to a row. `ShortageTest` runs 10 other seeds for 300 years each (the tribe must never die out, and someone must starve at some point), then takes away all firewood for 5 winters (people must die of hypothermia).
 
 When you change a rule on purpose, the test will fail. Check that the new numbers make sense, then accept them with `test.bat --update` and commit `test/baseline.txt` together with the rule change. `asm_reference.txt` stays as the record of the original port.
 

@@ -156,18 +156,34 @@ public final class PersonDay {
     // =====================================================================================
     //  4. BLOODSTREAM
     // =====================================================================================
+    /** Today's blood, in order: chemistry, volume, oxygen to the tissues, infection, temperature, toxins, heart rate. */
     void bloodstream() {
-        final char[] hp = w.hp, blood = w.blood;
-        final int hb = p * NPARTS, bb = p * BLOOD_N, b2 = p * BLOOD2_N;
+        final int bb = p * BLOOD_N, b2 = p * BLOOD2_N;
         chem.update(p, years, fat);
-        int vol = Math.min(HP_MAX, blood[bb + B_VOL] + VOL_REGEN);
-        blood[bb + B_VOL] = (char) vol;
+        int vol = Math.min(HP_MAX, w.blood[bb + B_VOL] + VOL_REGEN);
+        w.blood[bb + B_VOL] = (char) vol;
+        perf = oxygen(vol);
+        chem.pressure(p, vol);
+        path = infection();
+        int meta = w.blood2[b2 + B2_META];
+        temp = (int) Math.max(2000, Math.min(4300, (path >>> 3) + 3700 + (meta - HP_MAX) / 20) - coldDrop);   // fever; thyroid heat; cold
+        w.blood[bb + B_TEMP] = (char) temp;
+        waste = toxins();
+        heartRate(vol, meta);
+        glu = w.blood2[b2 + B2_GLU];
+        systemicStress();
+    }
+
+    /** SpO2 from lungs, airway and diaphragm; then oxygen reaching the tissues (B_PERF), which it returns. */
+    private int oxygen(int vol) {
+        final char[] hp = w.hp, blood = w.blood;
+        final int hb = p * NPARTS, bb = p * BLOOD_N;
         // breathing needs both lungs' worth of tissue, an open airway and a working diaphragm
         int lungs = (hp[hb + L_LUNG] + hp[hb + R_LUNG]) / 2;
         int breath = Math.min(Math.min(HP_MAX, hp[hb + AIRWAY] * 2), Math.min(HP_MAX, hp[hb + CORE_M] * 3 / 2));
         int o2 = (lungs * 4 / 10 + 6000) * breath / HP_MAX;     // SpO2 = 60% + 40% * lungs
         blood[bb + B_O2] = (char) o2;
-        int hbv = w.blood2[b2 + B2_HB];
+        int hbv = w.blood2[p * BLOOD2_N + B2_HB];
         int carry = (int) ((long) o2 * Math.min(HP_MAX, hbv * 10 / 8) / HP_MAX);   // anaemia: the heart compensates down to ~80% Hb [tune]
         int volc = Math.min(HP_MAX, (vol * 5) >>> 2);           // vessels hide early loss
         int t = (int) ((long) carry * volc / HP_MAX);
@@ -175,38 +191,42 @@ public final class PersonDay {
         pump = pump * (6000 + hp[hb + VESSELS] * 4 / 10) / HP_MAX;   // hardened arteries
         int perf = Math.min(HP_MAX, (int) ((long) pump * t / HP_MAX));
         blood[bb + B_PERF] = (char) perf;
-        chem.pressure(p, vol);
+        return perf;
+    }
 
-        int imm = chem.immunity(p, years) * IMMUNE_CLEAR / HP_MAX;
-        int path = blood[bb + B_PATH];
-        if (path != 0) {
-            path += path >>> PATH_GROWTH_SH;                   // infection grows...
-            if (fat < FAT_IMMUNE) imm = imm * (40 + 60 * fat / FAT_IMMUNE) / 100;  // [src] malnutrition
-            path = Math.max(0, path - imm);                    // ...immune system clears
-            path = Math.min(HP_MAX, path);
-            blood[bb + B_PATH] = (char) path;
-        }
-        int meta = w.blood2[b2 + B2_META];
-        int temp = Math.min(4300, (path >>> 3) + 3700 + (meta - HP_MAX) / 20);   // fever; thyroid heat
-        temp = (int) Math.max(2000, temp - coldDrop);          // cold
-        blood[bb + B_TEMP] = (char) temp;
+    /** Infection in the blood (B_PATH) grows, and the immune system clears some. Returns the new level. */
+    private int infection() {
+        final int bb = p * BLOOD_N;
+        int imm = chem.immunity(p, years) * IMMUNE_CLEAR / HP_MAX;   // always called: it updates w.immun
+        int path = w.blood[bb + B_PATH];
+        if (path == 0) return 0;
+        path += path >>> PATH_GROWTH_SH;                       // infection grows...
+        if (fat < FAT_IMMUNE) imm = imm * (40 + 60 * fat / FAT_IMMUNE) / 100;  // [src] malnutrition
+        path = Math.min(HP_MAX, Math.max(0, path - imm));      // ...immune system clears
+        w.blood[bb + B_PATH] = (char) path;
+        return path;
+    }
 
+    /** Toxins (B_WASTE): made every day, cleared by kidneys and liver in proportion to blood flow. */
+    private int toxins() {
+        final char[] hp = w.hp;
+        final int hb = p * NPARTS, bb = p * BLOOD_N;
         int kid = hp[hb + L_KIDNEY] + hp[hb + R_KIDNEY];
         int clear = (int) (((long) (kid + hp[hb + LIVER]) * perf) / (100L * HP_MAX));
-        int waste = blood[bb + B_WASTE] + WASTE_GEN - clear;
-        waste = Math.min(HP_MAX, Math.max(0, waste));
-        blood[bb + B_WASTE] = (char) waste;
+        int waste = Math.min(HP_MAX, Math.max(0, w.blood[bb + B_WASTE] + WASTE_GEN - clear));
+        w.blood[bb + B_WASTE] = (char) waste;
+        return waste;
+    }
 
+    /** Heart rate: by age, up with blood loss, fever, thyroid and anaemia. */
+    private void heartRate(int vol, int meta) {
+        int hbv = w.blood2[p * BLOOD2_N + B2_HB];
         int hr = years < 1 ? 130 : years < 10 ? 95 : 75;
         hr += (HP_MAX - vol) >>> 6;
         hr += (temp - 3700) >> 4;                              // fever up, hypothermia down
         hr += (meta - HP_MAX) / 200;
         if (hbv < HP_MAX) hr += (HP_MAX - hbv) / 150;          // anaemia: the heart races
-        blood[bb + B_HR] = (char) Math.max(20, Math.min(220, hr));
-
-        this.perf = perf; this.temp = temp; this.path = path; this.waste = waste;
-        this.glu = w.blood2[b2 + B2_GLU];
-        systemicStress();
+        w.blood[p * BLOOD_N + B_HR] = (char) Math.max(20, Math.min(220, hr));
     }
 
     /** "The blood is failing the organs", as one number (0..16383). */

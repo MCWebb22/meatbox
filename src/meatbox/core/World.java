@@ -246,13 +246,26 @@ public final class World {
     // =====================================================================================
     //  BIRTH OF A RECORD  /  DEATH OF A RECORD
     // =====================================================================================
-    /** A healthy newborn record. Returns its number, or -1 if the world is full. */
+    /**
+     * A healthy newborn record. Returns its number, or -1 if the world is full.
+     * Random draws, in this order: sex, rank, name, constitution (identity), then
+     * Genes.founder. Everything else is reset to a healthy baby.
+     */
     public int newPerson() {
         int p;
         if (freeTop > 0) p = freeStack[--freeTop];          // reuse a dead slot
         else if (popHi < MAX_POP) p = popHi++;               // or take a fresh one
         else return -1;
+        identity(p);
+        healthyBody(p);
+        Genes.founder(this, p);
+        healthyBlood(p);
+        popCount++;
+        return p;                    // NOTE: x, y are NOT reset - the caller sets them
+    }
 
+    /** Who they are: sex, rank, name, constitution (4 draws), and the cleared person fields. */
+    private void identity(int p) {
         alive[p] = true;
         sex[p] = (byte) (rng.next32() & 1);
         age[p] = 0; preg[p] = 0; lame[p] = 0;
@@ -265,6 +278,10 @@ public final class World {
         cap[p] = 0xFFFF;
         name[p] = (char) rng.next32();                       // low 16 bits
         konst[p] = (byte) rng.below(17);
+    }
+
+    /** Every part whole (the other sex's parts absent), no conditions, a fresh mind and skeleton. */
+    private void healthyBody(int p) {
         long absent = sex[p] == SEX_M ? Body.femaleOnly : Body.maleOnly;
         for (int i = 0; i < NPARTS; i++) hp[p * NPARTS + i] = ((absent >>> i) & 1) != 0 ? 0 : (char) HP_MAX;
         hurtMask[p] = 0;
@@ -280,13 +297,14 @@ public final class World {
         for (int i = 0; i < NFN; i++) func[p * NFN + i] = HP_MAX;
         for (int i = 0; i < NPSY; i++) psy[p * NPSY + i] = 0;
         stress[p] = 0; ace[p] = 0; headInj[p] = 0; labour[p] = 0; pregFlags[p] = 0; bedDays[p] = 0;
-        Genes.founder(this, p);
+    }
+
+    /** Normal blood: full volume and oxygen, 37 C, heart rate 75, no infection, toxins or pain. */
+    private void healthyBlood(int p) {
         int b = p * BLOOD_N;
         blood[b + B_VOL] = HP_MAX;  blood[b + B_O2] = HP_MAX;  blood[b + B_PERF] = HP_MAX;
         blood[b + B_PATH] = 0;      blood[b + B_WASTE] = 0;    blood[b + B_TEMP] = 3700;
         blood[b + B_HR] = 75;       blood[b + B_PAIN] = 0;
-        popCount++;
-        return p;                    // NOTE: x, y are NOT reset - the caller sets them
     }
 
     /** Death: statistics, then the number goes back on the free stack. */

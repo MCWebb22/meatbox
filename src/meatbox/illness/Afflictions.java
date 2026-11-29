@@ -31,7 +31,7 @@ import java.util.Map;
  *    kids(k)        x k under 10 (0 = never in children)
  *    women(k)/men(k) x k for that sex.  womenOnly() / menOnly()
  *    gene(family, f) heritable liability: x 1/f .. x f (see Genes)
- *    risk(ch, m)    x 1 .. x m as a person's channel goes 0 .. 10000 (Health.channel)
+ *    risk(ch, m)    x 1 .. x m as a person's channel goes 0 .. 10000 (illness/Risk.channel)
  *    needs(ch)      zero unless the channel is on (e.g. alcohol must exist)
  *    protect(ch, %) channel cuts the risk to % (sickle trait vs malaria)
  *    after(name, m) x m if the person has that other condition now

@@ -3,6 +3,7 @@ package meatbox.illness;
 import static meatbox.illness.Afflictions.*;
 import static meatbox.body.Body.*;
 import static meatbox.body.Health.*;
+import static meatbox.illness.Risk.*;
 import static meatbox.body.Genes.*;
 import static meatbox.core.World.*;
 

@@ -1,5 +1,7 @@
 package meatbox.core;
 
+import meatbox.body.Abilities;
+import meatbox.body.BodyChemistry;
 import meatbox.body.Health;
 import meatbox.body.Skeleton;
 import meatbox.land.Food;
@@ -41,7 +43,14 @@ public final class PersonDay {
     final Health h;
     final Sim sim;
 
-    PersonDay(Sim sim) { this.sim = sim; this.w = sim.w; this.h = sim.h; }
+    final BodyChemistry chem;
+    final Abilities abilities;
+
+    PersonDay(Sim sim) {
+        this.sim = sim; this.w = sim.w; this.h = sim.h;
+        this.chem = new BodyChemistry(h);
+        this.abilities = new Abilities(h);
+    }
 
     // ---- today's numbers for the person being run -------------------------------------
     int p, years;          // who, and their age in whole years
@@ -150,7 +159,7 @@ public final class PersonDay {
     void bloodstream() {
         final char[] hp = w.hp, blood = w.blood;
         final int hb = p * NPARTS, bb = p * BLOOD_N, b2 = p * BLOOD2_N;
-        h.chemistry(p, years, fat);
+        chem.update(p, years, fat);
         int vol = Math.min(HP_MAX, blood[bb + B_VOL] + VOL_REGEN);
         blood[bb + B_VOL] = (char) vol;
         // breathing needs both lungs' worth of tissue, an open airway and a working diaphragm
@@ -166,9 +175,9 @@ public final class PersonDay {
         pump = pump * (6000 + hp[hb + VESSELS] * 4 / 10) / HP_MAX;   // hardened arteries
         int perf = Math.min(HP_MAX, (int) ((long) pump * t / HP_MAX));
         blood[bb + B_PERF] = (char) perf;
-        h.pressure(p, vol);
+        chem.pressure(p, vol);
 
-        int imm = h.immunity(p, years) * IMMUNE_CLEAR / HP_MAX;
+        int imm = chem.immunity(p, years) * IMMUNE_CLEAR / HP_MAX;
         int path = blood[bb + B_PATH];
         if (path != 0) {
             path += path >>> PATH_GROWTH_SH;                   // infection grows...
@@ -222,7 +231,7 @@ public final class PersonDay {
         int over = years - ((w.konst[p] & 0xFF) + SEN_ONSET - 8);
         if (over > 0) sen = Math.min(0xFFFF, (over * over) >>> SEN_SHIFT);
         healPct = fat >= FAT_HEAL ? 100 : 25 + 75 * fat / FAT_HEAL;   // hungry heal slowly
-        final boolean worn = h.wear(p);
+        final boolean worn = chem.wear(p);
         // Fast path (most days for most people): no ageing, stress or wear, so only
         // parts below full can change. Same result as the full loop, less work.
         if (sen == 0 && stress == 0 && !worn) healHurtParts();
@@ -262,7 +271,7 @@ public final class PersonDay {
     void healAllParts(int sen, boolean worn) {
         final char[] hp = w.hp;
         final int hb = p * NPARTS;
-        final int[] wear = h.wear;
+        final int[] wear = chem.wear;
         final int stress4 = stress * 4;
         long mask = 0, pain = 0;
         for (int k = 0; k < NPARTS; k++) {
@@ -287,13 +296,13 @@ public final class PersonDay {
     void abilities() {
         int pain = (int) Math.min(HP_MAX, (painParts >>> PAIN_SHIFT) + painSum * PAIN_AFF_SCALE + w.bonePain[p]);
         w.blood[p * BLOOD_N + B_PAIN] = (char) pain;
-        h.functions(p, years, perf, pain);
+        abilities.compute(p, years, perf, pain);
         w.bed[p] = h.bedAff || pain >= PAIN_BED || perf < BED_PERF || temp >= BED_TEMP
                  || temp < HYPO_BED_T || fat < FAT_BED || w.boneBed[p];
         if (w.bed[p] && w.bedDays[p] < 31) w.bedDays[p]++;
         h.delirium(p, years, perf, temp, waste, glu, path);
         Psych.compute(w, h, p, years);
-        h.workCapacity(p);
+        abilities.workCapacity(p);
     }
 
     // =====================================================================================

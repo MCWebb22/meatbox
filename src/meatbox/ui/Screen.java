@@ -243,8 +243,8 @@ public final class Screen extends JPanel {
         put("  ");
         if (w.bed[p]) put("BEDRIDDEN ", BRED);
         int cap = w.cap[p];
-        if ((cap & Sim.LEGS) == 0) put("can't walk ", BRED);
-        if ((cap & Sim.ARMS) == 0) put("no usable arm ", BRED);
+        if ((cap & LEGS) == 0) put("can't walk ", BRED);
+        if ((cap & ARMS) == 0) put("no usable arm ", BRED);
         if (w.preg[p] > 0) put("pregnant (" + w.preg[p] + "d) ");
         int f = w.fat[p];
         if (f < FAT_IMMUNE) put(f < FAT_WASTING ? "STARVING " : "hungry ", f < FAT_WASTING ? BRED : YELLOW);

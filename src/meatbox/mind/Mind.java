@@ -153,11 +153,9 @@ public final class Mind {
     // =====================================================================================
     //  ONE PERSON
     // =====================================================================================
-    public static final int ARMS = (1 << LARM) | (1 << RARM);
-    public static final int LEGS = (1 << LLEG) | (1 << RLEG);
 
     public void act(int p, int years) {
-        if (OFF) { w.sim.actBaseline(p, years); return; }
+        if (OFF) { BaselineBehaviour.act(w, p, years); return; }
         final byte[] mind = w.mind;
         final int mb = p * 16;
         int tired = mind[mb + M_TIRED] & 0xFF;
@@ -338,7 +336,7 @@ public final class Mind {
             if (w.map[i] == T_TREE) {
                 if (rng.next32() < CLEAR_P32) { w.map[i] = T_STUMP; w.treesMoved = true; }   // stand used up
                 w.wood += CHOP_YIELD;
-                w.sim.rollTrigger(p, Afflictions.CHOP, false, years);   // axe accidents
+                w.health.rollTrigger(p, Afflictions.CHOP, false, years);   // axe accidents
                 return;
             }
         }
@@ -364,5 +362,5 @@ public final class Mind {
     }
 
     /** Trips and falls: rates are per person-YEAR, so one roll per day spent walking. */
-    public void rollWalk(int p, int years) { w.sim.rollTrigger(p, Afflictions.WALK, false, years); }
+    public void rollWalk(int p, int years) { w.health.rollTrigger(p, Afflictions.WALK, false, years); }
 }

@@ -104,7 +104,12 @@ public final class World {
     public final byte[]  liab    = new byte[MAX_POP * Genes.NFAM];  // heritable liability per family, 128 = average
     public final int[]   alleles = new int[MAX_POP];            // 2 bits per Mendelian gene
 
-    // ---- bloodstream slots: blood[person*8 + B_xxx] ---------------------------------
+    // ---- strides: how many slots each person has in the packed arrays --------------
+    public static final int BLOOD_N = 8, BLOOD2_N = 4, MIND_N = 16;
+    /** "No such person" in mother[] / father[] (and any other person-number field). */
+    public static final int NOBODY = 0xFFFF;
+
+    // ---- bloodstream slots: blood[person*BLOOD_N + B_xxx] ---------------------------
     public static final int B_VOL = 0, B_O2 = 1, B_PERF = 2, B_PATH = 3,
                      B_WASTE = 4, B_TEMP = 5, B_HR = 6, B_PAIN = 7;
     // blood2[person*4 + B2_xxx]

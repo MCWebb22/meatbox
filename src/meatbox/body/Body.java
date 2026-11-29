@@ -44,6 +44,7 @@ public final class Body {
     // old 16-bit "usable parts" mask. These keep their v0.1 bit numbers so that
     // code keeps working; Health fills cap from the function scores each day.
     public static final int EYES = 2, SPINE = 3, LARM = 10, RARM = 11, LLEG = 12, RLEG = 13;
+    public static final int ARMS = (1 << LARM) | (1 << RARM), LEGS = (1 << LLEG) | (1 << RLEG);
 
     public record Part(String name, String abbr, int regen, int flags, int o2, int pain, int age) {}
 

@@ -1,5 +1,8 @@
 package meatbox.land;
 
+import meatbox.core.Rng;
+import meatbox.core.World;
+
 import static meatbox.core.Config.*;
 
 /**
@@ -37,5 +40,17 @@ public final class Climate {
     public static int season(int doy) {
         int m = doy * 12 / 365;              // month 0..11
         return ((m + 1) % 12) / 3;
+    }
+
+    /** Start of a day: in early March draw this year's harvest luck; then today's weather. */
+    public static void today(World w) {
+        Rng rng = w.rng;
+        int doy = w.day % 365;
+        if (doy == 60) {                                       // early March: this year's luck
+            w.harvestPct = rng.below(FAMINE_YEAR_IN) == 0 ? FAMINE_PCT
+                         : HARVEST_MIN + rng.below(HARVEST_RNG + 1);
+        }
+        w.anomaly = w.anomaly * WEATHER_KEEP / 8 + rng.below(2 * WEATHER_KICK + 1) - WEATHER_KICK;
+        w.outT = MEAN[doy] + w.anomaly;
     }
 }

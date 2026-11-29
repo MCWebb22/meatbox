@@ -1,6 +1,6 @@
 package meatbox.land;
 
-import meatbox.core.Sim;
+import meatbox.body.Body;
 import meatbox.core.World;
 
 import static meatbox.core.Config.*;
@@ -69,8 +69,8 @@ public final class Food {
     public static int forageAct(World w, int p, int years, int cap) {
         int amount = GATHER_ADULT;
         if (years < 14) amount >>= 1;
-        if ((cap & Sim.ARMS) != Sim.ARMS) amount >>= 1;
-        if ((cap & Sim.LEGS) != Sim.LEGS) amount >>= 1;
+        if ((cap & Body.ARMS) != Body.ARMS) amount >>= 1;
+        if ((cap & Body.LEGS) != Body.LEGS) amount >>= 1;
         w.gatherTry += amount;
         int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF;
         int got = gather(w, py * MAP_W + px, amount);
@@ -124,5 +124,33 @@ public final class Food {
     /** Days of full need a person's full reserve lasts. */
     public static int reserveDays(int years) {
         return years < 1 ? RES_INFANT : years < 5 ? RES_TODDLER : years < 15 ? RES_CHILD : RES_ADULT;
+    }
+
+    /** Yesterday's foraging return (found / sought), folded into a ~6-month running average. */
+    public static void foldReturn(World w) {
+        if (w.gatherTry > 0) {
+            int r = (int) (w.gatherGot * 65536 / w.gatherTry);
+            w.returnQ += (r - w.returnQ) / 180;
+        }
+        w.gatherTry = w.gatherGot = 0;
+    }
+
+    /**
+     * Start of the day for the store: some spoils, then today's ration share
+     * (w.foodQ) and the conception multiplier from food security (w.fertQ).
+     */
+    public static void openStore(World w) {
+        w.food -= w.food / STORE_SPOIL;
+        // Under RATION_DAYS left, everyone tightens their belt to stretch it.
+        w.foodQ = w.demandPrev == 0 ? 65536
+                : (int) Math.min(65536, w.food * 65536 / (w.demandPrev * RATION_DAYS));
+        long secure = (long) w.popCount * RATION * STORE_DAYS * STORE_FERTILE_PCT / 100;
+        int fq = secure == 0 ? 65536 : (int) Math.min(65536, w.food * 65536 / secure);
+        int rpct = w.returnQ * 100 / 65536;
+        int rq = rpct >= RETURN_FERTILE_HI ? 65536 : rpct <= RETURN_FERTILE_LO ? 0
+               : (rpct - RETURN_FERTILE_LO) * 65536 / (RETURN_FERTILE_HI - RETURN_FERTILE_LO);
+        w.fertQ = Math.min(fq, rq);
+        w.demandPrev = w.demand;
+        w.demand = 0;
     }
 }

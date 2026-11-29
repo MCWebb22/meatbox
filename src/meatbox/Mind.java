@@ -42,7 +42,6 @@ final class Mind {
     final int[]   area     = new int[MAP_SIZE];     // kcal within reach (3x3) of each tile
     int foodWorth;                                  // today's "worth walking to" level
     final short[] distTree = new short[MAP_SIZE];   // steps to a mature tree
-    final int[] queue = new int[MAP_SIZE];
     static final short FAR = Short.MAX_VALUE;
 
     /** Counts of how today's choices went, for the statistics. */
@@ -60,42 +59,87 @@ final class Mind {
     void dayStart() {
         // a spot is worth walking to if a day's gathering there pays. When the
         // whole map is poor (late winter) the bar halves until somewhere qualifies.
-        int[] fg = w.forage;
-        int top = 0;
-        for (int i = 0; i < MAP_SIZE; i++) {
-            int x = i & (MAP_W - 1), y = i >>> 6, sum = fg[i];
-            for (int k = 0; k < 8; k++) {
-                int nx = x + DIR_DX[k], ny = y + DIR_DY[k];
-                if (Integer.compareUnsigned(nx, MAP_W) >= 0) continue;
-                if (Integer.compareUnsigned(ny, MAP_H) >= 0) continue;
-                sum += fg[ny * MAP_W + nx];
-            }
-            area[i] = sum;
-            if (sum > top) top = sum;
-        }
+        int top = sum3x3(w.forage, area);
         int worth = GATHER_ADULT;                       // a full day's haul within reach
         while (worth > top && worth > 64) worth >>= 1;
         foodWorth = worth;
         for (int i = 0; i < MAP_SIZE; i++) distFood[i] = area[i] >= worth && area[i] > 0 ? 0 : FAR;
         flood(distFood);
-        for (int i = 0; i < MAP_SIZE; i++) distTree[i] = w.map[i] == T_TREE ? 0 : FAR;
-        flood(distTree);
+        // Trees only appear (sapling grows up) or vanish (felled) now and then, so the
+        // tree map is rebuilt only on days after one did. Same numbers, far less work.
+        if (w.treesMoved) {
+            for (int i = 0; i < MAP_SIZE; i++) distTree[i] = w.map[i] == T_TREE ? 0 : FAR;
+            flood(distTree);
+            w.treesMoved = false;
+        }
     }
 
-    /** Multi-source breadth-first fill: every 0 tile is a source, 8 neighbours = 1 step. */
-    void flood(short[] d) {
-        int head = 0, tail = 0;
-        for (int i = 0; i < MAP_SIZE; i++) if (d[i] == 0) queue[tail++] = i;
-        while (head < tail) {
-            int i = queue[head++];
-            int x = i & (MAP_W - 1), y = i >>> 6;
-            short nd = (short) (d[i] + 1);
-            for (int k = 0; k < 8; k++) {
-                int nx = x + DIR_DX[k], ny = y + DIR_DY[k];
-                if (Integer.compareUnsigned(nx, MAP_W) >= 0) continue;
-                if (Integer.compareUnsigned(ny, MAP_H) >= 0) continue;
-                int j = ny * MAP_W + nx;
-                if (d[j] > nd) { d[j] = nd; queue[tail++] = j; }
+    /**
+     * out[i] = the tile plus its 8 neighbours (edges count only what is on the map).
+     * Done in two passes (rows of 3, then columns of 3): 6 adds a tile instead of 9
+     * bounds-checked reads. Returns the largest sum.
+     */
+    final int[] rowSum = new int[MAP_SIZE];
+    int sum3x3(int[] in, int[] out) {
+        for (int y = 0; y < MAP_H; y++) {
+            int r = y * MAP_W;
+            for (int x = 0; x < MAP_W; x++) {
+                int s = in[r + x];
+                if (x > 0) s += in[r + x - 1];
+                if (x < MAP_W - 1) s += in[r + x + 1];
+                rowSum[r + x] = s;
+            }
+        }
+        int top = 0;
+        for (int i = 0; i < MAP_SIZE; i++) {
+            int s = rowSum[i];
+            if (i >= MAP_W) s += rowSum[i - MAP_W];
+            if (i < MAP_SIZE - MAP_W) s += rowSum[i + MAP_W];
+            out[i] = s;
+            if (s > top) top = s;
+        }
+        return top;
+    }
+
+    /**
+     * Steps to the nearest 0 tile, moving in 8 directions (= max(|dx|, |dy|), the
+     * "chessboard" distance, because no tile blocks walking). Tiles that start at
+     * FAR and have no 0 tile anywhere stay FAR.
+     *
+     * Two sweeps over the map instead of a breadth-first search: top-left to
+     * bottom-right taking the best of the 4 neighbours already visited, then back
+     * the other way. On an open grid this gives exactly the BFS numbers
+     * (Rosenfeld & Pfaltz 1966) with no queue and no random memory access.
+     */
+    static void flood(short[] d) {
+        for (int y = 0; y < MAP_H; y++) {                  // forward: W, NW, N, NE
+            int r = y * MAP_W;
+            for (int x = 0; x < MAP_W; x++) {
+                int i = r + x, v = d[i];
+                if (v == 0) continue;
+                if (x > 0) v = Math.min(v, d[i - 1] + 1);
+                if (y > 0) {
+                    int up = i - MAP_W;
+                    v = Math.min(v, d[up] + 1);
+                    if (x > 0) v = Math.min(v, d[up - 1] + 1);
+                    if (x < MAP_W - 1) v = Math.min(v, d[up + 1] + 1);
+                }
+                d[i] = (short) Math.min(v, FAR);
+            }
+        }
+        for (int y = MAP_H - 1; y >= 0; y--) {             // backward: E, SE, S, SW
+            int r = y * MAP_W;
+            for (int x = MAP_W - 1; x >= 0; x--) {
+                int i = r + x, v = d[i];
+                if (v <= 1) continue;
+                if (x < MAP_W - 1) v = Math.min(v, d[i + 1] + 1);
+                if (y < MAP_H - 1) {
+                    int dn = i + MAP_W;
+                    v = Math.min(v, d[dn] + 1);
+                    if (x > 0) v = Math.min(v, d[dn - 1] + 1);
+                    if (x < MAP_W - 1) v = Math.min(v, d[dn + 1] + 1);
+                }
+                d[i] = (short) Math.min(v, FAR);
             }
         }
     }
@@ -286,7 +330,7 @@ final class Mind {
             if (Integer.compareUnsigned(ny, MAP_H) >= 0) continue;
             int i = ny * MAP_W + nx;
             if (w.map[i] == T_TREE) {
-                if (rng.next32() < CLEAR_P32) w.map[i] = T_STUMP;      // stand used up
+                if (rng.next32() < CLEAR_P32) { w.map[i] = T_STUMP; w.treesMoved = true; }   // stand used up
                 w.wood += CHOP_YIELD;
                 w.sim.rollTrigger(p, Afflictions.CHOP, false, years);   // axe accidents
                 return;

@@ -33,6 +33,7 @@ final class World {
     final byte[] map  = new byte[MAP_SIZE];
     final byte[] map2 = new byte[MAP_SIZE];      // scratch for smoothing
     final int[]  forage = new int[MAP_SIZE];     // standing wild food on each tile, kcal
+    boolean treesMoved = true;                   // a mature tree grew or was felled since Mind last looked
 
     // ---- people (index 0 .. MAX_POP-1) ---------------------------------------------
     final char[]  hp      = new char[MAX_POP * NPARTS];  // 52 organs, muscles, joints each

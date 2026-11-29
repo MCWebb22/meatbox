@@ -125,7 +125,12 @@ final class Body {
     static int[] VITALS = {};             // single vital parts (pairs checked separately)
     static final int[] MIRROR = new int[NPARTS];  // the other side of a left/right part, else -1
 
-    static void init() {
+    private static boolean built;
+
+    /** Fill the fast copies (and the bone tables). Runs once; later calls do nothing, so
+     *  worlds can be built on several threads at once (the shortage test does). */
+    static synchronized void init() {
+        if (built) return;
         if (PARTS.length != NPARTS) throw new IllegalStateException("need exactly " + NPARTS + " parts");
         vitalMask = pairMask = femaleOnly = maleOnly = 0;
         for (int i = 0; i < NPARTS; i++) {
@@ -151,6 +156,7 @@ final class Body {
                 || !PARTS[PITUITARY].name().equals("Pituitary"))
             throw new IllegalStateException("part numbers don't match the table order");
         Bones.init();
+        built = true;
     }
 
     static String name(int part) { return PARTS[part].name(); }

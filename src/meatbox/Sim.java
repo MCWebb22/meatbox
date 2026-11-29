@@ -123,7 +123,7 @@ final class Sim {
                 if (r >= ROT_P32) continue;
                 map[i] = (r & 0xFFFF) % 100 < COPPICE_PCT ? T_SAPLING : T_GRASS;  // resprout or rot
             } else {                                                          // seed/sapling/young
-                if (rng.next32() < GROW_P32) map[i]++;
+                if (rng.next32() < GROW_P32 && ++map[i] == T_TREE) w.treesMoved = true;
             }
         }
     }
@@ -417,7 +417,7 @@ final class Sim {
                 if (Integer.compareUnsigned(ny, MAP_H) >= 0) continue;
                 int i = ny * MAP_W + nx;
                 if (w.map[i] == T_TREE) {
-                    if (rng.next32() < CLEAR_P32) w.map[i] = T_STUMP;   // stand used up
+                    if (rng.next32() < CLEAR_P32) { w.map[i] = T_STUMP; w.treesMoved = true; }   // stand used up
                     w.wood += CHOP_YIELD;
                     rollTrigger(p, CHOP, false, years);        // axe accidents
                     return;

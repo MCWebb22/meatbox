@@ -1,5 +1,7 @@
 package meatbox.core;
 
+import meatbox.people.Personality;
+
 import meatbox.body.Body;
 import meatbox.body.Bones;
 import meatbox.body.Genes;
@@ -64,7 +66,12 @@ public final class World {
     public final long[]  immune  = new long[MAX_POP];           // bit n = immune to the n-th IMMUNE condition
     public final char[]  age     = new char[MAX_POP];           // days
     public final short[] preg    = new short[MAX_POP];          // >0 pregnant, <0 postpartum
-    public final char[]  name    = new char[MAX_POP];           // name seed
+    public final char[]  name    = new char[MAX_POP];           // name seed (drawn from rng; people.Names hashes it)
+    // ---- who they are (people/): name, naming tradition, personality --------------------
+    public final char[]  given   = new char[MAX_POP];           // given name: index into Names.NAME
+    public final char[]  byGiven = new char[MAX_POP];           // parent the second name comes from (Names.NAME), NONE
+    public final byte[]  fam     = new byte[MAX_POP];           // their family of naming traditions (Cultures.ALL)
+    public final byte[]  pers    = new byte[MAX_POP * Personality.NAX];   // personality scales, 128 = the dividing line
     public final char[]  mother  = new char[MAX_POP];           // NOBODY = none
     public final char[]  father  = new char[MAX_POP];           // NOBODY = unknown
     // Numbers are reused after a death, so mother[]/father[] alone can point at a
@@ -261,15 +268,29 @@ public final class World {
     //   food/work/rest : today's urge for each goal (0..255), kept for the screen
     //   slots 7..15 are free (mood, family, remembered places ...)
     public static final int M_GOAL = 0, M_TIRED = 1, M_U_FOOD = 2, M_U_WORK = 3, M_U_REST = 4, M_GDAYS = 5,
-                     M_LEAN = 6;      // >128 prefers felling, <128 gathering
+                     M_LEAN = 6,      // >128 prefers felling, <128 gathering (never set: reads as 0)
+                     // personal needs (mind/Needs): 0 = met, 255 = badly missed
+                     M_SOCIAL = 7,    // company: rises fastest in extraverts
+                     M_NOVEL = 8,     // something new: rises with routine, fastest in intuitive and prospecting types
+                     M_ACHIEVE = 9,   // doing something worthwhile: rises on idle days, fastest in judging and turbulent types
+                     M_QUIET = 10,    // time alone: rises at the busy camp, fastest in introverts
+                     M_GRIP = 11,     // days "in the grip" of their inferior function (0 = not)
+                     M_WHY = 12;      // why today's goal was chosen (Needs.WHY_*), for the thought log
     public static final int G_NONE = 0, G_FORAGE = 1, G_CHOP = 2, G_REST = 3, G_IDLE = 4,
                      G_FOLLOW = 5, G_BED = 6, G_WATER = 7, G_BUILD = 8, G_CRAFT = 9, G_GATHER = 10,
-                     G_TRADE = 11, G_HUNT = 12, G_FARM = 13, NGOALS = 14;
+                     G_TRADE = 11, G_HUNT = 12, G_FARM = 13, G_SOCIAL = 14, G_EXPLORE = 15, NGOALS = 16;
     public static final String[] GOAL_NAME =
         {"-", "forage", "chop wood", "rest", "idle", "with mother", "in bed", "fetch water", "build",
-         "craft", "gather materials", "work at trade", "hunt", "farm"};
+         "craft", "gather materials", "work at trade", "hunt", "farm", "socialise", "explore"};
+    public final long seed;            // the world's seed (names and personalities hash it)
+    public final Rng persRng;          // personalities' own random numbers (so adding them did not move w.rng)
+    public int tribeFam;               // the tribe's family of naming traditions (Names.pickTribe)
+    public final byte[] bandFam = new byte[NEIGHBOURS];   // each neighbouring band's family
+
     public World(long seed) {
         rng = new Rng(seed);
+        this.seed = seed;
+        persRng = new Rng(seed ^ 0x5EED0F5E1FL);
         java.util.Arrays.fill(bType, (short) -1);
         java.util.Arrays.fill(bWorker, (char) NOBODY);
     }
@@ -313,6 +334,8 @@ public final class World {
 
     /** START_POP adults and children, scattered in the middle of the map. */
     public void popInit() {
+        techTicks = (long) START_YEAR * meatbox.build.Research.TICKS;   // so the founders are named for their era
+        meatbox.people.Names.pickTribe(this);                // the tribe's naming tradition and its neighbours'
         for (int k = 0; k < START_POP; k++) {
             int p = newPerson();
             if (p == -1) break;
@@ -353,6 +376,8 @@ public final class World {
         Genes.founder(this, p);
         healthyBlood(p);
         popCount++;
+        Personality.founder(this, p);   // own random numbers (persRng); birth replaces it with an inherited one
+        meatbox.people.Names.give(this, p);   // no random numbers; callers that set parents or origin name again
         return p;                    // NOTE: x, y are NOT reset - the caller sets them
     }
 
@@ -371,6 +396,7 @@ public final class World {
         mother[p] = NOBODY;
         cap[p] = 0xFFFF;
         name[p] = (char) rng.next32();                       // low 16 bits
+        given[p] = meatbox.people.Names.NONE; byGiven[p] = meatbox.people.Names.NONE; fam[p] = 0;
         konst[p] = (byte) rng.below(17);
     }
 
@@ -491,7 +517,8 @@ public final class World {
         return sb.toString();
     }
 
-    public String personName(int p) { return nameFromSeed(name[p]); }
+    /** Their given name (people.Names; the old syllable name only if they have none). */
+    public String personName(int p) { return meatbox.people.Names.given(this, p); }
 
     public int years(int days) { return Config.years(days); }
 }

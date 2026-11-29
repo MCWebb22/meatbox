@@ -1,0 +1,18 @@
+# Names added by hand for ancient cultures that Behind the Name lists only a few of.
+# Recalled from king lists, letters and inscriptions [src~]; spellings are the usual
+# English transliterations. Same format as the other files: key|masculine|feminine|unisex.
+# A key that already exists gets these names added to its lists.
+sumerian|Gilgamesh,Lugalbanda,Enmerkar,Ur-Nammu,Shulgi,Gudea,Eannatum,Urukagina,Lugalzagesi,Mesannepada,Ur-Nanshe,Enmebaragesi,Amar-Sin,Shu-Sin,Ibbi-Sin,Entemena,Enshakushanna,Lugal-kinishe-dudu,Ur-Baba,Nammahani|Kubaba,Baranamtarra,Shagshag,Ninbanda,Ninshatapada,Geme-Sin,Ninkagina,Nin-Banda,Ninalla,Geme-Ninlil|
+akkadian|Rimush,Manishtushu,Shar-Kali-Sharri,Ipiq-Adad,Shu-Durul,Ilum-Muttabbil,Ishbi-Erra,Ilushuma,Puzur-Ashur,Shamshi-Adad|Tutanapshum,Enmenanna,Iltani,Shibtu,Beltani,Taram-Uram,Ahassunu,Amat-Shamash|
+babylonian|Sumu-Abum,Sumu-La-El,Sabium,Apil-Sin,Sin-Muballit,Samsu-Iluna,Abi-Eshuh,Ammi-Ditana,Ammi-Saduqa,Marduk-Nadin-Ahhe,Nabu-Naid,Bel-Ibni,Nidinti-Bel,Iqisha,Itti-Marduk-Balatu|Amat-Mamu,Erishti-Aya,Lamassi,Belessunu,Inibshina,Iltani,Ishtar-Ummi,Ninsun,Nidintu,Gagaya|
+ancient-assyrian|Erishum,Sargon,Assur-Uballit,Enlil-Nirari,Adad-Nirari,Ashur-Dan,Ashur-Nasir-Apli,Mutakkil-Nusku,Ninurta-Apil-Ekur|Naqi'a,Libbali-Sharrat,Mullissu-Mukannishat-Ninua,Ana-Tashmetum-Taklak,Esharra-Hammat|
+ancient-aramaic|Hazael,Ben-Hadad,Bar-Rakib,Panamuwa,Rezin,Zakkur,Abdi,Bar-Hadad,Malkiel,Ya'ush|Abi,Tamet,Abihu,Hodo,Ya'el|
+ancient-egyptian|Ankhu,Kagemni,Ptahhotep,Imhotep,Senenmut,Amenhotep,Khaemwaset,Ipuwer,Nebamun,Rekhmire,Sennedjem,Kha,Paneb,Hesy-Ra,Weni,Harkhuf,Nakht,Djedi,Huy,Neferhotep|Merit,Tiye,Ahhotep,Henuttawy,Iset,Takhat,Nebet,Meryt,Nefret,Ahmose-Nefertari,Iymeret,Henut,Tuya,Neferu,Tabes,Senet,Baket,Wadjet-Renput,Satre,Ankhesenpepi|
+elamite|Puzur-Inshushinak,Shutruk-Nakhunte,Kutik-Inshushinak,Untash-Napirisha,Humban-Haltash,Kidin-Hutran,Shilhak-Inshushinak,Hutelutush-Inshushinak,Shutur-Nahhunte,Tepti-Humban-Inshushinak,Siwe-Palar-Huppak,Eparti,Kuk-Nashur,Tan-Ruhurater,Hallutush-Inshushinak|Napir-Asu,Utik,Nahhunte-Utu,Bar-Uli,Shilhina-Hamru-Lagamar|
+hittite|Hattusili,Mursili,Suppiluliuma,Muwatalli,Tudhaliya,Telipinu,Arnuwanda,Anitta,Pithana,Labarna,Hantili,Zidanta,Ammuna,Huzziya,Urhi-Teshub,Kurunta,Ini-Teshub,Talmi-Teshub,Hukkana,Kantuzzili|Puduhepa,Gassulawiya,Tawananna,Asmunikal,Danuhepa,Nikalmati,Walanni,Henti,Malnigal,Kali|
+mycenaean|Akhilleus,Hektor,Tros,Eumedes,Theseus,Alektruon,Aiwatas,Dorieus,Eteokles,Kerowo,Okhumenos,Phaistios,Pylios,Thesios,Wanaks,Ekhelawon,Alkimenes,Kreon,Telemon,Amphimedes|Alexandra,Theodora,Erita,Karpathia,Ipemedeia,Deiopa,Kessandra,Phoinissa,Alkmena,Eurudika|
+etruscan|Larth,Arnth,Vel,Aule,Laris,Sethre,Avle,Tite,Marce,Mastarna,Thefarie,Arruns,Venel,Lart,Velthur,Caile,Cae,Spurie,Thucer,Velchas|Thana,Ramtha,Larthia,Velia,Fasti,Thanchvil,Hasti,Seianti,Ravnthu,Larthi,Veilia,Culni,Thanaquil,Tanaquil,Arnthi,Hastia|
+old-chinese|Wu Ding,Pan Geng,Zu Geng,Zu Jia,Di Xin,Wen,Ji Chang,Ji Fa,Ji Dan,Gong Liu,Tai Bo,Zhong Yong,Bo Yi,Shu Qi,Ji Li|Fu Hao,Fu Jing,Fu Zi,Tai Ren,Tai Si,Tai Jiang,Jiang Yuan,Yi Jiang,Bao Si,Wen Jiang|
+gaulish|Ambiorix,Diviciacus,Orgetorix,Commius,Litaviccus,Indutiomarus,Cingetorix,Viridomarus,Vercassivellaunus,Lucterius,Drappes,Correus,Catuvolcus,Dumnacus,Eporedorix|Chiomara,Camma,Onomaris|
+brythonic||Cartimandua|
+germanic||Veleda,Ganna,Thusnelda|

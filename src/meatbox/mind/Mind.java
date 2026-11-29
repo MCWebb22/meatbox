@@ -15,6 +15,8 @@ import meatbox.land.Food;
 import meatbox.land.Farming;
 import meatbox.land.Game;
 import meatbox.land.Places;
+import meatbox.people.Personality;
+import meatbox.people.Types;
 
 import static meatbox.core.Config.*;
 import static meatbox.body.Body.*;
@@ -57,6 +59,16 @@ import static meatbox.core.World.*;
  *  Health inputs (v0.3): FN_WORK scales the forage and chop urges, FN_MOBILITY
  *  the tiles walked per day, low PSY_ENERGY makes tiredness build faster, and an
  *  exhausted day adds to w.stress through Health.addStress.
+ *
+ *  Personality (v0.5, people/Personality + Needs): each type leans toward some
+ *  jobs (Types goal %), pushes on longer or shorter before resting, sticks to a
+ *  job more or less, and weighs the tribe's store against its own hunger
+ *  differently. Personal needs (company, quiet, novelty, achievement) add two
+ *  pastimes, socialise and explore. They only fill a free day (nothing to do,
+ *  no need to rest, water and food met), so they never take a day from work:
+ *  an early version that let them compete with jobs halved population growth.
+ *  Socialising happens about the camp, not all on one tile, because crowding
+ *  everyone onto the hearth spread disease and killed children.
  *
  *  Everything a person "thinks" lives in World.mind (16 bytes each, M_xxx).
  */
@@ -215,9 +227,12 @@ public final class Mind {
         }
 
         int c = w.cap[p];
-        urges(p, years, c, tired);
+        Types.Type t = Personality.type(w, p);
+        altruism = t.altruism() + Personality.variant(w, p).store();
+        urges(p, years, c, tired, t);
         shelterUrges(p, years, c);
-        int pick = choose(p, goal, tired);
+        personal(p, t);
+        int pick = choose(p, goal, tired, t);
         w.mind[mb + M_U_FOOD] = (byte) clamp(uFood);
         w.mind[mb + M_U_WORK] = (byte) clamp(uWork);
         w.mind[mb + M_U_REST] = (byte) clamp(uRest);
@@ -225,12 +240,32 @@ public final class Mind {
         carryOut(p, years, c, pick, tired);
     }
 
+    /** Today's personality lean on every job, and the urges for the two pastimes. */
+    void personal(int p, Types.Type t) {
+        uWater = lean(p, t, G_WATER, uWater);
+        uFood = lean(p, t, G_FORAGE, uFood);
+        uHunt = lean(p, t, G_HUNT, uHunt);
+        uFarm = lean(p, t, G_FARM, uFarm);
+        uWork = lean(p, t, G_CHOP, uWork);
+        uBuild = lean(p, t, G_BUILD, uBuild);
+        uCraft = lean(p, t, G_CRAFT, uCraft);
+        uGather = lean(p, t, G_GATHER, uGather);
+        uTrade = lean(p, t, G_TRADE, uTrade);
+        int work = w.func[p * NFN + FN_WORK];
+        uSocial = (int) ((long) Needs.socialUrge(w, p, t) * Math.max(work, HP_MAX / 2) / HP_MAX);   // even the sick can talk
+        uExplore = (int) ((long) Needs.exploreUrge(w, p, t) * work / HP_MAX);
+        if (Integer.bitCount(w.cap[p] & LEGS) < 2) uExplore = 0;
+    }
+
+    int lean(int p, Types.Type t, int goal, int u) { return u <= 0 ? u : Math.min(255 + STICKY, u * Needs.weight(w, p, t, goal) / 100); }
+
     /** Today's urges for the person being decided (0..255, before the STICKY bonus is clamped). */
-    int uFood, uWork, uRest, uWater, uBuild, uCraft, uGather, uTrade, uHunt, uFarm;
+    int uFood, uWork, uRest, uWater, uBuild, uCraft, uGather, uTrade, uHunt, uFarm, uSocial, uExplore;
+    int altruism = 100;    // today's person: % weight of the tribe's store in the food urge (Types)
     int gatherMat = -1;    // what a gatherer goes for today
 
     /** 1. Needs -> urges. Sets uFood, uWork, uRest. */
-    void urges(int p, int years, int c, int tired) {
+    void urges(int p, int years, int c, int tired, Types.Type t) {
         boolean canChop = years >= CHOP_AGE
                 && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK
                 && (c & (1 << EYES)) != 0 && (c & ARMS) != 0;
@@ -238,7 +273,8 @@ public final class Mind {
                 && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK && (c & ARMS) != 0;
         int uFood = canForage && distFood[tile(p)] != FAR ? foodUrge(p) : 0;
         int uWork = canChop && distTree[tile(p)] != FAR ? woodUrge(p) : 0;
-        int uRest = tired >= SEEK_REST ? tired : 0;
+        int restAt = SEEK_REST + t.restAt() + (Personality.turbulence(w, p) - 50) / 5;   // the driven push on
+        int uRest = tired >= Math.min(EXHAUSTED - 10, restAt) ? tired : 0;
         boolean canFetch = years >= WATER_AGE && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK
                 && Integer.bitCount(c & LEGS) == 2 && distWater[tile(p)] != FAR;
         uWater = canFetch ? Water.urge(w, p) : 0;
@@ -287,7 +323,7 @@ public final class Mind {
         long perDay = Math.max(1, (long) w.popCount * RATION);
         long storeDays = w.food / perDay;
         if (storeDays >= STORE_DAYS) return 0;
-        int tribe = 40 + (int) ((STORE_DAYS - storeDays) * 200 / STORE_DAYS);
+        int tribe = (40 + (int) ((STORE_DAYS - storeDays) * 200 / STORE_DAYS)) * altruism / 100;
         int own = FAT_OK - w.fat[p];
         return clamp(tribe + (own > 0 ? own / 32 : 0));
     }
@@ -319,13 +355,18 @@ public final class Mind {
      * (water, food, then shelter jobs once the first two are met), shared out by
      * a lottery; else idle.
      */
-    int choose(int p, int goal, int tired) {
+    int choose(int p, int goal, int tired, Types.Type t) {
+        final int mb = p * MIND_N;
+        int grip = (w.mind[mb + M_GRIP] & 0xFF) > 0 ? Needs.WHY_GRIP : 0;
         if (tired >= EXHAUSTED) {
             Health.addStress(w, p, EXHAUST_STRESS);                 // worn out: it tells
+            w.mind[mb + M_WHY] = (byte) (Needs.WHY_EXHAUSTED | grip);
             return G_REST;
         }
-        if (goal == G_REST && tired > REST_DONE) return G_REST;      // finish the rest
-        // the job in hand gets a bonus, so people finish what they started
+        if (goal == G_REST && tired > REST_DONE) { w.mind[mb + M_WHY] = (byte) (Needs.WHY_TIRED | grip); return G_REST; }   // finish the rest
+        // the job in hand gets a bonus, so people finish what they started: more for
+        // Judging types (ISTJ 160 %), less for Prospecting ones, less again if Turbulent
+        int STICKY = meatbox.core.Config.STICKY * t.sticky() / 100 * (100 - (Personality.turbulence(w, p) - 50) * 3 / 10) / 100;
         switch (goal) {
             case G_WATER -> { if (uWater > 0) uWater += STICKY; }
             case G_FORAGE -> { if (uFood > 0) uFood += STICKY; }
@@ -336,6 +377,8 @@ public final class Mind {
             case G_CRAFT -> { if (uCraft > 0) uCraft += STICKY; }
             case G_GATHER -> { if (uGather > 0) uGather += STICKY; }
             case G_TRADE -> { if (uTrade > 0) uTrade += STICKY; }
+            case G_SOCIAL -> { if (uSocial > 0) uSocial += STICKY / 2; }
+            case G_EXPLORE -> { if (uExplore > 0) uExplore += STICKY / 2; }
             default -> { }
         }
         // NEEDS IN ORDER. Water and food are always open; shelter jobs wait until
@@ -373,7 +416,35 @@ public final class Mind {
         }
         for (int i = 0; i < n; i++) top = Math.max(top, urgeOf[i]);
         if (uRest > top) pick = G_REST;
+        // PASTIMES fill free days only: when nothing needs doing (no job urge, no
+        // rest), a person who misses company spends the day with the others, one
+        // who wants something new goes exploring. They never take a day from work.
+        if (pick == G_IDLE && shelter) {
+            if (uSocial >= PASTIME_MIN && uSocial >= uExplore) pick = G_SOCIAL;
+            else if (uExplore >= PASTIME_MIN) pick = G_EXPLORE;
+        }
+        w.mind[mb + M_WHY] = (byte) (why(p, t, pick, goal, shelter, freezing) | grip);
         return pick;
+    }
+
+    /** The main reason for today's pick, for the thought log (Needs.WHY_*). */
+    int why(int p, Types.Type t, int pick, int old, boolean shelter, boolean freezing) {
+        int leanFlag = Needs.col(pick) >= 0 && t.goal()[Needs.col(pick)] >= 115 ? Needs.WHY_LEAN : 0;
+        int mb = p * MIND_N;
+        int r;
+        if (pick == old && pick != G_IDLE && pick != G_REST && pick != G_SOCIAL && pick != G_EXPLORE) r = Needs.WHY_STICK;
+        else r = switch (pick) {
+            case G_WATER -> Needs.WHY_WATER;
+            case G_FORAGE, G_HUNT, G_FARM -> Needs.WHY_FOOD;
+            case G_CHOP -> freezing || w.warmth[p] < WARM_OK ? Needs.WHY_COLD : Needs.WHY_WOOD;
+            case G_CRAFT -> !shelter ? Needs.WHY_WATER : (w.mind[mb + M_ACHIEVE] & 0xFF) > 120 ? Needs.WHY_ACHIEVE : Needs.WHY_PROJECT;   // vessels for water
+            case G_BUILD, G_GATHER, G_TRADE -> (w.mind[mb + M_ACHIEVE] & 0xFF) > 120 ? Needs.WHY_ACHIEVE : Needs.WHY_PROJECT;
+            case G_SOCIAL -> Needs.WHY_LONELY;
+            case G_EXPLORE -> Needs.WHY_RESTLESS;
+            case G_REST -> Needs.WHY_TIRED;
+            default -> (w.mind[mb + M_QUIET] & 0xFF) > 150 ? Needs.WHY_QUIET : Needs.WHY_IDLE;
+        };
+        return r | leanFlag;
     }
 
     /** The jobs open today: goal, urge, lottery weight. */
@@ -440,11 +511,17 @@ public final class Mind {
                           : w.map[tile(p)] != T_TREE && w.map[tile(p)] != T_WATER);
             if (there) { Gathering.gather(w, gatherMat, w.func[p * NFN + FN_WORK]); worked = true; }
             else if (gatherMat >= 0 && !Gathering.atRiver(gatherMat)) steps = idleStep(p, c);
+        } else if (pick == G_SOCIAL) {
+            steps = idleStep(p, c);                                     // visiting about the camp (not all on one tile: crowds spread disease)
+        } else if (pick == G_EXPLORE) {
+            steps = explore(p, c, maxSteps);
         } else steps = idleStep(p, c);
         if (steps > 0) rollWalk(p, years);
 
         int energy = w.psy[p * NPSY + PSY_ENERGY];
         tired += TIRED_DAY - SLEEP_RECOVER + steps * TIRED_STEP + (worked ? TIRED_WORK : 0);
+        if (pick == G_SOCIAL && !Personality.OFF) tired += (128 - Personality.eff(w, p, Personality.AX_E)) / 12;   // company tires introverts, lifts extraverts
+        Needs.afterDay(w, p, pick, worked, atHome(p), (w.mind[mb + M_GDAYS] & 0xFF) == 0);   // GDAYS 0: a new goal today
         if (energy < LOW_ENERGY) tired += (LOW_ENERGY - energy) / LOW_ENERGY_DIV;   // sliding, 0..LOW/DIV
         w.mind[mb + M_TIRED] = (byte) Math.max(0, Math.min(255, tired));
         stepsWalked += steps;
@@ -542,6 +619,23 @@ public final class Mind {
         if (Integer.compareUnsigned(nx, MAP_W) < 0) w.x[p] = (byte) nx;
         if (Integer.compareUnsigned(ny, MAP_H) < 0) w.y[p] = (byte) ny;
         return (dx | dy) != 0 ? 1 : 0;
+    }
+
+    /**
+     * Wander out to see what is there: away from camp in a direction kept for the
+     * day (from the tile and the date, no random draw), half a day out.
+     */
+    public int explore(int p, int c, int maxSteps) {
+        if (Integer.bitCount(c & LEGS) < 2) return idleStep(p, c);
+        int k = (p * 7 + w.day * 3) & 7, n = 0;
+        int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF;
+        while (n < maxSteps / 2) {
+            int nx = px + DIR_DX[k], ny = py + DIR_DY[k];
+            if (Integer.compareUnsigned(nx, MAP_W) >= 0 || Integer.compareUnsigned(ny, MAP_H) >= 0) { k = (k + 3) & 7; n++; continue; }   // the map's edge: turn
+            px = nx; py = ny; n++;
+        }
+        w.x[p] = (byte) px; w.y[p] = (byte) py;
+        return n;
     }
 
     /** Trips and falls: rates are per person-YEAR, so one roll per day spent walking. */

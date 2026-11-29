@@ -76,6 +76,7 @@ public final class Browser {
     public final JLabel personTitle = new JLabel(" Pick a place, then a person");
     public final JTextArea healthText = area();
     public final JTextArea journalText = area();
+    public final JTextArea mindText = area();
     public final JTabbedPane tabs = new JTabbedPane();
     public boolean updating;                                   // ignore selection events we cause ourselves
 
@@ -184,6 +185,7 @@ public final class Browser {
     private JPanel personColumn(Font listFont) {
         tabs.addTab("Health", new JScrollPane(healthText));
         tabs.addTab("Journal", new JScrollPane(journalText));
+        tabs.addTab("Mind", new JScrollPane(mindText));
         tabs.addChangeListener(e -> { journalShownUid = -1; showPerson(); });
         JPanel right = new JPanel(new BorderLayout());
         personTitle.setFont(listFont.deriveFont(Font.BOLD, 14f));
@@ -457,7 +459,7 @@ public final class Browser {
         int p = slotOf(selUid);
         Journal.Life l = p >= 0 ? journal.life[p] : departed(selUid);
         if (l == null) { personTitle.setText(" (no longer here)"); return; }
-        if (p >= 0) personTitle.setText(" " + l.name + (w.sex[p] == SEX_M ? ", man of " : ", woman of ") + Config.years(w.age[p])
+        if (p >= 0) personTitle.setText(" " + meatbox.people.Names.full(w, p) + (w.sex[p] == SEX_M ? ", man of " : ", woman of ") + Config.years(w.age[p])
                 + " - " + GOAL_NAME[w.mind[p * MIND_N + M_GOAL] & 0xFF] + " in " + places.name[Places.ofPerson(w, p)]);
         else if (l.movedTo != null) personTitle.setText(" " + l.name + " - moved to " + l.movedTo + " " + Journal.date(l.diedDay) + " aged " + l.diedAge);
         else personTitle.setText(" " + l.name + " - died " + Journal.date(l.diedDay) + " aged " + l.diedAge + ": " + l.diedOf);
@@ -469,6 +471,10 @@ public final class Browser {
                     : "Died " + Journal.date(l.diedDay) + " at " + l.diedAt + ", aged " + l.diedAge
                     + ".\nCause: " + l.diedOf + "\n\nThe body is no longer simulated. See the Journal tab for their life.");
             healthText.setCaretPosition(Math.min(pos, healthText.getDocument().getLength()));
+        } else if (tabs.getSelectedIndex() == 2) {
+            int pos = mindText.getCaretPosition();
+            mindText.setText(MindLog.format(w, p, l, 120));
+            mindText.setCaretPosition(Math.min(pos, mindText.getDocument().getLength()));
         } else if (journalShownUid != l.uid || journalShownSize != l.entries.size() + l.dropped) {
             journalShownUid = l.uid;
             journalShownSize = l.entries.size() + l.dropped;

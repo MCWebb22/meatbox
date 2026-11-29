@@ -5,6 +5,8 @@ import meatbox.body.Health;
 import meatbox.core.Config;
 import meatbox.core.World;
 import meatbox.illness.Afflictions;
+import meatbox.people.Personality;
+import meatbox.people.Types;
 
 import static meatbox.core.Config.*;
 import static meatbox.core.World.*;
@@ -25,6 +27,13 @@ import static meatbox.core.World.*;
  *   - hunger makes people irritable and low ("hangry") [src~ Keys 1950 Minnesota study]
  *   - aggression peaks in young men (age-crime curve) [src~]
  *
+ *  Personality (v0.5): the five scales shift the starting point (Turbulent: more
+ *  anxious, lower mood; Extraverted: more social drive, a little happier [src~
+ *  Lucas & Fujita 2000]; Prospecting: more impulsive), unmet personal needs
+ *  (Needs) lower mood, a type's "anger" adds aggression, stress lands harder on
+ *  Turbulent and burnout-prone types, and "the grip" (Needs.grip) twists the
+ *  state of mind its own way for as long as it lasts.
+ *
  *  Suicide is the one death decided here, as a daily hazard that rises with
  *  very low mood, impulsivity and psychosis. SUICIDE_BASE is [tune]d so a
  *  population lands near real rates (~10/100k/yr worldwide, WHO 2019).
@@ -38,12 +47,53 @@ public final class Psych {
     /** Rebuild p's state of mind for today, then update their stress load. In order of the sum. */
     public static void compute(World w, Health h, int p, int years) {
         State m = temperament(w, p, years);
+        Types.Type t = Personality.type(w, p);
+        if (!Personality.OFF) personality(w, m, p, t);
         stressAndPain(w, m, p, years);
         bodyAndBlood(w, m, p);
         hungerAndCold(w, m, p);
+        if (!Personality.OFF) needs(w, m, p);
         conditions(h, m);
+        if ((w.mind[p * MIND_N + M_GRIP] & 0xFF) > 0) grip(m, t.grip());
         store(w, m, p);
-        stressLoad(w, h, p, years);
+        stressLoad(w, h, p, years, t);
+        Needs.grip(w, p);
+    }
+
+    /** The five scales and the type's temper. */
+    private static void personality(World w, State m, int p, Types.Type t) {
+        int a = Personality.lean(w, p, Personality.AX_A), e = Personality.lean(w, p, Personality.AX_E);
+        int j = Personality.lean(w, p, Personality.AX_J);
+        m.anx -= a * 8;                    // Turbulent up to +1000, Assertive down to -1000
+        m.mood += a * 4 + e * 3;
+        m.social += e * 25;
+        m.imp -= j * 6;                    // Prospecting types act on impulse more
+        m.agg += t.anger() + Personality.variant(w, p).anger();
+    }
+
+    /** Unmet personal needs weigh on mood; Turbulent people fret over not achieving. */
+    private static void needs(World w, State m, int p) {
+        int mb = p * MIND_N;
+        for (int k = M_SOCIAL; k <= M_QUIET; k++) {
+            int v = (w.mind[mb + k] & 0xFF) - 100;
+            if (v > 0) m.mood -= v * 9;    // up to -1400 each
+        }
+        int ach = (w.mind[mb + M_ACHIEVE] & 0xFF) - 100;
+        if (ach > 0) m.anx += ach * Personality.turbulence(w, p) / 10;
+    }
+
+    /** In the grip of the inferior function (Types.GRIP_WHAT). */
+    private static void grip(State m, int kind) {
+        switch (kind) {
+            case Types.GRIP_SE -> { m.imp += 3000; m.mood -= 1000; }
+            case Types.GRIP_NE -> { m.anx += 3500; m.mood -= 1500; }
+            case Types.GRIP_SI -> { m.mood -= 3000; m.energy -= 2000; m.social -= 2000; }
+            case Types.GRIP_NI -> { m.anx += 2500; m.social -= 2500; m.mood -= 1500; }
+            case Types.GRIP_TE -> { m.agg += 2500; m.social -= 1500; }
+            case Types.GRIP_TI -> { m.agg += 2000; m.mood -= 1500; m.cog -= 1000; }
+            case Types.GRIP_FE -> { m.mood -= 2500; m.imp += 2000; m.social += 1500; }
+            default -> { m.mood -= 2500; m.agg += 1500; m.social -= 1000; }
+        }
     }
 
     /** The starting point: genes (mood, anxiety, impulsiveness), age and sex. */
@@ -118,10 +168,12 @@ public final class Psych {
     }
 
     /** The stress load (w.stress) decays, and rises with pain, conditions and not walking. */
-    private static void stressLoad(World w, Health h, int p, int years) {
+    private static void stressLoad(World w, Health h, int p, int years, Types.Type t) {
         int s = w.stress[p];
         s -= s >> STRESS_DECAY_SH;
-        s += w.blood[p * BLOOD_N + B_PAIN] / 400 + h.stressAdd;
+        // a hard day lands harder on burnout-prone types (Types stress %) and on Turbulent people
+        int add = w.blood[p * BLOOD_N + B_PAIN] / 400 + h.stressAdd;
+        s += add * t.stress() / 100 * (100 + (Personality.turbulence(w, p) - 50) * 2 / 5) / 100;
         if (years >= 5 && w.func[p * NFN + FN_MOBILITY] < 3000) s += 3;
         w.stress[p] = (char) clamp(s, 0, HP_MAX);
     }
@@ -166,6 +218,8 @@ public final class Psych {
     }
 
     public static void grieve(World w, Health h, int p, int sev) {
+        // Feeling types and Turbulent people take a death harder (Types grief %)
+        sev = sev * (Personality.type(w, p).grief() + Personality.variant(w, p).grief()) / 100 * (100 + (Personality.turbulence(w, p) - 50) / 4) / 100;
         Health.addStress(w, p, sev / 2);
         h.rollEvent(p, Afflictions.BEREAVE, sev);
     }

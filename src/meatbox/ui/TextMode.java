@@ -43,6 +43,8 @@ public final class TextMode {
             out.print(HealthText.of(w, b.journal, best));
             out.println("\n=== JOURNAL of " + w.personName(best) + " ===");
             out.print(Journal.format(b.journal.life[best]));
+            out.println("\n=== MIND of " + w.personName(best) + " ===");
+            out.print(MindLog.format(w, best, b.journal.life[best], 30));
         }
         out.flush();
     }

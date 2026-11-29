@@ -71,6 +71,14 @@ public final class Journal {
         public final char[] aff = new char[NSLOTS];
         public int nextMuse, lastSeason = -1;
         public int[] cool = new int[16];                // day each thought kind may repeat
+        // the thought log (MindLog): a packed record per day for the last LOG_DAYS days,
+        // and one line per month for the whole life
+        public final int[] log = new int[MindLog.LOG_DAYS];
+        public int logDay = -1, logN;                   // last day recorded, days recorded (<= LOG_DAYS)
+        public final List<int[]> months = new ArrayList<>();
+        public final int[] mGoal = new int[NGOALS];
+        public long mMood, mStress; public int mDays, mGrip, mStart = -1;
+        public int grip, need = -1;                     // yesterday: in the grip? most pressing personal need
 
         public Life(int uid, int slot, String name, int bornDay, int sex) {
             this.uid = uid; this.slot = slot; this.name = name; this.bornDay = bornDay; this.sex = sex;
@@ -96,11 +104,13 @@ public final class Journal {
     public int lastDay = -1;
 
     final Thoughts thoughts;
+    final MindLog mind;
 
     public Journal(World w, Places places, Wildlife wild) {
         this.w = w; this.places = places; this.wild = wild;
         this.rng = new Rng(0x10A7E5L + w.day);
         this.thoughts = new Thoughts(this);
+        this.mind = new MindLog(this);
         w.onDeath = this::died;
         w.onLeave = this::left;
         for (int p = 0; p < w.popHi; p++)
@@ -183,10 +193,12 @@ public final class Journal {
     /** 2. One person's entries today: actions and body news; from age 6 feelings, tribe news, the season, musing. */
     private void personDay(Life l, int p, int d, boolean sf, boolean sfire, int season) {
         int yrs = years(p);
+        mind.record(l, p);
         thoughts.actions(l, p, yrs);
         thoughts.bodyNews(l, p);
         if (yrs < 6) return;
         thoughts.feelings(l, p, yrs);
+        mind.thoughts(l, p, yrs);
         if (sf && !shortFood) l.add(d, EVENT, "Rations were cut: the store is running out.");
         if (!sf && shortFood) l.add(d, EVENT, "Full rations again.");
         if (sfire && !shortFire) {
@@ -210,6 +222,7 @@ public final class Journal {
         l.preg = w.preg[p];
         l.hunger = hungerBand(p); l.cold = coldBand(p); l.tired = tiredBand(p);
         l.mood = moodBand(p); l.anx = anxBand(p); l.pain = painBand(p); l.psych = psychBand(p);
+        l.grip = w.mind[p * MIND_N + M_GRIP] != 0 ? 1 : 0; l.need = meatbox.mind.Needs.topNeed(w, p);
         System.arraycopy(w.affId, p * NSLOTS, l.aff, 0, NSLOTS);
     }
 

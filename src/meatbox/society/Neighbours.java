@@ -45,7 +45,8 @@ public final class Neighbours {
         }
     }
 
-    public static String bandName(World w, int b) { return "the " + World.nameFromSeed(w.bandName[b]) + " band"; }
+    /** "the band of Ketill": a leader's name in the band's own naming tradition (people.Names). */
+    public static String bandName(World w, int b) { return "the band of " + meatbox.people.Names.bandLeader(w, b, w.bandName[b]); }
 
     /** People the tech clock counts: us, and a share of the neighbours. */
     public static int contactPop(World w) {
@@ -135,6 +136,7 @@ public final class Neighbours {
         w.y[p] = (byte) HOME_Y;
         w.fat[p] = FAT_START;
         w.origin[p] = (byte) (b + 1);
+        meatbox.people.Names.give(w, p);                   // named in their own band's tradition
         w.bandPop[b] = Math.max(0, w.bandPop[b] - 1);
         if (why != null) {
             w.marriedIn++;
@@ -160,6 +162,7 @@ public final class Neighbours {
             if (c == NOBODY) break;
             w.mother[c] = (char) mum; w.momSerial[c] = w.serial[mum];
             w.father[c] = (char) dad; w.dadSerial[c] = w.serial[dad];
+            meatbox.people.Names.give(w, c);               // a second name from their father
         }
         w.familiesJoined++;
         w.log("a family of " + (2 + kids) + " joined us from " + bandName(w, b));

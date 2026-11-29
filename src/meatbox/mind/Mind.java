@@ -12,6 +12,7 @@ import meatbox.core.Rng;
 import meatbox.core.World;
 import meatbox.illness.Afflictions;
 import meatbox.land.Food;
+import meatbox.land.Farming;
 import meatbox.land.Game;
 import meatbox.land.Places;
 
@@ -225,7 +226,7 @@ public final class Mind {
     }
 
     /** Today's urges for the person being decided (0..255, before the STICKY bonus is clamped). */
-    int uFood, uWork, uRest, uWater, uBuild, uCraft, uGather, uTrade, uHunt;
+    int uFood, uWork, uRest, uWater, uBuild, uCraft, uGather, uTrade, uHunt, uFarm;
     int gatherMat = -1;    // what a gatherer goes for today
 
     /** 1. Needs -> urges. Sets uFood, uWork, uRest. */
@@ -256,6 +257,8 @@ public final class Mind {
         if (uFood > 0) uFood = clamp(uFood - lean);
         this.uFood = uFood; this.uWork = uWork; this.uRest = uRest;
         uHunt = huntUrge(p, years, c, uFood);
+        boolean canFarm = years >= FARM_AGE && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK && (c & ARMS) != 0;
+        uFarm = canFarm ? (int) ((long) Farming.urge(w) * work / HP_MAX) : 0;
     }
 
     /**
@@ -268,9 +271,10 @@ public final class Mind {
         if (distFood[tile(p)] == FAR) return 0;
         int share = w.sex[p] == SEX_M ? HUNT_SHARE_M : HUNT_SHARE_F;
         int u = food * share / 100;
-        if (w.mat[Materials.S_HIDE] < w.needMat[Materials.S_HIDE]) u += 60;   // hides wanted for clothes, tents
         long kg = Game.quarryKg(w, Places.ofPerson(w, p));
         u = (int) (u * Math.min(HP_MAX, kg * HP_MAX / HUNT_FULL_KG) / HP_MAX);
+        if (w.mat[Materials.S_HIDE] < w.needMat[Materials.S_HIDE])                // hides wanted for clothes, bags, tents
+            u += (int) (100 * Math.min(HP_MAX, kg * HP_MAX / HUNT_FULL_KG) / HP_MAX);
         return clamp((int) ((long) u * w.func[p * NFN + FN_WORK] / HP_MAX));
     }
 
@@ -326,6 +330,7 @@ public final class Mind {
             case G_WATER -> { if (uWater > 0) uWater += STICKY; }
             case G_FORAGE -> { if (uFood > 0) uFood += STICKY; }
             case G_HUNT -> { if (uHunt > 0) uHunt += STICKY; }
+            case G_FARM -> { if (uFarm > 0) uFarm += STICKY; }
             case G_CHOP -> { if (uWork > 0) uWork += STICKY; }
             case G_BUILD -> { if (uBuild > 0) uBuild += STICKY; }
             case G_CRAFT -> { if (uCraft > 0) uCraft += STICKY; }
@@ -336,16 +341,22 @@ public final class Mind {
         // NEEDS IN ORDER. Water and food are always open; shelter jobs wait until
         // the camp has WATER_MET_DAYS of water and FOOD_MET_DAYS of food. If the
         // fire ran short, fuel counts as a survival need and chopping opens early.
+        // "Met" also counts a store that is as full as the vessels allow, and if the
+        // vessels themselves are too few for a day's water, making them is a water job.
         long perDay = Math.max(1, (long) w.popCount * RATION);
-        boolean waterMet = Water.piped(w) || Water.storeDays(w) >= WATER_MET_DAYS;
+        boolean waterMet = Water.piped(w) || Water.storeDays(w) >= WATER_MET_DAYS || w.water * 10 >= w.waterCap * 9;
         boolean foodMet = w.food / perDay >= FOOD_MET_DAYS;
         boolean shelter = waterMet && foodMet;
-        boolean freezing = waterMet && w.fireQ < 65536;
+        boolean freezing = w.fireQ < 65536;
+        boolean vessels = w.craftItem >= 0 && Items.ALL.get(w.craftItem).kit == Items.K_VESSEL
+                && w.waterCap < (long) w.popCount * 2400 * WATER_STORE_DAYS;
         n = 0;
         offer(G_WATER, uWater, TIER_WATER);
         offer(G_FORAGE, uFood, TIER_FOOD);
         offer(G_HUNT, uHunt, TIER_FOOD);
+        offer(G_FARM, uFarm, TIER_FOOD);
         if (shelter || freezing) offer(G_CHOP, uWork, 1);
+        if (!shelter && vessels) offer(G_CRAFT, uCraft, TIER_FOOD);
         if (shelter) {
             offer(G_BUILD, uBuild, 1);
             offer(G_CRAFT, uCraft, 1);
@@ -366,8 +377,8 @@ public final class Mind {
     }
 
     /** The jobs open today: goal, urge, lottery weight. */
-    final int[] cand = new int[8], urgeOf = new int[8];
-    final long[] weight = new long[8];
+    final int[] cand = new int[NGOALS], urgeOf = new int[NGOALS];
+    final long[] weight = new long[NGOALS];
     int n;
     void offer(int goal, int urge, int tier) {
         if (urge < URGE_MIN) return;
@@ -391,6 +402,9 @@ public final class Mind {
                 Food.forageAct(w, p, years, c);
                 worked = true;
             }
+        } else if (pick == G_FARM) {
+            steps = walkHome(p, maxSteps);                              // the fields and pens are by the camp
+            if (atHome(p)) { Farming.work(w, w.func[p * NFN + FN_WORK]); worked = true; }
         } else if (pick == G_HUNT) {
             steps = walkDown(p, distFood, 0, maxSteps);                // game feeds where wild food grows
             if (steps <= WALK_STEPS / 2) { Game.hunt(w, p, years); worked = true; }

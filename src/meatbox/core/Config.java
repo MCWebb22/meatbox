@@ -101,6 +101,7 @@ public final class Config {
         150_000,   // mature forest: nuts, game; little understorey
         220_000,   // stump / clearing
         120_000,   // river: fish, eels, waterfowl, cattail roots  [guess]
+        0,         // field: no wild food; the crop is counted apart (land/Farming)
     };
     public static final int FORAGE_FLOOR_PCT = 15;  // [tune] share of yield spread over the year (hunting)
     public static final int FORAGE_CAP_PCT   = 30;  // [tune] most standing food a tile holds (% of yield)
@@ -190,8 +191,8 @@ public final class Config {
 
     // tile states
     public static final byte T_GRASS = 0, T_SEED = 1, T_SAPLING = 2, T_YOUNG = 3,
-                      T_TREE = 4, T_STUMP = 5, T_WATER = 6;
-    public static final int NTILE = 7;
+                      T_TREE = 4, T_STUMP = 5, T_WATER = 6, T_FIELD = 7;
+    public static final int NTILE = 8;
 
     // =====================================================================================
     //  WATER, SHELTER, CRAFTING, TECHNOLOGY  (build/: Water, Settlement, Crafting, Research)
@@ -227,7 +228,7 @@ public final class Config {
     // --- technology --------------------------------------------------------------------
     public static final int START_YEAR = Integer.getInteger("meatbox.start", -20_000);  // calendar year the world starts in
     public static final int PACE_PCT   = Integer.getInteger("meatbox.pace", 100);       // % of Eras.pace
-    public static final int REF_POP    = 100;       // Eras.pace is for this many people; more go faster (up to 4x)
+    public static final int REF_POP    = 100;       // Eras.pace is for this many people; more go faster, as the square root (0.5x .. 3x)
 
     // =====================================================================================
     //  NEIGHBOURS  (society/Neighbours: marriage, families joining, trade, shared know-how)
@@ -242,6 +243,7 @@ public final class Config {
     public static final int MARRY_MIN = 16, MARRY_MAX = 30;   // ages that marry out or in
     public static final int FUSE_POP = 30;           // [src~] a band under this asks to join kin elsewhere...
     public static final int FUSE_MONTH_PCT = 15;     // [guess] ...and a family arrives in a given month with this chance
+    public static final int FORGET_POP = 40, FORGET_PCT = 30;   // [guess] under 40 minds in contact, a 30 % yearly chance to lose the newest skill
     public static final int CONTACT_PCT = 25;        // [src~ Henrich 2004] neighbours count this much toward the tech clock
     public static final int TRADE_MONTH_PCT = 50;    // [guess] a trading visit in a given month
     public static final int TRADE_LOADS = 20;        // [guess] most loads of one material a visit brings
@@ -262,6 +264,21 @@ public final class Config {
     public static final double HIDE_MIN_KG = 10;     // [guess] a hide worth tanning
     public static final int BONE_KG = 50;            // [guess] one load of bone per 50 kg of animal
     public static final int HURT_DANGEROUS_PCT = 2, HURT_DEADLY_PCT = 5;   // [guess] a kill of a boar, aurochs or bear hurts the hunter
+
+    // =====================================================================================
+    //  FARMING  (land/Farming: fields near the camp, herds; Mind goal G_FARM)
+    // =====================================================================================
+    public static final int FARM_AGE = 10;           // [src~] children weed, scare birds, herd goats
+    public static final int FIELD_HA_PER_PERSON = 5; // [src~] tenths of a hectare: ~0.5 ha of grain per person (Neolithic)
+    public static final int WORK_DAYS_HA = 40;       // [src~] hoe, sow, weed, reap, thresh: 30-60 person-days per ha
+    public static final int YIELD_KG_HA = 700;       // [src~] early emmer and einkorn, 0.5-1 t/ha; later techs multiply it
+    public static final int KCAL_PER_KG_GRAIN = 3300;// [src] USDA whole wheat ~3,300-3,400 kcal/kg
+    public static final int SOW_DAY = 75, HARVEST_DAY = 220;   // [src~] mid-March sowing, early-August harvest
+    public static final int STRAW_LOADS_HA = 10;     // [guess] fuel loads of straw, chaff and dung a cropped hectare gives a year
+    public static final int FIELD_RADIUS = 6;        // [src~] tiles (3 km): farmers rarely walk further to their fields (Chisholm 1968)
+    public static final int HEAD_PER_HERDER = 100;   // [src~] one herder (often a child) minds ~30-150 sheep and goats (counted in 50 kg animals)
+    public static final int HERD_START = 4;          // the first few animals of a newly kept species
+    public static final int HERD_LOSS_PCT = 10;      // [guess] monthly loss of an untended herd (wolves, straying)
 
     public static final int SEX_F = 0, SEX_M = 1;
 

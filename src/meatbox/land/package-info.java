@@ -8,6 +8,7 @@
  *   Fire       firewood burnt for cooking and heat
  *   Places     the map cut into 24 named places (for the browser)
  *   Game       wild animals per place: breeding, wandering, hunting
+ *   Farming    grain fields near the camp, harvests, herds of kept animals
  *   Wildlife   words about the animals, for the browser
  * </pre>
  */

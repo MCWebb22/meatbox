@@ -38,17 +38,13 @@ public final class Food {
         for (int t = 0; t < CAP.length; t++) CAP[t] = FORAGE_YIELD[t] * FORAGE_CAP_PCT / 100;
     }
 
-    /** Land yield %: 100 for wild land; farming, ploughs, rotation... raise it (Techs.FX_FORAGE). */
-    public static int landPct(World w) { return Math.max(100, w.fx[Techs.FX_FORAGE]); }
-
     /**
      * Grow and rot every tile for one day at outdoor temperature outT.
-     * Farming techs (landPct) raise both growth and what a tile can hold: a
-     * stand-in for fields and herds until those are real (stage 2).
+     * Wild land only: farming techs raise the fields' yield instead (Farming).
      */
     public static void growDay(World w) {
         long gdd = Math.max(0, w.outT - GDD_BASE);
-        int land = landPct(w);
+        int land = 100;
         int[] grow = new int[FORAGE_YIELD.length], cap = new int[FORAGE_YIELD.length];
         for (int t = 0; t < grow.length; t++) {
             cap[t] = (int) ((long) CAP[t] * land / 100);
@@ -165,6 +161,7 @@ public final class Food {
         long secure = (long) w.popCount * RATION * STORE_DAYS * STORE_FERTILE_PCT / 100;
         int fq = secure == 0 ? 65536 : (int) Math.min(65536, w.food * 65536 / secure);
         int rpct = w.returnQ * 100 / 65536;
+        if (w.food >= (long) w.popCount * RATION * STORE_DAYS) rpct = 100;   // a full store (a harvest): the land's return doesn't matter
         int rq = rpct >= RETURN_FERTILE_HI ? 65536 : rpct <= RETURN_FERTILE_LO ? 0
                : (rpct - RETURN_FERTILE_LO) * 65536 / (RETURN_FERTILE_HI - RETURN_FERTILE_LO);
         w.fertQ = Math.min(fq, rq);

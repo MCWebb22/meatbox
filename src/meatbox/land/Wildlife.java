@@ -86,8 +86,13 @@ public final class Wildlife {
         int year = Research.year(w);
         StringBuilder sb = new StringBuilder();
         for (Animal a : Animals.ALL) {
-            double per = a.keptIn(year) ? a.perPerson : a.withPeople > 0 && year >= a.from && year < a.until ? a.withPeople : 0;
-            int c = (int) Math.round(per * w.popCount);
+            int c;
+            if (w.herd[a.id] >= 100) c = w.herd[a.id] / 100;                        // herds (Farming)
+            else {                                                                   // dogs, cats, mice: per person
+                double per = a.keptIn(year) && a.diet == Animals.CARNIVORE ? a.perPerson
+                        : a.withPeople > 0 && year >= a.from && year < a.until ? a.withPeople : 0;
+                c = (int) Math.round(per * w.popCount);
+            }
             if (c <= 0) continue;
             sb.append(sb.length() == 0 ? "" : ", ").append(c >= 100 ? String.format("~%,d", c) : Integer.toString(c)).append(' ')
               .append(c == 1 ? a.one : a.many);

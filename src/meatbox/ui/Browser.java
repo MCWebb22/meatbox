@@ -308,6 +308,7 @@ public final class Browser {
         sb.append(String.format("  mature trees %3d   young trees %3d   saplings %3d%n", t[T_TREE], t[T_YOUNG], t[T_SAPLING]));
         sb.append(String.format("  seedlings    %3d   open grass  %3d   stumps   %3d%n", t[T_SEED], t[T_GRASS], t[T_STUMP]));
         if (t[T_WATER] > 0) sb.append(String.format("  river        %3d tiles (fish, clay, gravel, bog iron)%n", t[T_WATER]));
+        if (t[T_FIELD] > 0) sb.append(String.format("  fields       %3d tiles (%d ha of grain land)%n", t[T_FIELD], t[T_FIELD] * meatbox.land.Farming.FIELD_HA));
         long kcal = Places.forage(w, b);
         sb.append(String.format("%nResources:%n  wild food standing  %,d kcal (%,d person-days)%n", kcal, kcal / RATION));
         sb.append(String.format("  timber              %d trees to fell, %d growing%n", t[T_TREE], t[T_YOUNG] + t[T_SAPLING] + t[T_SEED]));
@@ -347,6 +348,11 @@ public final class Browser {
         sb.append(String.format("%nTechnology: %s, %s%n", Units.year(Research.year(w)), Research.era(w).name()));
         if (w.nextTech < Techs.N) sb.append("  next to be learned: ").append(Techs.BY_DATE[w.nextTech].name)
                 .append(" (first known ").append(Units.year(Techs.BY_DATE[w.nextTech].year)).append(")\n");
+        if (w.fields > 0 || meatbox.land.Farming.herdHead(w) > 0) {
+            sb.append(String.format("%nFarming: %d fields; this season %d ha worked of %d wanted; last harvest %d ha, %,d kcal%n",
+                    w.fields, meatbox.land.Farming.croppedHa(w), meatbox.land.Farming.wantHa(w), w.lastHarvestHa, w.lastHarvest));
+            sb.append("  herds: ").append(wrap(wild.kept(), 50, "  ")).append('\n');
+        }
         int[] count = new int[Structures.N];
         for (int i = 0; i < w.bHi; i++) if (Settlement.standing(w, i)) count[w.bType[i]]++;
         sb.append("\nBuildings:\n");

@@ -17,7 +17,8 @@ Short sections. Read only the one you need.
 |---|---|---|
 | `meatbox/` | how a run starts | `Main` |
 | `core/` | state, the daily loop, tuning, randomness | `Config`, `World`, `Sim`, `PersonDay`, `Rng` |
-| `land/` | seasons, forest, river, wild food, store, fire, places, animals | `Climate`, `Trees`, `Food`, `Fire`, `Places`, `Wildlife` |
+| `land/` | seasons, forest, river, wild food, store, fire, places, wild animals and hunting, fields and herds | `Climate`, `Trees`, `Food`, `Fire`, `Places`, `Game`, `Farming`, `Wildlife` (words for the window) |
+| `society/` | the neighbouring bands: marriages across band lines, families joining, trade | `Neighbours` |
 | `tech/` | the encyclopedia, data only: eras, techs, buildings, trades, items, materials, animals | `Units`, `Eras`, `Techs`, `Structures`, `Professions`, `Items`, `Materials`, `Animals`, `TechCatalogue` |
 | `build/` | what people make of it: water, materials, kit, houses and workplaces, the tech clock | `Water`, `Gathering`, `Crafting`, `Settlement`, `Research` |
 | `body/` | organs, bones, blood, abilities, genes, a person's illnesses | `Body`, `Bones`, `Skeleton`, `Health`, `BodyChemistry`, `Abilities`, `Genes` |
@@ -44,6 +45,10 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | add a tool, weapon, garment or vessel | one `i(...)` line in `tech/Items.java`. `.kit(class, effect, ...)` makes the sim craft it |
 | add an animal | one `a(...)` line in `tech/Animals.java` (`.dom(year, perPerson)` for livestock) |
 | change how houses are planned, built, decay or filled | `build/Settlement.java`: `plan`, `work`, `decay`, `house`, `spread`, `bestHome` |
+| change hunting (success, quarry, danger) | `land/Game.java` (`hunt`, `month`) and `Mind.huntUrge`; numbers under HUNTING in Config |
+| change fields, harvests or herds | `land/Farming.java` (`planFields`, `work`, `harvest`, `herds`); numbers under FARMING in Config |
+| change marriages, families joining, trade with other bands | `society/Neighbours.java`; numbers under NEIGHBOURS in Config |
+| change when the tribe forgets a skill | `Research.maybeForget` (`FORGET_POP`, `FORGET_PCT`) |
 | change tool wear and crafting | `build/Crafting.java`: `day` (wear, then plan), `need`, `work` |
 | change how fast history moves | `build/Research.java` (`day`), era pace in `tech/Eras.java`, `-Dmeatbox.start=` and `-Dmeatbox.pace=` |
 | regenerate the catalogue doc | `java -cp out meatbox.tech.TechCatalogue > docs/tech-catalogue.md` (the making test fails if you forget) |
@@ -68,15 +73,18 @@ Each folder has a `package-info.java` with a one-line description of every file 
 2. `Food.foldReturn` : yesterday's foraging success into a running average
 3. `Trees.tick` : the forest regrows (32 random tiles)
 4. `Food.growDay` : wild food grows and rots on every tile
-5. `Research.day` : the tech year moves on; techs whose date has come are learned
-6. `Crafting.day` : tools and clothes wear; what to make next
-7. `Settlement.day` : monthly: decay, homes, plans, who works where; daily: workplace bonuses
-8. `Mind.dayStart` : distance maps (steps to food, a tree, water)
-9. `Fire.burnToday` : firewood burnt; `w.fireQ` = share of heat needed that was met
-10. `Food.openStore` : spoilage; today's ration share `w.foodQ`; fertility from food `w.fertQ`
-11. `Water.openStore` : how much the camp's vessels hold
-12. `Sim.menOfYesterday` : yesterday's count of fertile men
-13. for each living person: `PersonDay.run(p)`
+5. `Game.day` : monthly: wild animals breed and wander
+6. `Farming.day` : 1 January: plan the fields; harvest day; monthly: the herds
+7. `Research.day` : the tech year moves on; techs whose date has come are learned (once a year: maybe forget one)
+8. `Crafting.day` : tools and clothes wear; what to make next
+9. `Settlement.day` : monthly: decay, homes, plans, who works where; daily: workplace bonuses
+10. `Neighbours.day` : monthly: marriages across band lines, families joining, trade
+11. `Mind.dayStart` : distance maps (steps to food, a tree, water)
+12. `Fire.burnToday` : firewood burnt; `w.fireQ` = share of heat needed that was met
+13. `Food.openStore` : spoilage; today's ration share `w.foodQ`; fertility from food `w.fertQ`
+14. `Water.openStore` : how much the camp's vessels hold
+15. `Sim.menOfYesterday` : yesterday's count of fertile men
+16. for each living person: `PersonDay.run(p)`
 
 `PersonDay.run(p)`:
 
@@ -124,18 +132,18 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | `sb` | `p * NSLOTS`: their condition slots (`w.affId`, `affSev`, `affDays`, `affPart`) |
 | `Aff`, `a` | one condition from the catalogue |
 
-Name prefixes: `T_` tile (`T_WATER` = river), `S_` material stock, `K_` kit class, `W_` workplace effect, `FX_` tech effect, `b...` building slot arrays (`bType`, `bCond`...), `G_` goal, `M_` mind slot, `B_` / `B2_` blood slot, `FN_` ability, `PSY_` mind dimension, `CH_` risk channel, `E_` world switch, `C_` condition group, `SEX_F` / `SEX_M`.
+Name prefixes: `T_` tile (`T_WATER` = river, `T_FIELD` = field), `S_` material stock, `K_` kit class, `W_` workplace effect, `FX_` tech effect, `b...` building slot arrays (`bType`, `bCond`...), `G_` goal, `M_` mind slot, `B_` / `B2_` blood slot, `FN_` ability, `PSY_` mind dimension, `CH_` risk channel, `E_` world switch, `C_` condition group, `SEX_F` / `SEX_M`.
 
 ## Rules that keep a seed giving the same world
 
 1. **One random generator** (`w.rng`) drives everything. Same seed and same order of draws = same world.
 2. **Don't reorder steps** in `Sim.day()` or `PersonDay.run()`, and don't add or remove a draw by accident. If you mean to change the rules, that's fine: see below.
 3. **The windows never draw from `w.rng`.** `Journal` and `Wildlife` have their own generators. `JournalTest` checks that a run with the browser gives the same world as one without.
-4. **`build/` draws nothing day to day.** Only `Water.carveRiver` draws, once, when the world is made. Keep it that way, or add the draw on purpose and re-pin the baseline.
+4. **`build/` draws nothing day to day.** Only `Water.carveRiver` draws, once, when the world is made, and `Research.maybeForget` when a band is tiny. `Game.month` and `Farming` draw nothing; `Game.hunt` and `Neighbours` (once a month) do. Keep new draws deliberate and re-pin the baseline.
 
 ## Checking a change
 
-- `./test.sh` (or `test.bat`): about 50 seconds. It runs the 300-year fixed-seed run against `test/baseline.txt`, the 6-seed world fingerprint against `test/fingerprints.txt`, then the shortage, coverage, journal and making tests (making = catalogue checks, the doc is current, water before food before shelter).
+- `./test.sh` (or `test.bat`): about 3 minutes (farming populations grow to 1,000+ in the shortage test). It runs the 300-year fixed-seed run against `test/baseline.txt`, the 6-seed world fingerprint against `test/fingerprints.txt`, then the shortage, coverage, journal and making tests (making = catalogue checks, the doc is current, water before food before shelter).
 - `./test.sh --quick`: about 10 seconds. Only the fingerprint, coverage, journal and making tests. Use it after each small step while tidying; run the full one before you commit.
 - **Tidying code without changing rules?** The fingerprint must not move. It catches a moved random draw that the one-seed statistics can miss for decades.
 - If you changed a rule on purpose, the regression test fails and shows the lines that moved. If the new numbers look right, accept them with `./test.sh --update` and commit `test/baseline.txt` and `test/fingerprints.txt` with your change.

@@ -138,6 +138,7 @@ public final class World {
     public final boolean[] known = new boolean[Techs.N];
     public int nextTech;                  // index into Techs.BY_DATE of the next thing to learn
     public int learned;                   // techs learned during the run
+    public int forgotten;                 // techs lost when too few were left to keep them
     public final int[] fx = new int[Techs.NFX];             // best known value of each Techs.FX_*
     public final short[] bType  = new short[MAX_BUILD];     // Structures id; -1 = free slot
     public final byte[]  bX     = new byte[MAX_BUILD], bY = new byte[MAX_BUILD];
@@ -167,6 +168,13 @@ public final class World {
     public final int[]   killDay  = new int[MAX_POP];       // day of it
     public int hunts, hunted, huntInjuries;                 // hunter-days, kills, hunters hurt (statistics)
     public long huntedKg;
+
+    // ---- fields and herds (land/Farming) -----------------------------------------------
+    public int fields;                    // T_FIELD tiles
+    public long fieldWork, herdWork;      // tenths of person-days: this season's field work, this month's herding
+    public final int[] herd = new int[meatbox.tech.Animals.N];   // kept animals, by Animals id
+    public long harvested, herdKcal, lastHarvest;   // kcal (statistics)
+    public int lastHarvestHa;
 
     // ---- strides: how many slots each person has in the packed arrays --------------
     public static final int BLOOD_N = 8, BLOOD2_N = 4, MIND_N = 16;
@@ -256,10 +264,10 @@ public final class World {
                      M_LEAN = 6;      // >128 prefers felling, <128 gathering
     public static final int G_NONE = 0, G_FORAGE = 1, G_CHOP = 2, G_REST = 3, G_IDLE = 4,
                      G_FOLLOW = 5, G_BED = 6, G_WATER = 7, G_BUILD = 8, G_CRAFT = 9, G_GATHER = 10,
-                     G_TRADE = 11, G_HUNT = 12, NGOALS = 13;
+                     G_TRADE = 11, G_HUNT = 12, G_FARM = 13, NGOALS = 14;
     public static final String[] GOAL_NAME =
         {"-", "forage", "chop wood", "rest", "idle", "with mother", "in bed", "fetch water", "build",
-         "craft", "gather materials", "work at trade", "hunt"};
+         "craft", "gather materials", "work at trade", "hunt", "farm"};
     public World(long seed) {
         rng = new Rng(seed);
         java.util.Arrays.fill(bType, (short) -1);

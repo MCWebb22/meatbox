@@ -121,8 +121,8 @@ public final class Headless {
 
     /** Technology, buildings standing, the kit, the stocks. */
     static void making(StringBuilder sb, World w) {
-        sb.append(String.format("%ntechnology: %s (%s), %d techs learned during the run; next: %s%n", Units.year(Research.year(w)),
-                Research.era(w).name(), w.learned, w.nextTech < Techs.N ? Techs.BY_DATE[w.nextTech].name : "-"));
+        sb.append(String.format("%ntechnology: %s (%s), %d techs learned during the run, %d forgotten; next: %s%n", Units.year(Research.year(w)),
+                Research.era(w).name(), w.learned, w.forgotten, w.nextTech < Techs.N ? Techs.BY_DATE[w.nextTech].name : "-"));
         int[] count = new int[Structures.N];
         for (int b = 0; b < w.bHi; b++) if (Settlement.standing(w, b)) count[w.bType[b]]++;
         sb.append(String.format("buildings: %d houses and %d workplaces built during the run, %d fell down; standing:%n",
@@ -138,6 +138,11 @@ public final class Headless {
         sb.append(String.format("neighbours: married in %d, married out %d, families joined %d, trade visits %d (%d loads); bands now",
                 w.marriedIn, w.marriedOut, w.familiesJoined, w.tradeVisits, w.tradeLoads));
         for (int b = 0; b < meatbox.core.Config.NEIGHBOURS; b++) sb.append(' ').append(w.bandPop[b]);
+        sb.append('\n');
+        sb.append(String.format("hunting: %d hunter-days, %d kills, %,d kg, %d hunters hurt%n", w.hunts, w.hunted, w.huntedKg, w.huntInjuries));
+        sb.append(String.format("farming: %d fields, last harvest %d ha = %,d kcal; all harvests %,d kcal; herds gave %,d kcal; herds now:",
+                w.fields, w.lastHarvestHa, w.lastHarvest, w.harvested, w.herdKcal));
+        for (meatbox.tech.Animals.Animal a : meatbox.tech.Animals.ALL) if (w.herd[a.id] >= 100) sb.append(' ').append(w.herd[a.id] / 100).append(' ').append(a.many);
         sb.append('\n');
     }
 

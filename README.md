@@ -4,7 +4,7 @@ Started as a straight port of `meatbox.asm` to Java 17+. No libraries: the windo
 
 v0.2 adds seasons, wild food, a shared food store, firewood heating, and what hunger and cold do to the body. See "Food, seasons and cold" below.
 
-v0.5 adds water, tools, houses, trades and a technology clock that starts in the Stone Age. See "Water, tools, houses and history" at the end.
+v0.5 adds water, tools, houses, trades and a technology clock that starts in the Stone Age. v0.6 adds neighbouring bands, hunting, fields and herds. See the last two sections.
 
 ## Run it
 
@@ -29,7 +29,8 @@ v0.5 adds water, tools, houses, trades and a technology clock that starts in the
 |---|---|
 | `src/meatbox/Main.java` | how a run starts (window, `--map`, `--text`, `--headless`) |
 | `core/` | `Config` (every tuning number), `World` (all state), `Sim` (one day), `PersonDay` (one person's day, 9 steps), `Rng` |
-| `land/` | `Climate`, `Trees`, `Food`, `Fire`, `Places`, `Wildlife` |
+| `land/` | `Climate`, `Trees`, `Food`, `Fire`, `Places`, `Game` (wild animals, hunting), `Farming` (fields, herds), `Wildlife` (words for the window) |
+| `society/` | `Neighbours`: the other bands, marriages across band lines, families joining, trade |
 | `tech/` | the encyclopedia, data only: `Eras`, `Techs`, `Structures` (buildings), `Professions`, `Items`, `Materials`, `Animals`, `TechCatalogue` (writes `docs/tech-catalogue.md`) |
 | `build/` | what people make of it: `Water`, `Gathering`, `Crafting`, `Settlement` (houses and workplaces), `Research` (the tech clock) |
 | `body/` | `Body` (52 parts), `Bones` (206 bones), `Skeleton`, `Health` (a person's conditions), `BodyChemistry`, `Abilities`, `Genes` |
@@ -50,7 +51,7 @@ Once you change any rule, the numbers will stop matching. That is expected: the 
 
 ## Regression test
 
-`test.bat` (or `./test.sh` on Linux/macOS) runs the 300-year fixed-seed headless simulation and compares it line by line with `test/baseline.txt`, ignoring the timing lines. The whole `test.sh` takes about 50 seconds (the shortage test uses every core) and exits with 1 on any difference, printing the lines that moved. GitHub runs it on every push. While tidying, `./test.sh --quick` (about 10 seconds) runs only the fingerprint, coverage, journal and making tests.
+`test.bat` (or `./test.sh` on Linux/macOS) runs the 300-year fixed-seed headless simulation and compares it line by line with `test/baseline.txt`, ignoring the timing lines. The whole `test.sh` takes about 3 minutes (the shortage test uses every core; farming villages grow past 1,000 people) and exits with 1 on any difference, printing the lines that moved. GitHub runs it on every push. While tidying, `./test.sh --quick` (about 10 seconds) runs only the fingerprint, coverage, journal and making tests.
 
 The first baseline was a copy of `asm_reference.txt`. v0.2 changed the rules, so the baseline now holds the v0.2 output.
 
@@ -158,7 +159,7 @@ The sim keeps running while you browse; use Pause, `+1 day`, `+1 year` and the s
 
 **It changes nothing.** The browser only reads the world and uses its own random numbers, so a seed plays out exactly the same with or without it. `JournalTest` checks this, and that every death lands in "Recently died" with its cause.
 
-**Animals** come from the 113-species catalogue in `tech/Animals.java` (`land/Wildlife.java` places them): each place carries what its trees, grass and wild food can feed, shy species avoid busy places, and animals wander between places. Nobody hunts them yet and they bite nobody (rabies bites still come from `Config.ANIMALS`).
+**Animals** come from the 113-species catalogue in `tech/Animals.java` (`land/Game.java` keeps their numbers, see v0.6): each place carries what its trees, grass and wild food can feed, shy species avoid busy places, and animals wander between places. Since v0.6 they are hunted (rabies bites still come from `Config.ANIMALS`).
 
 ## Water, tools, houses and history (v0.5)
 
@@ -176,4 +177,20 @@ taiga's order of needs: **water first, food second, shelter third.** Once a camp
 
 **The tech clock.** History moves at each era's pace, fast in the Palaeolithic and slower as eras get shorter, and faster with more people (in the test seed the first 20 sim-years cover about 1,100 years of history). Techs are learned in the order of their first known date. A run starts at 20,000 BCE: 300 years of sim reach roughly 5,000-11,000 BCE, and about 1,100 years reach 2030 CE, where the clock stops. `-Dmeatbox.start=` picks another start year, `-Dmeatbox.pace=` (percent) runs it faster or slower.
 
-**What is not in yet (stage 2).** Farming and herding as real fields and flocks (now the farming techs only raise wild yields), hunting the animals in `Wildlife`, trade with other bands and spouses from them, industry that uses the later materials, losing knowledge when a population collapses, healers that treat illness, and genetics.
+## Neighbours, hunting, fields and herds (v0.6)
+
+**Neighbouring bands** (`society/Neighbours.java`). Three other bands live within a few days' walk. They are head counts, not simulated bodies. Once a month:
+- About 1 in 100 of our people a year marries across band lines, one out and one in, so the head count holds. If we are short of young women, a man marries out and a woman marries in (and the other way round). Before this, a band of 40 died out the first time it ran short of young women.
+- A band under 30 people may be joined by a family from the biggest neighbour.
+- A trading party brings the stone, fibre, clay or ore our projects are short of, paid in hides, bone or spare food.
+- The neighbours count a quarter toward the tech clock. A band cut down to a handful with nobody around can forget its newest skill and has to learn it again (the "Tasmanian effect").
+
+People who marry out are listed under "Moved away" in the window, with their journals; incomers' journals say where they came from.
+
+**Hunting** (`land/Game.java`). The wild animals now live in the sim: head counts per place that breed toward what the land can carry, wander, and get hunted. A hunter's day (goal "hunt") succeeds more with better hunting gear and thicker game. Big game is worth the walk. The meat goes into the store, the hide and bone into the stocks, and boar, aurochs, bison, bears and the like can hurt the hunter. Men hunt more than women, but women hunt too. Game thins out near a growing camp.
+
+**Fields and herds** (`land/Farming.java`, goal "farm"). From the "farming" tech the tribe clears grain fields (`#` on the map) within 3 km of the camp, about half a hectare per person. The work (40 person-days a hectare) is done between mid-March and the harvest in early August, and each worked hectare gives about 700 kg of grain at first, more with ploughs, rotation and later techs, times the year's luck. Straw and dung add to the fire. Each animal is kept from its domestication date: herds grow toward the catalogue's head per person when tended (one herder per ~100 sheep-sized animals), the surplus is slaughtered, and after "dairy" goats, sheep and cattle give milk. Wild land no longer improves with farming techs; the fields do.
+
+**What farming does.** Farming populations grow far past forager numbers: over 12 seeds, the tribe reaches 800-1,300 people by year 300 and the tech clock reaches about 100 BCE to 700 CE. Firewood then becomes the limit: the forest near the camp can be cut down to nothing, as happened across Bronze Age Europe.
+
+**What is not in yet.** Industry that uses the later materials, healers that treat illness, towns and specialists beyond one worker per workplace, and genetics.

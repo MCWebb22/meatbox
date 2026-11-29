@@ -51,10 +51,12 @@ public final class Animals {
             this.diet = diet; this.danger = danger; this.shy = shy; this.from = from; this.until = until; this.notes = notes;
         }
         public double withPeople;             // lives only around people: head per person (mice, rats, sparrows)
+        public double milk;                   // kcal of milk a milking female gives a day, kept and after "dairy"
         public boolean mountain;              // lives only in mountains, which this map does not have
         Animal dom(int year, double perPerson) { this.domYear = year; this.perPerson = perPerson; return this; }
         Animal withPeople(double perPerson) { this.withPeople = perPerson; return this; }
         Animal mountain() { this.mountain = true; return this; }
+        Animal milk(double kcalPerDay) { this.milk = kcalPerDay; return this; }
         public boolean wild() { return forest + open + water > 0; }
         /** Lives here (wild) in this calendar year? */
         public boolean presentIn(int year) { return wild() && year >= from && year < until; }
@@ -322,11 +324,11 @@ public final class Animals {
         a("dog", "dogs", "Canis familiaris", MAMMAL, 25, 0, 0, 0, 0.5, 5, 12, CARNIVORE, BITES, 0,
           ALWAYS, STILL, "hunting, guarding, herding, hauling sledges; from wolves").dom(-13_000, 0.3);
         a("goat", "goats", "Capra hircus", MAMMAL, 45, 0, 0, 0, 0.5, 2, 15, BROWSER, HARMLESS, 0,
-          ALWAYS, STILL, "milk, meat, hair, hide; from the bezoar of the Zagros").dom(-8_800, 1);
+          ALWAYS, STILL, "milk, meat, hair, hide; from the bezoar of the Zagros").dom(-8_800, 1).milk(400);   // [src~] ~0.6 L/day early goats
         a("sheep", "sheep", "Ovis aries", MAMMAL, 50, 0, 0, 0, 0.4, 1, 12, GRAZER, HARMLESS, 0,
-          ALWAYS, STILL, "meat, milk; wool after ~4,000 BCE; from the mouflon").dom(-8_800, 2);
+          ALWAYS, STILL, "meat, milk; wool after ~4,000 BCE; from the mouflon").dom(-8_800, 2).milk(250);
         a("cattle", "cattle", "Bos taurus", MAMMAL, 500, 0, 0, 0, 0.2, 1, 20, GRAZER, DANGEROUS, 0,
-          ALWAYS, STILL, "milk, meat, leather, dung, pulling ploughs; from the aurochs").dom(-8_500, 0.7);
+          ALWAYS, STILL, "milk, meat, leather, dung, pulling ploughs; from the aurochs").dom(-8_500, 0.7).milk(1500);   // [src~] 2-3 L/day before breeding for milk
         a("pig", "pigs", "Sus domesticus", MAMMAL, 120, 0, 0, 0, 1.0, 8, 12, OMNIVORE, BITES, 0,
           ALWAYS, STILL, "meat, lard, leather; eats scraps and woodland mast").dom(-8_500, 0.7);
         a("cat", "cats", "Felis catus", MAMMAL, 4, 0, 0, 0, 1.0, 4, 14, CARNIVORE, BITES, 0,

@@ -105,44 +105,13 @@ public final class Browser {
     // =====================================================================================
     //  LAYOUT
     // =====================================================================================
+    /** The whole window: the button bar on top; places | place text and people | the person's tabs. */
     public JComponent build() {
         Font listFont = new Font(Font.MONOSPACED, Font.PLAIN, 13);
-        placeList.setFont(listFont);
-        peopleList.setFont(listFont);
-        placeList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        peopleList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        placeList.addListSelectionListener(this::placePicked);
-        peopleList.addListSelectionListener(this::personPicked);
-
-        JPanel top = new JPanel(new BorderLayout(8, 0));
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 2));
-        JButton day = new JButton("+1 day"), year = new JButton("+1 year");
-        day.addActionListener(e -> { step(); refresh(); });
-        year.addActionListener(e -> { for (int i = 0; i < 365; i++) step(); refresh(); });
-        speed.setSelectedIndex(1);
-        buttons.add(pause); buttons.add(new JLabel(" speed per tick")); buttons.add(speed);
-        buttons.add(day); buttons.add(year);
-        top.add(buttons, BorderLayout.WEST);
-        status.setFont(listFont);
-        top.add(status, BorderLayout.CENTER);
-
-        JPanel left = new JPanel(new BorderLayout());
-        left.add(new JLabel(" Places"), BorderLayout.NORTH);
-        left.add(new JScrollPane(placeList), BorderLayout.CENTER);
-
-        JPanel peoplePane = new JPanel(new BorderLayout());
-        peoplePane.add(peopleLabel, BorderLayout.NORTH);
-        peoplePane.add(new JScrollPane(peopleList), BorderLayout.CENTER);
-        JSplitPane middle = new JSplitPane(JSplitPane.VERTICAL_SPLIT, new JScrollPane(placeText), peoplePane);
-        middle.setResizeWeight(0.45);
-
-        tabs.addTab("Health", new JScrollPane(healthText));
-        tabs.addTab("Journal", new JScrollPane(journalText));
-        tabs.addChangeListener(e -> { journalShownUid = -1; showPerson(); });
-        JPanel right = new JPanel(new BorderLayout());
-        personTitle.setFont(listFont.deriveFont(Font.BOLD, 14f));
-        right.add(personTitle, BorderLayout.NORTH);
-        right.add(tabs, BorderLayout.CENTER);
+        JPanel top = buttonBar(listFont);
+        JPanel left = placesColumn(listFont);
+        JSplitPane middle = placeAndPeople(listFont);
+        JPanel right = personColumn(listFont);
 
         JSplitPane lm = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, middle);
         lm.setResizeWeight(0.5);
@@ -158,6 +127,58 @@ public final class Browser {
         refresh();
         placeList.setSelectedValue(new Row(Places.CAMP, ""), true);
         return root;
+    }
+
+    /** Pause, speed, +1 day, +1 year, and the status line. */
+    private JPanel buttonBar(Font listFont) {
+        JPanel top = new JPanel(new BorderLayout(8, 0));
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 2));
+        JButton day = new JButton("+1 day"), year = new JButton("+1 year");
+        day.addActionListener(e -> { step(); refresh(); });
+        year.addActionListener(e -> { for (int i = 0; i < 365; i++) step(); refresh(); });
+        speed.setSelectedIndex(1);
+        buttons.add(pause); buttons.add(new JLabel(" speed per tick")); buttons.add(speed);
+        buttons.add(day); buttons.add(year);
+        top.add(buttons, BorderLayout.WEST);
+        status.setFont(listFont);
+        top.add(status, BorderLayout.CENTER);
+        return top;
+    }
+
+    /** Left: the list of places. */
+    private JPanel placesColumn(Font listFont) {
+        placeList.setFont(listFont);
+        placeList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        placeList.addListSelectionListener(this::placePicked);
+        JPanel left = new JPanel(new BorderLayout());
+        left.add(new JLabel(" Places"), BorderLayout.NORTH);
+        left.add(new JScrollPane(placeList), BorderLayout.CENTER);
+        return left;
+    }
+
+    /** Middle: the chosen place's description above the people there. */
+    private JSplitPane placeAndPeople(Font listFont) {
+        peopleList.setFont(listFont);
+        peopleList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        peopleList.addListSelectionListener(this::personPicked);
+        JPanel peoplePane = new JPanel(new BorderLayout());
+        peoplePane.add(peopleLabel, BorderLayout.NORTH);
+        peoplePane.add(new JScrollPane(peopleList), BorderLayout.CENTER);
+        JSplitPane middle = new JSplitPane(JSplitPane.VERTICAL_SPLIT, new JScrollPane(placeText), peoplePane);
+        middle.setResizeWeight(0.45);
+        return middle;
+    }
+
+    /** Right: the chosen person's name, and the Health and Journal tabs. */
+    private JPanel personColumn(Font listFont) {
+        tabs.addTab("Health", new JScrollPane(healthText));
+        tabs.addTab("Journal", new JScrollPane(journalText));
+        tabs.addChangeListener(e -> { journalShownUid = -1; showPerson(); });
+        JPanel right = new JPanel(new BorderLayout());
+        personTitle.setFont(listFont.deriveFont(Font.BOLD, 14f));
+        right.add(personTitle, BorderLayout.NORTH);
+        right.add(tabs, BorderLayout.CENTER);
+        return right;
     }
 
     public static void open(World w, Sim sim) {

@@ -14,9 +14,10 @@ import static meatbox.core.Config.*;
  *  The tribe carries one number, its "tech year" (w.techTicks / 10000, a
  *  calendar year). Every day it moves forward by
  *
- *      era pace  x  people / REF_POP (0.25x .. 4x)  x  best FX_PACE %  x  staffed scholars %  x  PACE_PCT %
+ *      era pace  x  people in contact / REF_POP (0.25x .. 4x)  x  best FX_PACE %  x  staffed scholars %  x  PACE_PCT %
  *
- *  history-years per sim-year. Whenever it passes the first-known date of the
+ *  history-years per sim-year. "People in contact" is us plus CONTACT_PCT % of
+ *  the neighbouring bands (Neighbours.contactPop). Whenever it passes the first-known date of the
  *  next technology (Techs.BY_DATE), that tech is learned: its kit, buildings
  *  and trades become possible and its direct effects (w.fx) apply.
  *
@@ -45,7 +46,7 @@ public final class Research {
     public static void day(World w) {
         if (year(w) >= END_YEAR) return;
         long pace = Eras.of(year(w)).pace();                                  // history-years per sim-year
-        long pop = Math.max(REF_POP / 4, Math.min(REF_POP * 4L, w.popCount));
+        long pop = Math.max(REF_POP / 4, Math.min(REF_POP * 4L, meatbox.society.Neighbours.contactPop(w)));
         long rate = pace * TICKS * pop / REF_POP;                             // ticks per sim-year
         rate = rate * Math.max(100, w.fx[Techs.FX_PACE]) / 100;
         rate = rate * (100 + w.wBonus[Structures.W_PACE]) / 100;

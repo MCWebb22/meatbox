@@ -3,6 +3,7 @@ package meatbox.ui;
 import meatbox.core.Config;
 import meatbox.core.Rng;
 import meatbox.core.World;
+import meatbox.society.Neighbours;
 import meatbox.illness.Afflictions;
 import meatbox.land.Climate;
 import meatbox.land.Places;
@@ -60,6 +61,7 @@ public final class Journal {
         public int dropped;                             // entries dropped off the front
         // death (filled in when they die)
         public int diedDay = -1, diedAge; public String diedOf, diedAt;
+        public String movedTo;                          // set instead of diedOf when they moved to another band
         // yesterday
         public int lastWork = -1, lastWorkDay = -999;
         public final int[] seenDay = new int[NGOALS], seenPlace = new int[NGOALS], goalDays = new int[NGOALS];
@@ -87,6 +89,7 @@ public final class Journal {
     public final Life[] life = new Life[MAX_POP];
     public final int[] uid = new int[MAX_POP];          // current holder of each person number
     public final List<Life> departed = new ArrayList<>();
+    public final List<Life> moved = new ArrayList<>();     // married into another band (kept like departed)
     public int nextUid = 1;
     // tribe-level state from yesterday
     public boolean shortFood, shortFire;
@@ -99,6 +102,7 @@ public final class Journal {
         this.rng = new Rng(0x10A7E5L + w.day);
         this.thoughts = new Thoughts(this);
         w.onDeath = this::died;
+        w.onLeave = this::left;
         for (int p = 0; p < w.popHi; p++)
             if (w.alive[p]) {
                 Life l = start(p, w.day - w.age[p]);
@@ -172,7 +176,7 @@ public final class Journal {
         List<Integer> born = new ArrayList<>();
         for (int p = 0; p < w.popHi; p++)
             if (w.alive[p] && life[p] == null) { start(p, d - w.age[p]); born.add(p); }
-        for (int c : born) newborn(c);
+        for (int c : born) if (w.origin[c] != 0 && w.age[c] > 30) arrived(c); else newborn(c);
         for (Life l : died) mourn(l);
     }
 
@@ -228,6 +232,40 @@ public final class Journal {
         l.place = Places.ofPerson(w, p);
         bury(l, w.cause[p]);
         mourn(l);
+    }
+
+    /** Called by World.leave: p is moving to another band (Neighbours). */
+    public void left(int p) {
+        Life l = life[p];
+        if (l == null) return;
+        life[p] = null;
+        l.place = Places.ofPerson(w, p);
+        l.diedDay = w.day;
+        l.diedAge = Config.years(Math.max(0, w.day - l.bornDay));
+        l.movedTo = w.leavingTo >= 0 ? Neighbours.bandName(w, w.leavingTo) : "another band";
+        l.diedAt = l.place >= 0 ? places.name[l.place] : "?";
+        l.add(w.day, ACT, "Left to marry into " + l.movedTo + ", aged " + l.diedAge + ".");
+        l.add(w.day, THINK, pick("A new band, a new fire. I hope they are kind.", "I will miss my mother's voice.",
+                "It is only a few days' walk. I will visit.", "Everyone there is a stranger, except one."));
+        moved.add(l);
+        if (moved.size() > MAX_DEPARTED) moved.remove(0);
+        for (int q = 0; q < w.popHi; q++) {                      // the family hears
+            if (!w.alive[q] || life[q] == null || q == p) continue;
+            Life o = life[q];
+            String rel = null;
+            if (o.motherUid == l.uid || o.fatherUid == l.uid) rel = l.sex == SEX_M ? "My father" : "My mother";
+            else if (l.motherUid == o.uid || l.fatherUid == o.uid) rel = l.sex == SEX_M ? "My son" : "My daughter";
+            else if (l.motherUid > 0 && l.motherUid == o.motherUid) rel = l.sex == SEX_M ? "My brother" : "My sister";
+            if (rel != null) o.add(w.day, EVENT, rel + " " + l.name + " left to marry into " + l.movedTo + ".");
+        }
+    }
+
+    /** Someone from another band arrived (to marry, or a family joining). */
+    public void arrived(int c) {
+        Life l = life[c];
+        l.add(w.day, EVENT, "Came to " + where(c) + " " + Neighbours.from(w, c) + ", aged " + years(c) + ".");
+        if (years(c) >= 12) l.add(w.day, THINK, pick("New faces everywhere. I will learn their names.",
+                "The river here is wider than at home.", "They talk a little differently here.", "I hope I was right to come."));
     }
 
     public void bury(Life l, int c) {

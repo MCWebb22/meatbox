@@ -153,6 +153,13 @@ public final class World {
     public int housesBuilt, workplacesBuilt, collapsed;     // statistics
     public final int[] wBonus = new int[Structures.NW];     // % from staffed workplaces, by Structures.W_*
 
+    // ---- neighbouring bands: marriage, families joining, trade (meatbox.society) -------
+    public final int[]  bandPop  = new int[NEIGHBOURS];     // people in each neighbouring band (no bodies)
+    public final char[] bandName = new char[NEIGHBOURS];    // name seed of each band
+    public final byte[] origin   = new byte[MAX_POP];       // 0 = born here; 1..NEIGHBOURS = came from that band
+    public int marriedIn, marriedOut, familiesJoined, tradeVisits, tradeLoads;   // statistics
+    public int leavingTo = -1;            // band the person being removed by leave() is going to
+
     // ---- strides: how many slots each person has in the packed arrays --------------
     public static final int BLOOD_N = 8, BLOOD2_N = 4, MIND_N = 16;
     /** "No such person" in mother[] / father[] (and any other person-number field). */
@@ -230,6 +237,7 @@ public final class World {
     public final Rng rng;
     public Sim sim;                     // set by Sim's constructor (Mind needs rollTrigger)
     public java.util.function.IntConsumer onDeath;   // optional watcher, told just before a death is recorded
+    public java.util.function.IntConsumer onLeave;   // optional watcher, told just before someone moves away
 
     // ---- mind slots: mind[person*16 + M_xxx], read as unsigned (& 0xFF) --------------------
     //   goal  : G_xxx, what they are doing      gdays : days on that goal
@@ -301,6 +309,7 @@ public final class World {
         meatbox.build.Research.start(this, START_YEAR);       // everything known by the start year
         meatbox.build.Crafting.startKit(this);                // the tribe arrives with its tools and clothes
         meatbox.build.Settlement.startCamp(this);             // ...and its tents
+        meatbox.society.Neighbours.start(this);               // the bands around us
         water = waterCap;                                    // and full water bags
     }
 
@@ -312,12 +321,17 @@ public final class World {
      * Random draws, in this order: sex, rank, name, constitution (identity), then
      * Genes.founder. Everything else is reset to a healthy baby.
      */
-    public int newPerson() {
+    public int newPerson() { return newPerson(-1); }
+
+    /** The same, but of a chosen sex (SEX_F / SEX_M; -1 = by chance). The sex draw still happens,
+     *  so the order of draws is the same either way. Used for spouses from other bands. */
+    public int newPerson(int forceSex) {
         int p;
         if (freeTop > 0) p = freeStack[--freeTop];          // reuse a dead slot
         else if (popHi < MAX_POP) p = popHi++;               // or take a fresh one
         else return -1;
         identity(p);
+        if (forceSex >= 0) sex[p] = (byte) forceSex;
         healthyBody(p);
         Genes.founder(this, p);
         healthyBlood(p);
@@ -334,7 +348,7 @@ public final class World {
         father[p] = NOBODY; doomed[p] = false;
         serial[p] = ++lastSerial; momSerial[p] = 0; dadSerial[p] = 0;
         fat[p] = FAT_NEWBORN; warmth[p] = HP_MAX; hydr[p] = HP_MAX;
-        home[p] = NOBODY; job[p] = NOBODY;
+        home[p] = NOBODY; job[p] = NOBODY; origin[p] = 0;
         rank[p] = (byte) rng.below(256);
         immune[p] = 0;
         mother[p] = NOBODY;
@@ -420,6 +434,15 @@ public final class World {
         if (cause[p] == Catalogue.SUICIDE.id) suicides++;
         log(personName(p) + " died: " + Afflictions.TABLE[cause[p]].name + " (age " + yrs + ")");
         Psych.bereave(this, p);
+    }
+
+    /** Moving away to another band (not a death): out of house and job, the number goes back on the free stack. */
+    public void leave(int p) {
+        if (onLeave != null) onLeave.accept(p);
+        meatbox.build.Settlement.leave(this, p);
+        alive[p] = false;
+        popCount--;
+        freeStack[freeTop++] = (char) p;
     }
 
     // =====================================================================================

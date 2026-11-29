@@ -229,6 +229,24 @@ public final class Config {
     public static final int PACE_PCT   = Integer.getInteger("meatbox.pace", 100);       // % of Eras.pace
     public static final int REF_POP    = 100;       // Eras.pace is for this many people; more go faster (up to 4x)
 
+    // =====================================================================================
+    //  NEIGHBOURS  (society/Neighbours: marriage, families joining, trade, shared know-how)
+    // =====================================================================================
+    // Foragers live in bands of ~25-50 inside a "tribe" of ~500 that marry between bands
+    // [src~ Marlowe 2005; Hill et al. 2011: most band-mates are not kin]. The sim keeps
+    // bodies only for our band; the neighbours are a head count each.
+    public static final int NEIGHBOURS = 3;          // [guess] bands within a few days' walk
+    public static final int BAND_MIN = 20, BAND_MAX = 60;   // [src~] forager band sizes (start between these)
+    public static final int BAND_GROWTH_PCT = 2;     // [guess] a neighbour band's yearly drift toward BAND_MAX/2..BAND_MAX
+    public static final int MARRY_PER_100 = 1;       // [src~] ~2 people in 100 marry a year (crude rate ~1 %), about half to another band
+    public static final int MARRY_MIN = 16, MARRY_MAX = 30;   // ages that marry out or in
+    public static final int FUSE_POP = 30;           // [src~] a band under this asks to join kin elsewhere...
+    public static final int FUSE_MONTH_PCT = 15;     // [guess] ...and a family arrives in a given month with this chance
+    public static final int CONTACT_PCT = 25;        // [src~ Henrich 2004] neighbours count this much toward the tech clock
+    public static final int TRADE_MONTH_PCT = 50;    // [guess] a trading visit in a given month
+    public static final int TRADE_LOADS = 20;        // [guess] most loads of one material a visit brings
+    public static final int TRADE_KCAL = 5_000;      // [guess] food paid per load when there are no hides or bones to spare
+
     public static final int SEX_F = 0, SEX_M = 1;
 
     // --- health: the world around the body ([hook] = knobs for experiments) -------------

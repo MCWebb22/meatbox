@@ -135,6 +135,10 @@ public final class Headless {
         sb.append(String.format("%nitems crafted: %d   stocks:", w.crafted));
         for (int m = 0; m < Materials.NSIM; m++) sb.append(' ').append(Materials.SIM[m]).append(' ').append(Crafting.stock(w, m));
         sb.append(String.format("%nwater: fetched %,d L, drunk %,d L%n", w.fetched / 1000, w.drunk / 1000));
+        sb.append(String.format("neighbours: married in %d, married out %d, families joined %d, trade visits %d (%d loads); bands now",
+                w.marriedIn, w.marriedOut, w.familiesJoined, w.tradeVisits, w.tradeLoads));
+        for (int b = 0; b < meatbox.core.Config.NEIGHBOURS; b++) sb.append(' ').append(w.bandPop[b]);
+        sb.append('\n');
     }
 
     /** A sanity check on the alive flags, and the speed. */

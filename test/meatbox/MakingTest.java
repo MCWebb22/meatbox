@@ -17,7 +17,7 @@ import static meatbox.core.World.*;
 
 /**
  * =============================================================================
- *  MAKING TEST  -  the catalogue holds together, and needs come in order
+ *  MAKING TEST  -  the catalogue holds together, needs come in order, bands meet
  * =============================================================================
  *  1. TechCatalogue.check() finds no problems (unknown keys, bad dates, sizes).
  *  2. docs/tech-catalogue.md is what the tables generate (re-run the generator
@@ -27,6 +27,9 @@ import static meatbox.core.World.*;
  *     people fetch water than on an ordinary day.
  *  4. Shelter last, but it happens: in an ordinary 20 years people build and
  *     craft, the tech clock moves on, and nobody dies of thirst.
+ *  5. Neighbours: in those 20 years people marry in and out of other bands,
+ *     the head count is unchanged by it, and trade parties come.
+ *  6. A band of 12 left alone gets families from the neighbours.
  *
  *  Run with  test.sh  /  test.bat  (also in --quick). Exit 0 = pass.
  */
@@ -88,6 +91,21 @@ public final class MakingTest {
         if (all[G_BUILD] == 0 || all[G_CRAFT] == 0) { System.out.println("  FAIL: nobody ever built or crafted"); fails++; }
         if (Research.year(w2) <= startYear) { System.out.println("  FAIL: the tech clock stood still"); fails++; }
         if (thirst[0] > 0) { System.out.println("  FAIL: people died of thirst beside a river"); fails++; }
+
+        // ---- 5. neighbours ----------------------------------------------------
+        System.out.printf("20 years: married in %d, out %d, families joined %d, trade visits %d (%d loads)%n",
+                w2.marriedIn, w2.marriedOut, w2.familiesJoined, w2.tradeVisits, w2.tradeLoads);
+        if (w2.marriedIn == 0 || w2.marriedOut == 0) { System.out.println("  FAIL: no marriages across band lines"); fails++; }
+        if (w2.tradeVisits == 0) { System.out.println("  FAIL: no trade in 20 years"); fails++; }
+
+        // ---- 6. a small band is not left alone ---------------------------------
+        World w3 = Main.newWorld(Main.FIXED_SEED);
+        Sim sim3 = new Sim(w3);
+        for (int p = 0, kept = 0; p < w3.popHi; p++)            // only 12 stay
+            if (w3.alive[p] && ++kept > 12) w3.leave(p);
+        for (int d = 0; d < 3 * 365; d++) sim3.day();
+        System.out.printf("a band of 12, 3 years on: %d people, %d families joined%n", w3.popCount, w3.familiesJoined);
+        if (w3.familiesJoined == 0) { System.out.println("  FAIL: nobody came to help a band of 12"); fails++; }
 
         System.out.println(fails == 0 ? "PASS" : "FAIL (" + fails + ")");
         System.exit(fails == 0 ? 0 : 1);

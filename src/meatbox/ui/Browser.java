@@ -55,6 +55,7 @@ public final class Browser {
     public static final int[] SPEEDS = {1, 3, 10, 30, 365};
     public static final String[] SPEED_NAME = {"1 day", "3 days", "10 days", "1 month", "1 year"};
     public static final int DEAD = -2;                         // the "Recently died" row
+    public static final int MOVED = -3;                        // the "Moved away" row
 
     public final World w;
     public final Sim sim;
@@ -237,6 +238,7 @@ public final class Browser {
 
     public Journal.Life departed(int uid) {
         for (Journal.Life l : journal.departed) if (l.uid == uid) return l;
+        for (Journal.Life l : journal.moved) if (l.uid == uid) return l;
         return null;
     }
 
@@ -256,13 +258,15 @@ public final class Browser {
                 rows.add(new Row(b, String.format("%-17s %3d people %3d trees %3d animals", places.name[b], count[b], t[T_TREE], animals)));
             }
             rows.add(new Row(DEAD, String.format("%-17s %3d", "Recently died", journal.departed.size())));
+            rows.add(new Row(MOVED, String.format("%-17s %3d", "Moved away", journal.moved.size())));
             sync(placeModel, rows);
             placeList.setSelectedValue(new Row(selPlace, ""), false);
 
-            placeText.setText(selPlace == DEAD ? deadSummary() : placeSummary(selPlace));
+            placeText.setText(selPlace == DEAD ? deadSummary() : selPlace == MOVED ? movedSummary() : placeSummary(selPlace));
             placeText.setCaretPosition(0);
-            List<Row> ppl = selPlace == DEAD ? deadRows() : peopleRows(selPlace);
-            peopleLabel.setText(selPlace == DEAD ? " The dead (most recent first)" : " People in " + places.name[selPlace] + " now: " + ppl.size());
+            List<Row> ppl = selPlace == DEAD ? deadRows() : selPlace == MOVED ? movedRows() : peopleRows(selPlace);
+            peopleLabel.setText(selPlace == DEAD ? " The dead (most recent first)" : selPlace == MOVED ? " Moved to other bands (most recent first)"
+                    : " People in " + places.name[selPlace] + " now: " + ppl.size());
             sync(peopleModel, ppl);
             if (selUid >= 0) {
                 Row want = new Row(selUid, "");
@@ -418,6 +422,27 @@ public final class Browser {
         return rows;
     }
 
+    public String movedSummary() {
+        StringBuilder sb = new StringBuilder("MOVED AWAY\n\nPeople who married into a neighbouring band. The last "
+                + Journal.MAX_DEPARTED + " are kept here with their journals.\n\n");
+        sb.append("Married out: ").append(w.marriedOut).append("   married in: ").append(w.marriedIn)
+          .append("   families joined: ").append(w.familiesJoined).append("\n\nThe neighbouring bands:\n");
+        for (int b = 0; b < NEIGHBOURS; b++)
+            sb.append("  ").append(meatbox.society.Neighbours.bandName(w, b)).append(": about ").append(w.bandPop[b]).append(" people\n");
+        sb.append("\nTrade visits: ").append(w.tradeVisits).append(" (").append(w.tradeLoads).append(" loads of stone, fibre, clay and ore)\n");
+        return sb.toString();
+    }
+
+    public List<Row> movedRows() {
+        List<Row> rows = new ArrayList<>();
+        for (int i = journal.moved.size() - 1; i >= 0; i--) {
+            Journal.Life l = journal.moved.get(i);
+            rows.add(new Row(l.uid, String.format("%-8s %s %3d  %s  to %s", l.name, l.sex == SEX_M ? "M" : "F", l.diedAge,
+                    Journal.date(l.diedDay), l.movedTo)));
+        }
+        return rows;
+    }
+
     // =====================================================================================
     //  THE PERSON PANEL
     // =====================================================================================
@@ -428,11 +453,14 @@ public final class Browser {
         if (l == null) { personTitle.setText(" (no longer here)"); return; }
         if (p >= 0) personTitle.setText(" " + l.name + (w.sex[p] == SEX_M ? ", man of " : ", woman of ") + Config.years(w.age[p])
                 + " - " + GOAL_NAME[w.mind[p * MIND_N + M_GOAL] & 0xFF] + " in " + places.name[Places.ofPerson(w, p)]);
+        else if (l.movedTo != null) personTitle.setText(" " + l.name + " - moved to " + l.movedTo + " " + Journal.date(l.diedDay) + " aged " + l.diedAge);
         else personTitle.setText(" " + l.name + " - died " + Journal.date(l.diedDay) + " aged " + l.diedAge + ": " + l.diedOf);
 
         if (tabs.getSelectedIndex() == 0) {
             int pos = healthText.getCaretPosition();
-            healthText.setText(p >= 0 ? HealthText.of(w, journal, p) : "Died " + Journal.date(l.diedDay) + " at " + l.diedAt + ", aged " + l.diedAge
+            healthText.setText(p >= 0 ? HealthText.of(w, journal, p) : l.movedTo != null ? "Moved to " + l.movedTo + " on " + Journal.date(l.diedDay)
+                    + ", aged " + l.diedAge + ".\n\nThey live on in another band, which the sim does not follow. See the Journal tab for their life here."
+                    : "Died " + Journal.date(l.diedDay) + " at " + l.diedAt + ", aged " + l.diedAge
                     + ".\nCause: " + l.diedOf + "\n\nThe body is no longer simulated. See the Journal tab for their life.");
             healthText.setCaretPosition(Math.min(pos, healthText.getDocument().getLength()));
         } else if (journalShownUid != l.uid || journalShownSize != l.entries.size() + l.dropped) {

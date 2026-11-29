@@ -69,6 +69,7 @@ public final class Sim {
         Research.day(w);                 // the tech year moves on; new techs learned
         Crafting.day(w);                 // kit wears out; what to make next
         Settlement.day(w);               // monthly: decay, plans, homes, jobs; daily: workplace bonuses
+        meatbox.society.Neighbours.day(w);   // monthly: marriages, families joining, trade
         mind.dayStart();                 // distance maps to food, trees and water
         Fire.burnToday(w);
         Food.openStore(w);

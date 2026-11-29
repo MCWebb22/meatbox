@@ -50,10 +50,12 @@ public final class HealthText {
     static void who(StringBuilder sb, World w, Journal j, int p) {
         int yrs = Config.years(w.age[p]);
         Journal.Life l = j == null ? null : j.life[p];
-        sb.append(w.personName(p)).append(w.sex[p] == SEX_M ? ", male, " : ", female, ").append(yrs).append(" years\n");
+        sb.append(w.personName(p)).append(w.sex[p] == SEX_M ? ", male, " : ", female, ").append(yrs).append(" years");
+        if (w.origin[p] != 0) sb.append(", ").append(meatbox.society.Neighbours.from(w, p));
+        sb.append('\n');
         if (l == null) return;
-        sb.append("Mother: ").append(l.motherName.isEmpty() ? "-" : l.motherName + (j.isParent(w.mother[p], l.motherUid) ? "" : " (dead)"));
-        sb.append("   Father: ").append(l.fatherName.isEmpty() ? "unknown" : l.fatherName + (j.isParent(w.father[p], l.fatherUid) ? "" : " (dead)"));
+        sb.append("Mother: ").append(l.motherName.isEmpty() ? "-" : l.motherName + (j.isParent(w.mother[p], l.motherUid) ? "" : " (dead or moved away)"));
+        sb.append("   Father: ").append(l.fatherName.isEmpty() ? "unknown" : l.fatherName + (j.isParent(w.father[p], l.fatherUid) ? "" : " (dead or moved away)"));
         List<Integer> kids = j.children(p);
         sb.append("   Children living: ").append(kids.size());
         if (!kids.isEmpty()) {

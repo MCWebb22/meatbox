@@ -154,17 +154,22 @@ public final class Mind {
     //  ONE PERSON
     // =====================================================================================
 
+    /**
+     * Person p's day: in bed or following mother, or else
+     *   1 urges()    needs -> three urges (food, wood, rest)
+     *   2 choose()   urges -> today's goal
+     *   3 carryOut() walk toward it and do it; tiredness builds or clears
+     */
     public void act(int p, int years) {
         if (OFF) { BaselineBehaviour.act(w, p, years); return; }
-        final byte[] mind = w.mind;
         final int mb = p * MIND_N;
-        int tired = mind[mb + M_TIRED] & 0xFF;
-        int goal = mind[mb + M_GOAL] & 0xFF;
+        int tired = w.mind[mb + M_TIRED] & 0xFF;
+        int goal = w.mind[mb + M_GOAL] & 0xFF;
 
         // ---- in bed: nothing to decide, it counts as rest ------------------------------
         if (w.bed[p]) {
             setGoal(p, G_BED, goal);
-            mind[mb + M_TIRED] = (byte) Math.max(0, tired - REST_RECOVER);
+            w.mind[mb + M_TIRED] = (byte) Math.max(0, tired - REST_RECOVER);
             return;
         }
 
@@ -178,13 +183,26 @@ public final class Mind {
         }
 
         int c = w.cap[p];
+        urges(p, years, c, tired);
+        int pick = choose(p, goal, tired);
+        w.mind[mb + M_U_FOOD] = (byte) clamp(uFood);
+        w.mind[mb + M_U_WORK] = (byte) clamp(uWork);
+        w.mind[mb + M_U_REST] = (byte) clamp(uRest);
+        setGoal(p, pick, goal);
+        carryOut(p, years, c, pick, tired);
+    }
+
+    /** Today's urges for the person being decided (0..255, before the STICKY bonus is clamped). */
+    int uFood, uWork, uRest;
+
+    /** 1. Needs -> urges. Sets uFood, uWork, uRest. */
+    void urges(int p, int years, int c, int tired) {
         boolean canChop = years >= CHOP_AGE
                 && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK
                 && (c & (1 << EYES)) != 0 && (c & ARMS) != 0;
         boolean canForage = years >= GATHER_AGE
                 && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK && (c & ARMS) != 0;
 
-        // ---- 1. needs -> urges (0..255) -----------------------------------------------------
         int uFood = 0, uWork = 0, uRest = 0;
         // Everyone eats from the shared store, so gathering only helps while the
         // store is under its target (STORE_DAYS). The emptier it is, the stronger
@@ -206,80 +224,74 @@ public final class Mind {
         if (tired >= SEEK_REST) uRest = tired;
 
         // health inputs (Health/Psych, v0.3): work capacity scales both jobs (body,
-        // energy and pain in one number); low energy makes a day off more tempting.
+        // energy and pain in one number). Low energy has no hard cut-off: it makes
+        // tiredness build faster (carryOut), so low-energy people rest more often.
         int work = w.func[p * NFN + FN_WORK];
         uFood = (int) ((long) uFood * work / HP_MAX);
         uWork = (int) ((long) uWork * work / HP_MAX);
-        // Low energy has no hard cut-off: it makes tiredness build faster (below),
-        // so low-energy people reach SEEK_REST sooner and take more days off.
-        int energy = w.psy[p * NPSY + PSY_ENERGY];
 
         // temperament: some people lean toward felling, some toward gathering (+-32)
-        int lean = ((mind[mb + M_LEAN] & 0xFF) - 128) >> 2;
+        int lean = ((w.mind[p * MIND_N + M_LEAN] & 0xFF) - 128) >> 2;
         if (uWork > 0) uWork = clamp(uWork + lean);
         if (uFood > 0) uFood = clamp(uFood - lean);
+        this.uFood = uFood; this.uWork = uWork; this.uRest = uRest;
+    }
 
-        // ---- 2. choose -----------------------------------------------------------------------
-        int pick;
+    /** 2. Urges -> goal: rest if exhausted or resting, else a lottery between the jobs, else idle. */
+    int choose(int p, int goal, int tired) {
         if (tired >= EXHAUSTED) {
-            pick = G_REST;
             Health.addStress(w, p, EXHAUST_STRESS);                 // worn out: it tells
+            return G_REST;
         }
-        else if (goal == G_REST && tired > REST_DONE) pick = G_REST;  // finish the rest
-        else {
-            if (goal == G_FORAGE && uFood > 0) uFood += STICKY;
-            if (goal == G_CHOP && uWork > 0) uWork += STICKY;
-            // Forage or chop: a weighted lottery, chance ~ urge squared. If everyone
-            // simply took the biggest urge, the whole tribe would gather on one day
-            // and chop on the next. The lottery splits the work in proportion to
-            // how pressing each job is; STICKY then keeps each person on their job.
-            pick = G_IDLE;
-            int a = uFood >= URGE_MIN ? uFood : 0, b = uWork >= URGE_MIN ? uWork : 0;
-            int best = Math.max(a, b);
-            if (a > 0 && b > 0) {
-                long wa = (long) a * a, wb = (long) b * b;
-                pick = (rng.next32() * (wa + wb) >>> 32) < wa ? G_FORAGE : G_CHOP;
-            } else if (a > 0) pick = G_FORAGE;
-            else if (b > 0) pick = G_CHOP;
-            if (uRest > best) pick = G_REST;
-        }
-        mind[mb + M_U_FOOD] = (byte) clamp(uFood);
-        mind[mb + M_U_WORK] = (byte) clamp(uWork);
-        mind[mb + M_U_REST] = (byte) clamp(uRest);
-        setGoal(p, pick, goal);
+        if (goal == G_REST && tired > REST_DONE) return G_REST;      // finish the rest
+        if (goal == G_FORAGE && uFood > 0) uFood += STICKY;
+        if (goal == G_CHOP && uWork > 0) uWork += STICKY;
+        // Forage or chop: a weighted lottery, chance ~ urge squared. If everyone
+        // simply took the biggest urge, the whole tribe would gather on one day
+        // and chop on the next. The lottery splits the work in proportion to
+        // how pressing each job is; STICKY then keeps each person on their job.
+        int pick = G_IDLE;
+        int a = uFood >= URGE_MIN ? uFood : 0, b = uWork >= URGE_MIN ? uWork : 0;
+        if (a > 0 && b > 0) {
+            long wa = (long) a * a, wb = (long) b * b;
+            pick = (rng.next32() * (wa + wb) >>> 32) < wa ? G_FORAGE : G_CHOP;
+        } else if (a > 0) pick = G_FORAGE;
+        else if (b > 0) pick = G_CHOP;
+        if (uRest > Math.max(a, b)) pick = G_REST;
+        return pick;
+    }
 
-        // ---- 3. act ----------------------------------------------------------------------------
-        int steps = 0;
-        boolean worked = false;
-        int maxSteps = stepsToday(c, p);
-        switch (pick) {
-            case G_REST -> {
-                mind[mb + M_TIRED] = (byte) Math.max(0, tired - REST_RECOVER);
-                return;
-            }
-            case G_FORAGE -> {
-                steps = walkDown(p, distFood, 0, maxSteps);
-                if (steps <= WALK_STEPS / 2) {                         // a short walk leaves time to gather
-                    Food.forageAct(w, p, years, c);
-                    worked = true;
-                }
-            }
-            case G_CHOP -> {
-                steps = walkDown(p, distTree, 1, maxSteps);
-                if (distTree[tile(p)] <= 1) {
-                    worked = true;
-                    if (rng.next32() < CHOP_P32
-                            && ((c & ARMS) == ARMS || (rng.next32() & 1) == 0)) chop(p, years);
-                    if (w.wood >= w.popCount * WOOD_TARGET) setGoal(p, G_IDLE, G_CHOP);  // done
-                }
-            }
-            default -> steps = idleStep(p, c);
+    /** 3. Walk toward the goal and do it, then update tiredness. */
+    void carryOut(int p, int years, int c, int pick, int tired) {
+        final int mb = p * MIND_N;
+        int maxSteps = stepsToday(c, p);           // before the rest check: it may draw a random number
+        if (pick == G_REST) {
+            w.mind[mb + M_TIRED] = (byte) Math.max(0, tired - REST_RECOVER);
+            return;
         }
+        int steps;
+        boolean worked = false;
+        if (pick == G_FORAGE) {
+            steps = walkDown(p, distFood, 0, maxSteps);
+            if (steps <= WALK_STEPS / 2) {                             // a short walk leaves time to gather
+                Food.forageAct(w, p, years, c);
+                worked = true;
+            }
+        } else if (pick == G_CHOP) {
+            steps = walkDown(p, distTree, 1, maxSteps);
+            if (distTree[tile(p)] <= 1) {
+                worked = true;
+                if (rng.next32() < CHOP_P32
+                        && ((c & ARMS) == ARMS || (rng.next32() & 1) == 0)) chop(p, years);
+                if (w.wood >= w.popCount * WOOD_TARGET) setGoal(p, G_IDLE, G_CHOP);  // done
+            }
+        } else steps = idleStep(p, c);
         if (steps > 0) rollWalk(p, years);
 
+        int energy = w.psy[p * NPSY + PSY_ENERGY];
         tired += TIRED_DAY - SLEEP_RECOVER + steps * TIRED_STEP + (worked ? TIRED_WORK : 0);
         if (energy < LOW_ENERGY) tired += (LOW_ENERGY - energy) / LOW_ENERGY_DIV;   // sliding, 0..LOW/DIV
-        mind[mb + M_TIRED] = (byte) Math.max(0, Math.min(255, tired));
+        w.mind[mb + M_TIRED] = (byte) Math.max(0, Math.min(255, tired));
         stepsWalked += steps;
     }
 

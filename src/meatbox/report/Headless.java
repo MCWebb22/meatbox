@@ -1,4 +1,10 @@
-package meatbox;
+package meatbox.report;
+
+import meatbox.core.Config;
+import meatbox.core.Sim;
+import meatbox.core.World;
+import meatbox.illness.Afflictions;
+import meatbox.land.Climate;
 
 /**
  * =============================================================================
@@ -14,13 +20,13 @@ package meatbox;
  *  coldest = that year's coldest day, winter-dead = deaths that winter.
  *  Rows every 25 years (every 5 for runs of 100 years or less; -Devery=N to change).
  */
-final class Headless {
+public final class Headless {
     private Headless() {}
 
-    static void run(World w, Sim sim, int years) { run(w, sim, years, System.out); }
+    public static void run(World w, Sim sim, int years) { run(w, sim, years, System.out); }
 
     /** Same as above, but writes to {@code out} - the regression test captures it this way. */
-    static void run(World w, Sim sim, int years, java.io.PrintStream out) {
+    public static void run(World w, Sim sim, int years, java.io.PrintStream out) {
         long t0 = System.nanoTime();
         StringBuilder sb = new StringBuilder(4096);
         int every = Integer.getInteger("every", years <= 100 ? 5 : 25);

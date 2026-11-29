@@ -1,7 +1,13 @@
-package meatbox;
+package meatbox.mind;
 
-import static meatbox.Config.*;
-import static meatbox.World.*;
+import meatbox.body.Genes;
+import meatbox.body.Health;
+import meatbox.core.Config;
+import meatbox.core.World;
+import meatbox.illness.Afflictions;
+
+import static meatbox.core.Config.*;
+import static meatbox.core.World.*;
 
 /**
  * =============================================================================
@@ -23,10 +29,10 @@ import static meatbox.World.*;
  *  very low mood, impulsivity and psychosis. SUICIDE_BASE is [tune]d so a
  *  population lands near real rates (~10/100k/yr worldwide, WHO 2019).
  */
-final class Psych {
+public final class Psych {
     private Psych() {}
 
-    static void compute(World w, Health h, int p, int years) {
+    public static void compute(World w, Health h, int p, int years) {
         final int pb = p * NPSY, fb = p * NFN, b2 = p * 4, bb = p * 8;
         final int lb = p * Genes.NFAM;
         int gMood = (w.liab[lb + Genes.G_MOOD] & 0xFF) - 128;
@@ -88,7 +94,7 @@ final class Psych {
     }
 
     /** Daily suicide hazard. Returns true if the person dies today. */
-    static boolean suicide(World w, int p, int years) {
+    public static boolean suicide(World w, int p, int years) {
         if (years < 10) return false;
         int pb = p * NPSY;
         int mood = w.psy[pb + PSY_MOOD];
@@ -107,7 +113,7 @@ final class Psych {
      * then a parent in childhood [src~ bereavement literature]; children who lose
      * a parent carry it as an adverse childhood experience.
      */
-    static void bereave(World w, int dead) {
+    public static void bereave(World w, int dead) {
         Health h = w.health;
         if (h == null) return;
         int deadYears = Config.years(w.age[dead]);
@@ -126,7 +132,7 @@ final class Psych {
         }
     }
 
-    static void grieve(World w, Health h, int p, int sev) {
+    public static void grieve(World w, Health h, int p, int sev) {
         Health.addStress(w, p, sev / 2);
         h.rollEvent(p, Afflictions.BEREAVE, sev);
     }

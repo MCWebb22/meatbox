@@ -1,13 +1,21 @@
-package meatbox;
+package meatbox.ui;
+
+import meatbox.body.Body;
+import meatbox.body.Bones;
+import meatbox.core.Config;
+import meatbox.core.Sim;
+import meatbox.core.World;
+import meatbox.illness.Afflictions;
+import meatbox.land.Climate;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 
-import static meatbox.Config.*;
-import static meatbox.Body.*;
-import static meatbox.World.*;
+import static meatbox.core.Config.*;
+import static meatbox.body.Body.*;
+import static meatbox.core.World.*;
 
 /**
  * =============================================================================
@@ -33,41 +41,41 @@ import static meatbox.World.*;
  *  Keys:  Space pause   + / - speed   N / P / arrows / Tab  next / prev person
  *         Q / Esc quit
  */
-final class Screen extends JPanel {
-    static final int COLS = 120, ROWS = 30, PANEL_COL = 67;
+public final class Screen extends JPanel {
+    public static final int COLS = 120, ROWS = 30, PANEL_COL = 67;
 
     // ---- colours (the asm's ANSI codes, as RGB) -------------------------------------
-    static final Color BG      = new Color(12, 12, 12);
-    static final Color FG      = new Color(204, 204, 204);   // default text
-    static final Color GRAY    = new Color(118, 118, 118);   // 90  grass, faint text
-    static final Color GREEN   = new Color(19, 161, 14);     // 32  growing / good
-    static final Color BGREEN  = new Color(22, 198, 12);     // 92  mature tree
-    static final Color YELLOW  = new Color(193, 156, 0);     // 33  stump / warning
-    static final Color BYELLOW = new Color(249, 241, 165);   // 93  PAUSED
-    static final Color BCYAN   = new Color(97, 214, 214);    // 96  man
-    static final Color BMAG    = new Color(180, 0, 158);     // 95  woman
-    static final Color RED     = new Color(197, 15, 31);     // 31  bad
-    static final Color BRED    = new Color(231, 72, 86);     // 91  very bad
-    static final Color WHITE   = new Color(242, 242, 242);   // 97  titles
-    static final Color SEL_BG  = WHITE;                      // 7;97 selected = inverted
+    public static final Color BG      = new Color(12, 12, 12);
+    public static final Color FG      = new Color(204, 204, 204);   // default text
+    public static final Color GRAY    = new Color(118, 118, 118);   // 90  grass, faint text
+    public static final Color GREEN   = new Color(19, 161, 14);     // 32  growing / good
+    public static final Color BGREEN  = new Color(22, 198, 12);     // 92  mature tree
+    public static final Color YELLOW  = new Color(193, 156, 0);     // 33  stump / warning
+    public static final Color BYELLOW = new Color(249, 241, 165);   // 93  PAUSED
+    public static final Color BCYAN   = new Color(97, 214, 214);    // 96  man
+    public static final Color BMAG    = new Color(180, 0, 158);     // 95  woman
+    public static final Color RED     = new Color(197, 15, 31);     // 31  bad
+    public static final Color BRED    = new Color(231, 72, 86);     // 91  very bad
+    public static final Color WHITE   = new Color(242, 242, 242);   // 97  titles
+    public static final Color SEL_BG  = WHITE;                      // 7;97 selected = inverted
 
-    static final char[]  TILE_CH  = {'.', ',', '"', 't', 'T', '_'};
-    static final Color[] TILE_COL = {GRAY, GREEN, GREEN, GREEN, BGREEN, YELLOW};
+    public static final char[]  TILE_CH  = {'.', ',', '"', 't', 'T', '_'};
+    public static final Color[] TILE_COL = {GRAY, GREEN, GREEN, GREEN, BGREEN, YELLOW};
 
     // ---- the cell grid ------------------------------------------------------------------
-    final char[][]  ch  = new char[ROWS][COLS];
-    final Color[][] col = new Color[ROWS][COLS];
-    final boolean[][] inv = new boolean[ROWS][COLS];   // inverted (selected person)
+    public final char[][]  ch  = new char[ROWS][COLS];
+    public final Color[][] col = new Color[ROWS][COLS];
+    public final boolean[][] inv = new boolean[ROWS][COLS];   // inverted (selected person)
 
-    final World w;
-    final Sim sim;
-    int speedIdx = 1, sel = 0;
-    boolean paused;
+    public final World w;
+    public final Sim sim;
+    public int speedIdx = 1, sel = 0;
+    public boolean paused;
 
-    final Font font = new Font(Font.MONOSPACED, Font.PLAIN, 15);
-    int cw, chh, asc;                                   // cell width, height, baseline
+    public final Font font = new Font(Font.MONOSPACED, Font.PLAIN, 15);
+    public int cw, chh, asc;                                   // cell width, height, baseline
 
-    Screen(World w, Sim sim) {
+    public Screen(World w, Sim sim) {
         this.w = w;
         this.sim = sim;
         setBackground(BG);
@@ -83,7 +91,7 @@ final class Screen extends JPanel {
     }
 
     /** Builds the window and starts the 50 ms heartbeat. */
-    static void open(World w, Sim sim) {
+    public static void open(World w, Sim sim) {
         SwingUtilities.invokeLater(() -> {
             JFrame f = new JFrame("Meatbox");
             Screen s = new Screen(w, sim);
@@ -98,7 +106,7 @@ final class Screen extends JPanel {
     }
 
     /** One heartbeat: run some days (unless paused), rebuild the grid, repaint. */
-    void frame() {
+    public void frame() {
         if (!paused) for (int d = 0; d < SPEEDS[speedIdx]; d++) sim.day();
         build();
         repaint();
@@ -107,7 +115,7 @@ final class Screen extends JPanel {
     // =====================================================================================
     //  INPUT
     // =====================================================================================
-    void key(KeyEvent e) {
+    public void key(KeyEvent e) {
         char c = Character.toLowerCase(e.getKeyChar());
         int k = e.getKeyCode();
         if (c == ' ') paused = !paused;
@@ -122,7 +130,7 @@ final class Screen extends JPanel {
     }
 
     /** Move the selection to the next/previous LIVING person (wraps around). */
-    void selectStep(int dir) {
+    public void selectStep(int dir) {
         int hi = w.popHi;
         if (hi == 0) return;
         int i = sel;
@@ -137,12 +145,12 @@ final class Screen extends JPanel {
     // =====================================================================================
     //  GRID WRITING HELPERS  (row and col are 1-based, like ANSI "ESC[row;colH")
     // =====================================================================================
-    int cr, cc;                                  // cursor
-    Color pen = FG;
+    public int cr, cc;                                  // cursor
+    public Color pen = FG;
 
-    void at(int row, int c) { cr = row - 1; cc = c - 1; pen = FG; }
+    public void at(int row, int c) { cr = row - 1; cc = c - 1; pen = FG; }
 
-    void put(String s) {
+    public void put(String s) {
         for (int i = 0; i < s.length(); i++) {
             if (cr >= 0 && cr < ROWS && cc >= 0 && cc < COLS) {
                 ch[cr][cc] = s.charAt(i);
@@ -152,16 +160,16 @@ final class Screen extends JPanel {
             cc++;
         }
     }
-    void put(String s, Color c) { Color old = pen; pen = c; put(s); pen = old; }
-    void pad(String s, int width) { put(s); for (int i = s.length(); i < width; i++) put(" "); }
-    void num(int v, int width) { put(String.format("%" + (width > 0 ? width : "") + "d", v)); }
+    public void put(String s, Color c) { Color old = pen; pen = c; put(s); pen = old; }
+    public void pad(String s, int width) { put(s); for (int i = s.length(); i < width; i++) put(" "); }
+    public void num(int v, int width) { put(String.format("%" + (width > 0 ? width : "") + "d", v)); }
     /** Clear to end of line (ANSI "ESC[K"). */
-    void eol() { while (cc < COLS) { put(" "); } }
+    public void eol() { while (cc < COLS) { put(" "); } }
 
     // =====================================================================================
     //  BUILD ONE FRAME
     // =====================================================================================
-    void build() {
+    public void build() {
         for (int r = 0; r < ROWS; r++)
             for (int c = 0; c < COLS; c++) { ch[r][c] = ' '; col[r][c] = FG; inv[r][c] = false; }
 
@@ -204,7 +212,7 @@ final class Screen extends JPanel {
     }
 
     /** f / m = child, F / M = adult. */
-    void glyph(int p, boolean selected) {
+    public void glyph(int p, boolean selected) {
         int r = 1 + (w.y[p] & 0xFF), c = w.x[p] & 0xFF;
         boolean male = w.sex[p] == SEX_M;
         char g = male ? 'M' : 'F';
@@ -215,7 +223,7 @@ final class Screen extends JPanel {
     }
 
     // ---- the selected person: rows 2-25, from column 67 ----
-    void panel() {
+    public void panel() {
         int p = sel, bb = p * 8;
         char[] b = w.blood;
         at(2, PANEL_COL);
@@ -332,7 +340,7 @@ final class Screen extends JPanel {
     }
 
     /** "Brai 99" - red name if the part can't be used today, grey if lost/absent. */
-    void partCell(int p, int part) {
+    public void partCell(int p, int part) {
         int h = w.hp[p * NPARTS + part];
         boolean lame = ((w.lame[p] >>> part) & 1) != 0;
         String ab = Body.PARTS[part].abbr();
@@ -344,7 +352,7 @@ final class Screen extends JPanel {
     }
 
     /** One line: the top causes of death so far. */
-    void causes() {
+    public void causes() {
         at(25, PANEL_COL);
         put("Top deaths: ", WHITE);
         boolean[] used = new boolean[Afflictions.COUNT];
@@ -360,15 +368,15 @@ final class Screen extends JPanel {
         }
     }
 
-    void pad(String s, int width, Color c) { put(s, c); for (int i = s.length(); i < width; i++) put(" "); }
-    void pctShort(int v) { put(String.valueOf(v / 100), v >= 7000 ? GREEN : v >= 3000 ? YELLOW : RED); }
+    public void pad(String s, int width, Color c) { put(s, c); for (int i = s.length(); i < width; i++) put(" "); }
+    public void pctShort(int v) { put(String.valueOf(v / 100), v >= 7000 ? GREEN : v >= 3000 ? YELLOW : RED); }
 
-    int b(int p, int slot) { return w.blood[p * 8 + slot]; }
+    public int b(int p, int slot) { return w.blood[p * 8 + slot]; }
 
     /** High is good: green >= 90 %, yellow >= 70 %, else red. */
-    void pctGood(int v) { put(v / 100 + "%", v >= 9000 ? GREEN : v >= 7000 ? YELLOW : RED); }
+    public void pctGood(int v) { put(v / 100 + "%", v >= 9000 ? GREEN : v >= 7000 ? YELLOW : RED); }
     /** High is bad: green < 10 %, yellow < 40 %, else red. */
-    void pctBad(int v)  { put(v / 100 + "%", v < 1000 ? GREEN : v < 4000 ? YELLOW : RED); }
+    public void pctBad(int v)  { put(v / 100 + "%", v < 1000 ? GREEN : v < 4000 ? YELLOW : RED); }
 
     // =====================================================================================
     //  PAINT: draw every cell. Runs of one colour are drawn as one string (faster).
@@ -397,7 +405,7 @@ final class Screen extends JPanel {
     }
 
     /** Test helper: render one frame to a PNG without opening a window. */
-    static void snapshot(World w, Sim sim, int days, String file) throws Exception {
+    public static void snapshot(World w, Sim sim, int days, String file) throws Exception {
         for (int d = 0; d < days; d++) sim.day();
         Screen s = new Screen(w, sim);
         // pick someone with afflictions so the panel shows something

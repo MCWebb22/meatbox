@@ -1,6 +1,9 @@
-package meatbox;
+package meatbox.land;
 
-import static meatbox.Config.*;
+import meatbox.core.Rng;
+import meatbox.core.World;
+
+import static meatbox.core.Config.*;
 
 /**
  * =============================================================================
@@ -20,14 +23,14 @@ import static meatbox.Config.*;
  *  shows what lives around each place and how it changes as the forest is cut.
  *  It has its own random numbers, so the world plays out the same without it.
  */
-final class Wildlife {
+public final class Wildlife {
     /**
      * name, plural, head count per place (64 tiles) if all forest, if all open land,
      * growth per year (r), shy of people (head count per person in the place that scares one off)
      */
-    record Species(String one, String many, double forest, double open, double r, double shy) {}
+    public record Species(String one, String many, double forest, double open, double r, double shy) {}
 
-    static final Species[] SPECIES = {
+    public static final Species[] SPECIES = {
         // A place (8 x 8 tiles) is taken as roughly 4 km2 of temperate land. [guess]
         new Species("red deer",     "red deer",      12,  4,  0.25, 0.5),   // [src~] 2-5 / km2 in mixed wood
         new Species("roe deer",     "roe deer",      18,  8,  0.35, 0.5),   // [src~] 3-10 / km2
@@ -40,24 +43,24 @@ final class Wildlife {
         new Species("brown bear",   "brown bears",  0.3,  0,  0.15, 1.0),
         new Species("wood grouse",  "wood grouse",   10,  1,  0.60, 0.2),
     };
-    static final int NS = SPECIES.length;
+    public static final int NS = SPECIES.length;
 
-    final World w;
-    final double[] n = new double[Places.N * NS];    // head count (fractions allowed internally)
-    final Rng rng;
-    int lastMonth = -1;
+    public final World w;
+    public final double[] n = new double[Places.N * NS];    // head count (fractions allowed internally)
+    public final Rng rng;
+    public int lastMonth = -1;
 
-    Wildlife(World w) {
+    public Wildlife(World w) {
         this.w = w;
         this.rng = new Rng(0xA11A1L ^ w.day);
         for (int b = 0; b < Places.N; b++)
             for (int s = 0; s < NS; s++) n[b * NS + s] = capacity(b, s, 0) * (0.6 + 0.4 * u());
     }
 
-    double u() { return (rng.next32() & 0xFFFFFF) / (double) 0x1000000; }
+    public double u() { return (rng.next32() & 0xFFFFFF) / (double) 0x1000000; }
 
     /** What place b can carry of species s, given how many people are there. */
-    double capacity(int b, int s, int people) {
+    public double capacity(int b, int s, int people) {
         int[] t = Places.tiles(w, b);
         Species sp = SPECIES[s];
         double forest = t[T_TREE] + 0.5 * t[T_YOUNG];
@@ -71,7 +74,7 @@ final class Wildlife {
     }
 
     /** Call once a day; it only does work on the first day of each month. */
-    void tick() {
+    public void tick() {
         int month = w.day * 12 / 365;
         if (month == lastMonth) return;
         lastMonth = month;
@@ -96,12 +99,12 @@ final class Wildlife {
         for (int i = 0; i < n.length; i++) n[i] += move[i];
     }
 
-    int count(int b, int s) { return (int) Math.round(n[b * NS + s]); }
+    public int count(int b, int s) { return (int) Math.round(n[b * NS + s]); }
     /** For sightings: a rare roamer counts as 1 when its signs are about. */
-    int seen(int b, int s) { int c = count(b, s); return c > 0 ? c : n[b * NS + s] >= 0.1 ? 1 : 0; }
+    public int seen(int b, int s) { int c = count(b, s); return c > 0 ? c : n[b * NS + s] >= 0.1 ? 1 : 0; }
 
     /** "4 roe deer, 2 foxes, 1 wolf" or "no large animals". */
-    String describe(int b) {
+    public String describe(int b) {
         StringBuilder sb = new StringBuilder();
         for (int s = 0; s < NS; s++) {
             int c = count(b, s);
@@ -115,7 +118,7 @@ final class Wildlife {
     }
 
     /** A species that lives in place b, picked at random weighted by numbers, or -1. */
-    int pick(int b, Rng r) {
+    public int pick(int b, Rng r) {
         int tot = 0;
         for (int s = 0; s < NS; s++) tot += seen(b, s);
         if (tot == 0) return -1;

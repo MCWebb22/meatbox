@@ -1,11 +1,13 @@
-package meatbox;
+package meatbox.illness;
+
+import meatbox.core.Config;
 
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
 
-import static meatbox.Afflictions.*;
-import static meatbox.Health.*;
+import static meatbox.illness.Afflictions.*;
+import static meatbox.body.Health.*;
 
 /**
  * WHAT IS IN THE GAME, AND WHY: the inclusion lists, and where each entry lives in the catalogue.
@@ -25,11 +27,11 @@ import static meatbox.Health.*;
  * CoverageTest fails if any name here is missing from the catalogue.
  * `java -cp out meatbox.Coverage > docs/coverage.md` rewrites the coverage document.
  */
-final class Coverage {
+public final class Coverage {
     private Coverage() {}
 
     // { source code, source name, sim conditions ("a; b"), note }
-    static final String[][] GBD = {
+    public static final String[][] GBD = {
         // ---- A. Communicable, maternal, neonatal and nutritional
         {"A.1.1.1", "HIV/AIDS - Drug-susceptible tuberculosis", "HIV infection; AIDS; Tuberculosis", "co-infection: HIV raises TB risk"},
         {"A.1.1.2", "HIV/AIDS - Multidrug-resistant tuberculosis", "", "n/a: drug resistance needs TB drugs"},
@@ -366,7 +368,7 @@ final class Coverage {
         {"C.3.4", "Police conflict and executions", "", "hook: needs a state"},
     };
 
-    static final String[][] DSM = {
+    public static final String[][] DSM = {
         // ---- Neurodevelopmental
         {"ND", "Intellectual developmental disorder", "Intellectual disability", ""},
         {"ND", "Language disorder", "Language disorder", ""},
@@ -510,7 +512,7 @@ final class Coverage {
         {"MI", "Medication-induced movement disorders and adverse effects", "", "n/a: no medication yet"},
     };
 
-    static final String[][] DSM_CHAPTER = {
+    public static final String[][] DSM_CHAPTER = {
         {"ND", "Neurodevelopmental"}, {"PS", "Schizophrenia spectrum and other psychotic"}, {"BP", "Bipolar and related"},
         {"DE", "Depressive"}, {"AX", "Anxiety"}, {"OC", "Obsessive-compulsive and related"},
         {"TR", "Trauma- and stressor-related"}, {"DI", "Dissociative"}, {"SO", "Somatic symptom and related"},
@@ -519,9 +521,9 @@ final class Coverage {
         {"NC", "Neurocognitive"}, {"PD", "Personality"}, {"PA", "Paraphilic"}, {"MI", "Medication-induced"},
     };
 
-    static int leaves() { int n = 0; for (String[] r : GBD) if (!r[0].startsWith("(")) n++; return n; }
+    public static int leaves() { int n = 0; for (String[] r : GBD) if (!r[0].startsWith("(")) n++; return n; }
 
-    static String[] names(String[] row) {
+    public static String[] names(String[] row) {
         if (row[2].isEmpty()) return new String[0];
         String[] n = row[2].split(";");
         for (int i = 0; i < n.length; i++) n[i] = n[i].trim();
@@ -530,7 +532,7 @@ final class Coverage {
 
     /** Problems with the table: names not in the catalogue, rows with neither names nor a reason,
      *  and catalogue conditions that no row mentions. Empty = all good. */
-    static List<String> check() {
+    public static List<String> check() {
         Object init = Catalogue.STARVATION;   // builds the catalogue
         List<String> bad = new ArrayList<>();
         boolean[] seen = new boolean[COUNT];
@@ -550,12 +552,12 @@ final class Coverage {
 
     /** Catalogue entries that are not diseases in either list: causes of death the sim needs, and
      *  complications that belong to a parent row. */
-    static final java.util.Set<String> UNLISTED = java.util.Set.of(
+    public static final java.util.Set<String> UNLISTED = java.util.Set.of(
         "Organ failure", "Old age");
 
     /** Why a condition cannot happen in the default world, or "" if it can. Reads only switches that are
      *  the same for everyone (Config), so per-person gates (age, sex, other conditions) are not reported. */
-    static String offReason(Aff a) {
+    public static String offReason(Aff a) {
         for (int i = 0; i < a.nch; i++) {
             if (a.chMode[i] != 1) continue;               // only needs() gates
             int c = a.ch[i];
@@ -579,7 +581,7 @@ final class Coverage {
         return "";
     }
 
-    static void table(PrintStream o, String[][] rows, boolean dsm) {
+    public static void table(PrintStream o, String[][] rows, boolean dsm) {
         String chapter = "";
         o.println("| " + (dsm ? "Chapter" : "GBD code") + " | " + (dsm ? "DSM-5-TR disorder" : "GBD 2021 cause")
             + " | In the sim | Default world |");

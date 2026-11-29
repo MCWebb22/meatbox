@@ -1,7 +1,12 @@
-package meatbox;
+package meatbox.body;
 
-import static meatbox.Bones.*;
-import static meatbox.Config.*;
+import meatbox.core.Rng;
+import meatbox.core.World;
+import meatbox.illness.Afflictions;
+import meatbox.illness.Catalogue;
+
+import static meatbox.body.Bones.*;
+import static meatbox.core.Config.*;
 
 /**
  * =============================================================================
@@ -22,13 +27,13 @@ import static meatbox.Config.*;
  *    6. without anyone to set them, bad fractures heal crooked (malunion):
  *       the region never gets back to full function [guess: 40% of displaced]
  */
-final class Skeleton {
+public final class Skeleton {
     private Skeleton() {}
 
-    static final int MALUNION_SEV = 6000, MALUNION_PCT = 40;   // [guess]
-    static final int OPEN_SEV = 7000, OPEN_PCT = 25;            // [guess]
+    public static final int MALUNION_SEV = 6000, MALUNION_PCT = 40;   // [guess]
+    public static final int OPEN_SEV = 7000, OPEN_PCT = 25;            // [guess]
 
-    static void reset(World w, int p) {
+    public static void reset(World w, int p) {
         int b = p * NBONES;
         for (int i = 0; i < NBONES; i++) w.bone[b + i] = HP_MAX;
         int r = p * NREG;
@@ -38,7 +43,7 @@ final class Skeleton {
     }
 
     /** One injury event. Returns the worst fracture severity (0 = only bruising). */
-    static int injure(World w, Health h, int p, int mech, int energy, int impacts, int causeId, int years) {
+    public static int injure(World w, Health h, int p, int mech, int energy, int impacts, int causeId, int years) {
         Rng rng = w.rng;
         int worst = 0;
         for (int n = 0; n < impacts; n++) {
@@ -61,7 +66,7 @@ final class Skeleton {
         return worst;
     }
 
-    static int pickRegion(Rng rng, int[] wts) {
+    public static int pickRegion(Rng rng, int[] wts) {
         int tot = 0;
         for (int x : wts) tot += x;
         int k = rng.below(tot);
@@ -70,7 +75,7 @@ final class Skeleton {
     }
 
     /** Break bone b with severity sev (also used by bone disease: pathological fracture). */
-    static void fracture(World w, Health h, int p, int b, int sev, int causeId, int years) {
+    public static void fracture(World w, Health h, int p, int b, int sev, int causeId, int years) {
         Rng rng = w.rng;
         int i = p * NBONES + b;
         int before = w.bone[i];
@@ -118,14 +123,14 @@ final class Skeleton {
         regionUpdate(w, p, r);
     }
 
-    static void concussion(World w, Health h, int p, int sev, int causeId) {
+    public static void concussion(World w, Health h, int p, int sev, int causeId) {
         h.hurt(p, Body.BRAIN, Math.min(2000, sev / 4), causeId);
         h.giveAff(p, Catalogue.CONCUSSION.id, Body.BRAIN, Math.min(HP_MAX, sev));
         if (w.headInj[p] < 100) w.headInj[p]++;
     }
 
     /** A broken vertebra can injure the spinal cord. [src~] ~cervical 40%, thoracic 25%, lumbar 15% of bad ones. */
-    static void cord(World w, Health h, int p, int b, int sev, int causeId, int r) {
+    public static void cord(World w, Health h, int p, int b, int sev, int causeId, int r) {
         int pct = r == NECK ? 40 : r == THORACIC ? 25 : 15;
         if (LEVEL[b] == 0 || w.rng.below(10000) >= pct * sev / 100) return;
         h.hurt(p, Body.CORD, sev, causeId);
@@ -140,7 +145,7 @@ final class Skeleton {
     }
 
     /** Region integrity = min(worst key bone, average of all bones), capped by malunion. */
-    static void regionUpdate(World w, int p, int r) {
+    public static void regionUpdate(World w, int p, int r) {
         int[] bs = regBones[r];
         int base = p * NBONES, minKey = HP_MAX;
         long sum = 0;
@@ -154,10 +159,10 @@ final class Skeleton {
         w.regInt[p * NREG + r] = (char) v;
     }
 
-    static final int[] BED_REGIONS = {PELVIS, LUMBAR, THORACIC, L_THIGH, R_THIGH, L_SHIN, R_SHIN, NECK};
+    public static final int[] BED_REGIONS = {PELVIS, LUMBAR, THORACIC, L_THIGH, R_THIGH, L_SHIN, R_SHIN, NECK};
 
     /** Daily: heal broken bones (only for people who have any). */
-    static void dailyHeal(World w, int p, int years, int healPct) {
+    public static void dailyHeal(World w, int p, int years, int healPct) {
         if (w.boneHurt[p] == 0) { w.bonePain[p] = 0; w.boneBed[p] = false; return; }
         int base = p * NBONES;
         int pct = healPct * (years < 15 ? 200 : years >= 60 ? 60 : 100) / 100;
@@ -186,7 +191,7 @@ final class Skeleton {
      * bed rest costs ~0.5%/week of mostly trabecular bone; malnutrition and some
      * diseases (thyroid, myeloma, steroids, anorexia) add to it.
      */
-    static void monthly(World w, int p, int years, int bmdLoss) {
+    public static void monthly(World w, int p, int years, int bmdLoss) {
         int v = w.bmd[p];
         if (years < 30) v += (HP_MAX - v) / 20;
         else if (years >= 35) {
@@ -204,7 +209,7 @@ final class Skeleton {
     }
 
     /** Bone disease eating a bone (dot on an ON_BONE condition). */
-    static void hurtBone(World w, Health h, int p, int b, int amount, int causeId, int years) {
+    public static void hurtBone(World w, Health h, int p, int b, int amount, int causeId, int years) {
         int i = p * NBONES + b;
         int before = w.bone[i];
         int now = Math.max(0, before - amount);

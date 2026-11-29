@@ -1,5 +1,7 @@
 package meatbox;
 
+import meatbox.illness.Coverage;
+
 import java.util.List;
 
 /**

@@ -1,4 +1,4 @@
-package meatbox;
+package meatbox.body;
 
 /**
  * =============================================================================
@@ -22,13 +22,13 @@ package meatbox;
  *  A part at 0 HP is lost for good (blind eye, dead kidney).
  *  The part NUMBERS below must match the row order; init() checks.
  */
-final class Body {
+public final class Body {
     private Body() {}
 
-    static final int VITAL = 1, PAIR = 2, FEMALE = 4, MALE = 8;
+    public static final int VITAL = 1, PAIR = 2, FEMALE = 4, MALE = 8;
 
     // ---- part numbers (row index in PARTS) ----------------------------------
-    static final int BRAIN = 0, CORD = 1, NERVES = 2, L_EYE = 3, R_EYE = 4, L_EAR = 5, R_EAR = 6,
+    public static final int BRAIN = 0, CORD = 1, NERVES = 2, L_EYE = 3, R_EYE = 4, L_EAR = 5, R_EAR = 6,
         MOUTH = 7, AIRWAY = 8, HEART = 9, VESSELS = 10, L_LUNG = 11, R_LUNG = 12, LIVER = 13,
         STOMACH = 14, SMALL_INT = 15, COLON = 16, PANCREAS = 17, SPLEEN = 18, L_KIDNEY = 19,
         R_KIDNEY = 20, BLADDER = 21, THYROID = 22, ADRENALS = 23, GONADS = 24, UTERUS = 25,
@@ -37,17 +37,17 @@ final class Body {
         L_SHOULDER = 35, R_SHOULDER = 36, L_ELBOW = 37, R_ELBOW = 38, L_WRIST = 39, R_WRIST = 40,
         L_HIP = 41, R_HIP = 42, L_KNEE = 43, R_KNEE = 44, L_ANKLE = 45, R_ANKLE = 46, SPINE_J = 47,
         OESOPHAGUS = 48, GALLBLADDER = 49, LYMPH = 50, PITUITARY = 51;   // v0.4: added at the end so old numbers hold
-    static final int NPARTS = 52;
+    public static final int NPARTS = 52;
 
     // ---- legacy capability bits --------------------------------------------------
     // Sim.act() (and the behaviour code that replaces it) reads w.cap[p] as the
     // old 16-bit "usable parts" mask. These keep their v0.1 bit numbers so that
     // code keeps working; Health fills cap from the function scores each day.
-    static final int EYES = 2, SPINE = 3, LARM = 10, RARM = 11, LLEG = 12, RLEG = 13;
+    public static final int EYES = 2, SPINE = 3, LARM = 10, RARM = 11, LLEG = 12, RLEG = 13;
 
-    record Part(String name, String abbr, int regen, int flags, int o2, int pain, int age) {}
+    public record Part(String name, String abbr, int regen, int flags, int o2, int pain, int age) {}
 
-    static final Part[] PARTS = {
+    public static final Part[] PARTS = {
         //        name              abbr   regen flags           o2 pain age
         new Part("Brain",           "Brai",   5, VITAL,          96,  0, 16),
         new Part("Spinal cord",     "Cord",   1, 0,              24,  8,  0),
@@ -104,32 +104,32 @@ final class Body {
     };
 
     /** Where a cancer of "any organ" can start (rough GLOBOCAN shares) [src~]. */
-    static final int[] ORGANS = {BRAIN, L_LUNG, R_LUNG, LIVER, STOMACH, COLON, PANCREAS,
+    public static final int[] ORGANS = {BRAIN, L_LUNG, R_LUNG, LIVER, STOMACH, COLON, PANCREAS,
                                  L_KIDNEY, BLADDER, SKIN};
-    static final int[] LIMB_MUSCLES = {L_ARM_M, R_ARM_M, L_LEG_M, R_LEG_M};
-    static final int[] JOINTS = {L_SHOULDER, R_SHOULDER, L_ELBOW, R_ELBOW, L_WRIST, R_WRIST,
+    public static final int[] LIMB_MUSCLES = {L_ARM_M, R_ARM_M, L_LEG_M, R_LEG_M};
+    public static final int[] JOINTS = {L_SHOULDER, R_SHOULDER, L_ELBOW, R_ELBOW, L_WRIST, R_WRIST,
                                  L_HIP, R_HIP, L_KNEE, R_KNEE, L_ANKLE, R_ANKLE, SPINE_J};
-    static final int[] BIG_JOINTS = {L_HIP, R_HIP, L_KNEE, R_KNEE, L_KNEE, R_KNEE, SPINE_J,
+    public static final int[] BIG_JOINTS = {L_HIP, R_HIP, L_KNEE, R_KNEE, L_KNEE, R_KNEE, SPINE_J,
                                      L_WRIST, R_WRIST};   // knees twice: OA is commonest there
-    static final int[] LUNGS = {L_LUNG, R_LUNG};
-    static final int[] KIDNEYS = {L_KIDNEY, R_KIDNEY};
-    static final int[] EYES_P = {L_EYE, R_EYE};
-    static final int[] EARS_P = {L_EAR, R_EAR};
+    public static final int[] LUNGS = {L_LUNG, R_LUNG};
+    public static final int[] KIDNEYS = {L_KIDNEY, R_KIDNEY};
+    public static final int[] EYES_P = {L_EYE, R_EYE};
+    public static final int[] EARS_P = {L_EAR, R_EAR};
 
     // ---- fast copies, built once by init() ------------------------------------
-    static final int[] REGEN  = new int[NPARTS];
-    static final int[] AGEW   = new int[NPARTS];  // ageing weight /16
-    static final int[] O2X64  = new int[NPARTS];  // o2 << 6, ready for the >>16 trick
-    static final int[] PAINW  = new int[NPARTS];
-    static long vitalMask, pairMask, femaleOnly, maleOnly;
-    static int[] VITALS = {};             // single vital parts (pairs checked separately)
-    static final int[] MIRROR = new int[NPARTS];  // the other side of a left/right part, else -1
+    public static final int[] REGEN  = new int[NPARTS];
+    public static final int[] AGEW   = new int[NPARTS];  // ageing weight /16
+    public static final int[] O2X64  = new int[NPARTS];  // o2 << 6, ready for the >>16 trick
+    public static final int[] PAINW  = new int[NPARTS];
+    public static long vitalMask, pairMask, femaleOnly, maleOnly;
+    public static int[] VITALS = {};             // single vital parts (pairs checked separately)
+    public static final int[] MIRROR = new int[NPARTS];  // the other side of a left/right part, else -1
 
     private static boolean built;
 
     /** Fill the fast copies (and the bone tables). Runs once; later calls do nothing, so
      *  worlds can be built on several threads at once (the shortage test does). */
-    static synchronized void init() {
+    public static synchronized void init() {
         if (built) return;
         if (PARTS.length != NPARTS) throw new IllegalStateException("need exactly " + NPARTS + " parts");
         vitalMask = pairMask = femaleOnly = maleOnly = 0;
@@ -159,5 +159,5 @@ final class Body {
         built = true;
     }
 
-    static String name(int part) { return PARTS[part].name(); }
+    public static String name(int part) { return PARTS[part].name(); }
 }

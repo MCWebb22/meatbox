@@ -1,5 +1,9 @@
 package meatbox;
 
+import meatbox.core.Sim;
+import meatbox.core.World;
+import meatbox.report.Headless;
+
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;

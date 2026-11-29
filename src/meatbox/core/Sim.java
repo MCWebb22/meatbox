@@ -1,10 +1,18 @@
-package meatbox;
+package meatbox.core;
 
-import static meatbox.Config.*;
-import static meatbox.Body.*;
-import static meatbox.Afflictions.*;
-import static meatbox.World.*;
-import static meatbox.Catalogue.*;
+import meatbox.body.Genes;
+import meatbox.body.Health;
+import meatbox.body.Skeleton;
+import meatbox.land.Climate;
+import meatbox.land.Food;
+import meatbox.mind.Mind;
+import meatbox.mind.Psych;
+
+import static meatbox.core.Config.*;
+import static meatbox.body.Body.*;
+import static meatbox.illness.Afflictions.*;
+import static meatbox.core.World.*;
+import static meatbox.illness.Catalogue.*;
 
 /**
  * =============================================================================
@@ -27,19 +35,19 @@ import static meatbox.Catalogue.*;
  *  v0.2: seasons, wild food, a shared food store, firewood heating, and what
  *  hunger and cold do to the body. Parity with meatbox.asm is gone from here on.
  */
-final class Sim {
-    final World w;
-    final Rng rng;
+public final class Sim {
+    public final World w;
+    public final Rng rng;
 
-    final Health h;
-    final Mind mind;
+    public final Health h;
+    public final Mind mind;
 
-    Sim(World w) { this.w = w; this.rng = w.rng; this.h = new Health(w); w.sim = this; this.mind = new Mind(w); }
+    public Sim(World w) { this.w = w; this.rng = w.rng; this.h = new Health(w); w.sim = this; this.mind = new Mind(w); }
 
     // =====================================================================================
     //  ONE DAY
     // =====================================================================================
-    void day() {
+    public void day() {
         w.day++;
         int doy = w.day % 365;
 
@@ -102,7 +110,7 @@ final class Sim {
     // =====================================================================================
     //  TREES: "random tick" - only TREE_TICKS random tiles change per day
     // =====================================================================================
-    void treeTick() {
+    public void treeTick() {
         byte[] map = w.map;
         for (int t = 0; t < TREE_TICKS; t++) {
             int i = rng.below(MAP_SIZE);
@@ -131,7 +139,7 @@ final class Sim {
     // =====================================================================================
     //  ONE PERSON, ONE DAY
     // =====================================================================================
-    void update(int p) {
+    public void update(int p) {
         final World w = this.w;
         final Health h = this.h;
         final int hb = p * NPARTS;       // first HP slot of this person
@@ -375,7 +383,7 @@ final class Sim {
 
     /** Hungry women conceive less: full chance above FAT_FERTILE_HI, none at FAT_FERTILE_LO;
      *  and fewer when the store is low (w.fertQ). */
-    long conceiveP32(int fat) {
+    public long conceiveP32(int fat) {
         long c = (CONCEIVE_P32 * w.fertQ) >>> 16;
         if (fat >= FAT_FERTILE_HI) return c;
         return c * (fat - FAT_FERTILE_LO) / (FAT_FERTILE_HI - FAT_FERTILE_LO);
@@ -385,20 +393,20 @@ final class Sim {
     //  DISEASE ROLLS (kept here so behaviour code can call them as before)
     // =====================================================================================
     /** Does something of this trigger (CHOP, WALK, DISEASE) happen to p today? */
-    void rollTrigger(int p, int trig, boolean child, int years) { h.rollTrigger(p, trig, child, years); }
-    void hurt(int p, int part, int amount, int id) { h.hurt(p, part, amount, id); }
+    public void rollTrigger(int p, int trig, boolean child, int years) { h.rollTrigger(p, trig, child, years); }
+    public void hurt(int p, int part, int amount, int id) { h.hurt(p, part, amount, id); }
 
     // =====================================================================================
     //  BEHAVIOUR: rest, chop, or walk - limited by what the body can do
     // =====================================================================================
-    static final int ARMS = (1 << LARM) | (1 << RARM);
-    static final int LEGS = (1 << LLEG) | (1 << RLEG);
+    public static final int ARMS = (1 << LARM) | (1 << RARM);
+    public static final int LEGS = (1 << LLEG) | (1 << RLEG);
 
     /** Each person's daily choice and action: see Mind.java. */
-    void act(int p, int years) { mind.act(p, years); }
+    public void act(int p, int years) { mind.act(p, years); }
 
     /** The v0.2 behaviour without a mind, kept as a baseline (-Dmeatbox.mind=off). */
-    void actBaseline(int p, int years) {
+    public void actBaseline(int p, int years) {
         if (w.bed[p]) return;                                  // bedridden: stays put
         int c = w.cap[p];
 
@@ -461,7 +469,7 @@ final class Sim {
     // =====================================================================================
     //  BIRTH
     // =====================================================================================
-    void giveBirth(int m) {
+    public void giveBirth(int m) {
         w.preg[m] = -POSTPARTUM_DAYS;
         h.rollEvent(m, BIRTH, -1);                             // the mother's risks, stillbirth first
         if (h.hasAff(m, STILLBIRTH.id)) {
@@ -488,7 +496,7 @@ final class Sim {
     }
 
     /** No couples yet: the father is a random living man of 16+ (behaviour code can replace this). */
-    int pickFather(int m) {
+    public int pickFather(int m) {
         for (int k = 0; k < 24; k++) {
             int j = rng.below(w.popHi);
             if (j != m && w.alive[j] && w.sex[j] == SEX_M && Config.years(w.age[j]) >= FERTILE_MIN) return j;

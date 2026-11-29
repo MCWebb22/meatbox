@@ -1,4 +1,14 @@
-package meatbox;
+package meatbox.ui;
+
+import meatbox.body.Body;
+import meatbox.body.Bones;
+import meatbox.core.Config;
+import meatbox.core.Sim;
+import meatbox.core.World;
+import meatbox.illness.Afflictions;
+import meatbox.land.Climate;
+import meatbox.land.Places;
+import meatbox.land.Wildlife;
 
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
@@ -7,8 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import static meatbox.Config.*;
-import static meatbox.World.*;
+import static meatbox.core.Config.*;
+import static meatbox.core.World.*;
 
 /**
  * =============================================================================
@@ -34,46 +44,46 @@ import static meatbox.World.*;
  *    java -jar meatbox.jar --map      the old character-map window
  *    java -jar meatbox.jar --text 20  20 years, then print it all as text
  */
-final class Browser {
-    static final int[] SPEEDS = {1, 3, 10, 30, 365};
-    static final String[] SPEED_NAME = {"1 day", "3 days", "10 days", "1 month", "1 year"};
-    static final int DEAD = -2;                         // the "Recently died" row
+public final class Browser {
+    public static final int[] SPEEDS = {1, 3, 10, 30, 365};
+    public static final String[] SPEED_NAME = {"1 day", "3 days", "10 days", "1 month", "1 year"};
+    public static final int DEAD = -2;                         // the "Recently died" row
 
-    final World w;
-    final Sim sim;
-    final Places places;
-    final Wildlife wild;
-    final Journal journal;
+    public final World w;
+    public final Sim sim;
+    public final Places places;
+    public final Wildlife wild;
+    public final Journal journal;
 
     // ---- widgets ----
-    final JLabel status = new JLabel();
-    final JToggleButton pause = new JToggleButton("Pause");
-    final JComboBox<String> speed = new JComboBox<>(SPEED_NAME);
-    final DefaultListModel<Row> placeModel = new DefaultListModel<>();
-    final JList<Row> placeList = new JList<>(placeModel);
-    final JTextArea placeText = area();
-    final JLabel peopleLabel = new JLabel(" People here");
-    final DefaultListModel<Row> peopleModel = new DefaultListModel<>();
-    final JList<Row> peopleList = new JList<>(peopleModel);
-    final JLabel personTitle = new JLabel(" Pick a place, then a person");
-    final JTextArea healthText = area();
-    final JTextArea journalText = area();
-    final JTabbedPane tabs = new JTabbedPane();
-    boolean updating;                                   // ignore selection events we cause ourselves
+    public final JLabel status = new JLabel();
+    public final JToggleButton pause = new JToggleButton("Pause");
+    public final JComboBox<String> speed = new JComboBox<>(SPEED_NAME);
+    public final DefaultListModel<Row> placeModel = new DefaultListModel<>();
+    public final JList<Row> placeList = new JList<>(placeModel);
+    public final JTextArea placeText = area();
+    public final JLabel peopleLabel = new JLabel(" People here");
+    public final DefaultListModel<Row> peopleModel = new DefaultListModel<>();
+    public final JList<Row> peopleList = new JList<>(peopleModel);
+    public final JLabel personTitle = new JLabel(" Pick a place, then a person");
+    public final JTextArea healthText = area();
+    public final JTextArea journalText = area();
+    public final JTabbedPane tabs = new JTabbedPane();
+    public boolean updating;                                   // ignore selection events we cause ourselves
 
     // ---- what is selected ----
-    int selPlace = Places.CAMP;
-    int selUid = -1;                                    // living person (Journal uid) or departed uid
-    int journalShownUid = -1, journalShownSize = -1;
+    public int selPlace = Places.CAMP;
+    public int selUid = -1;                                    // living person (Journal uid) or departed uid
+    public int journalShownUid = -1, journalShownSize = -1;
 
     /** A list row: an id plus the text shown. Equal ids = same row (keeps the selection). */
-    record Row(int id, String text) {
+    public record Row(int id, String text) {
         @Override public String toString() { return text; }
         @Override public boolean equals(Object o) { return o instanceof Row r && r.id == id; }
         @Override public int hashCode() { return id; }
     }
 
-    Browser(World w, Sim sim) {
+    public Browser(World w, Sim sim) {
         this.w = w;
         this.sim = sim;
         places = new Places(w);
@@ -81,7 +91,7 @@ final class Browser {
         journal = new Journal(w, places, wild);
     }
 
-    static JTextArea area() {
+    public static JTextArea area() {
         JTextArea t = new JTextArea();
         t.setEditable(false);
         t.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
@@ -90,7 +100,7 @@ final class Browser {
     }
 
     /** One simulated day, with the journal keeping up. */
-    void step() {
+    public void step() {
         sim.day();
         journal.afterDay();
     }
@@ -98,7 +108,7 @@ final class Browser {
     // =====================================================================================
     //  LAYOUT
     // =====================================================================================
-    JComponent build() {
+    public JComponent build() {
         Font listFont = new Font(Font.MONOSPACED, Font.PLAIN, 13);
         placeList.setFont(listFont);
         peopleList.setFont(listFont);
@@ -153,7 +163,7 @@ final class Browser {
         return root;
     }
 
-    static void open(World w, Sim sim) {
+    public static void open(World w, Sim sim) {
         SwingUtilities.invokeLater(() -> {
             Browser b = new Browser(w, sim);
             JFrame frame = new JFrame("Meatbox - places and people");
@@ -174,7 +184,7 @@ final class Browser {
     // =====================================================================================
     //  SELECTION
     // =====================================================================================
-    void placePicked(ListSelectionEvent e) {
+    public void placePicked(ListSelectionEvent e) {
         if (updating || e.getValueIsAdjusting()) return;
         Row r = placeList.getSelectedValue();
         if (r == null) return;
@@ -182,7 +192,7 @@ final class Browser {
         refresh();
     }
 
-    void personPicked(ListSelectionEvent e) {
+    public void personPicked(ListSelectionEvent e) {
         if (updating || e.getValueIsAdjusting()) return;
         Row r = peopleList.getSelectedValue();
         if (r == null) return;
@@ -192,12 +202,12 @@ final class Browser {
     }
 
     /** The living person number for a journal uid, or -1. */
-    int slotOf(int uid) {
+    public int slotOf(int uid) {
         for (int p = 0; p < w.popHi; p++) if (w.alive[p] && journal.life[p] != null && journal.uid[p] == uid) return p;
         return -1;
     }
 
-    Journal.Life departed(int uid) {
+    public Journal.Life departed(int uid) {
         for (Journal.Life l : journal.departed) if (l.uid == uid) return l;
         return null;
     }
@@ -205,7 +215,7 @@ final class Browser {
     // =====================================================================================
     //  REFRESH (every tick and after every click)
     // =====================================================================================
-    void refresh() {
+    public void refresh() {
         updating = true;
         try {
             status.setText(headline());
@@ -237,7 +247,7 @@ final class Browser {
     }
 
     /** Replace a list model's rows, touching only rows that changed (keeps scrolling calm). */
-    static void sync(DefaultListModel<Row> m, List<Row> rows) {
+    public static void sync(DefaultListModel<Row> m, List<Row> rows) {
         for (int i = 0; i < rows.size(); i++) {
             if (i < m.size()) {
                 Row old = m.get(i);
@@ -247,7 +257,7 @@ final class Browser {
         while (m.size() > rows.size()) m.remove(m.size() - 1);
     }
 
-    String headline() {
+    public String headline() {
         int pop = Math.max(1, w.popCount);
         int trees = 0;
         for (byte t : w.map) if (t == T_TREE) trees++;
@@ -257,7 +267,7 @@ final class Browser {
                 w.wood, w.fireQ < 65536 ? " (fire short)" : "", trees);
     }
 
-    String placeSummary(int b) {
+    public String placeSummary(int b) {
         int[] t = Places.tiles(w, b);
         StringBuilder sb = new StringBuilder();
         sb.append(places.name[b].toUpperCase());
@@ -293,7 +303,7 @@ final class Browser {
         return sb.toString();
     }
 
-    static String wrap(String s, int width, String indent) {
+    public static String wrap(String s, int width, String indent) {
         StringBuilder out = new StringBuilder();
         int col = 0;
         for (String word : s.split(" ")) {
@@ -304,7 +314,7 @@ final class Browser {
         return out.toString().trim();
     }
 
-    List<Row> peopleRows(int b) {
+    public List<Row> peopleRows(int b) {
         List<Integer> ps = new ArrayList<>();
         for (int p = 0; p < w.popHi; p++) if (w.alive[p] && journal.life[p] != null && Places.ofPerson(w, p) == b) ps.add(p);
         ps.sort((a, c) -> w.age[c] - w.age[a]);
@@ -313,7 +323,7 @@ final class Browser {
         return rows;
     }
 
-    String personLine(int p) {
+    public String personLine(int p) {
         StringBuilder flags = new StringBuilder();
         if (w.bed[p]) flags.append(" bedridden");
         if (w.fat[p] < FAT_IMMUNE) flags.append(w.fat[p] < FAT_WASTING ? " STARVING" : " hungry");
@@ -328,12 +338,12 @@ final class Browser {
                 Config.years(w.age[p]), GOAL_NAME[w.mind[p * 16 + M_GOAL] & 0xFF], worst, flags);
     }
 
-    String deadSummary() {
+    public String deadSummary() {
         return "RECENTLY DIED\n\nThe last " + Journal.MAX_DEPARTED + " people to die are kept here with their journals.\n"
                 + "Their bodies are gone, so only the journal and cause of death remain.\n\nDeaths so far: " + w.deaths + "\n";
     }
 
-    List<Row> deadRows() {
+    public List<Row> deadRows() {
         List<Row> rows = new ArrayList<>();
         for (int i = journal.departed.size() - 1; i >= 0; i--) {
             Journal.Life l = journal.departed.get(i);
@@ -346,7 +356,7 @@ final class Browser {
     // =====================================================================================
     //  THE PERSON PANEL
     // =====================================================================================
-    void showPerson() {
+    public void showPerson() {
         if (selUid < 0) return;
         int p = slotOf(selUid);
         Journal.Life l = p >= 0 ? journal.life[p] : departed(selUid);
@@ -369,7 +379,7 @@ final class Browser {
     }
 
     // ---- the health report, as plain text (also used by --text) -------------------------
-    static String health(World w, Journal j, int p) {
+    public static String health(World w, Journal j, int p) {
         StringBuilder sb = new StringBuilder();
         int bb = p * 8, b2 = p * 4, yrs = Config.years(w.age[p]);
         Journal.Life l = j == null ? null : j.life[p];
@@ -459,12 +469,12 @@ final class Browser {
         return sb.toString();
     }
 
-    static String since(int days) { return days >= 730 ? days / 365 + " years" : days >= 60 ? days / 30 + " months" : days + " days"; }
+    public static String since(int days) { return days >= 730 ? days / 365 + " years" : days >= 60 ? days / 30 + " months" : days + " days"; }
 
     // =====================================================================================
     //  --text N : run N years, then print every place and a few people, no window
     // =====================================================================================
-    static void text(World w, Sim sim, int years, java.io.PrintStream out) {
+    public static void text(World w, Sim sim, int years, java.io.PrintStream out) {
         Browser b = new Browser(w, sim);
         for (int d = 0; d < years * 365 && w.popCount > 0; d++) b.step();
         out.println(b.headline().trim());

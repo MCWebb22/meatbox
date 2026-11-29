@@ -1,8 +1,10 @@
-package meatbox;
+package meatbox.body;
+
+import meatbox.core.Rng;
 
 import java.util.ArrayList;
 import java.util.List;
-import static meatbox.Body.*;
+import static meatbox.body.Body.*;
 
 /**
  * =============================================================================
@@ -28,23 +30,23 @@ import static meatbox.Body.*;
  *  Bones are touched only when something happens to them (injury, bone
  *  disease) and while they heal, so 206 bones cost almost nothing per day.
  */
-final class Bones {
+public final class Bones {
     private Bones() {}
 
     // ---- regions: groups of bones that share one job ----------------------------
-    static final int SKULL = 0, FACE = 1, OSSICLES = 2, NECK = 3, THORACIC = 4, LUMBAR = 5,
+    public static final int SKULL = 0, FACE = 1, OSSICLES = 2, NECK = 3, THORACIC = 4, LUMBAR = 5,
         PELVIS = 6, CHEST = 7, L_GIRDLE = 8, R_GIRDLE = 9, L_UPARM = 10, R_UPARM = 11,
         L_FOREARM = 12, R_FOREARM = 13, L_HAND = 14, R_HAND = 15, L_THIGH = 16, R_THIGH = 17,
         L_SHIN = 18, R_SHIN = 19, L_FOOT = 20, R_FOOT = 21;
-    static final int NREG = 22;
-    static final String[] REG_NAME = {"Skull", "Face", "Ear bones", "Neck", "Upper spine",
+    public static final int NREG = 22;
+    public static final String[] REG_NAME = {"Skull", "Face", "Ear bones", "Neck", "Upper spine",
         "Lower spine", "Pelvis", "Ribs", "L shoulder", "R shoulder", "L upper arm", "R upper arm",
         "L forearm", "R forearm", "L hand", "R hand", "L thigh", "R thigh", "L shin", "R shin",
         "L foot", "R foot"};
 
     // ---- injury mechanisms ---------------------------------------------------------
-    static final int M_FALL = 0, M_BLOW = 1, M_CRUSH = 2, M_TWIST = 3, M_CUT = 4, NMECH = 5;
-    static final String[] MECH_NAME = {"fall", "blow", "crush", "twist", "cut"};
+    public static final int M_FALL = 0, M_BLOW = 1, M_CRUSH = 2, M_TWIST = 3, M_CUT = 4, NMECH = 5;
+    public static final String[] MECH_NAME = {"fall", "blow", "crush", "twist", "cut"};
 
     /**
      * Which region takes the impact, by mechanism. FALL has two rows: under 60 and
@@ -53,7 +55,7 @@ final class Bones {
      * Court-Brown & Caesar 2006 fracture epidemiology [src~]; weights [tune].
      *
      *              Sku Fac Oss Nck Tho Lum Pel Chs LGi RGi LUA RUA LFA RFA LHa RHa LTh RTh LSh RSh LFo RFo */
-    static final int[][] MECH_W = {
+    public static final int[][] MECH_W = {
         /*fall<60*/ { 3,  4,  0,  2,  2,  2,  2,  6,  5,  5,  3,  3, 15, 15,  6,  6,  2,  2,  3,  3,  4,  4},
         /*blow   */ {20, 25,  1,  3,  1,  1,  1, 12,  4,  4,  4,  4,  6,  6, 10, 10,  2,  2,  6,  6,  5,  5},
         /*crush  */ { 8,  3,  0,  6, 10, 10, 14, 20,  3,  3,  3,  3,  3,  3,  5,  5,  8,  8,  8,  8,  6,  6},
@@ -61,16 +63,16 @@ final class Bones {
         /*cut    */ { 2,  2,  0,  0,  0,  0,  0,  1,  0,  0,  1,  1,  3,  3, 15, 15,  2,  2,  6,  6, 10, 10},
         /*fall60+*/ { 3,  3,  0,  3,  8,  8,  6, 10,  4,  4,  6,  6, 12, 12,  3,  3, 14, 14,  2,  2,  2,  2},
     };
-    static final int FALL_OLD_ROW = 5, FALL_OLD_AGE = 60;
+    public static final int FALL_OLD_ROW = 5, FALL_OLD_AGE = 60;
 
     /** The soft part bruised when a region is struck (always, fracture or not). */
-    static final int[] REG_SOFT = {BRAIN, MOUTH, L_EAR, CORD, CORE_M, SPINE_J, L_HIP, CORE_M,
+    public static final int[] REG_SOFT = {BRAIN, MOUTH, L_EAR, CORD, CORE_M, SPINE_J, L_HIP, CORE_M,
         L_SHOULDER, R_SHOULDER, L_ARM_M, R_ARM_M, L_ARM_M, R_ARM_M, L_WRIST, R_WRIST,
         L_LEG_M, R_LEG_M, L_LEG_M, R_LEG_M, L_ANKLE, R_ANKLE};
 
-    record Bone(String name, int region, int strength, int heal, int exp, boolean key, int level) {}
+    public record Bone(String name, int region, int strength, int heal, int exp, boolean key, int level) {}
 
-    static final List<Bone> L = new ArrayList<>();
+    public static final List<Bone> L = new ArrayList<>();
     private static void b(String n, int reg, int str, int heal, int exp, boolean key) {
         L.add(new Bone(n, reg, str, heal, exp, key, 0));
     }
@@ -163,7 +165,7 @@ final class Bones {
     }
 
     // lr() with region 0 means "both copies in one midline region": fix those up.
-    static final Bone[] TABLE;
+    public static final Bone[] TABLE;
     static {
         Bone[] t = L.toArray(new Bone[0]);
         for (int i = 0; i < t.length; i++) {
@@ -180,17 +182,17 @@ final class Bones {
         }
         TABLE = t;
     }
-    static final int NBONES = TABLE.length;
+    public static final int NBONES = TABLE.length;
 
     // ---- fast arrays ------------------------------------------------------------
-    static final int[] REGION = new int[NBONES], STRENGTH = new int[NBONES], HEAL_PER_DAY = new int[NBONES];
-    static final int[] LEVEL = new int[NBONES];
-    static final boolean[] KEY = new boolean[NBONES];
-    static int[][] regBones;            // bones of each region
-    static int[][] regCum;              // cumulative exposure weights inside a region
-    static final int[] FEMUR = new int[2], TIBIA = new int[2], RADIUS = new int[2], HUMERUS = new int[2];
+    public static final int[] REGION = new int[NBONES], STRENGTH = new int[NBONES], HEAL_PER_DAY = new int[NBONES];
+    public static final int[] LEVEL = new int[NBONES];
+    public static final boolean[] KEY = new boolean[NBONES];
+    public static int[][] regBones;            // bones of each region
+    public static int[][] regCum;              // cumulative exposure weights inside a region
+    public static final int[] FEMUR = new int[2], TIBIA = new int[2], RADIUS = new int[2], HUMERUS = new int[2];
 
-    static void init() {
+    public static void init() {
         if (NBONES != 206) throw new IllegalStateException("skeleton has " + NBONES + " bones, want 206");
         List<List<Integer>> rb = new ArrayList<>();
         for (int r = 0; r < NREG; r++) rb.add(new ArrayList<>());
@@ -223,10 +225,10 @@ final class Bones {
         }
     }
 
-    static String name(int b) { return TABLE[b].name(); }
+    public static String name(int b) { return TABLE[b].name(); }
 
     /** Pick a bone in region r, weighted by exposure. */
-    static int pickBone(Rng rng, int r) {
+    public static int pickBone(Rng rng, int r) {
         int[] cum = regCum[r];
         int x = rng.below(cum[cum.length - 1]);
         for (int k = 0; k < cum.length; k++) if (x < cum[k]) return regBones[r][k];

@@ -1,7 +1,10 @@
-package meatbox;
+package meatbox.land;
 
-import static meatbox.Config.*;
-import static meatbox.World.*;
+import meatbox.core.Sim;
+import meatbox.core.World;
+
+import static meatbox.core.Config.*;
+import static meatbox.core.World.*;
 
 /**
  * =============================================================================
@@ -22,16 +25,16 @@ import static meatbox.World.*;
  *  Simplification: the store is one pile for the whole tribe, and carrying
  *  food back costs nothing however far away it was found.
  */
-final class Food {
+public final class Food {
     private Food() {}
 
-    static final int[] CAP = new int[FORAGE_YIELD.length];
+    public static final int[] CAP = new int[FORAGE_YIELD.length];
     static {
         for (int t = 0; t < CAP.length; t++) CAP[t] = FORAGE_YIELD[t] * FORAGE_CAP_PCT / 100;
     }
 
     /** Grow and rot every tile for one day at outdoor temperature outT. */
-    static void growDay(World w) {
+    public static void growDay(World w) {
         long gdd = Math.max(0, w.outT - GDD_BASE);
         int[] grow = new int[FORAGE_YIELD.length];
         for (int t = 0; t < grow.length; t++) {
@@ -50,7 +53,7 @@ final class Food {
     }
 
     /** Take up to maxKcal from one tile into the store. Returns kcal taken. */
-    static int gather(World w, int tile, int maxKcal) {
+    public static int gather(World w, int tile, int maxKcal) {
         int take = Math.min(maxKcal, w.forage[tile]);
         w.forage[tile] -= take;
         w.food += take;
@@ -63,7 +66,7 @@ final class Food {
      * Children (8-13) bring half; one usable arm or one usable leg halves it.
      * Returns kcal brought in.
      */
-    static int forageAct(World w, int p, int years, int cap) {
+    public static int forageAct(World w, int p, int years, int cap) {
         int amount = GATHER_ADULT;
         if (years < 14) amount >>= 1;
         if ((cap & Sim.ARMS) != Sim.ARMS) amount >>= 1;
@@ -85,7 +88,7 @@ final class Food {
      * Step to the neighbouring tile with the most food, if it beats this one.
      * Returns false (and does not move) if no neighbour is better.
      */
-    static boolean stepToFood(World w, int p) {
+    public static boolean stepToFood(World w, int p) {
         int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF;
         int best = w.forage[py * MAP_W + px], bx = -1, by = -1;
         for (int d = 0; d < 8; d++) {
@@ -102,7 +105,7 @@ final class Food {
     }
 
     /** Daily need in kcal before cold and refeeding. */
-    static int baseNeed(World w, int p, int years) {
+    public static int baseNeed(World w, int p, int years) {
         int n;
         if (years < 1) n = NEED_INFANT;
         else if (years < 4) n = NEED_1_3;
@@ -119,7 +122,7 @@ final class Food {
     }
 
     /** Days of full need a person's full reserve lasts. */
-    static int reserveDays(int years) {
+    public static int reserveDays(int years) {
         return years < 1 ? RES_INFANT : years < 5 ? RES_TODDLER : years < 15 ? RES_CHILD : RES_ADULT;
     }
 }

@@ -1,10 +1,20 @@
-package meatbox;
+package meatbox.ui;
+
+import meatbox.body.Body;
+import meatbox.body.Bones;
+import meatbox.core.Config;
+import meatbox.core.Rng;
+import meatbox.core.World;
+import meatbox.illness.Afflictions;
+import meatbox.land.Climate;
+import meatbox.land.Places;
+import meatbox.land.Wildlife;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static meatbox.Config.*;
-import static meatbox.World.*;
+import static meatbox.core.Config.*;
+import static meatbox.core.World.*;
 
 /**
  * =============================================================================
@@ -30,58 +40,58 @@ import static meatbox.World.*;
  *  list and a newborn may get it, even on the same day. A per-number id (uid)
  *  tells the two apart, and the dead person's journal moves to `departed`.
  */
-final class Journal {
-    static final int ACT = 0, THINK = 1, EVENT = 2;
-    static final String[] KIND = {"did", "thought", "event"};
-    static final int MAX_ENTRIES = 2000;      // per person; oldest dropped first
-    static final int MAX_DEPARTED = 150;
+public final class Journal {
+    public static final int ACT = 0, THINK = 1, EVENT = 2;
+    public static final String[] KIND = {"did", "thought", "event"};
+    public static final int MAX_ENTRIES = 2000;      // per person; oldest dropped first
+    public static final int MAX_DEPARTED = 150;
 
-    record Entry(int day, int kind, String text) {}
+    public record Entry(int day, int kind, String text) {}
 
     /** One person's journal and what the journal remembers about yesterday. */
-    static final class Life {
-        final int uid, slot;
-        final String name;
-        final int bornDay, sex;
-        int motherUid = -1, fatherUid = -1;
-        String motherName = "", fatherName = "";
-        final List<Entry> entries = new ArrayList<>();
-        int dropped;                             // entries dropped off the front
+    public static final class Life {
+        public final int uid, slot;
+        public final String name;
+        public final int bornDay, sex;
+        public int motherUid = -1, fatherUid = -1;
+        public String motherName = "", fatherName = "";
+        public final List<Entry> entries = new ArrayList<>();
+        public int dropped;                             // entries dropped off the front
         // death (filled in when they die)
-        int diedDay = -1, diedAge; String diedOf, diedAt;
+        public int diedDay = -1, diedAge; public String diedOf, diedAt;
         // yesterday
-        int lastWork = -1, lastWorkDay = -999;
-        final int[] seenDay = new int[NGOALS], seenPlace = new int[NGOALS], goalDays = new int[NGOALS];
-        int routine, monthStart;
+        public int lastWork = -1, lastWorkDay = -999;
+        public final int[] seenDay = new int[NGOALS], seenPlace = new int[NGOALS], goalDays = new int[NGOALS];
+        public int routine, monthStart;
         { java.util.Arrays.fill(seenPlace, -1); java.util.Arrays.fill(seenDay, -999); }
-        int goal = -1, place = -1, preg, hunger, cold, tired, mood, anx, pain, psych;
-        final char[] aff = new char[NSLOTS];
-        int nextMuse, lastSeason = -1;
-        int[] cool = new int[16];                // day each thought kind may repeat
+        public int goal = -1, place = -1, preg, hunger, cold, tired, mood, anx, pain, psych;
+        public final char[] aff = new char[NSLOTS];
+        public int nextMuse, lastSeason = -1;
+        public int[] cool = new int[16];                // day each thought kind may repeat
 
-        Life(int uid, int slot, String name, int bornDay, int sex) {
+        public Life(int uid, int slot, String name, int bornDay, int sex) {
             this.uid = uid; this.slot = slot; this.name = name; this.bornDay = bornDay; this.sex = sex;
         }
 
-        void add(int day, int kind, String text) {
+        public void add(int day, int kind, String text) {
             if (entries.size() >= MAX_ENTRIES) { entries.remove(0); dropped++; }
             entries.add(new Entry(day, kind, text));
         }
     }
 
-    final World w;
-    final Places places;
-    final Wildlife wild;
-    final Rng rng;
-    final Life[] life = new Life[MAX_POP];
-    final int[] uid = new int[MAX_POP];          // current holder of each person number
-    final List<Life> departed = new ArrayList<>();
-    int nextUid = 1;
+    public final World w;
+    public final Places places;
+    public final Wildlife wild;
+    public final Rng rng;
+    public final Life[] life = new Life[MAX_POP];
+    public final int[] uid = new int[MAX_POP];          // current holder of each person number
+    public final List<Life> departed = new ArrayList<>();
+    public int nextUid = 1;
     // tribe-level state from yesterday
-    boolean shortFood, shortFire;
-    int lastDay = -1;
+    public boolean shortFood, shortFire;
+    public int lastDay = -1;
 
-    Journal(World w, Places places, Wildlife wild) {
+    public Journal(World w, Places places, Wildlife wild) {
         this.w = w; this.places = places; this.wild = wild;
         this.rng = new Rng(0x10A7E5L + w.day);
         w.onDeath = this::died;
@@ -93,12 +103,12 @@ final class Journal {
             }
     }
 
-    int years(int p) { return Config.years(w.age[p]); }
-    String where(int p) { return places.name[Places.ofPerson(w, p)]; }
-    String name(int p) { return w.personName(p); }
-    String pick(String... s) { return s[rng.below(s.length)]; }
+    public int years(int p) { return Config.years(w.age[p]); }
+    public String where(int p) { return places.name[Places.ofPerson(w, p)]; }
+    public String name(int p) { return w.personName(p); }
+    public String pick(String... s) { return s[rng.below(s.length)]; }
 
-    Life start(int p, int bornDay) {
+    public Life start(int p, int bornDay) {
         uid[p] = nextUid++;
         Life l = new Life(uid[p], p, name(p), bornDay, w.sex[p]);
         int m = w.mother[p], f = w.father[p];
@@ -111,10 +121,10 @@ final class Journal {
     }
 
     /** Is person number q still the mother/father this journal recorded? */
-    boolean isParent(int q, int parentUid) { return q != 0xFFFF && parentUid > 0 && uid[q] == parentUid && w.alive[q]; }
+    public boolean isParent(int q, int parentUid) { return q != 0xFFFF && parentUid > 0 && uid[q] == parentUid && w.alive[q]; }
 
     /** The living children of person p (by uid, so reused numbers are not mixed up). */
-    List<Integer> children(int p) {
+    public List<Integer> children(int p) {
         List<Integer> out = new ArrayList<>();
         int u = uid[p];
         for (int c = 0; c < w.popHi; c++) {
@@ -127,7 +137,7 @@ final class Journal {
     // =====================================================================================
     //  ONCE A DAY, after Sim.day()
     // =====================================================================================
-    void afterDay() {
+    public void afterDay() {
         if (w.day == lastDay) return;
         lastDay = w.day;
         wild.tick();
@@ -179,11 +189,11 @@ final class Journal {
     }
 
     /** The name seed the journal started with (names never change). */
-    char nameSeed(Life l) { return nameSeeds[l.uid & (nameSeeds.length - 1)]; }
-    final char[] nameSeeds = new char[1 << 16];   // uid -> name seed (uids wrap after 65536; harmless)
+    public char nameSeed(Life l) { return nameSeeds[l.uid & (nameSeeds.length - 1)]; }
+    public final char[] nameSeeds = new char[1 << 16];   // uid -> name seed (uids wrap after 65536; harmless)
 
     // ---- yesterday's snapshot ------------------------------------------------------------
-    void remember(Life l, int p) {
+    public void remember(Life l, int p) {
         nameSeeds[l.uid & (nameSeeds.length - 1)] = w.name[p];
         l.goal = w.mind[p * 16 + M_GOAL] & 0xFF;
         l.place = Places.ofPerson(w, p);
@@ -193,28 +203,28 @@ final class Journal {
         System.arraycopy(w.affId, p * NSLOTS, l.aff, 0, NSLOTS);
     }
 
-    int hungerBand(int p) { int f = w.fat[p]; return f < FAT_WASTING ? 4 : f < FAT_HUNGER_PAIN ? 3 : f < FAT_IMMUNE ? 2 : f < FAT_OK ? 1 : 0; }
-    int coldBand(int p)   { int t = w.warmth[p]; return t < 3000 ? 3 : t < 6000 ? 2 : t < 8500 ? 1 : 0; }
-    int tiredBand(int p)  { int t = w.mind[p * 16 + M_TIRED] & 0xFF; return t >= EXHAUSTED ? 3 : t >= SEEK_REST ? 2 : t >= 100 ? 1 : 0; }
-    int moodBand(int p)   { int m = w.psy[p * NPSY + PSY_MOOD]; return m < -6000 ? 0 : m < -2500 ? 1 : m < 2500 ? 2 : m < 6000 ? 3 : 4; }
-    int anxBand(int p)    { int a = w.psy[p * NPSY + PSY_ANXIETY]; return a >= 7000 ? 2 : a >= 4500 ? 1 : 0; }
-    int painBand(int p)   { int v = w.blood[p * 8 + B_PAIN]; return v >= 6000 ? 3 : v >= 3000 ? 2 : v >= 1200 ? 1 : 0; }
-    int psychBand(int p)  { int v = w.psy[p * NPSY + PSY_REALITY]; return v >= 6000 ? 2 : v >= 3000 ? 1 : 0; }
+    public int hungerBand(int p) { int f = w.fat[p]; return f < FAT_WASTING ? 4 : f < FAT_HUNGER_PAIN ? 3 : f < FAT_IMMUNE ? 2 : f < FAT_OK ? 1 : 0; }
+    public int coldBand(int p)   { int t = w.warmth[p]; return t < 3000 ? 3 : t < 6000 ? 2 : t < 8500 ? 1 : 0; }
+    public int tiredBand(int p)  { int t = w.mind[p * 16 + M_TIRED] & 0xFF; return t >= EXHAUSTED ? 3 : t >= SEEK_REST ? 2 : t >= 100 ? 1 : 0; }
+    public int moodBand(int p)   { int m = w.psy[p * NPSY + PSY_MOOD]; return m < -6000 ? 0 : m < -2500 ? 1 : m < 2500 ? 2 : m < 6000 ? 3 : 4; }
+    public int anxBand(int p)    { int a = w.psy[p * NPSY + PSY_ANXIETY]; return a >= 7000 ? 2 : a >= 4500 ? 1 : 0; }
+    public int painBand(int p)   { int v = w.blood[p * 8 + B_PAIN]; return v >= 6000 ? 3 : v >= 3000 ? 2 : v >= 1200 ? 1 : 0; }
+    public int psychBand(int p)  { int v = w.psy[p * NPSY + PSY_REALITY]; return v >= 6000 ? 2 : v >= 3000 ? 1 : 0; }
 
     /** A thought kind that has been had in the last `days` days stays quiet. */
-    boolean ready(Life l, int kind, int days) {
+    public boolean ready(Life l, int kind, int days) {
         if (w.day < l.cool[kind]) return false;
         l.cool[kind] = w.day + days;
         return true;
     }
-    static final int K_HUNGER = 0, K_COLD = 1, K_TIRED = 2, K_MOOD = 3, K_ANX = 4, K_PAIN = 5, K_PSY = 6,
+    public static final int K_HUNGER = 0, K_COLD = 1, K_TIRED = 2, K_MOOD = 3, K_ANX = 4, K_PAIN = 5, K_PSY = 6,
                      K_ILL = 7, K_WORK = 8, K_WALK = 9;
 
     // =====================================================================================
     //  DEATHS AND BIRTHS
     // =====================================================================================
     /** Called by World.kill, while the dead person's numbers are still theirs. */
-    void died(int p) {
+    public void died(int p) {
         Life l = life[p];
         if (l == null) return;
         life[p] = null;
@@ -223,7 +233,7 @@ final class Journal {
         mourn(l);
     }
 
-    void bury(Life l, int c) {
+    public void bury(Life l, int c) {
         l.diedDay = w.day;
         l.diedAge = Config.years(Math.max(0, w.day - l.bornDay));
         l.diedOf = c >= 0 && c < Afflictions.COUNT ? Afflictions.TABLE[c].name : "unknown causes";
@@ -233,7 +243,7 @@ final class Journal {
         if (departed.size() > MAX_DEPARTED) departed.remove(0);
     }
 
-    void mourn(Life dead) {
+    public void mourn(Life dead) {
         for (int q = 0; q < w.popHi; q++) {
             if (!w.alive[q] || life[q] == null) continue;
             Life l = life[q];
@@ -248,7 +258,7 @@ final class Journal {
         }
     }
 
-    String grief(String rel, Life dead) {
+    public String grief(String rel, Life dead) {
         boolean child = rel.endsWith("son") || rel.endsWith("daughter");
         if (child && dead.diedAge < 2) return pick("So small. I keep reaching for " + dead.name + ".",
                 "Why " + dead.name + "? Why so soon?", "I can still feel the weight of " + dead.name + " in my arms.");
@@ -258,7 +268,7 @@ final class Journal {
                 "Everything reminds me of " + dead.name + ".", "I keep expecting to see " + dead.name + " by the fire.");
     }
 
-    void newborn(int c) {
+    public void newborn(int c) {
         Life l = life[c];
         int m = w.mother[c];
         boolean real = l.motherUid > 0;
@@ -278,7 +288,7 @@ final class Journal {
     // =====================================================================================
     //  WHAT THEY DID
     // =====================================================================================
-    void actions(Life l, int p, int yrs) {
+    public void actions(Life l, int p, int yrs) {
         int d = w.day, goal = w.mind[p * 16 + M_GOAL] & 0xFF, place = Places.ofPerson(w, p);
         String here = places.name[place];
         if (l.goal == G_BED && goal != G_BED && goal != G_NONE) l.add(d, ACT, "Got out of bed at last.");
@@ -326,7 +336,7 @@ final class Journal {
             l.add(d, THINK, "Big enough to wander away from mother now.");
     }
 
-    String monthSummary(Life l) {
+    public String monthSummary(Life l) {
         StringBuilder sb = new StringBuilder("The past month: ");
         String[] what = {"", "gathering", "felling trees", "resting", "around camp", "with mother", "in bed"};
         int n = 0;
@@ -337,7 +347,7 @@ final class Journal {
         return sb.append('.').toString();
     }
 
-    String whyForage(int p) {
+    public String whyForage(int p) {
         long perDay = Math.max(1, (long) w.popCount * RATION);
         long store = w.food / perDay;
         if (w.fat[p] < FAT_IMMUNE) return pick("My belly is empty. I have to find something.", "Hungry. There must be berries somewhere.");
@@ -346,14 +356,14 @@ final class Journal {
         return pick("A good day to gather.", "Roots, nuts, berries: whatever I can carry.", "Fill the baskets before the season turns.");
     }
 
-    String whyChop(int p) {
+    public String whyChop(int p) {
         int target = w.popCount * WOOD_TARGET;
         if (w.warmth[p] < WARM_OK) return pick("I'm freezing. We need wood for the fire.", "Cold to the bone. More wood.");
         if (w.wood < target / 4) return pick("The woodpile is nearly gone.", "Hardly any wood left. Winter will kill us.");
         return pick("We'll need wood before winter.", "The woodpile could be bigger.", "My axe arm is strong today.");
     }
 
-    String sighting(int s, String where) {
+    public String sighting(int s, String where) {
         Wildlife.Species sp = Wildlife.SPECIES[s];
         return switch (sp.one()) {
             case "wolf" -> pick("Heard wolves howling in " + where + ". I kept my back to a tree.", "Wolf tracks in " + where + ". Fresh.");
@@ -369,7 +379,7 @@ final class Journal {
     // =====================================================================================
     //  BODY: new conditions, recoveries, pregnancy
     // =====================================================================================
-    void health(Life l, int p) {
+    public void health(Life l, int p) {
         int d = w.day, base = p * NSLOTS;
         // new conditions (id in a slot today that was not anywhere yesterday)
         for (int s = 0; s < NSLOTS; s++) {
@@ -406,15 +416,15 @@ final class Journal {
         }
     }
 
-    boolean has(char[] ids, int id) { for (char c : ids) if (c == id) return true; return false; }
-    boolean hasNow(int base, int id) { for (int s = 0; s < NSLOTS; s++) if (w.affId[base + s] == id) return true; return false; }
+    public boolean has(char[] ids, int id) { for (char c : ids) if (c == id) return true; return false; }
+    public boolean hasNow(int base, int id) { for (int s = 0; s < NSLOTS; s++) if (w.affId[base + s] == id) return true; return false; }
 
-    String site(Afflictions.Aff a, int part) {
+    public String site(Afflictions.Aff a, int part) {
         if (a.has(Afflictions.ON_BONE)) return part < Bones.NBONES ? Bones.name(part) : "";
         return part < Body.NPARTS ? Body.PARTS[part].name() : "";
     }
 
-    String illThought(Afflictions.Aff a, String site) {
+    public String illThought(Afflictions.Aff a, String site) {
         String s = site.isEmpty() ? "" : site.toLowerCase();
         return switch (a.cat) {
             case Afflictions.C_INJURY -> s.isEmpty() ? pick("That hurt.", "Clumsy. Stupid.") : pick("My " + s + "! That hurt.", "Something gave way in my " + s + ".");
@@ -428,7 +438,7 @@ final class Journal {
     // =====================================================================================
     //  FEELINGS: band changes in hunger, cold, tiredness, mood, worry, pain, psychosis
     // =====================================================================================
-    void feelings(Life l, int p, int yrs) {
+    public void feelings(Life l, int p, int yrs) {
         int d = w.day;
         int h = hungerBand(p);
         if (h > l.hunger && h >= 2 && ready(l, K_HUNGER, 10)) l.add(d, THINK, switch (h) {
@@ -470,7 +480,7 @@ final class Journal {
                 : pick("I heard my name in the wind.", "The others are whispering about me, I'm sure of it."));
     }
 
-    String worstPart(int p) {
+    public String worstPart(int p) {
         int best = -1, bestHp = Integer.MAX_VALUE, base = p * Body.NPARTS;
         for (int i = 0; i < Body.NPARTS; i++) {
             int v = w.hp[base + i];
@@ -483,7 +493,7 @@ final class Journal {
     // =====================================================================================
     //  SEASONS AND IDLE MUSINGS
     // =====================================================================================
-    void seasonThought(Life l, int p, int season, int yrs) {
+    public void seasonThought(Life l, int p, int season, int yrs) {
         int d = w.day;
         int perPerson = w.wood / Math.max(1, w.popCount);
         long store = w.food / Math.max(1, (long) w.popCount * RATION);
@@ -497,7 +507,7 @@ final class Journal {
         }
     }
 
-    void muse(Life l, int p, int yrs) {
+    public void muse(Life l, int p, int yrs) {
         int d = w.day, place = Places.ofPerson(w, p), r = rng.below(6);
         String here = places.name[place];
         if (r == 0) {
@@ -541,9 +551,9 @@ final class Journal {
     // =====================================================================================
     //  TEXT for the browser
     // =====================================================================================
-    static String date(int day) { return "Y" + day / 365 + " d" + String.format("%03d", day % 365); }
+    public static String date(int day) { return "Y" + day / 365 + " d" + String.format("%03d", day % 365); }
 
-    static String format(Life l) {
+    public static String format(Life l) {
         StringBuilder sb = new StringBuilder();
         if (l.dropped > 0) sb.append("(").append(l.dropped).append(" earlier entries not kept)\n");
         int lastDay = -1;

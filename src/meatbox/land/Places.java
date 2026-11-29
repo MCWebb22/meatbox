@@ -1,6 +1,9 @@
-package meatbox;
+package meatbox.land;
 
-import static meatbox.Config.*;
+import meatbox.core.Rng;
+import meatbox.core.World;
+
+import static meatbox.core.Config.*;
 
 /**
  * =============================================================================
@@ -16,25 +19,25 @@ import static meatbox.Config.*;
  *  It uses its own random numbers, so the world plays out exactly the same
  *  with or without the browser.
  */
-final class Places {
-    static final int BW = 8, BH = 8;                    // block size in tiles
-    static final int COLS = MAP_W / BW, ROWS = MAP_H / BH, N = COLS * ROWS;
-    static final int CAMP = (HOME_Y / BH) * COLS + HOME_X / BW;
+public final class Places {
+    public static final int BW = 8, BH = 8;                    // block size in tiles
+    public static final int COLS = MAP_W / BW, ROWS = MAP_H / BH, N = COLS * ROWS;
+    public static final int CAMP = (HOME_Y / BH) * COLS + HOME_X / BW;
 
-    static final String[] WORDS = {
+    public static final String[] WORDS = {
         "Hazel", "Birch", "Rowan", "Elder", "Willow", "Alder", "Oak", "Ash", "Holly", "Bramble",
         "Bracken", "Fox", "Raven", "Owl", "Badger", "Hart", "Boar", "Wolf", "Crow", "Moss",
         "Stone", "Long", "Hollow", "Misty", "Sunny", "Cold", "Bright", "Deep", "Old", "Thorn"};
-    static final String[] THICK = {"Wood", "Forest", "Thicket"};
-    static final String[] MIXED = {"Copse", "Grove", "Glade"};
-    static final String[] OPEN  = {"Meadow", "Heath", "Field"};
-    static final String[] SIDE  = {"north-west", "north", "north", "north", "north", "north", "north", "north-east",
+    public static final String[] THICK = {"Wood", "Forest", "Thicket"};
+    public static final String[] MIXED = {"Copse", "Grove", "Glade"};
+    public static final String[] OPEN  = {"Meadow", "Heath", "Field"};
+    public static final String[] SIDE  = {"north-west", "north", "north", "north", "north", "north", "north", "north-east",
                                    "west", "west", "west", "", "", "east", "east", "east",
                                    "south-west", "south", "south", "south", "south", "south", "south", "south-east"};
 
-    final String[] name = new String[N];
+    public final String[] name = new String[N];
 
-    Places(World w) {
+    public Places(World w) {
         long h = 0x51ACE5L;                              // seed from the map: new world, new names
         for (byte t : w.map) h = h * 31 + t;
         Rng r = new Rng(h | 1);                          // own stream, never the world's
@@ -56,20 +59,20 @@ final class Places {
     }
 
     /** Which place a tile is in. */
-    static int of(int x, int y) { return (y / BH) * COLS + x / BW; }
-    static int ofPerson(World w, int p) { return of(w.x[p] & 0xFF, w.y[p] & 0xFF); }
+    public static int of(int x, int y) { return (y / BH) * COLS + x / BW; }
+    public static int ofPerson(World w, int p) { return of(w.x[p] & 0xFF, w.y[p] & 0xFF); }
 
     /** "north", "south-west"... from the camp, or "" for the middle. */
-    static String side(int b) { return SIDE[b]; }
+    public static String side(int b) { return SIDE[b]; }
 
     /** Share of land with standing (mature) trees, %. */
-    static int treePct(World w, int b) {
+    public static int treePct(World w, int b) {
         int[] n = tiles(w, b);
         return n[T_TREE] * 100 / (BW * BH);
     }
 
     /** Tiles of each kind (T_GRASS .. T_STUMP) in a place. */
-    static int[] tiles(World w, int b) {
+    public static int[] tiles(World w, int b) {
         int[] n = new int[6];
         int x0 = (b % COLS) * BW, y0 = (b / COLS) * BH;
         for (int y = y0; y < y0 + BH; y++)
@@ -78,7 +81,7 @@ final class Places {
     }
 
     /** Standing wild food in a place, kcal. */
-    static long forage(World w, int b) {
+    public static long forage(World w, int b) {
         long s = 0;
         int x0 = (b % COLS) * BW, y0 = (b / COLS) * BH;
         for (int y = y0; y < y0 + BH; y++)
@@ -87,7 +90,7 @@ final class Places {
     }
 
     /** The up-to-8 places that touch this one. */
-    static int[] neighbours(int b) {
+    public static int[] neighbours(int b) {
         int cx = b % COLS, cy = b / COLS, n = 0;
         int[] out = new int[8];
         for (int dy = -1; dy <= 1; dy++)

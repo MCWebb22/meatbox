@@ -1,4 +1,4 @@
-package meatbox;
+package meatbox.core;
 
 /**
  * =============================================================================
@@ -12,15 +12,15 @@ package meatbox;
  *  long in the range 0 .. 4,294,967,295. Comparing two longs then works
  *  like the assembly's unsigned "jb" / "jae".
  */
-final class Rng {
+public final class Rng {
     private long state;
 
-    Rng(long seed) {
+    public Rng(long seed) {
         state = (seed == 0) ? 1 : seed;     // xorshift must never be 0
     }
 
     /** 0 .. 2^32-1. Three shifts and three XORs, nothing else. */
-    long next32() {
+    public long next32() {
         long x = state;
         x ^= x << 13;
         x ^= x >>> 7;                       // >>> = shift without sign (asm "shr")
@@ -30,7 +30,7 @@ final class Rng {
     }
 
     /** 0 .. n-1 without dividing: (random * n) >> 32  (Lemire's method). */
-    int below(int n) {
+    public int below(int n) {
         return (int) ((next32() * n) >>> 32);
     }
 }

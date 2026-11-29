@@ -1,8 +1,14 @@
-package meatbox;
+package meatbox.mind;
 
-import static meatbox.Config.*;
-import static meatbox.Body.*;
-import static meatbox.World.*;
+import meatbox.body.Health;
+import meatbox.core.Rng;
+import meatbox.core.World;
+import meatbox.illness.Afflictions;
+import meatbox.land.Food;
+
+import static meatbox.core.Config.*;
+import static meatbox.body.Body.*;
+import static meatbox.core.World.*;
 
 /**
  * =============================================================================
@@ -34,29 +40,29 @@ import static meatbox.World.*;
  *
  *  Everything a person "thinks" lives in World.mind (16 bytes each, M_xxx).
  */
-final class Mind {
-    final World w;
-    final Rng rng;
+public final class Mind {
+    public final World w;
+    public final Rng rng;
 
-    final short[] distFood = new short[MAP_SIZE];   // steps to a spot worth foraging
-    final int[]   area     = new int[MAP_SIZE];     // kcal within reach (3x3) of each tile
-    int foodWorth;                                  // today's "worth walking to" level
-    final short[] distTree = new short[MAP_SIZE];   // steps to a mature tree
-    static final short FAR = Short.MAX_VALUE;
+    public final short[] distFood = new short[MAP_SIZE];   // steps to a spot worth foraging
+    public final int[]   area     = new int[MAP_SIZE];     // kcal within reach (3x3) of each tile
+    public int foodWorth;                                  // today's "worth walking to" level
+    public final short[] distTree = new short[MAP_SIZE];   // steps to a mature tree
+    public static final short FAR = Short.MAX_VALUE;
 
     /** Counts of how today's choices went, for the statistics. */
-    final long[] goalDays = new long[NGOALS];
-    long stepsWalked;
+    public final long[] goalDays = new long[NGOALS];
+    public long stepsWalked;
 
-    Mind(World w) { this.w = w; this.rng = w.rng; }
+    public Mind(World w) { this.w = w; this.rng = w.rng; }
 
     /** -Dmeatbox.mind=off : the no-planning baseline, for comparison runs. */
-    static final boolean OFF = "off".equals(System.getProperty("meatbox.mind"));
+    public static final boolean OFF = "off".equals(System.getProperty("meatbox.mind"));
 
     // =====================================================================================
     //  ONCE A DAY: rebuild the distance maps
     // =====================================================================================
-    void dayStart() {
+    public void dayStart() {
         // a spot is worth walking to if a day's gathering there pays. When the
         // whole map is poor (late winter) the bar halves until somewhere qualifies.
         int top = sum3x3(w.forage, area);
@@ -79,8 +85,8 @@ final class Mind {
      * Done in two passes (rows of 3, then columns of 3): 6 adds a tile instead of 9
      * bounds-checked reads. Returns the largest sum.
      */
-    final int[] rowSum = new int[MAP_SIZE];
-    int sum3x3(int[] in, int[] out) {
+    public final int[] rowSum = new int[MAP_SIZE];
+    public int sum3x3(int[] in, int[] out) {
         for (int y = 0; y < MAP_H; y++) {
             int r = y * MAP_W;
             for (int x = 0; x < MAP_W; x++) {
@@ -111,7 +117,7 @@ final class Mind {
      * the other way. On an open grid this gives exactly the BFS numbers
      * (Rosenfeld & Pfaltz 1966) with no queue and no random memory access.
      */
-    static void flood(short[] d) {
+    public static void flood(short[] d) {
         for (int y = 0; y < MAP_H; y++) {                  // forward: W, NW, N, NE
             int r = y * MAP_W;
             for (int x = 0; x < MAP_W; x++) {
@@ -147,10 +153,10 @@ final class Mind {
     // =====================================================================================
     //  ONE PERSON
     // =====================================================================================
-    static final int ARMS = (1 << LARM) | (1 << RARM);
-    static final int LEGS = (1 << LLEG) | (1 << RLEG);
+    public static final int ARMS = (1 << LARM) | (1 << RARM);
+    public static final int LEGS = (1 << LLEG) | (1 << RLEG);
 
-    void act(int p, int years) {
+    public void act(int p, int years) {
         if (OFF) { w.sim.actBaseline(p, years); return; }
         final byte[] mind = w.mind;
         final int mb = p * 16;
@@ -279,18 +285,18 @@ final class Mind {
         stepsWalked += steps;
     }
 
-    void setGoal(int p, int g, int old) {
+    public void setGoal(int p, int g, int old) {
         int mb = p * 16;
         if (g != old) { w.mind[mb + M_GOAL] = (byte) g; w.mind[mb + M_GDAYS] = 0; }
         else { int d = w.mind[mb + M_GDAYS] & 0xFF; if (d < 255) w.mind[mb + M_GDAYS] = (byte) (d + 1); }
         goalDays[g]++;
     }
 
-    int tile(int p) { return (w.y[p] & 0xFF) * MAP_W + (w.x[p] & 0xFF); }
-    static int clamp(int v) { return Math.max(0, Math.min(255, v)); }
+    public int tile(int p) { return (w.y[p] & 0xFF) * MAP_W + (w.x[p] & 0xFF); }
+    public static int clamp(int v) { return Math.max(0, Math.min(255, v)); }
 
     /** Tiles a day with a purpose: two legs WALK_STEPS, one leg a third, none = crawl. */
-    int stepsToday(int c, int p) {
+    public int stepsToday(int c, int p) {
         int legs = Integer.bitCount(c & LEGS);
         if (legs == 2) return Math.max(1, WALK_STEPS * w.func[p * NFN + FN_MOBILITY] / HP_MAX);
         if (legs == 1) return Math.max(1, WALK_STEPS / 3);
@@ -298,7 +304,7 @@ final class Mind {
     }
 
     /** Step downhill on a distance map until at most 'stop' away. Returns tiles walked. */
-    int walkDown(int p, short[] d, int stop, int maxSteps) {
+    public int walkDown(int p, short[] d, int stop, int maxSteps) {
         int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF, n = 0;
         while (n < maxSteps) {
             int here = d[py * MAP_W + px];
@@ -322,7 +328,7 @@ final class Mind {
     }
 
     /** Fell a mature tree on or next to the person. */
-    void chop(int p, int years) {
+    public void chop(int p, int years) {
         int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF;
         for (int k = -1; k < 8; k++) {
             int nx = px + (k < 0 ? 0 : DIR_DX[k]), ny = py + (k < 0 ? 0 : DIR_DY[k]);
@@ -339,7 +345,7 @@ final class Mind {
     }
 
     /** Nothing pressing: a random step, drifting back toward camp if far from it. */
-    int idleStep(int p, int c) {
+    public int idleStep(int p, int c) {
         int legs = Integer.bitCount(c & LEGS);
         if (legs < 2 && (rng.next32() & (legs == 1 ? 1 : 3)) != 0) return 0;
         int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF;
@@ -358,5 +364,5 @@ final class Mind {
     }
 
     /** Trips and falls: rates are per person-YEAR, so one roll per day spent walking. */
-    void rollWalk(int p, int years) { w.sim.rollTrigger(p, Afflictions.WALK, false, years); }
+    public void rollWalk(int p, int years) { w.sim.rollTrigger(p, Afflictions.WALK, false, years); }
 }

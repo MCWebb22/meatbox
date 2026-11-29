@@ -1,5 +1,13 @@
 package meatbox;
 
+import meatbox.body.Body;
+import meatbox.core.Sim;
+import meatbox.core.World;
+import meatbox.illness.Catalogue;
+import meatbox.report.Headless;
+import meatbox.ui.Browser;
+import meatbox.ui.Screen;
+
 /**
  * =============================================================================
  *  MEATBOX (Java)  -  entry point
@@ -15,7 +23,7 @@ package meatbox;
  */
 public final class Main {
     /** The headless seed of meatbox.asm: 2^64 / golden ratio. */
-    static final long FIXED_SEED = 0x9E3779B97F4A7C15L;
+    public static final long FIXED_SEED = 0x9E3779B97F4A7C15L;
 
     public static void main(String[] args) throws Exception {
         boolean headless = args.length > 0 && args[0].equals("--headless");
@@ -43,7 +51,7 @@ public final class Main {
     }
 
     /** Build a fresh world from a seed. Also used by the regression test. */
-    static World newWorld(long seed) {
+    public static World newWorld(long seed) {
         Body.init();                     // body + bone tables -> fast arrays (+ sanity checks)
         Catalogue.init();                // every condition registered and pre-summed
         World w = new World(seed);       // Afflictions loads itself on first use

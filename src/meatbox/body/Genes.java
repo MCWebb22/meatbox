@@ -1,4 +1,10 @@
-package meatbox;
+package meatbox.body;
+
+import meatbox.core.Config;
+import meatbox.core.Rng;
+import meatbox.core.World;
+import meatbox.illness.Afflictions;
+import meatbox.illness.CatalogueGbd;
 
 /**
  * =============================================================================
@@ -19,20 +25,20 @@ package meatbox;
  *     have one copy in males. Starting allele frequencies are from carrier
  *     rates [src~] and can be changed here for other populations.
  */
-final class Genes {
+public final class Genes {
     private Genes() {}
 
     // ---- liability families ---------------------------------------------------------
-    static final int G_CARDIO = 0, G_METAB = 1, G_CANCER = 2, G_MOOD = 3, G_PSYCHOSIS = 4,
+    public static final int G_CARDIO = 0, G_METAB = 1, G_CANCER = 2, G_MOOD = 3, G_PSYCHOSIS = 4,
         G_ANXIETY = 5, G_NEURODEV = 6, G_EXTERNAL = 7, G_AUTOIMM = 8, G_DEMENTIA = 9;
-    static final int NFAM = 10;
-    static final String[] FAM_NAME = {"heart", "metabolic", "cancer", "mood", "psychosis", "anxiety",
+    public static final int NFAM = 10;
+    public static final String[] FAM_NAME = {"heart", "metabolic", "cancer", "mood", "psychosis", "anxiety",
         "neurodevelopmental", "addiction/externalising", "autoimmune", "dementia"};
 
     // ---- Mendelian genes --------------------------------------------------------------
-    static final int REC = 0, DOM = 1, XREC = 2;
-    record Mendel(String gene, String condition, int mode, double q, double mutation) {}
-    static final Mendel[] MENDEL = {
+    public static final int REC = 0, DOM = 1, XREC = 2;
+    public record Mendel(String gene, String condition, int mode, double q, double mutation) {}
+    public static final Mendel[] MENDEL = {
         //          gene      condition                       mode  allele freq     new mutations/gamete
         new Mendel("HBB-S",  "Sickle cell disease",          REC,  Config.SICKLE_Q_PERMILLE / 1000.0, 0),
         new Mendel("CFTR",   "Cystic fibrosis",              REC,  0.02,     0),        // [src] 1/2500 European births
@@ -46,13 +52,13 @@ final class Genes {
         new Mendel("TYR",    "Albinism",                     REC,  0.0077,   0),        // [src~] 1/17,000
         new Mendel("G6PD",   "G6PD deficiency",              XREC, Config.G6PD_Q_PERMILLE / 1000.0, 0),  // [src~] Howes 2012
     };
-    static final int M_SICKLE = 0, M_HD = 5, M_THAL = 7, M_OI = 8, M_G6PD = 10;
-    static final int NMEND = MENDEL.length;
+    public static final int M_SICKLE = 0, M_HD = 5, M_THAL = 7, M_OI = 8, M_G6PD = 10;
+    public static final int NMEND = MENDEL.length;
 
-    static int copies(World w, int p, int g) { return ((w.alleles[p] >>> (2 * g)) & 1) + ((w.alleles[p] >>> (2 * g + 1)) & 1); }
+    public static int copies(World w, int p, int g) { return ((w.alleles[p] >>> (2 * g)) & 1) + ((w.alleles[p] >>> (2 * g + 1)) & 1); }
 
     /** Is the person affected by Mendelian gene g? */
-    static boolean affected(World w, int p, int g) {
+    public static boolean affected(World w, int p, int g) {
         int c = copies(w, p, g);
         switch (MENDEL[g].mode()) {
             case DOM: return c >= 1;
@@ -60,10 +66,10 @@ final class Genes {
             default: return c == 2;
         }
     }
-    static boolean carrier(World w, int p, int g) { return copies(w, p, g) == 1; }
+    public static boolean carrier(World w, int p, int g) { return copies(w, p, g) == 1; }
 
     /** Founders (and anyone without known parents): draw from population frequencies. */
-    static void founder(World w, int p) {
+    public static void founder(World w, int p) {
         Rng r = w.rng;
         int base = p * NFAM;
         for (int f = 0; f < NFAM; f++) w.liab[base + f] = (byte) clamp(128 + noise(r, 3));
@@ -80,7 +86,7 @@ final class Genes {
     }
 
     /** Child c of mother m and father f (f may be -1 = unknown: drawn from the population). */
-    static void inherit(World w, int c, int m, int f) {
+    public static void inherit(World w, int c, int m, int f) {
         Rng r = w.rng;
         int cb = c * NFAM, mb = m * NFAM;
         for (int k = 0; k < NFAM; k++) {
@@ -108,7 +114,7 @@ final class Genes {
     }
 
     /** At birth: give the conditions this genotype causes (late-onset HD comes via its rate). */
-    static void express(World w, Health h, int p) {
+    public static void express(World w, Health h, int p) {
         for (int g = 0; g < NMEND; g++) {
             if (g == M_HD || !affected(w, p, g)) continue;
             h.giveAff(p, Afflictions.get(MENDEL[g].condition()).id, Afflictions.SAME, -1);
@@ -121,7 +127,7 @@ final class Genes {
     }
 
     /** Risk multiplier for a liability byte: fold^((liab-128)/64), clamped. */
-    static double mult(int liab, double fold) {
+    public static double mult(int liab, double fold) {
         double m = Math.pow(fold, (liab - 128) / 64.0);
         return Math.max(1 / fold, Math.min(fold, m));
     }

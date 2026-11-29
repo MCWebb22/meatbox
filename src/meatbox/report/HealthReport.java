@@ -1,6 +1,11 @@
-package meatbox;
+package meatbox.report;
 
-import static meatbox.World.*;
+import meatbox.body.Bones;
+import meatbox.core.Config;
+import meatbox.core.World;
+import meatbox.illness.Afflictions;
+
+import static meatbox.core.World.*;
 
 /**
  * =============================================================================
@@ -9,10 +14,10 @@ import static meatbox.World.*;
  *  Prevalence = share of the living who have it now. Cases = new cases started
  *  during the whole run. Suicide rate is per 100,000 person-years.
  */
-final class HealthReport {
+public final class HealthReport {
     private HealthReport() {}
 
-    static void append(World w, StringBuilder sb) {
+    public static void append(World w, StringBuilder sb) {
         int pop = Math.max(1, w.popCount);
         int[] prev = new int[Afflictions.COUNT];
         int adults = 0, kids = 0;

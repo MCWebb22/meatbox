@@ -1,6 +1,6 @@
-package meatbox;
+package meatbox.land;
 
-import static meatbox.Config.*;
+import static meatbox.core.Config.*;
 
 /**
  * =============================================================================
@@ -15,11 +15,11 @@ import static meatbox.Config.*;
  *  GDD_YEAR is the average year's total, so one average year of growth adds
  *  up to exactly one FORAGE_YIELD.
  */
-final class Climate {
+public final class Climate {
     private Climate() {}
 
-    static final int[] MEAN = new int[365];
-    static final long GDD_YEAR;
+    public static final int[] MEAN = new int[365];
+    public static final long GDD_YEAR;
 
     static {
         long g = 0;
@@ -31,10 +31,10 @@ final class Climate {
         GDD_YEAR = g;
     }
 
-    static final String[] SEASON = {"Winter", "Spring", "Summer", "Autumn"};
+    public static final String[] SEASON = {"Winter", "Spring", "Summer", "Autumn"};
 
     /** 0 winter (Dec-Feb), 1 spring, 2 summer, 3 autumn. Day 0 = 1 January. */
-    static int season(int doy) {
+    public static int season(int doy) {
         int m = doy * 12 / 365;              // month 0..11
         return ((m + 1) % 12) / 3;
     }

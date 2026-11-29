@@ -1,5 +1,12 @@
 package meatbox;
 
+import meatbox.body.Body;
+import meatbox.core.Sim;
+import meatbox.core.World;
+import meatbox.land.Places;
+import meatbox.ui.Browser;
+import meatbox.ui.Journal;
+
 /**
  * =============================================================================
  *  JOURNAL TEST  -  the text browser watches without changing anything

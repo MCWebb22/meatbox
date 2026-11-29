@@ -1,9 +1,15 @@
-package meatbox;
+package meatbox.body;
 
-import static meatbox.Config.*;
-import static meatbox.Body.*;
-import static meatbox.World.*;
-import static meatbox.Afflictions.*;
+import meatbox.core.Config;
+import meatbox.core.Rng;
+import meatbox.core.World;
+import meatbox.illness.Catalogue;
+import meatbox.illness.CatalogueGbd;
+
+import static meatbox.core.Config.*;
+import static meatbox.body.Body.*;
+import static meatbox.core.World.*;
+import static meatbox.illness.Afflictions.*;
 
 /**
  * =============================================================================
@@ -26,13 +32,13 @@ import static meatbox.Afflictions.*;
  *    addStress(w,p,amount)           behaviour code: loneliness, conflict...
  *    injure(p, mechanism, energy)    behaviour code: fights, accidents
  */
-final class Health {
-    final World w;
-    final Rng rng;
-    Health(World w) { this.w = w; this.rng = w.rng; w.health = this; }
+public final class Health {
+    public final World w;
+    public final Rng rng;
+    public Health(World w) { this.w = w; this.rng = w.rng; w.health = this; }
 
     // ---- risk channels (Health.channel) -------------------------------------------------
-    static final int CH_STRESS = 0, CH_ACE = 1, CH_MALNUT = 2, CH_COLD = 3, CH_IMMOBILE = 4, CH_BP = 5,
+    public static final int CH_STRESS = 0, CH_ACE = 1, CH_MALNUT = 2, CH_COLD = 3, CH_IMMOBILE = 4, CH_BP = 5,
         CH_GLU = 6, CH_ATHERO = 7, CH_IMMUNO = 8, CH_PAIN = 9, CH_POSTPARTUM = 10, CH_PREGNANT = 11,
         CH_EARLYPREG = 12, CH_LATEPREG = 13, CH_SMOKE = 14, CH_TOBACCO = 15, CH_ALCOHOL = 16,
         CH_HEADINJ = 17, CH_M_AGE = 18, CH_M_AGE_DS = 19, CH_M_MALNUT = 20, CH_M_ALCOHOL = 21,
@@ -42,7 +48,7 @@ final class Health {
         CH_LOWVISION = 37, CH_SUN = 38, CH_SICKLE_TRAIT = 39, CH_GENO_HD = 40, CH_OPIATES = 41,
         CH_G6PD = 42, CH_THAL_TRAIT = 43, CH_CROWDING = 44, CH_M_HIV = 45, CH_M_ZIKA = 46, CH_ENV = 64;
     // environment exposures from Config.ENV (0 = absent from this world)
-    static final int CH_AEDES = CH_ENV + E_AEDES, CH_SANDFLY = CH_ENV + E_SANDFLY, CH_TSETSE = CH_ENV + E_TSETSE,
+    public static final int CH_AEDES = CH_ENV + E_AEDES, CH_SANDFLY = CH_ENV + E_SANDFLY, CH_TSETSE = CH_ENV + E_TSETSE,
         CH_TRIATOMINE = CH_ENV + E_TRIATOMINE, CH_SNAILS = CH_ENV + E_SNAILS, CH_PIGS = CH_ENV + E_PIGS,
         CH_DOGS_SHEEP = CH_ENV + E_DOGS_SHEEP, CH_BLACKFLY = CH_ENV + E_BLACKFLY, CH_CULEX = CH_ENV + E_CULEX,
         CH_RAW_FISH = CH_ENV + E_RAW_FISH, CH_COPEPODS = CH_ENV + E_COPEPODS, CH_SNAKES = CH_ENV + E_SNAKES,
@@ -57,28 +63,28 @@ final class Health {
         CH_FILARIA = CH_ENV + E_FILARIA, CH_YAWS = CH_ENV + E_YAWS;
 
     // ---- hooks ----------------------------------------------------------------------------
-    static int nutrition(World w, int p) { return w.fat[p]; }
-    static int exposure(World w, int p)  { return w.warmth[p]; }
-    static void addStress(World w, int p, int amount) {
+    public static int nutrition(World w, int p) { return w.fat[p]; }
+    public static int exposure(World w, int p)  { return w.warmth[p]; }
+    public static void addStress(World w, int p, int amount) {
         w.stress[p] = (char) Math.max(0, Math.min(HP_MAX, w.stress[p] + amount));
     }
     /** For behaviour code: an assault or accident. mech = Bones.M_*; energy ~20 (fall) .. 150 (crush). */
-    int injure(int p, int mech, int energy, int causeId) {
+    public int injure(int p, int mech, int energy, int causeId) {
         return Skeleton.injure(w, this, p, mech, energy, 1, causeId, Config.years(w.age[p]));
     }
 
     // ---- today's accumulators for the person being updated ---------------------------------
-    long dis;              // parts disabled today
-    int disReg;            // bone regions disabled today
-    boolean bedAff;
-    int painSum, drv, sev;
-    final int[] psyAcc = new int[NPSY];
-    final int[] fnPen = new int[NFN];
-    final int[] blOff = new int[4];
-    int stressAdd, immunoPct, fertPct, bleedxPct, bmdMonth;
-    boolean newbornCtx;
+    public long dis;              // parts disabled today
+    public int disReg;            // bone regions disabled today
+    public boolean bedAff;
+    public int painSum, drv, sev;
+    public final int[] psyAcc = new int[NPSY];
+    public final int[] fnPen = new int[NFN];
+    public final int[] blOff = new int[4];
+    public int stressAdd, immunoPct, fertPct, bleedxPct, bmdMonth;
+    public boolean newbornCtx;
 
-    void begin() {
+    public void begin() {
         dis = 0; disReg = 0; bedAff = false; painSum = 0; drv = 0; sev = 0;
         for (int i = 0; i < NPSY; i++) psyAcc[i] = 0;
         for (int i = 0; i < NFN; i++) fnPen[i] = 0;
@@ -89,7 +95,7 @@ final class Health {
     // =====================================================================================
     //  1. RUN ACTIVE CONDITIONS
     // =====================================================================================
-    void afflictions(int p, int years, boolean monthly) {
+    public void afflictions(int p, int years, boolean monthly) {
         if (w.affN[p] == 0) return;
         final int sb = p * NSLOTS;
         final int bb = p * 8;
@@ -195,14 +201,14 @@ final class Health {
         if (drv != 0 && sev >= SERIOUS_SEV) w.recent[p] = (char) drv;
     }
 
-    void clearSlot(int p, int s) {
+    public void clearSlot(int p, int s) {
         int i = p * NSLOTS + s;
         w.affId[i] = 0; w.affPart[i] = 0; w.affDays[i] = 0; w.affSev[i] = 0;
         w.affN[p]--;
     }
 
     /** Babies get hit 4x as hard, toddlers 2x. */
-    static int ageScale(int v, int years) {
+    public static int ageScale(int v, int years) {
         if (years < 1) return v << 2;
         if (years < 5) return v << 1;
         return v;
@@ -212,7 +218,7 @@ final class Health {
     //  DAMAGE
     // =====================================================================================
     /** Remove HP from one part. If that loses a VITAL part (or the second of a pair), remember who did it. */
-    void hurt(int p, int part, int amount, int id) {
+    public void hurt(int p, int part, int amount, int id) {
         if (amount <= 0) return;
         int i = p * NPARTS + part;
         int h = w.hp[i];
@@ -230,7 +236,7 @@ final class Health {
     }
 
     /** Blood loss. Clotting: liver failure and haemophilia make the same wound bleed more. */
-    void bleed(int p, int amount, int id) {
+    public void bleed(int p, int amount, int id) {
         if (amount <= 0) return;
         int liver = w.hp[p * NPARTS + LIVER];
         int mul = bleedxPct + (liver < 5000 ? (5000 - liver) / 50 : 0);
@@ -244,7 +250,7 @@ final class Health {
     }
 
     /** Dehydration: volume lost, red cells kept. */
-    void fluidLoss(int p, int amount, int id) {
+    public void fluidLoss(int p, int amount, int id) {
         int bb = p * 8;
         w.blood[bb + B_VOL] = (char) Math.max(0, w.blood[bb + B_VOL] - amount);
         w.bleeder[p] = (char) id;
@@ -253,7 +259,7 @@ final class Health {
     // =====================================================================================
     //  GIVING A CONDITION
     // =====================================================================================
-    boolean hasAff(int p, int id) {
+    public boolean hasAff(int p, int id) {
         if (w.affN[p] == 0) return false;
         int sb = p * NSLOTS;
         for (int s = 0; s < NSLOTS; s++) if (w.affId[sb + s] == id) return true;
@@ -261,7 +267,7 @@ final class Health {
     }
 
     /** Give condition id to p. override = a part (or bone) or SAME; sevOverride = -1 for random. */
-    boolean giveAff(int p, int id, int override, int sevOverride) {
+    public boolean giveAff(int p, int id, int override, int sevOverride) {
         Aff a = TABLE[id];
         boolean male = w.sex[p] == SEX_M;
         if ((male ? a.mMul : a.fMul) == 0) return false;
@@ -343,7 +349,7 @@ final class Health {
      * sex and age band: usually "no". On a hit, find which condition (binary search)
      * and accept it with chance (this person's real multiplier / worst case).
      */
-    void rollTrigger(int p, int trig, boolean child, int years) {
+    public void rollTrigger(int p, int trig, boolean child, int years) {
         if (trig == CHOP) w.labour[p] = (char) Math.min(HP_MAX, w.labour[p] + 300);
         int sex = w.sex[p];
         int band = Math.min(NBAND - 1, years / 5);
@@ -359,7 +365,7 @@ final class Health {
     }
 
     /** Event triggers (birth, bereavement, trauma): every condition rolls independently. */
-    void rollEvent(int p, int trig, int sevOverride) {
+    public void rollEvent(int p, int trig, int sevOverride) {
         int years = Config.years(w.age[p]);
         newbornCtx = trig == NEWBORN;
         for (int id : EVENT_IDS[trig]) {
@@ -370,7 +376,7 @@ final class Health {
         newbornCtx = false;
     }
 
-    boolean accept(int p, Aff a, int years) {
+    public boolean accept(int p, Aff a, int years) {
         if (years < a.minAge || years > a.maxAge) return false;
         double m = mult(p, a);
         if (m <= 0) return false;
@@ -379,7 +385,7 @@ final class Health {
     }
 
     /** This person's real risk multiplier for a condition (<= a.cap). */
-    double mult(int p, Aff a) {
+    public double mult(int p, Aff a) {
         double m = 1;
         if (a.geneFam >= 0) m *= Genes.mult(w.liab[p * Genes.NFAM + a.geneFam] & 0xFF, a.geneFold);
         for (int i = 0; i < a.nch; i++) {
@@ -406,7 +412,7 @@ final class Health {
     private static int clamp(long v) { return (int) Math.max(0, Math.min(HP_MAX, v)); }
 
     /** A person's exposure on one risk channel, 0..10000. Computed only when a roll needs it. */
-    int channel(int p, int ch) {
+    public int channel(int p, int ch) {
         int yrs = Config.years(w.age[p]);
         int mo = newbornCtx && w.mother[p] != 0xFFFF && w.alive[w.mother[p]] ? w.mother[p] : p;
         switch (ch) {
@@ -465,7 +471,7 @@ final class Health {
     //  2. ORGANS -> BLOOD  (returns perfusion; the food model's cold drop is applied by Sim)
     // =====================================================================================
     /** Immune clearing per day: babies 50%, toddlers 75%, adults 100%, -2%/yr after 60. */
-    static int immuneStrength(int years) {
+    public static int immuneStrength(int years) {
         if (years < 1) return IMMUNE_CLEAR >>> 1;
         if (years < 5) return IMMUNE_CLEAR * 3 / 4;
         if (years <= 60) return IMMUNE_CLEAR;
@@ -474,7 +480,7 @@ final class Health {
     }
 
     /** Haemoglobin, glucose, blood pressure, metabolism. Call before perfusion. */
-    void chemistry(int p, int years, int fat) {
+    public void chemistry(int p, int years, int fat) {
         final int hb0 = p * NPARTS, b2 = p * 4;
         final char[] hp = w.hp;
         // haemoglobin: marrow makes red cells (needs kidney EPO and food); ~1/60 per day toward target
@@ -506,7 +512,7 @@ final class Health {
     }
 
     /** Blood pressure from heart, volume, adrenals and conditions. Call after volume is known. */
-    void pressure(int p, int vol) {
+    public void pressure(int p, int vol) {
         final int hb0 = p * NPARTS;
         int bp = 120 + blOff[B2_BP];
         if (vol < 9000) bp -= (9000 - vol) / 50;
@@ -519,7 +525,7 @@ final class Health {
     }
 
     /** Immune strength today, 0..10000 relative to a healthy adult. */
-    int immunity(int p, int years) {
+    public int immunity(int p, int years) {
         final int hb0 = p * NPARTS;
         long im = (long) immuneStrength(years) * HP_MAX / IMMUNE_CLEAR;
         im = im * (7000 + w.hp[hb0 + SPLEEN] * 3 / 10) / HP_MAX;       // no spleen: ~70%
@@ -537,8 +543,8 @@ final class Health {
     //  3. SLOW DAMAGE THAT HEALING DOES NOT UNDO
     // =====================================================================================
     /** Per-part chronic wear for today, written into wear[]. Returns true if any. */
-    final int[] wear = new int[NPARTS];
-    boolean wear(int p) {
+    public final int[] wear = new int[NPARTS];
+    public boolean wear(int p) {
         int glu = w.blood2[p * 4 + B2_GLU], bp = w.blood2[p * 4 + B2_BP];
         boolean any = false;
         int g = glu > GLU_DAMAGE ? (glu - GLU_DAMAGE) >> 7 : 0;        // [tune] ~1/day at 9 mmol/L
@@ -570,8 +576,7 @@ final class Health {
     private static int mul(int a, int b) { return (int) (((long) a * b * 53687L) >>> 29); }
     private static int soft(int v, int floor) { return floor + mul(v, HP_MAX - floor); }   // floor..10000
 
-
-    void functions(int p, int years, int perf, int pain) {
+    public void functions(int p, int years, int perf, int pain) {
         // Hot path: every person, every day. Arrays and masks go into locals once;
         // a disabled part (dis/lame bit) or region reads as 0.
         final long off = dis | w.lame[p];
@@ -667,7 +672,7 @@ final class Health {
     private static int clampHp(int v) { return v < 0 ? 0 : v > HP_MAX ? HP_MAX : v; }
 
     /** Work capacity once the mind is known: body x energy. */
-    void workCapacity(int p) {
+    public void workCapacity(int p) {
         final int fb = p * NFN;
         int hands = Math.max(w.func[fb + FN_MANIP_L], w.func[fb + FN_MANIP_R]);
         int body = Math.min(w.func[fb + FN_STAMINA], Math.min(hands, Math.max(w.func[fb + FN_MOBILITY], 3000)));
@@ -681,7 +686,7 @@ final class Health {
     // =====================================================================================
     //  5. MONTHLY: bones, emergent labels
     // =====================================================================================
-    void monthly(int p, int years) {
+    public void monthly(int p, int years) {
         Skeleton.monthly(w, p, years, bmdMonth);
         w.labour[p] = (char) (w.labour[p] * 4 / 5);
         final int hb0 = p * NPARTS;
@@ -703,7 +708,7 @@ final class Health {
     }
 
     /** Daily: acute delirium in the vulnerable (elderly, small children) when the blood is failing the brain. */
-    void delirium(int p, int years, int perf, int temp, int waste, int glu, int path) {
+    public void delirium(int p, int years, int perf, int temp, int waste, int glu, int path) {
         if (years >= 5 && years < 65) return;
         if (temp >= 3900 || waste > UREMIA_T || glu < 300 || perf < 6500 || path > SEPSIS_T)
             giveAff(p, Catalogue.DELIRIUM.id, SAME, -1);

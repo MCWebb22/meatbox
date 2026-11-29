@@ -1,5 +1,9 @@
 package meatbox;
 
+import meatbox.core.Sim;
+import meatbox.core.World;
+import meatbox.illness.Catalogue;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;

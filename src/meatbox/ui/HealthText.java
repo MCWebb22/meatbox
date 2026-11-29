@@ -1,5 +1,7 @@
 package meatbox.ui;
 
+import meatbox.build.Settlement;
+
 import meatbox.body.Body;
 import meatbox.body.Bones;
 import meatbox.core.Config;
@@ -73,7 +75,14 @@ public final class HealthText {
         if (w.fat[p] < FAT_IMMUNE) st.add(w.fat[p] < FAT_WASTING ? "STARVING" : "hungry");
         if (w.blood[bb + B_TEMP] < HYPO_T) st.add("HYPOTHERMIC");
         if (w.cordLvl[p] > 0) st.add("spinal cord injury");
+        if (w.hydr[p] < HYD_THIRST) st.add(w.hydr[p] < HYD_BED ? "DYING OF THIRST" : "thirsty");
         if (!st.isEmpty()) sb.append("State: ").append(String.join(", ", st)).append('\n');
+        int h = w.home[p], j = w.job[p];
+        sb.append("Home: ").append(h == NOBODY || !Settlement.standing(w, h) ? "none (sleeps by the fire)"
+                : Settlement.type(w, h).label() + ", " + w.bOcc[h] + " living there, repair " + w.bCond[h] / 100 + "%");
+        sb.append(String.format("   warmth before the fire +%.1f C   body water %d%%%n", Settlement.warmth(w, p) / 100.0, w.hydr[p] / 100));
+        if (Settlement.hasTrade(w, p))
+            sb.append("Trade: ").append(Settlement.type(w, j).prof).append(" at the ").append(Settlement.type(w, j).label()).append('\n');
     }
 
     static void vitals(StringBuilder sb, World w, int p) {

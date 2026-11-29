@@ -100,6 +100,7 @@ public final class Config {
         260_000,   // young trees
         150_000,   // mature forest: nuts, game; little understorey
         220_000,   // stump / clearing
+        120_000,   // river: fish, eels, waterfowl, cattail roots  [guess]
     };
     public static final int FORAGE_FLOOR_PCT = 15;  // [tune] share of yield spread over the year (hunting)
     public static final int FORAGE_CAP_PCT   = 30;  // [tune] most standing food a tile holds (% of yield)
@@ -140,8 +141,8 @@ public final class Config {
     public static final int FAT_HEAL    = 3000;     // under 30 %: healing slows (to 25 % at zero)
     public static final int FAT_FERTILE_HI = 5000, FAT_FERTILE_LO = 2000;  // [src~] famine amenorrhoea
     public static final int STORE_FERTILE_PCT = 50; // [tune] store under 50 % of target: fewer conceptions
-    public static final int RETURN_FERTILE_HI = 95, RETURN_FERTILE_LO = 70;  // [tune] foraging return %:
-        // full fertility when gatherers find 95 %+ of what they look for, none at 70 %.
+    public static final int RETURN_FERTILE_HI = 90, RETURN_FERTILE_LO = 65;  // [tune] foraging return %:
+        // full fertility when gatherers find 90 %+ of what they look for, none at 65 %.
         // Stands in for harder work, thinner mothers and longer breastfeeding [src~ Hadza/!Kung].
     public static final int FAT_WASTING = 1000;     // under 10 %: the body eats its own organs
     public static final int FAT_BED     = 500;      // under 5 %: too weak to get up
@@ -149,7 +150,7 @@ public final class Config {
     public static final int FAT_HUNGER_PAIN = 3000; // hunger pain under 30 %
 
     // --- cold & firewood ---------------------------------------------------------------------
-    public static final int SHELTER_BONUS = 800;    // [tune] hut + clothing: +8 C over outdoors
+    // (v0.5: the old SHELTER_BONUS of +8 C is now the house's warmth plus the clothes', see WATER, SHELTER below)
     public static final int COLD_COMFORT  = 1200;   // [tune] below 12 C (sheltered, clothed) the body cools
     public static final int COLD_K_ADULT  = 25;     // [tune] core drops 0.25 C per degree of cold
     public static final int HYPO_T        = 3500;   // [src] hypothermia below 35 C
@@ -189,7 +190,44 @@ public final class Config {
 
     // tile states
     public static final byte T_GRASS = 0, T_SEED = 1, T_SAPLING = 2, T_YOUNG = 3,
-                      T_TREE = 4, T_STUMP = 5;
+                      T_TREE = 4, T_STUMP = 5, T_WATER = 6;
+    public static final int NTILE = 7;
+
+    // =====================================================================================
+    //  WATER, SHELTER, CRAFTING, TECHNOLOGY  (build/: Water, Settlement, Crafting, Research)
+    // =====================================================================================
+    // --- needs come in order: water first, then food, then shelter (Mind.choose) ---------
+    public static final int  WATER_MET_DAYS = 1;    // [guess] camp water for a day: water is "met"
+    public static final int  FOOD_MET_DAYS  = 30;   // [guess] a month of food in store: food is "met", shelter work can start
+    public static final int  TIER_WATER = 4, TIER_FOOD = 2;   // [guess] lottery weight x4 / x2 over shelter jobs
+    // --- water ---------------------------------------------------------------------------
+    // Drinking water a day, mL [src] IOM 2004 adequate intake from drinks (food gives ~20 % more)
+    public static final int DRINK_1_3 = 900, DRINK_4_8 = 1200, DRINK_9_13 = 1800, DRINK_TEEN = 2300,
+                            DRINK_F = 2200, DRINK_M = 3000;
+    public static final int DRINK_PREG = 300, DRINK_NURSE = 700;  // [src] IOM 2004
+    public static final int DRINK_HOT_PCT = 5;      // [src~] +5 % per degree over 25 C
+    public static final int DRINK_WORK_PCT = 25;    // [src~] a day of heavy work
+    public static final int DRY_DAYS_ADULT = 4, DRY_DAYS_CHILD = 2;  // [src~] no water at all: death in ~3-5 days (sooner in heat, children)
+    public static final int HYD_THIRST = 9000;      // [src~] ~1-2 % body water lost: thirst, worse work
+    public static final int HYD_BED    = 4000;      // [src~] ~6-8 %: too weak and dizzy to work
+    public static final int HYD_DAMAGE = 2000;      // [src~] ~10 %+: kidneys and brain start to fail
+    public static final int WATER_AGE  = 7;         // [src~] children fetch water young (UNICEF/WHO JMP)
+    public static final int WATER_TRIPS_TILES = 24; // [guess] walking budget for water trips in a day, tiles there and back (~12 km)
+    public static final int WATER_STORE_DAYS = 3;   // fetch while the camp holds less than this
+    public static final int RIVER_OFFSET = 3;       // [src~] camps sit near water: the river passes ~1.5 km east
+    // --- shelter -----------------------------------------------------------------------
+    public static final int HOMELESS_WARMTH = 150;  // [guess] a windbreak and the fire: +1.5 C
+    public static final int BUILD_AGE = 12, CRAFT_AGE = 10;   // [src~] children help build and craft
+    public static final int SITE_MAX = 60;          // buildings on one tile (a tile is 500 x 500 m) before the next
+    public static final int MAX_BUILD = 1024;       // buildings standing at once
+    // --- materials ----------------------------------------------------------------------
+    public static final int HIDE_KCAL = 200_000;    // [src~] a red deer gives ~75,000 kcal; ~40 % of wild food is game
+    public static final int BONE_KCAL = 100_000;
+    public static final int[] GATHER_MAT = {0, 4, 8, 0, 0, 6, 1};   // [guess] loads a day: -, stone, fibre, -, -, clay, ore
+    // --- technology --------------------------------------------------------------------
+    public static final int START_YEAR = Integer.getInteger("meatbox.start", -20_000);  // calendar year the world starts in
+    public static final int PACE_PCT   = Integer.getInteger("meatbox.pace", 100);       // % of Eras.pace
+    public static final int REF_POP    = 100;       // Eras.pace is for this many people; more go faster (up to 4x)
 
     public static final int SEX_F = 0, SEX_M = 1;
 

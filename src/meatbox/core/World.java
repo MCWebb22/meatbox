@@ -9,6 +9,10 @@ import meatbox.illness.Afflictions;
 import meatbox.illness.Catalogue;
 import meatbox.land.Climate;
 import meatbox.mind.Psych;
+import meatbox.tech.Items;
+import meatbox.tech.Materials;
+import meatbox.tech.Structures;
+import meatbox.tech.Techs;
 
 import static meatbox.core.Config.*;
 import static meatbox.body.Body.*;
@@ -44,6 +48,7 @@ public final class World {
     public final byte[] map2 = new byte[MAP_SIZE];      // scratch for smoothing
     public final int[]  forage = new int[MAP_SIZE];     // standing wild food on each tile, kcal
     public boolean treesMoved = true;                   // a mature tree grew or was felled since Mind last looked
+    public boolean waterMoved = true;                   // a well was dug or filled in since Mind last looked
 
     // ---- people (index 0 .. MAX_POP-1) ---------------------------------------------
     public final char[]  hp      = new char[MAX_POP * NPARTS];  // 52 organs, muscles, joints each
@@ -82,6 +87,9 @@ public final class World {
     public final char[]  fat     = new char[MAX_POP];           // energy reserve 0..10000 (10000 = well fed)
     public final byte[]  rank    = new byte[MAX_POP];           // standing 0..255: low = fed first when short
     public final char[]  warmth  = new char[MAX_POP];           // 10000 = comfortable, 0 = core cooled 7 C+
+    public final char[]  hydr    = new char[MAX_POP];           // body water 10000 = fine, 0 = dying of thirst (Water)
+    public final char[]  home    = new char[MAX_POP];           // building they live in, NOBODY = none (Settlement)
+    public final char[]  job     = new char[MAX_POP];           // workplace they work at, NOBODY = none
 
     // ---- skeleton (Bones / Skeleton) ---------------------------------------------------
     public final char[]  bone     = new char[MAX_POP * Bones.NBONES]; // integrity per bone, 10000 = whole
@@ -109,6 +117,41 @@ public final class World {
     // ---- genes (Genes) ------------------------------------------------------------------
     public final byte[]  liab    = new byte[MAX_POP * Genes.NFAM];  // heritable liability per family, 128 = average
     public final int[]   alleles = new int[MAX_POP];            // 2 bits per Mendelian gene
+
+    // ---- water, materials, kit, technology, buildings (meatbox.build) -------------------
+    public long water;                    // camp water store, mL (Water)
+    public long waterCap;                 // what the vessels and cisterns can hold, mL
+    public long waterDemand, waterDemandPrev;   // mL everyone wanted from the store today / yesterday
+    public int  waterQ = 65536;           // today's share of drinking water, out of 65536
+    public long fetched, drunk;           // mL totals (statistics)
+    public int  dehydrated;               // person-days under HYD_THIRST (statistics)
+    public final int[] mat = new int[Materials.NSIM];       // gathered stocks (wood lives in w.wood)
+    public final int[] needMat = new int[Materials.NSIM];   // what today's projects and crafts are short of
+    public long hideAcc, boneAcc;         // kcal foraged toward the next hide / bone
+    public final int[] kitN = new int[Items.N];             // items in use, by item
+    public final int[] kitWear = new int[Items.N];          // wear toward the next one breaking, /1000
+    public final int[] kitEff = new int[Items.NKIT];        // today's effect per kit class (Items.KIT_EFFECT)
+    public final int[] kitHave = new int[Items.NKIT], kitNeed = new int[Items.NKIT];
+    public int craftItem = -1, craftDone; // the item being made, labour done (tenths of a day)
+    public int crafted;                   // items made (statistics)
+    public long techTicks;                // the tribe's technology level as a calendar year x10000 (Research)
+    public final boolean[] known = new boolean[Techs.N];
+    public int nextTech;                  // index into Techs.BY_DATE of the next thing to learn
+    public int learned;                   // techs learned during the run
+    public final int[] fx = new int[Techs.NFX];             // best known value of each Techs.FX_*
+    public final short[] bType  = new short[MAX_BUILD];     // Structures id; -1 = free slot
+    public final byte[]  bX     = new byte[MAX_BUILD], bY = new byte[MAX_BUILD];
+    public final int[]   bWork  = new int[MAX_BUILD];       // labour done, tenths of person-days
+    public final char[]  bCond  = new char[MAX_BUILD];      // repair 0..10000
+    public final short[] bOcc   = new short[MAX_BUILD];     // people living there
+    public final char[]  bWorker = new char[MAX_BUILD];     // who works there, NOBODY = no one
+    public final int[]   bWorkerSerial = new int[MAX_BUILD];
+    public final int[]   bBuilt = new int[MAX_BUILD];       // day it was finished (0 = not yet)
+    public int bHi;                       // slots used so far (loop bound)
+    public int houseProject = -1, workProject = -1;         // buildings under construction (slot), -1 = none
+    public int housePlan = -1, workPlan = -1;               // Structures id waiting for materials, -1 = none
+    public int housesBuilt, workplacesBuilt, collapsed;     // statistics
+    public final int[] wBonus = new int[Structures.NW];     // % from staffed workplaces, by Structures.W_*
 
     // ---- strides: how many slots each person has in the packed arrays --------------
     public static final int BLOOD_N = 8, BLOOD2_N = 4, MIND_N = 16;
@@ -196,10 +239,16 @@ public final class World {
     public static final int M_GOAL = 0, M_TIRED = 1, M_U_FOOD = 2, M_U_WORK = 3, M_U_REST = 4, M_GDAYS = 5,
                      M_LEAN = 6;      // >128 prefers felling, <128 gathering
     public static final int G_NONE = 0, G_FORAGE = 1, G_CHOP = 2, G_REST = 3, G_IDLE = 4,
-                     G_FOLLOW = 5, G_BED = 6, NGOALS = 7;
+                     G_FOLLOW = 5, G_BED = 6, G_WATER = 7, G_BUILD = 8, G_CRAFT = 9, G_GATHER = 10,
+                     G_TRADE = 11, NGOALS = 12;
     public static final String[] GOAL_NAME =
-        {"-", "forage", "chop wood", "rest", "idle", "with mother", "in bed"};
-    public World(long seed) { rng = new Rng(seed); }
+        {"-", "forage", "chop wood", "rest", "idle", "with mother", "in bed", "fetch water", "build",
+         "craft", "gather materials", "work at trade"};
+    public World(long seed) {
+        rng = new Rng(seed);
+        java.util.Arrays.fill(bType, (short) -1);
+        java.util.Arrays.fill(bWorker, (char) NOBODY);
+    }
 
     // =====================================================================================
     //  WORLD START
@@ -219,6 +268,7 @@ public final class World {
             }
             System.arraycopy(map2, 0, map, 0, MAP_SIZE);
         }
+        meatbox.build.Water.carveRiver(this);               // a river past the camp (draws random numbers)
         for (int i = 0; i < MAP_SIZE; i++)                  // start half-full
             forage[i] = FORAGE_YIELD[map[i]] * FORAGE_CAP_PCT / 200;
     }
@@ -248,6 +298,10 @@ public final class World {
             fat[p] = FAT_START;
         }
         food = (long) popCount * RATION * START_STORE_DAYS;
+        meatbox.build.Research.start(this, START_YEAR);       // everything known by the start year
+        meatbox.build.Crafting.startKit(this);                // the tribe arrives with its tools and clothes
+        meatbox.build.Settlement.startCamp(this);             // ...and its tents
+        water = waterCap;                                    // and full water bags
     }
 
     // =====================================================================================
@@ -279,7 +333,8 @@ public final class World {
         cause[p] = 0; bleeder[p] = 0; bed[p] = false; recent[p] = 0;
         father[p] = NOBODY; doomed[p] = false;
         serial[p] = ++lastSerial; momSerial[p] = 0; dadSerial[p] = 0;
-        fat[p] = FAT_NEWBORN; warmth[p] = HP_MAX;
+        fat[p] = FAT_NEWBORN; warmth[p] = HP_MAX; hydr[p] = HP_MAX;
+        home[p] = NOBODY; job[p] = NOBODY;
         rank[p] = (byte) rng.below(256);
         immune[p] = 0;
         mother[p] = NOBODY;
@@ -342,6 +397,7 @@ public final class World {
     /** Death: statistics, then the number goes back on the free stack. */
     public void kill(int p) {
         if (onDeath != null) onDeath.accept(p);     // the text browser's journal (reads only)
+        meatbox.build.Settlement.leave(this, p);    // out of their house and workplace
         alive[p] = false;
         popCount--;
         deaths++;

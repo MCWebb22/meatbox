@@ -4,6 +4,8 @@ Started as a straight port of `meatbox.asm` to Java 17+. No libraries: the windo
 
 v0.2 adds seasons, wild food, a shared food store, firewood heating, and what hunger and cold do to the body. See "Food, seasons and cold" below.
 
+v0.5 adds water, tools, houses, trades and a technology clock that starts in the Stone Age. See "Water, tools, houses and history" at the end.
+
 ## Run it
 
 | What | Command |
@@ -14,7 +16,8 @@ v0.2 adds seasons, wild food, a shared food store, firewood heating, and what hu
 | 300-year statistics | `bench.bat` or `java -jar meatbox.jar --headless` |
 | Any number of years | `java -jar meatbox.jar --headless 1000` |
 | Rebuild after editing | `build.bat` (needs a JDK: `javac` and `jar` on PATH) |
-| Regression, shortage, coverage and journal tests | `test.bat` (or `./test.sh`) |
+| Regression, shortage, coverage, journal and making tests | `test.bat` (or `./test.sh`) |
+| Start in another year, or run history faster | `java -Dmeatbox.start=-5000 -Dmeatbox.pace=200 -jar meatbox.jar --headless` |
 
 **Map window keys:** Space = pause · `+`/`-` = speed (1, 7, 30, 365 days per frame) · N/P, arrows or Tab = next/previous person · Q/Esc = quit.
 
@@ -27,6 +30,8 @@ v0.2 adds seasons, wild food, a shared food store, firewood heating, and what hu
 | `src/meatbox/Main.java` | how a run starts (window, `--map`, `--text`, `--headless`) |
 | `core/` | `Config` (every tuning number), `World` (all state), `Sim` (one day), `PersonDay` (one person's day, 9 steps), `Rng` |
 | `land/` | `Climate`, `Trees`, `Food`, `Fire`, `Places`, `Wildlife` |
+| `tech/` | the encyclopedia, data only: `Eras`, `Techs`, `Structures` (buildings), `Professions`, `Items`, `Materials`, `Animals`, `TechCatalogue` (writes `docs/tech-catalogue.md`) |
+| `build/` | what people make of it: `Water`, `Gathering`, `Crafting`, `Settlement` (houses and workplaces), `Research` (the tech clock) |
 | `body/` | `Body` (52 parts), `Bones` (206 bones), `Skeleton`, `Health` (a person's conditions), `BodyChemistry`, `Abilities`, `Genes` |
 | `illness/` | `Afflictions` (the condition engine), `Catalogue`, `CatalogueGbd`, `CatalogueDsm` (550 conditions), `Risk` (risk channels), `Coverage` |
 | `mind/` | `Mind` (decisions), `Psych` (state of mind), `BaselineBehaviour` (the old v0.2 rules) |
@@ -45,13 +50,13 @@ Once you change any rule, the numbers will stop matching. That is expected: the 
 
 ## Regression test
 
-`test.bat` (or `./test.sh` on Linux/macOS) runs the 300-year fixed-seed headless simulation and compares it line by line with `test/baseline.txt`, ignoring the timing lines. The whole `test.sh` takes about 50 seconds (the shortage test uses every core) and exits with 1 on any difference, printing the lines that moved. GitHub runs it on every push. While tidying, `./test.sh --quick` (about 10 seconds) runs only the fingerprint, coverage and journal tests.
+`test.bat` (or `./test.sh` on Linux/macOS) runs the 300-year fixed-seed headless simulation and compares it line by line with `test/baseline.txt`, ignoring the timing lines. The whole `test.sh` takes about 50 seconds (the shortage test uses every core) and exits with 1 on any difference, printing the lines that moved. GitHub runs it on every push. While tidying, `./test.sh --quick` (about 10 seconds) runs only the fingerprint, coverage, journal and making tests.
 
 The first baseline was a copy of `asm_reference.txt`. v0.2 changed the rules, so the baseline now holds the v0.2 output.
 
 `FingerprintTest` then runs 6 seeds for 40 years and hashes everything in the world (every organ, bone, condition and thought of every person) against `test/fingerprints.txt`. It catches a moved random draw much sooner than the one-seed statistics do, so run it whenever you tidy code: it should never change unless you meant to change a rule. `--update` re-pins it together with the baseline.
 
-After that, `CoverageTest` checks that every GBD cause and DSM disorder in `Coverage.java` names real conditions and that every condition belongs to a row. `ShortageTest` runs 10 other seeds for 300 years each (the tribe must never die out, and someone must starve at some point), then takes away all firewood for 5 winters (people must die of hypothermia).
+After that, `CoverageTest` checks that every GBD cause and DSM disorder in `Coverage.java` names real conditions and that every condition belongs to a row. `ShortageTest` runs 10 other seeds for 300 years each (the tribe must never die out, and someone must starve at some point), then takes away all firewood for 5 winters (people must die of hypothermia). `MakingTest` checks the technology catalogue, that `docs/tech-catalogue.md` is up to date, that nobody builds or crafts while the camp has no water or food, and that in an ordinary 20 years people do build and craft and nobody dies of thirst.
 
 When you change a rule on purpose, the test will fail. Check that the new numbers make sense, then accept them with `test.bat --update` and commit `test/baseline.txt` together with the rule change. `asm_reference.txt` stays as the record of the original port.
 
@@ -73,9 +78,9 @@ Every number below lives in `core/Config.java`. `[src]` means it comes from a re
 - under 10 %: the body wastes its own organs (heart, torso, gut, liver). If that kills, the cause is "Starvation".
 - under 5 %: too weak to get up (bedridden)
 
-Fertility also falls when foraging returns drop (gatherers finding under 95 % of what they look for). This is the early warning that the land is overused, and it softens the boom-and-bust.
+Fertility also falls when foraging returns drop (gatherers finding under 90 % of what they look for; 95 % before v0.5, when tools made each trip take more). This is the early warning that the land is overused, and it softens the boom-and-bust.
 
-**Fire and cold.** A hut plus clothing adds 8 C over the outdoor temperature. Below 12 C inside, the body cools. The tribe's fire burns firewood for cooking all year and for heating in proportion to the cold, and if the stock runs out the fire only covers part of the gap. Core temperature drops 0.25 C per degree of uncovered cold for an adult, 3x for babies, 2x for toddlers, 1.5x for over-70s, and up to 2x more for people with a low reserve. Under 35 C this adds systemic stress to the organs, under 32 C the person is bedridden, and under 30 C the heart is damaged directly. Deaths that are mostly from cold are blamed on "Hypothermia".
+**Fire and cold.** Home plus clothing add warmth over the outdoor temperature (v0.2 used a flat 8 C; since v0.5 it is the home's warmth times its repair, plus the clothes: a hide tent and hide wraps give about 6.5 C, a passive house far more). Below 12 C inside, the body cools. The tribe's fire burns firewood for cooking all year and for heating in proportion to the cold, and if the stock runs out the fire only covers part of the gap. Core temperature drops 0.25 C per degree of uncovered cold for an adult, 3x for babies, 2x for toddlers, 1.5x for over-70s, and up to 2x more for people with a low reserve. Under 35 C this adds systemic stress to the organs, under 32 C the person is bedridden, and under 30 C the heart is damaged directly. Deaths that are mostly from cold are blamed on "Hypothermia".
 
 **Firewood and forests.** One day of chopping gives 12 loads, and there is a 1 in 12 chance it uses up the tree tile (about 150 loads per tile). People chop while the stock is under 8 loads per person. Forests regrow: 75 % of stumps resprout as saplings (coppicing), open ground gets wind-blown seed about 2.5 % a year, and seed to mature tree takes about 16 years.
 
@@ -153,4 +158,22 @@ The sim keeps running while you browse; use Pause, `+1 day`, `+1 year` and the s
 
 **It changes nothing.** The browser only reads the world and uses its own random numbers, so a seed plays out exactly the same with or without it. `JournalTest` checks this, and that every death lands in "Recently died" with its cause.
 
-**Animals are a first pass** (`land/Wildlife.java`, numbers marked `[guess]`/`[src~]`): each place carries what its trees, grass and wild food can feed, shy species avoid busy places, and animals wander between places. Nobody hunts them yet and they bite nobody (rabies bites still come from `Config.ANIMALS`).
+**Animals** come from the 113-species catalogue in `tech/Animals.java` (`land/Wildlife.java` places them): each place carries what its trees, grass and wild food can feed, shy species avoid busy places, and animals wander between places. Nobody hunts them yet and they bite nobody (rabies bites still come from `Config.ANIMALS`).
+
+## Water, tools, houses and history (v0.5)
+
+taiga's order of needs: **water first, food second, shelter third.** Once a camp has water and food, people build houses, and the houses get better over thousands of years of technology, starting in the Stone Age. Everything here is text: a house is described like `Hide tent, 5 x 5 x 3 m (16 x 16 x 10 ft)`.
+
+**The catalogue** (`src/meatbox/tech/`, written out as [`docs/tech-catalogue.md`](docs/tech-catalogue.md) in the same style as `coverage.md`): 18 eras, 177 technologies with first known dates, 109 buildings (dwellings, and workplaces from the flint knapper's floor and the blacksmith's forge to the apothecary, the drugstore and the supermarket), 131 historical professions, 248 items (tools, weapons, armour, clothing, containers, devices, medical, transport), 156 materials (stone, wood, fibre, animal, mineral, metal, reagents, medicines...) and 113 animal species. Dates are recalled from the archaeology and history literature (`[src~]`), not checked paper by paper; the notes say where they are debated.
+
+**Water.** A river runs down the map near the camp (`~` on the map). Everyone drinks every day by age, sex, pregnancy and breastfeeding (IOM figures). People within a tile of the river drink there; everyone else drinks from the camp's store, which holds what the tribe's vessels can carry (skins and gourds at first, jars, buckets and cisterns later). Fetching water is a job like foraging. Too little water makes people thirsty, then bedridden, then damages kidneys, brain and heart; deaths are blamed on "Dehydration". Wells and piped water come with technology.
+
+**Needs in order.** Every job is offered in a weighted lottery (`Mind.choose`). Water weighs 4x, food 2x. House building, crafting, gathering materials and working a trade only open once the camp has a day of water and a month of food. Chopping opens early when the fire is short.
+
+**Tools and clothes ("kit").** Five kinds: axes, water vessels, digging sticks, hunting gear, clothes. Each wears out, and people make the best one the tribe knows from its materials (wood, stone, fibre, hide, bone, clay, ore). Better axes chop more, better diggers and hunting gear bring in more food, better vessels carry more water, better clothes keep people warmer.
+
+**Houses and workplaces.** The tribe starts with enough of the best dwelling it knows. Homes decay and need rebuilding; when a warmer kind of home is known, a household moves up and the old one is taken down. Crowded homes split. Workplaces (a knapper's floor, a tannery, a granary, later a forge...) are built when the tribe is big enough, and one person works each; they add to chopping, foraging, building, crafting, keeping food, warmth or learning.
+
+**The tech clock.** History moves at each era's pace, fast in the Palaeolithic and slower as eras get shorter, and faster with more people (in the test seed the first 20 sim-years cover about 1,100 years of history). Techs are learned in the order of their first known date. A run starts at 20,000 BCE: 300 years of sim reach roughly 5,000-11,000 BCE, and about 1,100 years reach 2030 CE, where the clock stops. `-Dmeatbox.start=` picks another start year, `-Dmeatbox.pace=` (percent) runs it faster or slower.
+
+**What is not in yet (stage 2).** Farming and herding as real fields and flocks (now the farming techs only raise wild yields), hunting the animals in `Wildlife`, trade with other bands and spouses from them, industry that uses the later materials, losing knowledge when a population collapses, healers that treat illness, and genetics.

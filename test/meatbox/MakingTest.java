@@ -1,0 +1,109 @@
+package meatbox;
+
+import meatbox.build.Research;
+import meatbox.core.Sim;
+import meatbox.core.World;
+import meatbox.illness.Catalogue;
+import meatbox.tech.TechCatalogue;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import static meatbox.core.World.*;
+
+/**
+ * =============================================================================
+ *  MAKING TEST  -  the catalogue holds together, and needs come in order
+ * =============================================================================
+ *  1. TechCatalogue.check() finds no problems (unknown keys, bad dates, sizes).
+ *  2. docs/tech-catalogue.md is what the tables generate (re-run the generator
+ *     after editing src/meatbox/tech/).
+ *  3. Water first: with the camp's water and food stores emptied every
+ *     morning, nobody builds, crafts, gathers or works a trade, and many more
+ *     people fetch water than on an ordinary day.
+ *  4. Shelter last, but it happens: in an ordinary 20 years people build and
+ *     craft, the tech clock moves on, and nobody dies of thirst.
+ *
+ *  Run with  test.sh  /  test.bat  (also in --quick). Exit 0 = pass.
+ */
+public final class MakingTest {
+    public static void main(String[] args) throws Exception {
+        int fails = 0;
+
+        // ---- 1. catalogue checks ---------------------------------------------
+        List<String> bad = TechCatalogue.check();
+        for (String b : bad) System.out.println("  catalogue: " + b);
+        System.out.println("catalogue problems: " + bad.size());
+        if (!bad.isEmpty()) { System.out.println("  FAIL: fix the tables in src/meatbox/tech/"); fails++; }
+
+        // ---- 2. the doc is current -------------------------------------------
+        Path doc = Path.of("docs/tech-catalogue.md");
+        if (Files.exists(doc)) {
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            PrintStream old = System.out;
+            System.setOut(new PrintStream(buf, true, StandardCharsets.UTF_8));
+            try { TechCatalogue.main(new String[0]); } finally { System.setOut(old); }
+            String want = buf.toString(StandardCharsets.UTF_8).replace("\r\n", "\n");
+            String have = Files.readString(doc, StandardCharsets.UTF_8).replace("\r\n", "\n");
+            boolean same = want.equals(have);
+            System.out.println("docs/tech-catalogue.md up to date: " + same);
+            if (!same) {
+                System.out.println("  FAIL: run  java -cp out meatbox.tech.TechCatalogue > docs/tech-catalogue.md");
+                fails++;
+            }
+        } else System.out.println("docs/tech-catalogue.md not found (run from the repo folder to check it)");
+
+        // ---- 3. water first ---------------------------------------------------
+        World w = Main.newWorld(Main.FIXED_SEED);
+        Sim sim = new Sim(w);
+        for (int d = 0; d < 365; d++) sim.day();               // a settled camp
+        int[] normal = goals(w, sim, 30, false);
+        int[] dry = goals(w, sim, 3, true);
+        int shelterDry = dry[G_BUILD] + dry[G_CRAFT] + dry[G_GATHER] + dry[G_TRADE];
+        int shelterNormal = normal[G_BUILD] + normal[G_CRAFT] + normal[G_GATHER] + normal[G_TRADE];
+        int dryPct = dry[G_WATER] * 100 / Math.max(1, sum(dry));
+        int normalPct = normal[G_WATER] * 100 / Math.max(1, sum(normal));
+        System.out.printf("ordinary days: %d%% fetch water, %d shelter jobs; dry and hungry days: %d%% fetch water, %d shelter jobs%n",
+                normalPct, shelterNormal, dryPct, shelterDry);
+        if (shelterDry != 0) { System.out.println("  FAIL: shelter work while there is no water or food"); fails++; }
+        if (dryPct < normalPct * 2) { System.out.println("  FAIL: an empty water store should send people for water"); fails++; }
+
+        // ---- 4. shelter happens ------------------------------------------------
+        World w2 = Main.newWorld(Main.FIXED_SEED);
+        Sim sim2 = new Sim(w2);
+        int[] thirst = {0};
+        w2.onDeath = p -> { if (w2.cause[p] == Catalogue.DEHYDRATION.id) thirst[0]++; };
+        int[] all = new int[NGOALS];
+        int startYear = Research.year(w2);
+        for (int d = 0; d < 20 * 365; d++) {
+            sim2.day();
+            for (int p = 0; p < w2.popHi; p++) if (w2.alive[p]) all[w2.mind[p * MIND_N + M_GOAL] & 0xFF]++;
+        }
+        System.out.printf("20 years: %d build days, %d craft days, %d items made, %d buildings put up, tech clock %d -> %d, %d died of thirst%n",
+                all[G_BUILD], all[G_CRAFT], w2.crafted, w2.housesBuilt + w2.workplacesBuilt, startYear, Research.year(w2), thirst[0]);
+        if (all[G_BUILD] == 0 || all[G_CRAFT] == 0) { System.out.println("  FAIL: nobody ever built or crafted"); fails++; }
+        if (Research.year(w2) <= startYear) { System.out.println("  FAIL: the tech clock stood still"); fails++; }
+        if (thirst[0] > 0) { System.out.println("  FAIL: people died of thirst beside a river"); fails++; }
+
+        System.out.println(fails == 0 ? "PASS" : "FAIL (" + fails + ")");
+        System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /** Run `days` days and count everyone's goal each evening. With `empty`, the
+     *  camp's water and food stores are emptied every morning first. */
+    static int[] goals(World w, Sim sim, int days, boolean empty) {
+        int[] n = new int[NGOALS];
+        for (int d = 0; d < days; d++) {
+            if (empty) { w.water = 0; w.food = 0; }
+            sim.day();
+            for (int p = 0; p < w.popHi; p++) if (w.alive[p]) n[w.mind[p * MIND_N + M_GOAL] & 0xFF]++;
+        }
+        return n;
+    }
+
+    static int sum(int[] a) { int s = 0; for (int x : a) s += x; return s; }
+}

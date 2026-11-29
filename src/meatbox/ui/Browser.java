@@ -1,5 +1,15 @@
 package meatbox.ui;
 
+import meatbox.build.Crafting;
+import meatbox.build.Research;
+import meatbox.build.Settlement;
+import meatbox.build.Water;
+import meatbox.tech.Items;
+import meatbox.tech.Materials;
+import meatbox.tech.Structures;
+import meatbox.tech.Techs;
+import meatbox.tech.Units;
+
 import meatbox.core.Config;
 import meatbox.core.Sim;
 import meatbox.core.World;
@@ -242,8 +252,7 @@ public final class Browser {
             List<Row> rows = new ArrayList<>();
             for (int b = 0; b < Places.N; b++) {
                 int[] t = Places.tiles(w, b);
-                int animals = 0;
-                for (int s = 0; s < Wildlife.NS; s++) animals += wild.count(b, s);
+                int animals = wild.large(b);
                 rows.add(new Row(b, String.format("%-17s %3d people %3d trees %3d animals", places.name[b], count[b], t[T_TREE], animals)));
             }
             rows.add(new Row(DEAD, String.format("%-17s %3d", "Recently died", journal.departed.size())));
@@ -279,8 +288,8 @@ public final class Browser {
         int pop = Math.max(1, w.popCount);
         int trees = 0;
         for (byte t : w.map) if (t == T_TREE) trees++;
-        return String.format("  Year %d day %d  %s %.0f C   pop %d  born %d  died %d   store %d days%s   wood %d loads%s   trees %d",
-                w.day / 365, w.day % 365, Climate.SEASON[Climate.season(w.day % 365)], w.outT / 100.0,
+        return String.format("  %s  Year %d day %d  %s %.0f C   pop %d  born %d  died %d   store %d days%s   wood %d loads%s   trees %d",
+                Units.year(Research.year(w)), w.day / 365, w.day % 365, Climate.SEASON[Climate.season(w.day % 365)], w.outT / 100.0,
                 w.popCount, w.births, w.deaths, w.food / RATION / pop, w.foodQ < 65536 ? " (RATIONED)" : "",
                 w.wood, w.fireQ < 65536 ? " (fire short)" : "", trees);
     }
@@ -290,10 +299,11 @@ public final class Browser {
         StringBuilder sb = new StringBuilder();
         sb.append(places.name[b].toUpperCase());
         String side = Places.side(b);
-        sb.append(b == Places.CAMP ? "   (where everyone sleeps, eats and keeps the fire)\n" : side.isEmpty() ? "   (beside the camp)\n" : "   (" + side + " of the camp)\n");
+        sb.append(b == Places.CAMP ? "   (where the houses, the stores and the fire are)\n" : side.isEmpty() ? "   (beside the camp)\n" : "   (" + side + " of the camp)\n");
         sb.append(String.format("%nLand (%d tiles):%n", Places.BW * Places.BH));
         sb.append(String.format("  mature trees %3d   young trees %3d   saplings %3d%n", t[T_TREE], t[T_YOUNG], t[T_SAPLING]));
         sb.append(String.format("  seedlings    %3d   open grass  %3d   stumps   %3d%n", t[T_SEED], t[T_GRASS], t[T_STUMP]));
+        if (t[T_WATER] > 0) sb.append(String.format("  river        %3d tiles (fish, clay, gravel, bog iron)%n", t[T_WATER]));
         long kcal = Places.forage(w, b);
         sb.append(String.format("%nResources:%n  wild food standing  %,d kcal (%,d person-days)%n", kcal, kcal / RATION));
         sb.append(String.format("  timber              %d trees to fell, %d growing%n", t[T_TREE], t[T_YOUNG] + t[T_SAPLING] + t[T_SEED]));
@@ -302,8 +312,15 @@ public final class Browser {
             sb.append(String.format("  the shared store    %,d kcal = %d days for everyone%n", w.food, w.food / RATION / pop));
             sb.append(String.format("  the woodpile        %d loads (target %d)%s%n", w.wood, w.popCount * WOOD_TARGET,
                     w.fireQ < 65536 ? "  - not enough to keep the fire going" : ""));
+            sb.append(String.format("  water in camp       %,d L of %,d L (%d days)%s%n", w.water / 1000, w.waterCap / 1000, Water.storeDays(w),
+                    Water.piped(w) ? "  - piped to every house" : ""));
+            sb.append("  materials          ");
+            for (int m = 1; m < Materials.NSIM; m++) sb.append(' ').append(Materials.SIM[m]).append(' ').append(w.mat[m]);
+            sb.append('\n');
+            camp(sb);
         }
         sb.append("\nAnimals around (not hunted yet):\n  ").append(wrap(wild.describe(b), 50, "  ")).append('\n');
+        if (b == Places.CAMP) sb.append("Kept and camp animals:\n  ").append(wrap(wild.kept(), 50, "  ")).append('\n');
         int busy[] = new int[NGOALS], n = 0, kids = 0;
         for (int p = 0; p < w.popHi; p++) {
             if (!w.alive[p] || Places.ofPerson(w, p) != b) continue;
@@ -319,6 +336,34 @@ public final class Browser {
         }
         sb.append('\n');
         return sb.toString();
+    }
+
+    /** The camp's buildings (with sizes), what is going up, the kit, and the tribe's technology. */
+    void camp(StringBuilder sb) {
+        sb.append(String.format("%nTechnology: %s, %s%n", Units.year(Research.year(w)), Research.era(w).name()));
+        if (w.nextTech < Techs.N) sb.append("  next to be learned: ").append(Techs.BY_DATE[w.nextTech].name)
+                .append(" (first known ").append(Units.year(Techs.BY_DATE[w.nextTech].year)).append(")\n");
+        int[] count = new int[Structures.N];
+        for (int i = 0; i < w.bHi; i++) if (Settlement.standing(w, i)) count[w.bType[i]]++;
+        sb.append("\nBuildings:\n");
+        for (Structures.Structure st : Structures.ALL) {
+            if (count[st.id] == 0) continue;
+            String who = st.kind == Structures.HOME ? "" : st.prof.isEmpty() ? "" : "  (" + st.prof + ")";
+            sb.append(String.format("  %2d x %s%s%n", count[st.id], st.label(), who));
+        }
+        int homeless = Settlement.homeless(w);
+        if (homeless > 0) sb.append("  ").append(homeless).append(" people have no home and sleep by the fire\n");
+        for (int pr : new int[] {w.houseProject, w.workProject})
+            if (pr >= 0) sb.append(String.format("  going up: %s, %d%% done%n", Settlement.type(w, pr).label(),
+                    w.bWork[pr] * 10 / Math.max(1, Settlement.type(w, pr).labour)));
+        for (int pl : new int[] {w.housePlan, w.workPlan})
+            if (pl >= 0) sb.append("  planned (waiting for materials): ").append(Structures.ALL.get(pl).label()).append('\n');
+        sb.append("\nKit in use (have / wanted, best kind known):\n");
+        for (int k = 0; k < Items.NKIT; k++) {
+            Items.Item best = Crafting.best(w, k);
+            sb.append(String.format("  %-26s %3d / %-3d %s%n", Items.KIT_NAME[k], w.kitHave[k], w.kitNeed[k], best == null ? "-" : best.name));
+        }
+        if (w.craftItem >= 0) sb.append("  being made: ").append(Items.ALL.get(w.craftItem).name).append(w.craftDone < 0 ? " (waiting for materials)" : "").append('\n');
     }
 
     public static String wrap(String s, int width, String indent) {
@@ -346,13 +391,15 @@ public final class Browser {
         if (w.bed[p]) flags.append(" bedridden");
         if (w.fat[p] < FAT_IMMUNE) flags.append(w.fat[p] < FAT_WASTING ? " STARVING" : " hungry");
         if (w.warmth[p] < 6000) flags.append(" cold");
+        if (w.hydr[p] < HYD_THIRST) flags.append(" thirsty");
+        if (Settlement.hasTrade(w, p)) flags.append(' ').append(Settlement.type(w, w.job[p]).prof);
         if (w.preg[p] > 0) flags.append(" pregnant");
         int worst = 0;
         for (int s = 0; s < NSLOTS; s++) {
             int id = w.affId[p * NSLOTS + s];
             if (id != 0 && !Afflictions.TABLE[id].has(Afflictions.QUIET)) worst++;
         }
-        return String.format("%-8s %s %3d  %-11s ill:%-2d%s", w.personName(p), w.sex[p] == SEX_M ? "M" : "F",
+        return String.format("%-8s %s %3d  %-16s ill:%-2d%s", w.personName(p), w.sex[p] == SEX_M ? "M" : "F",
                 Config.years(w.age[p]), GOAL_NAME[w.mind[p * MIND_N + M_GOAL] & 0xFF], worst, flags);
     }
 

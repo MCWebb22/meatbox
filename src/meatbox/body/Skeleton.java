@@ -75,32 +75,48 @@ public final class Skeleton {
         return 0;
     }
 
-    /** Break bone b with severity sev (also used by bone disease: pathological fracture). */
+    /**
+     * Break bone b with severity sev (also used by bone disease: pathological fracture).
+     * In order: the bone loses health, it may heal crooked, it may break the skin,
+     * then whatever lies near that region is hurt (bleeding, brain, ears, cord).
+     */
     public static void fracture(World w, Health h, int p, int b, int sev, int causeId, int years) {
-        Rng rng = w.rng;
         int i = p * NBONES + b;
         int before = w.bone[i];
-        int now = Math.max(0, before - sev);
-        w.bone[i] = (char) now;
+        w.bone[i] = (char) Math.max(0, before - sev);
         if (before == HP_MAX) w.boneHurt[p]++;
         w.fractures++;
         w.fracCount[b]++;
         int r = REGION[b];
-        int bb = p * BLOOD_N;
-        // malunion: no bone-setting in this world
-        if (sev >= MALUNION_SEV && rng.below(100) < MALUNION_PCT) {
+        malunion(w, p, r, sev);
+        openFracture(w, h, p, b, r, sev, causeId);
+        nearbyDamage(w, h, p, b, r, sev, causeId);
+        regionUpdate(w, p, r);
+    }
+
+    /** No bone-setting in this world: a bad break may heal crooked and cap the region for good. */
+    private static void malunion(World w, int p, int r, int sev) {
+        if (sev >= MALUNION_SEV && w.rng.below(100) < MALUNION_PCT) {
             int ri = p * NREG + r;
             int loss = (sev - MALUNION_SEV) / 150 + 5;           // 5..32 %
             w.regCap[ri] = (byte) Math.max(20, w.regCap[ri] - loss);
         }
-        // open fracture: bone through skin
+    }
+
+    /** Bone through skin: bleeding, a skin wound, maybe wound infection or bone infection. */
+    private static void openFracture(World w, Health h, int p, int b, int r, int sev, int causeId) {
+        Rng rng = w.rng;
         boolean open = sev >= OPEN_SEV && rng.below(100) < OPEN_PCT && r != SKULL && r != THORACIC && r != LUMBAR;
-        if (open) {
-            h.bleed(p, 500, causeId);
-            h.hurt(p, Body.SKIN, 2000, causeId);
-            if (rng.below(100) < 40) h.giveAff(p, Catalogue.WOUNDINF.id, Body.SKIN, -1);
-            if (rng.below(100) < 10) h.giveAff(p, Catalogue.OSTEOMYELITIS.id, b, -1);
-        }
+        if (!open) return;
+        h.bleed(p, 500, causeId);
+        h.hurt(p, Body.SKIN, 2000, causeId);
+        if (rng.below(100) < 40) h.giveAff(p, Catalogue.WOUNDINF.id, Body.SKIN, -1);
+        if (rng.below(100) < 10) h.giveAff(p, Catalogue.OSTEOMYELITIS.id, b, -1);
+    }
+
+    /** What a break in region r does to what lies near it. */
+    private static void nearbyDamage(World w, Health h, int p, int b, int r, int sev, int causeId) {
+        Rng rng = w.rng;
         switch (r) {
             case L_THIGH: case R_THIGH:
                 if (b == FEMUR[0] || b == FEMUR[1]) h.bleed(p, sev / 4, causeId);   // [src~] 1-1.5 L into the thigh
@@ -121,7 +137,6 @@ public final class Skeleton {
             case NECK: case THORACIC: case LUMBAR: cord(w, h, p, b, sev, causeId, r); break;
             default: break;
         }
-        regionUpdate(w, p, r);
     }
 
     public static void concussion(World w, Health h, int p, int sev, int causeId) {

@@ -224,7 +224,7 @@ public final class Screen extends JPanel {
 
     // ---- the selected person: rows 2-25, from column 67 ----
     public void panel() {
-        int p = sel, bb = p * 8;
+        int p = sel, bb = p * BLOOD_N;
         char[] b = w.blood;
         at(2, PANEL_COL);
         if (w.popCount == 0) {
@@ -236,7 +236,7 @@ public final class Screen extends JPanel {
         put(" #" + p + (w.sex[p] == SEX_M ? "  male  " : "  female") + "  age " + Config.years(w.age[p]));
 
         at(3, PANEL_COL);
-        int mb = p * 16;                                       // the mind: what and why
+        int mb = p * MIND_N;                                       // the mind: what and why
         put(GOAL_NAME[w.mind[mb + M_GOAL] & 0xFF], BCYAN);
         put(" " + (w.mind[mb + M_GDAYS] & 0xFF) + "d  tired ");
         pctBad((w.mind[mb + M_TIRED] & 0xFF) * HP_MAX / 255);
@@ -264,7 +264,7 @@ public final class Screen extends JPanel {
         put(" Pain ");    pctBad(b[bb + B_PAIN]);
 
         at(6, PANEL_COL);
-        int b2 = p * 4;
+        int b2 = p * BLOOD2_N;
         put("Hb ");  pctGood(w.blood2[b2 + B2_HB]);
         int g = w.blood2[b2 + B2_GLU];
         put(" Glu " + g / 100 + "." + (g % 100) / 10, g > 1100 || g < 350 ? RED : g > 750 ? YELLOW : GREEN);
@@ -371,7 +371,7 @@ public final class Screen extends JPanel {
     public void pad(String s, int width, Color c) { put(s, c); for (int i = s.length(); i < width; i++) put(" "); }
     public void pctShort(int v) { put(String.valueOf(v / 100), v >= 7000 ? GREEN : v >= 3000 ? YELLOW : RED); }
 
-    public int b(int p, int slot) { return w.blood[p * 8 + slot]; }
+    public int b(int p, int slot) { return w.blood[p * BLOOD_N + slot]; }
 
     /** High is good: green >= 90 %, yellow >= 70 %, else red. */
     public void pctGood(int v) { put(v / 100 + "%", v >= 9000 ? GREEN : v >= 7000 ? YELLOW : RED); }

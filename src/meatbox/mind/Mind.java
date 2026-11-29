@@ -157,7 +157,7 @@ public final class Mind {
     public void act(int p, int years) {
         if (OFF) { BaselineBehaviour.act(w, p, years); return; }
         final byte[] mind = w.mind;
-        final int mb = p * 16;
+        final int mb = p * MIND_N;
         int tired = mind[mb + M_TIRED] & 0xFF;
         int goal = mind[mb + M_GOAL] & 0xFF;
 
@@ -170,7 +170,7 @@ public final class Mind {
 
         // ---- small children go where their mother goes -----------------------------------
         int m = w.mother[p];
-        if (years < FOLLOW_AGE && m != 0xFFFF && w.alive[m]) {
+        if (years < FOLLOW_AGE && m != NOBODY && w.alive[m]) {
             w.x[p] = w.x[m];
             w.y[p] = w.y[m];
             setGoal(p, G_FOLLOW, goal);
@@ -179,10 +179,10 @@ public final class Mind {
 
         int c = w.cap[p];
         boolean canChop = years >= CHOP_AGE
-                && w.blood[p * 8 + B_PAIN] < PAIN_WORK
+                && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK
                 && (c & (1 << EYES)) != 0 && (c & ARMS) != 0;
         boolean canForage = years >= GATHER_AGE
-                && w.blood[p * 8 + B_PAIN] < PAIN_WORK && (c & ARMS) != 0;
+                && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK && (c & ARMS) != 0;
 
         // ---- 1. needs -> urges (0..255) -----------------------------------------------------
         int uFood = 0, uWork = 0, uRest = 0;
@@ -284,7 +284,7 @@ public final class Mind {
     }
 
     public void setGoal(int p, int g, int old) {
-        int mb = p * 16;
+        int mb = p * MIND_N;
         if (g != old) { w.mind[mb + M_GOAL] = (byte) g; w.mind[mb + M_GDAYS] = 0; }
         else { int d = w.mind[mb + M_GDAYS] & 0xFF; if (d < 255) w.mind[mb + M_GDAYS] = (byte) (d + 1); }
         goalDays[g]++;

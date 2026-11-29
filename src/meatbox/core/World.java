@@ -60,8 +60,8 @@ public final class World {
     public final char[]  age     = new char[MAX_POP];           // days
     public final short[] preg    = new short[MAX_POP];          // >0 pregnant, <0 postpartum
     public final char[]  name    = new char[MAX_POP];           // name seed
-    public final char[]  mother  = new char[MAX_POP];           // 0xFFFF = none
-    public final char[]  father  = new char[MAX_POP];           // 0xFFFF = unknown
+    public final char[]  mother  = new char[MAX_POP];           // NOBODY = none
+    public final char[]  father  = new char[MAX_POP];           // NOBODY = unknown
     public final long[]  lame    = new long[MAX_POP];           // parts disabled for good (bit = part)
     public final char[]  cap     = new char[MAX_POP];           // legacy usable-parts bits (Body.EYES, LARM...)
     public final boolean[] alive = new boolean[MAX_POP];
@@ -254,11 +254,11 @@ public final class World {
         sex[p] = (byte) (rng.next32() & 1);
         age[p] = 0; preg[p] = 0; lame[p] = 0;
         cause[p] = 0; bleeder[p] = 0; bed[p] = false; recent[p] = 0;
-        father[p] = 0xFFFF; doomed[p] = false;
+        father[p] = NOBODY; doomed[p] = false;
         fat[p] = FAT_NEWBORN; warmth[p] = HP_MAX;
         rank[p] = (byte) rng.below(256);
         immune[p] = 0;
-        mother[p] = 0xFFFF;
+        mother[p] = NOBODY;
         cap[p] = 0xFFFF;
         name[p] = (char) rng.next32();                       // low 16 bits
         konst[p] = (byte) rng.below(17);
@@ -270,15 +270,15 @@ public final class World {
             affDays[p * NSLOTS + i] = 0; affSev[p * NSLOTS + i] = 0;
         }
         affN[p] = 0;
-        for (int i = 0; i < 16; i++) mind[p * 16 + i] = 0;
+        for (int i = 0; i < MIND_N; i++) mind[p * MIND_N + i] = 0;
         Skeleton.reset(this, p);
-        int b2 = p * 4;
+        int b2 = p * BLOOD2_N;
         blood2[b2 + B2_HB] = HP_MAX; blood2[b2 + B2_GLU] = 500; blood2[b2 + B2_BP] = 120; blood2[b2 + B2_META] = HP_MAX;
         for (int i = 0; i < NFN; i++) func[p * NFN + i] = HP_MAX;
         for (int i = 0; i < NPSY; i++) psy[p * NPSY + i] = 0;
         stress[p] = 0; ace[p] = 0; headInj[p] = 0; labour[p] = 0; pregFlags[p] = 0; bedDays[p] = 0;
         Genes.founder(this, p);
-        int b = p * 8;
+        int b = p * BLOOD_N;
         blood[b + B_VOL] = HP_MAX;  blood[b + B_O2] = HP_MAX;  blood[b + B_PERF] = HP_MAX;
         blood[b + B_PATH] = 0;      blood[b + B_WASTE] = 0;    blood[b + B_TEMP] = 3700;
         blood[b + B_HR] = 75;       blood[b + B_PAIN] = 0;

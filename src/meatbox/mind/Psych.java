@@ -33,7 +33,7 @@ public final class Psych {
     private Psych() {}
 
     public static void compute(World w, Health h, int p, int years) {
-        final int pb = p * NPSY, fb = p * NFN, b2 = p * 4, bb = p * 8;
+        final int pb = p * NPSY, fb = p * NFN, b2 = p * BLOOD2_N, bb = p * BLOOD_N;
         final int lb = p * Genes.NFAM;
         int gMood = (w.liab[lb + Genes.G_MOOD] & 0xFF) - 128;
         int gAnx = (w.liab[lb + Genes.G_ANXIETY] & 0xFF) - 128;
@@ -118,15 +118,15 @@ public final class Psych {
         if (h == null) return;
         int deadYears = Config.years(w.age[dead]);
         int m = w.mother[dead], f = w.father[dead];
-        if (m != 0xFFFF && w.alive[m]) grieve(w, h, m, deadYears < 1 ? 7000 : 10000);
-        if (f != 0xFFFF && w.alive[f]) grieve(w, h, f, deadYears < 1 ? 5000 : 8000);
+        if (m != NOBODY && w.alive[m]) grieve(w, h, m, deadYears < 1 ? 7000 : 10000);
+        if (f != NOBODY && w.alive[f]) grieve(w, h, f, deadYears < 1 ? 5000 : 8000);
         for (int i = 0; i < w.popHi; i++) {
             if (!w.alive[i] || i == dead) continue;
             if (w.mother[i] == dead || w.father[i] == dead) {
                 int y = Config.years(w.age[i]);
                 if (y < 15 && w.ace[i] < 100) w.ace[i]++;
                 grieve(w, h, i, y < 2 ? 3000 : y < 15 ? 9000 : 6000);
-            } else if (m != 0xFFFF && w.mother[i] == m) {
+            } else if (m != NOBODY && w.mother[i] == m) {
                 grieve(w, h, i, 4000);
             }
         }

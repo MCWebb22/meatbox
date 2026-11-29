@@ -98,7 +98,7 @@ public final class Health {
     public void afflictions(int p, int years, boolean monthly) {
         if (w.affN[p] == 0) return;
         final int sb = p * NSLOTS;
-        final int bb = p * 8;
+        final int bb = p * BLOOD_N;
         int left = w.affN[p];                                          // stop after the last one held this morning
         for (int s = 0; s < NSLOTS && left > 0; s++) {
             int id = w.affId[sb + s];
@@ -241,17 +241,17 @@ public final class Health {
         int liver = w.hp[p * NPARTS + LIVER];
         int mul = bleedxPct + (liver < 5000 ? (5000 - liver) / 50 : 0);
         amount = amount * mul / 100;
-        int bb = p * 8;
+        int bb = p * BLOOD_N;
         int vol = w.blood[bb + B_VOL];
         w.blood[bb + B_VOL] = (char) Math.max(0, vol - amount);
-        int hb = w.blood2[p * 4 + B2_HB];                              // lost red cells: refilled with plasma
-        w.blood2[p * 4 + B2_HB] = (char) Math.max(500, hb - hb * amount / HP_MAX);
+        int hb = w.blood2[p * BLOOD2_N + B2_HB];                              // lost red cells: refilled with plasma
+        w.blood2[p * BLOOD2_N + B2_HB] = (char) Math.max(500, hb - hb * amount / HP_MAX);
         w.bleeder[p] = (char) id;
     }
 
     /** Dehydration: volume lost, red cells kept. */
     public void fluidLoss(int p, int amount, int id) {
-        int bb = p * 8;
+        int bb = p * BLOOD_N;
         w.blood[bb + B_VOL] = (char) Math.max(0, w.blood[bb + B_VOL] - amount);
         w.bleeder[p] = (char) id;
     }
@@ -414,18 +414,18 @@ public final class Health {
     /** A person's exposure on one risk channel, 0..10000. Computed only when a roll needs it. */
     public int channel(int p, int ch) {
         int yrs = Config.years(w.age[p]);
-        int mo = newbornCtx && w.mother[p] != 0xFFFF && w.alive[w.mother[p]] ? w.mother[p] : p;
+        int mo = newbornCtx && w.mother[p] != NOBODY && w.alive[w.mother[p]] ? w.mother[p] : p;
         switch (ch) {
             case CH_STRESS:     return w.stress[p];
             case CH_ACE:        return Math.min(HP_MAX, w.ace[p] * 2500);
             case CH_MALNUT:     return clamp((5000L - nutrition(w, p)) * 2);
             case CH_COLD:       return clamp((7000L - exposure(w, p)) * 10000 / 7000);
             case CH_IMMOBILE:   return w.bed[p] ? HP_MAX : clamp((5000L - w.func[p * NFN + FN_MOBILITY]) * 2);
-            case CH_BP:         return clamp((w.blood2[p * 4 + B2_BP] - 120L) * 200);
-            case CH_GLU:        return clamp((w.blood2[p * 4 + B2_GLU] - 600L) * 5);
+            case CH_BP:         return clamp((w.blood2[p * BLOOD2_N + B2_BP] - 120L) * 200);
+            case CH_GLU:        return clamp((w.blood2[p * BLOOD2_N + B2_GLU] - 600L) * 5);
             case CH_ATHERO:     return HP_MAX - w.hp[p * NPARTS + VESSELS];
             case CH_IMMUNO:     return HP_MAX - Math.min(HP_MAX, w.immun[p]);
-            case CH_PAIN:       return w.blood[p * 8 + B_PAIN];
+            case CH_PAIN:       return w.blood[p * BLOOD_N + B_PAIN];
             case CH_POSTPARTUM: return w.preg[p] < 0 && POSTPARTUM_DAYS + w.preg[p] < 180 ? HP_MAX : 0;
             case CH_PREGNANT:   return w.preg[p] > 0 ? HP_MAX : 0;
             case CH_EARLYPREG:  return w.preg[p] > GESTATION_DAYS - 140 ? HP_MAX : 0;
@@ -481,7 +481,7 @@ public final class Health {
 
     /** Haemoglobin, glucose, blood pressure, metabolism. Call before perfusion. */
     public void chemistry(int p, int years, int fat) {
-        final int hb0 = p * NPARTS, b2 = p * 4;
+        final int hb0 = p * NPARTS, b2 = p * BLOOD2_N;
         final char[] hp = w.hp;
         // haemoglobin: marrow makes red cells (needs kidney EPO and food); ~1/60 per day toward target
         int target = (w.sex[p] == SEX_F && years >= 13 ? 9300 : HP_MAX) + blOff[B2_HB];
@@ -521,7 +521,7 @@ public final class Health {
         if (adr < 3000) bp -= (3000 - adr) / 60;
         int kid = w.hp[hb0 + L_KIDNEY] + w.hp[hb0 + R_KIDNEY];
         if (kid < 8000) bp += (8000 - kid) / 250;                     // failing kidneys raise pressure
-        w.blood2[p * 4 + B2_BP] = (char) Math.max(30, Math.min(280, bp));
+        w.blood2[p * BLOOD2_N + B2_BP] = (char) Math.max(30, Math.min(280, bp));
     }
 
     /** Immune strength today, 0..10000 relative to a healthy adult. */
@@ -532,7 +532,7 @@ public final class Health {
         im = im * (3000 + w.hp[hb0 + MARROW] * 7 / 10) / HP_MAX;
         im = im * (8000 + w.hp[hb0 + LYMPH] / 5) / HP_MAX;              // lymph nodes: ~80% without them [guess]
         im = im * (100 - immunoPct) / 100;
-        int glu = w.blood2[p * 4 + B2_GLU];
+        int glu = w.blood2[p * BLOOD2_N + B2_GLU];
         if (glu > 1000) im = im * 8 / 10;                              // [src~] hyperglycaemia impairs neutrophils
         im = im * (HP_MAX - w.stress[p] / 5) / HP_MAX;                // chronic stress (cortisol)
         w.immun[p] = (char) Math.max(0, Math.min(HP_MAX, im));
@@ -545,7 +545,7 @@ public final class Health {
     /** Per-part chronic wear for today, written into wear[]. Returns true if any. */
     public final int[] wear = new int[NPARTS];
     public boolean wear(int p) {
-        int glu = w.blood2[p * 4 + B2_GLU], bp = w.blood2[p * 4 + B2_BP];
+        int glu = w.blood2[p * BLOOD2_N + B2_GLU], bp = w.blood2[p * BLOOD2_N + B2_BP];
         boolean any = false;
         int g = glu > GLU_DAMAGE ? (glu - GLU_DAMAGE) >> 7 : 0;        // [tune] ~1/day at 9 mmol/L
         int b = bp > BP_DAMAGE ? (bp - BP_DAMAGE) >> 4 : 0;            // [tune] ~1/day at 156 mmHg
@@ -629,14 +629,14 @@ public final class Health {
 
         int musc = (hp[hb + L_LEG_M] + hp[hb + R_LEG_M] + hp[hb + L_ARM_M] + hp[hb + R_ARM_M] + 2 * hp[hb + CORE_M]) / 6;
         int stamina = mul(perf, soft(musc, 2000));
-        int temp = w.blood[p * 8 + B_TEMP];
+        int temp = w.blood[p * BLOOD_N + B_TEMP];
         if (temp > 3800) stamina = mul(stamina, Math.max(2000, HP_MAX - (temp - 3800) * 40));
 
         int cog = brain;
         if (perf < 7000) cog = mul(cog, soft(perf * 10 / 7, 3000));
-        int glu = w.blood2[p * 4 + B2_GLU];
+        int glu = w.blood2[p * BLOOD2_N + B2_GLU];
         if (glu < 300) cog = mul(cog, soft(glu * 10000 / 300, 2000));
-        int waste = w.blood[p * 8 + B_WASTE];
+        int waste = w.blood[p * BLOOD_N + B_WASTE];
         if (waste > UREMIA_T) cog = mul(cog, Math.max(2000, HP_MAX - (waste - UREMIA_T)));
         if (years < 18) cog = mul(cog, 3000 + years * 7000 / 18);      // still developing
 
@@ -677,7 +677,7 @@ public final class Health {
         int hands = Math.max(w.func[fb + FN_MANIP_L], w.func[fb + FN_MANIP_R]);
         int body = Math.min(w.func[fb + FN_STAMINA], Math.min(hands, Math.max(w.func[fb + FN_MOBILITY], 3000)));
         int energy = Math.max(0, w.psy[p * NPSY + PSY_ENERGY]);
-        int pain = w.blood[p * 8 + B_PAIN];
+        int pain = w.blood[p * BLOOD_N + B_PAIN];
         int v = mul(mul(body, Math.min(HP_MAX, energy * 5 / 4)), HP_MAX - pain / 2);
         if (w.bed[p]) v = 0;
         w.func[fb + FN_WORK] = (char) Math.max(0, Math.min(HP_MAX, v));
@@ -692,7 +692,7 @@ public final class Health {
         final int hb0 = p * NPARTS;
         final char[] hp = w.hp;
         if (w.bmd[p] < OSTEO_BMD) giveAff(p, Catalogue.OSTEOPOROSIS.id, SAME, -1);
-        if (w.blood2[p * 4 + B2_HB] < HB_ANAEMIA) giveAff(p, Catalogue.ANAEMIA.id, SAME, -1);
+        if (w.blood2[p * BLOOD2_N + B2_HB] < HB_ANAEMIA) giveAff(p, Catalogue.ANAEMIA.id, SAME, -1);
         if (hp[hb0 + L_KIDNEY] + hp[hb0 + R_KIDNEY] < HP_MAX) giveAff(p, Catalogue.CKD.id, SAME, -1);
         if (hp[hb0 + HEART] < 4000) giveAff(p, Catalogue.HF.id, SAME, -1);
         if (hp[hb0 + VESSELS] < 6000) giveAff(p, Catalogue.ATHERO.id, SAME, -1);

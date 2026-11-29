@@ -10,6 +10,7 @@ import meatbox.mind.Mind;
 import meatbox.mind.Psych;
 
 import static meatbox.core.Config.*;
+import static meatbox.core.World.*;
 import static meatbox.illness.Afflictions.*;
 import static meatbox.illness.Catalogue.*;
 
@@ -103,7 +104,7 @@ public final class Sim {
             w.y[c] = w.y[m];
             w.mother[c] = (char) m;
             int f = pickFather(m);
-            w.father[c] = (char) (f < 0 ? 0xFFFF : f);
+            w.father[c] = (char) (f < 0 ? NOBODY : f);
             Genes.inherit(w, c, m, f);
             w.births++;
             w.log(w.personName(c) + " born to " + w.personName(m));

@@ -7,6 +7,7 @@ import meatbox.illness.Catalogue;
 
 import static meatbox.body.Bones.*;
 import static meatbox.core.Config.*;
+import static meatbox.core.World.*;
 
 /**
  * =============================================================================
@@ -85,7 +86,7 @@ public final class Skeleton {
         w.fractures++;
         w.fracCount[b]++;
         int r = REGION[b];
-        int bb = p * 8;
+        int bb = p * BLOOD_N;
         // malunion: no bone-setting in this world
         if (sev >= MALUNION_SEV && rng.below(100) < MALUNION_PCT) {
             int ri = p * NREG + r;

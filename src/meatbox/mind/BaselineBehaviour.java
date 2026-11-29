@@ -32,7 +32,7 @@ public final class BaselineBehaviour {
         chop:
         if (years >= CHOP_AGE
                 && w.wood < w.popCount * WOOD_TARGET           // wood actually needed
-                && w.blood[p * 8 + B_PAIN] < PAIN_WORK         // not in too much pain
+                && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK         // not in too much pain
                 && (c & (1 << EYES)) != 0                      // can see the tree
                 && (c & ARMS) != 0) {                          // has a usable arm
             if (rng.next32() >= CHOP_P32) break chop;
@@ -56,7 +56,7 @@ public final class BaselineBehaviour {
         boolean foraging = false;
         if (years >= GATHER_AGE
                 && w.food < (long) w.popCount * RATION * STORE_DAYS
-                && w.blood[p * 8 + B_PAIN] < PAIN_WORK
+                && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK
                 && (c & ARMS) != 0) {
             Food.forageAct(w, p, years, c);
             foraging = true;
@@ -64,7 +64,7 @@ public final class BaselineBehaviour {
 
         // ---- walk ----
         int m = w.mother[p];
-        if (years < FOLLOW_AGE && m != 0xFFFF && w.alive[m]) { // toddlers stay with mother
+        if (years < FOLLOW_AGE && m != NOBODY && w.alive[m]) { // toddlers stay with mother
             w.x[p] = w.x[m];
             w.y[p] = w.y[m];
             return;

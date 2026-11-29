@@ -291,7 +291,7 @@ public final class Browser {
             if (!w.alive[p] || Places.ofPerson(w, p) != b) continue;
             n++;
             if (Config.years(w.age[p]) < 15) kids++;
-            busy[w.mind[p * 16 + M_GOAL] & 0xFF]++;
+            busy[w.mind[p * MIND_N + M_GOAL] & 0xFF]++;
         }
         sb.append(String.format("%nPeople: %d (%d children)", n, kids));
         if (n > 0) {
@@ -335,7 +335,7 @@ public final class Browser {
             if (id != 0 && !Afflictions.TABLE[id].has(Afflictions.QUIET)) worst++;
         }
         return String.format("%-8s %s %3d  %-11s ill:%-2d%s", w.personName(p), w.sex[p] == SEX_M ? "M" : "F",
-                Config.years(w.age[p]), GOAL_NAME[w.mind[p * 16 + M_GOAL] & 0xFF], worst, flags);
+                Config.years(w.age[p]), GOAL_NAME[w.mind[p * MIND_N + M_GOAL] & 0xFF], worst, flags);
     }
 
     public String deadSummary() {
@@ -362,7 +362,7 @@ public final class Browser {
         Journal.Life l = p >= 0 ? journal.life[p] : departed(selUid);
         if (l == null) { personTitle.setText(" (no longer here)"); return; }
         if (p >= 0) personTitle.setText(" " + l.name + (w.sex[p] == SEX_M ? ", man of " : ", woman of ") + Config.years(w.age[p])
-                + " - " + GOAL_NAME[w.mind[p * 16 + M_GOAL] & 0xFF] + " in " + places.name[Places.ofPerson(w, p)]);
+                + " - " + GOAL_NAME[w.mind[p * MIND_N + M_GOAL] & 0xFF] + " in " + places.name[Places.ofPerson(w, p)]);
         else personTitle.setText(" " + l.name + " - died " + Journal.date(l.diedDay) + " aged " + l.diedAge + ": " + l.diedOf);
 
         if (tabs.getSelectedIndex() == 0) {
@@ -381,7 +381,7 @@ public final class Browser {
     // ---- the health report, as plain text (also used by --text) -------------------------
     public static String health(World w, Journal j, int p) {
         StringBuilder sb = new StringBuilder();
-        int bb = p * 8, b2 = p * 4, yrs = Config.years(w.age[p]);
+        int bb = p * BLOOD_N, b2 = p * BLOOD2_N, yrs = Config.years(w.age[p]);
         Journal.Life l = j == null ? null : j.life[p];
         sb.append(w.personName(p)).append(w.sex[p] == SEX_M ? ", male, " : ", female, ").append(yrs).append(" years\n");
         if (l != null) {
@@ -396,7 +396,7 @@ public final class Browser {
             }
             sb.append('\n');
         }
-        int mb = p * 16;
+        int mb = p * MIND_N;
         sb.append(String.format("Doing: %s (%d days)   tired %d%%   urges: food %d work %d rest %d%n", GOAL_NAME[w.mind[mb + M_GOAL] & 0xFF],
                 w.mind[mb + M_GDAYS] & 0xFF, (w.mind[mb + M_TIRED] & 0xFF) * 100 / 255,
                 w.mind[mb + M_U_FOOD] & 0xFF, w.mind[mb + M_U_WORK] & 0xFF, w.mind[mb + M_U_REST] & 0xFF));

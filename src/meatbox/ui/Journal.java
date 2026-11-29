@@ -112,8 +112,8 @@ public final class Journal {
         uid[p] = nextUid++;
         Life l = new Life(uid[p], p, name(p), bornDay, w.sex[p]);
         int m = w.mother[p], f = w.father[p];
-        if (m != 0xFFFF && life[m] != null && w.alive[m]) { l.motherUid = uid[m]; l.motherName = name(m); }
-        if (f != 0xFFFF && life[f] != null && w.alive[f]) { l.fatherUid = uid[f]; l.fatherName = name(f); }
+        if (m != NOBODY && life[m] != null && w.alive[m]) { l.motherUid = uid[m]; l.motherName = name(m); }
+        if (f != NOBODY && life[f] != null && w.alive[f]) { l.fatherUid = uid[f]; l.fatherName = name(f); }
         l.nextMuse = w.day + 3 + rng.below(20);
         l.monthStart = w.day;
         life[p] = l;
@@ -121,7 +121,7 @@ public final class Journal {
     }
 
     /** Is person number q still the mother/father this journal recorded? */
-    public boolean isParent(int q, int parentUid) { return q != 0xFFFF && parentUid > 0 && uid[q] == parentUid && w.alive[q]; }
+    public boolean isParent(int q, int parentUid) { return q != NOBODY && parentUid > 0 && uid[q] == parentUid && w.alive[q]; }
 
     /** The living children of person p (by uid, so reused numbers are not mixed up). */
     public List<Integer> children(int p) {
@@ -195,7 +195,7 @@ public final class Journal {
     // ---- yesterday's snapshot ------------------------------------------------------------
     public void remember(Life l, int p) {
         nameSeeds[l.uid & (nameSeeds.length - 1)] = w.name[p];
-        l.goal = w.mind[p * 16 + M_GOAL] & 0xFF;
+        l.goal = w.mind[p * MIND_N + M_GOAL] & 0xFF;
         l.place = Places.ofPerson(w, p);
         l.preg = w.preg[p];
         l.hunger = hungerBand(p); l.cold = coldBand(p); l.tired = tiredBand(p);
@@ -205,10 +205,10 @@ public final class Journal {
 
     public int hungerBand(int p) { int f = w.fat[p]; return f < FAT_WASTING ? 4 : f < FAT_HUNGER_PAIN ? 3 : f < FAT_IMMUNE ? 2 : f < FAT_OK ? 1 : 0; }
     public int coldBand(int p)   { int t = w.warmth[p]; return t < 3000 ? 3 : t < 6000 ? 2 : t < 8500 ? 1 : 0; }
-    public int tiredBand(int p)  { int t = w.mind[p * 16 + M_TIRED] & 0xFF; return t >= EXHAUSTED ? 3 : t >= SEEK_REST ? 2 : t >= 100 ? 1 : 0; }
+    public int tiredBand(int p)  { int t = w.mind[p * MIND_N + M_TIRED] & 0xFF; return t >= EXHAUSTED ? 3 : t >= SEEK_REST ? 2 : t >= 100 ? 1 : 0; }
     public int moodBand(int p)   { int m = w.psy[p * NPSY + PSY_MOOD]; return m < -6000 ? 0 : m < -2500 ? 1 : m < 2500 ? 2 : m < 6000 ? 3 : 4; }
     public int anxBand(int p)    { int a = w.psy[p * NPSY + PSY_ANXIETY]; return a >= 7000 ? 2 : a >= 4500 ? 1 : 0; }
-    public int painBand(int p)   { int v = w.blood[p * 8 + B_PAIN]; return v >= 6000 ? 3 : v >= 3000 ? 2 : v >= 1200 ? 1 : 0; }
+    public int painBand(int p)   { int v = w.blood[p * BLOOD_N + B_PAIN]; return v >= 6000 ? 3 : v >= 3000 ? 2 : v >= 1200 ? 1 : 0; }
     public int psychBand(int p)  { int v = w.psy[p * NPSY + PSY_REALITY]; return v >= 6000 ? 2 : v >= 3000 ? 1 : 0; }
 
     /** A thought kind that has been had in the last `days` days stays quiet. */
@@ -289,7 +289,7 @@ public final class Journal {
     //  WHAT THEY DID
     // =====================================================================================
     public void actions(Life l, int p, int yrs) {
-        int d = w.day, goal = w.mind[p * 16 + M_GOAL] & 0xFF, place = Places.ofPerson(w, p);
+        int d = w.day, goal = w.mind[p * MIND_N + M_GOAL] & 0xFF, place = Places.ofPerson(w, p);
         String here = places.name[place];
         if (l.goal == G_BED && goal != G_BED && goal != G_NONE) l.add(d, ACT, "Got out of bed at last.");
         l.goalDays[goal]++;

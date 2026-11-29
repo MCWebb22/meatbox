@@ -4,7 +4,7 @@ Started as a straight port of `meatbox.asm` to Java 17+. No libraries: the windo
 
 v0.2 adds seasons, wild food, a shared food store, firewood heating, and what hunger and cold do to the body. See "Food, seasons and cold" below.
 
-v0.5 adds water, tools, houses, trades and a technology clock that starts in the Stone Age. v0.6 adds neighbouring bands, hunting, fields and herds. See the last two sections.
+v0.5 adds water, tools, houses, trades and a technology clock that starts in the Stone Age. v0.6 adds neighbouring bands, hunting, fields and herds, and a catalogue of 431 crops. See the last two sections.
 
 ## Run it
 
@@ -189,7 +189,9 @@ People who marry out are listed under "Moved away" in the window, with their jou
 
 **Hunting** (`land/Game.java`). The wild animals now live in the sim: head counts per place that breed toward what the land can carry, wander, and get hunted. A hunter's day (goal "hunt") succeeds more with better hunting gear and thicker game. Big game is worth the walk. The meat goes into the store, the hide and bone into the stocks, and boar, aurochs, bison, bears and the like can hurt the hunter. Men hunt more than women, but women hunt too. Game thins out near a growing camp.
 
-**Fields and herds** (`land/Farming.java`, goal "farm"). From the "farming" tech the tribe clears grain fields (`#` on the map) within 3 km of the camp, about half a hectare per person. The work (40 person-days a hectare) is done between mid-March and the harvest in early August, and each worked hectare gives about 700 kg of grain at first, more with ploughs, rotation and later techs, times the year's luck. Straw and dung add to the fire. Each animal is kept from its domestication date: herds grow toward the catalogue's head per person when tended (one herder per ~100 sheep-sized animals), the surplus is slaughtered, and after "dairy" goats, sheep and cattle give milk. Wild land no longer improves with farming techs; the fields do.
+**Fields and herds** (`land/Farming.java`, goal "farm"). From the "farming" tech the tribe clears grain fields (`#` on the map) within 3 km of the camp, about half a hectare per person. The work (40 person-days a hectare) is done between mid-March and the harvest in early August, and each worked hectare gives the year's rotation (below), more with ploughs, rotation and later techs, times the year's luck. Straw and dung add to the fire. Each animal is kept from its domestication date: herds grow toward the catalogue's head per person when tended (one herder per ~100 sheep-sized animals), the surplus is slaughtered, and after "dairy" goats, sheep and cattle give milk. Wild land no longer improves with farming techs; the fields do.
+
+**Crops** (`tech/Crops.java`, in the catalogue doc under *Crops*, *Crops by period* and *What the fields grow*): 431 domesticated plants from every centre of domestication: cereals, pseudocereals, pulses, roots and tubers, vegetables, fruit, nuts, oil, sugar, herbs and spices, stimulants and medicines, fibres, dyes and fodder. Each has its first date, where it came from, when it first grew in a land like this one (or never, if it will not ripen here), a traditional yield and its kcal. The fields grow the three best staples within reach plus the best pulse: barley, emmer and einkorn first, then peas and faba beans, bread wheat, rye, oats and millets, and potatoes and maize from 1600 CE. Garden, orchard and trade crops are catalogue for now.
 
 **What farming does.** Farming populations grow far past forager numbers: over 12 seeds, the tribe reaches 800-1,300 people by year 300 and the tech clock reaches about 100 BCE to 700 CE. Firewood then becomes the limit: the forest near the camp can be cut down to nothing, as happened across Bronze Age Europe.
 

@@ -35,6 +35,8 @@ import static meatbox.core.World.*;
  *     of what it knew shrinks back (the Tasmanian effect).
  *  8. Farming: a world started in 9,000 BCE clears fields, harvests, and
  *     keeps herds within 20 years; hunters kill game.
+ *  9. Crops: the first fields grow the founder cereals of the Near East;
+ *     by 1700 CE potatoes are in the rotation, and no tropical crop ever is.
  *
  *  Run with  test.sh  /  test.bat  (also in --quick). Exit 0 = pass.
  */
@@ -132,6 +134,15 @@ public final class MakingTest {
         if (w5.fields == 0 || w5.harvested == 0) { System.out.println("  FAIL: farmers never harvested"); fails++; }
         if (meatbox.land.Farming.herdHead(w5) == 0) { System.out.println("  FAIL: no herds"); fails++; }
         if (w5.hunted == 0) { System.out.println("  FAIL: nobody killed any game"); fails++; }
+
+        // ---- 9. crops -------------------------------------------------------------
+        String first = meatbox.tech.Crops.names(meatbox.tech.Crops.rotation(-9_000));
+        String later = meatbox.tech.Crops.names(meatbox.tech.Crops.rotation(1_700));
+        System.out.printf("%d crops in the catalogue; fields in 9,000 BCE: %s; in 1700 CE: %s%n", meatbox.tech.Crops.N, first, later);
+        if (!first.contains("barley") || !first.contains("emmer")) { System.out.println("  FAIL: the first fields should be barley and emmer"); fails++; }
+        if (!later.contains("potato")) { System.out.println("  FAIL: no potatoes by 1700"); fails++; }
+        for (meatbox.tech.Crops.Crop c : meatbox.tech.Crops.fieldCrops(2_000))
+            if (c.here() == meatbox.tech.Crops.NEVER) { System.out.println("  FAIL: " + c.name() + " cannot ripen here"); fails++; }
 
         System.out.println(fails == 0 ? "PASS" : "FAIL (" + fails + ")");
         System.exit(fails == 0 ? 0 : 1);

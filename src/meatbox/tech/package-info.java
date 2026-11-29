@@ -12,6 +12,7 @@
  *   <li>{@code Items}       tools, weapons, armour, clothing, containers, devices; the "kit" the sim crafts</li>
  *   <li>{@code Materials}   stone, wood, fibre, animal, mineral, metal, reagent, medicine, chemical</li>
  *   <li>{@code Animals}     wild and domestic species with mass, density, breeding and danger</li>
+ *   <li>{@code Crops}       431 domesticated plants: date, centre, when grown here, yield, kcal; the field rotation</li>
  *   <li>{@code TechCatalogue} writes docs/tech-catalogue.md from all of the above, and checks it</li>
  * </ul>
  * Dates: the first time something is known anywhere in the world, as a calendar

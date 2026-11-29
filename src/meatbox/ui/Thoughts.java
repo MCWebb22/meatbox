@@ -50,52 +50,72 @@ public final class Thoughts {
     // =====================================================================================
     //  WHAT THEY DID
     // =====================================================================================
+    /** What they did today: a new job or place is news; the same job in the same place is routine. */
     public void actions(Journal.Life l, int p, int yrs) {
         int d = w.day, goal = w.mind[p * MIND_N + M_GOAL] & 0xFF, place = Places.ofPerson(w, p);
-        String here = places.name[place];
         if (l.goal == G_BED && goal != G_BED && goal != G_NONE) l.add(d, Journal.ACT, "Got out of bed at last.");
         l.goalDays[goal]++;
-        // Routine: the same goal in the same place within a month is not news. It is
-        // counted instead, and summed up once a month ("past month: gathering 12 days...").
+        boolean routine = routine(l, goal, place, d);
+        monthEnd(l, d);
+        if (goal != l.goal && !routine) newGoal(l, p, d, goal, place, yrs);
+        else if (goal == l.goal && place != l.place && (goal == G_FORAGE || goal == G_CHOP) && l.place >= 0) walkedOn(l, d, goal, place);
+        if (goal == G_FORAGE || goal == G_CHOP) l.lastWorkDay = d;
+        if (l.goal == G_FOLLOW && goal != G_FOLLOW && yrs >= FOLLOW_AGE && yrs < FOLLOW_AGE + 1)
+            l.add(d, Journal.THINK, "Big enough to wander away from mother now.");
+    }
+
+    /**
+     * Routine: the same goal in the same place within a month is not news. It is
+     * counted instead, and summed up once a month ("past month: gathering 12 days...").
+     */
+    private boolean routine(Journal.Life l, int goal, int place, int d) {
         boolean routine = goal != l.goal && goal != G_BED && goal != G_FOLLOW
                 && l.seenPlace[goal] == place && d - l.seenDay[goal] < 30;
         if (goal != l.goal) { l.seenPlace[goal] = place; l.seenDay[goal] = d; }
         if (routine) l.routine++;
-        if (d - l.monthStart >= 30) {
-            if (l.routine > 0) l.add(d, Journal.ACT, monthSummary(l));
-            java.util.Arrays.fill(l.goalDays, 0);
-            l.routine = 0;
-            l.monthStart = d;
-        }
-        if (goal != l.goal && !routine) {
-            // after a short rest, going back to the same job is routine: say it briefly
-            boolean back = l.goal == G_REST && goal == l.lastWork && d - l.lastWorkDay < 15;
-            if (goal == G_FORAGE || goal == G_CHOP) l.lastWork = goal;
-            switch (goal) {
-                case G_FORAGE -> {
-                    l.add(d, Journal.ACT, (back ? "Back to gathering" : "Went out gathering food") + (place == Places.CAMP ? " near the camp." : " in " + here + "."));
-                    if (!back && ready(l, K_WORK, 30)) l.add(d, Journal.THINK, whyForage(p));
-                }
-                case G_CHOP -> {
-                    l.add(d, Journal.ACT, (back ? "Back to felling trees" : "Went to fell trees") + (place == Places.CAMP ? " near the camp." : " in " + here + "."));
-                    if (!back && ready(l, K_WORK, 30)) l.add(d, Journal.THINK, whyChop(p));
-                }
-                case G_REST -> l.add(d, Journal.ACT, "Stopped to rest at " + here + ".");
-                case G_IDLE -> { if (yrs >= FOLLOW_AGE) l.add(d, Journal.ACT, "Spent the day around " + here + "."); }
-                case G_FOLLOW -> { if (l.goal != G_NONE) l.add(d, Journal.ACT, "Stayed close to " + (l.motherName.isEmpty() ? "mother" : l.motherName) + "."); }
-                case G_BED -> l.add(d, Journal.ACT, "Took to bed at " + here + ".");
-                default -> { }
+        return routine;
+    }
+
+    /** Every 30 days: the month's routine in one line, then start counting again. */
+    private void monthEnd(Journal.Life l, int d) {
+        if (d - l.monthStart < 30) return;
+        if (l.routine > 0) l.add(d, Journal.ACT, monthSummary(l));
+        java.util.Arrays.fill(l.goalDays, 0);
+        l.routine = 0;
+        l.monthStart = d;
+    }
+
+    /** A new goal today, and (sometimes) why. */
+    private void newGoal(Journal.Life l, int p, int d, int goal, int place, int yrs) {
+        String here = places.name[place];
+        // after a short rest, going back to the same job is routine: say it briefly
+        boolean back = l.goal == G_REST && goal == l.lastWork && d - l.lastWorkDay < 15;
+        if (goal == G_FORAGE || goal == G_CHOP) l.lastWork = goal;
+        switch (goal) {
+            case G_FORAGE -> {
+                l.add(d, Journal.ACT, (back ? "Back to gathering" : "Went out gathering food") + (place == Places.CAMP ? " near the camp." : " in " + here + "."));
+                if (!back && ready(l, K_WORK, 30)) l.add(d, Journal.THINK, whyForage(p));
             }
-        } else if (goal == l.goal && place != l.place && (goal == G_FORAGE || goal == G_CHOP) && l.place >= 0) {
-            l.add(d, Journal.ACT, (goal == G_FORAGE ? "Searched on into " : "Walked on to ") + here + ".");
-            if (ready(l, K_WALK, 20)) {
-                int s = wild.pick(place, rng);
-                if (s >= 0) l.add(d, Journal.THINK, sighting(s, here));
+            case G_CHOP -> {
+                l.add(d, Journal.ACT, (back ? "Back to felling trees" : "Went to fell trees") + (place == Places.CAMP ? " near the camp." : " in " + here + "."));
+                if (!back && ready(l, K_WORK, 30)) l.add(d, Journal.THINK, whyChop(p));
             }
+            case G_REST -> l.add(d, Journal.ACT, "Stopped to rest at " + here + ".");
+            case G_IDLE -> { if (yrs >= FOLLOW_AGE) l.add(d, Journal.ACT, "Spent the day around " + here + "."); }
+            case G_FOLLOW -> { if (l.goal != G_NONE) l.add(d, Journal.ACT, "Stayed close to " + (l.motherName.isEmpty() ? "mother" : l.motherName) + "."); }
+            case G_BED -> l.add(d, Journal.ACT, "Took to bed at " + here + ".");
+            default -> { }
         }
-        if (goal == G_FORAGE || goal == G_CHOP) l.lastWorkDay = d;
-        if (l.goal == G_FOLLOW && goal != G_FOLLOW && yrs >= FOLLOW_AGE && yrs < FOLLOW_AGE + 1)
-            l.add(d, Journal.THINK, "Big enough to wander away from mother now.");
+    }
+
+    /** Same job, new place: they walked on, and may see an animal. */
+    private void walkedOn(Journal.Life l, int d, int goal, int place) {
+        String here = places.name[place];
+        l.add(d, Journal.ACT, (goal == G_FORAGE ? "Searched on into " : "Walked on to ") + here + ".");
+        if (ready(l, K_WALK, 20)) {
+            int s = wild.pick(place, rng);
+            if (s >= 0) l.add(d, Journal.THINK, sighting(s, here));
+        }
     }
 
     public String monthSummary(Journal.Life l) {

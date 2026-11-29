@@ -21,7 +21,7 @@ Short sections. Read only the one you need.
 | `illness/` | the condition engine and the 550 conditions | `Afflictions`, `Catalogue`, `CatalogueGbd`, `CatalogueDsm`, `Risk`, `Coverage` |
 | `mind/` | decisions and state of mind | `Mind`, `Psych`, `BaselineBehaviour` |
 | `report/` | the `--headless` statistics | `Headless`, `HealthReport` |
-| `ui/` | the windows and the journals | `Browser`, `Journal`, `Screen` |
+| `ui/` | the windows and the journals | `Browser`, `HealthText`, `TextMode`, `Journal`, `Thoughts`, `Screen` |
 
 Each folder has a `package-info.java` with a one-line description of every file in it. Each file starts with a summary box (`=====`) saying what it does and who calls it.
 
@@ -31,20 +31,21 @@ Each folder has a `package-info.java` with a one-line description of every file 
 |---|---|
 | change a number (birth rate, food yield, cold...) | `core/Config.java`. Labels: `[src]` sourced, `[src~]` loosely sourced, `[tune]` chosen to make it behave, `[guess]` no source |
 | add an illness | one `add(new Aff(...))` line in `illness/Catalogue.java` (or `CatalogueGbd` / `CatalogueDsm`), in the section for its kind. The chain methods are listed at the top of `illness/Afflictions.java` |
+| change what happens when someone catches an illness | `Health.giveAff()`: `freeSlot`, `pickSite`, `firstHit`, `lastingDamage`, `duringPregnancy` |
 | add a risk factor for illnesses | `illness/Risk.java`: a new `CH_` number and its case in `channel()` |
-| change what people decide to do | `mind/Mind.java`, method `act()` |
+| change what people decide to do | `mind/Mind.java`, method `act()`: `urges()` (needs), `choose()` (goal), `carryOut()` (walk and work) |
 | change how food grows or is shared | `land/Food.java` (growing, gathering, the store) and `PersonDay.eat()` (who eats what) |
 | change how cold hurts | `PersonDay.eatAndWarm()` (how cold a person gets), `land/Fire.java` (firewood) |
 | change healing, ageing, organ damage | `PersonDay.bodyHeals()` and the `Body.java` table (regen, age, o2, pain per part) |
-| change broken bones | `body/Skeleton.java` (physics) and `body/Bones.java` (the table) |
-| change blood values | `body/BodyChemistry.java` and `PersonDay.bloodstream()` |
-| change walking, hands, sight... scores | `body/Abilities.java` |
-| change mood, anxiety, suicide | `mind/Psych.java` |
+| change broken bones | `body/Skeleton.java` (physics; `fracture()` = `malunion`, `openFracture`, `nearbyDamage`) and `body/Bones.java` (the table) |
+| change blood values | `body/BodyChemistry.java` and `PersonDay.bloodstream()` (`oxygen`, `infection`, `toxins`, `heartRate`) |
+| change walking, hands, sight... scores | `body/Abilities.java`: one method per score (`leg`, `mobility`, `hand`, `vision`...) |
+| change mood, anxiety, suicide | `mind/Psych.java`: `compute()` is the sum, one method per part of it |
 | change what causes a death to be blamed on | `PersonDay.blame()` |
 | change births | `Sim.giveBirth()` and `PersonDay.pregnancy()` |
-| add a column to the statistics | `report/Headless.java` (yearly table) or `report/HealthReport.java` |
-| change the window | `ui/Browser.java` (default), `ui/Screen.java` (`--map`) |
-| change journal entries | `ui/Journal.java` |
+| add a column to the statistics | `report/Headless.java` (`yearRow`, `deaths`, `timeUse`) or `report/HealthReport.java` (one method per section) |
+| change the window | `ui/Browser.java` (default), `ui/HealthText.java` (its Health tab), `ui/Screen.java` (`--map`, side panel = `panelWho`, `panelBlood`...) |
+| change journal entries | `ui/Thoughts.java` (what people think and notice), `ui/Journal.java` (births, deaths, grief) |
 
 ## One day, in order
 

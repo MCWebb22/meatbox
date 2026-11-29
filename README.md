@@ -31,7 +31,7 @@ v0.2 adds seasons, wild food, a shared food store, firewood heating, and what hu
 | `illness/` | `Afflictions` (the condition engine), `Catalogue`, `CatalogueGbd`, `CatalogueDsm` (550 conditions), `Risk` (risk channels), `Coverage` |
 | `mind/` | `Mind` (decisions), `Psych` (state of mind), `BaselineBehaviour` (the old v0.2 rules) |
 | `report/` | `Headless`, `HealthReport` (the statistics) |
-| `ui/` | `Browser` (default window), `Journal`, `Screen` (`--map`) |
+| `ui/` | `Browser` (default window), `HealthText`, `TextMode` (`--text`), `Journal`, `Thoughts`, `Screen` (`--map`) |
 
 To add an illness, add one `add(new Aff(...))` entry in `illness/Catalogue.java`, in the section for its kind. See the section on health below.
 
@@ -149,7 +149,7 @@ What goes in is decided by two published lists, not by taste. The **GBD 2021 cau
 
 The sim keeps running while you browse; use Pause, `+1 day`, `+1 year` and the speed box. A selected person stays selected when they walk to another place.
 
-**Where thoughts come from.** `ui/Journal.java` compares everyone with yesterday after each day. A new goal becomes a line ("Went to fell trees in Hazel Wood"); the reason comes from the real urges and stocks ("The woodpile is nearly gone"). Hunger, cold, tiredness, mood, anxiety, pain and psychosis crossing a threshold become thoughts; so do new illnesses, recoveries, pregnancies, births and deaths in the family, the seasons, rationing, a failing fire, and animals seen nearby. Routine (the same job in the same place within a month) is summed up once a month instead of every day. Thoughts are a window on the state; they do not change what people do (`Mind.java` decides that).
+**Where thoughts come from.** `ui/Journal.java` compares everyone with yesterday after each day; `ui/Thoughts.java` writes the lines. A new goal becomes a line ("Went to fell trees in Hazel Wood"); the reason comes from the real urges and stocks ("The woodpile is nearly gone"). Hunger, cold, tiredness, mood, anxiety, pain and psychosis crossing a threshold become thoughts; so do new illnesses, recoveries, pregnancies, births and deaths in the family, the seasons, rationing, a failing fire, and animals seen nearby. Routine (the same job in the same place within a month) is summed up once a month instead of every day. Thoughts are a window on the state; they do not change what people do (`Mind.java` decides that).
 
 **It changes nothing.** The browser only reads the world and uses its own random numbers, so a seed plays out exactly the same with or without it. `JournalTest` checks this, and that every death lands in "Recently died" with its cause.
 

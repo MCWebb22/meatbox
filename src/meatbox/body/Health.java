@@ -85,15 +85,18 @@ public final class Health {
      *   4 rareEvents    one draw: a complication, sudden death, or remission
      *   5 passTime      count down, recover, flare up / settle, or progress
      * Dormant (between-episode) conditions skip 1-3. The order matters: draws.
+     * Only the slots held this morning run: a condition caught today starts tomorrow.
      */
     public void afflictions(int p, int years, boolean monthly) {
         if (w.affN[p] == 0) return;
         final int sb = p * NSLOTS;
-        int left = w.affN[p];                                          // stop after the last one held this morning
-        for (int s = 0; s < NSLOTS && left > 0; s++) {
+        int held = 0;                                                  // bit s: slot s was held this morning
+        for (int s = 0; s < NSLOTS; s++) if (w.affId[sb + s] != 0) held |= 1 << s;
+        while (held != 0) {
+            int s = Integer.numberOfTrailingZeros(held);
+            held &= held - 1;
             int id = w.affId[sb + s];
             if (id == 0) continue;
-            left--;
             Aff a = TABLE[id];
             int part = w.affPart[sb + s];
             int raw = w.affSev[sb + s];

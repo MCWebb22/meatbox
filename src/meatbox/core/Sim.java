@@ -66,9 +66,9 @@ public final class Sim {
         Food.openStore(w);
         menOfYesterday();
 
-        int hi = w.popHi;                // babies born today start tomorrow
-        for (int i = 0; i < hi; i++) {
-            if (!w.alive[i]) continue;
+        int hi = w.popHi, oldest = w.lastSerial;   // babies born today start tomorrow,
+        for (int i = 0; i < hi; i++) {               // even in a reused (lower) number
+            if (!w.alive[i] || w.serial[i] > oldest) continue;
             person.run(i);
             w.personDays++;
         }
@@ -105,6 +105,8 @@ public final class Sim {
             w.mother[c] = (char) m;
             int f = pickFather(m);
             w.father[c] = (char) (f < 0 ? NOBODY : f);
+            w.momSerial[c] = w.serial[m];
+            w.dadSerial[c] = f < 0 ? 0 : w.serial[f];
             Genes.inherit(w, c, m, f);
             w.births++;
             w.log(w.personName(c) + " born to " + w.personName(m));

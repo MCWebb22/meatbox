@@ -71,8 +71,8 @@ public final class BaselineBehaviour {
     /** 3. One step: toddlers follow mother, foragers head for food half the time, the rest wander. */
     static void walk(World w, int p, int years, int c, boolean foraging) {
         final Rng rng = w.rng;
-        int m = w.mother[p];
-        if (years < FOLLOW_AGE && m != NOBODY && w.alive[m]) { // toddlers stay with mother
+        int m = w.livingMother(p);
+        if (years < FOLLOW_AGE && m != NOBODY) { // toddlers stay with mother
             w.x[p] = w.x[m];
             w.y[p] = w.y[m];
             return;

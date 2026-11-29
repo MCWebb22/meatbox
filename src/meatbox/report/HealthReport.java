@@ -93,7 +93,7 @@ public final class HealthReport {
             long cases = 0; int now = 0;
             for (Afflictions.Aff a : Afflictions.TABLE) if (a.cat == c) { cases += w.caseCount[a.id]; now += l.prev[a.id]; }
             if (cases == 0 && now == 0) continue;
-            sb.append(String.format("    %-26s%8d%6d%n", Afflictions.CAT_NAME[c], cases, now));
+            sb.append(String.format("    %-26s%8d%6d%13.1f%n", Afflictions.CAT_NAME[c], cases, now, now * 100.0 / l.pop));
         }
     }
 

@@ -85,6 +85,7 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | `char[]` for numbers | an unsigned 16-bit number (0..65535). Never a letter |
 | `& 0xFF` after reading a `byte[]` | read it as 0..255 |
 | `NOBODY` | no such person (no mother, unknown father) |
+| `w.livingMother(p)`, `w.isChildOf(i, parent)`, `w.sameMother(i, j)` | family links. Numbers are reused after a death, so don't read `mother[]` / `father[]` alone: these check `serial[]` too |
 | `w.day` | days since the start; `w.day % 365` = day of year (0 = 1 January) |
 
 ## Short names you will see everywhere

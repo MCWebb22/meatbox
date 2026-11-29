@@ -137,8 +137,8 @@ public final class PersonDay {
 
     /** Today's meal: babies drink their mother's milk, everyone else eats from the store. Returns kcal. */
     int eat(int want) {
-        int mom = w.mother[p];
-        if (years < 1 && mom != NOBODY && w.alive[mom]) {     // breastfed: mother eats for both
+        int mom = w.livingMother(p);
+        if (years < 1 && mom != NOBODY) {     // breastfed: mother eats for both
             int milkQ = w.foodQ;
             if (w.fat[mom] < FAT_MILK) milkQ = milkQ * w.fat[mom] / FAT_MILK;
             return (int) (((long) want * milkQ) >>> 16);

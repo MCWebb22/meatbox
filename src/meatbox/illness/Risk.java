@@ -59,7 +59,7 @@ public final class Risk {
     /** A person's exposure on one risk channel, 0..10000. Computed only when a roll needs it. */
     public static int channel(World w, Health h, int p, int ch) {
         int yrs = Config.years(w.age[p]);
-        int mo = h.newbornCtx && w.mother[p] != NOBODY && w.alive[w.mother[p]] ? w.mother[p] : p;
+        int mo = h.newbornCtx && w.livingMother(p) != NOBODY ? w.livingMother(p) : p;
         switch (ch) {
             case CH_STRESS:     return w.stress[p];
             case CH_ACE:        return Math.min(HP_MAX, w.ace[p] * 2500);

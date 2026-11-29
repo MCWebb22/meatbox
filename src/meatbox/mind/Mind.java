@@ -174,8 +174,8 @@ public final class Mind {
         }
 
         // ---- small children go where their mother goes -----------------------------------
-        int m = w.mother[p];
-        if (years < FOLLOW_AGE && m != NOBODY && w.alive[m]) {
+        int m = w.livingMother(p);
+        if (years < FOLLOW_AGE && m != NOBODY) {
             w.x[p] = w.x[m];
             w.y[p] = w.y[m];
             setGoal(p, G_FOLLOW, goal);
@@ -289,7 +289,10 @@ public final class Mind {
                 worked = true;
                 if (rng.next32() < CHOP_P32
                         && ((c & ARMS) == ARMS || (rng.next32() & 1) == 0)) chop(p, years);
-                if (w.wood >= w.popCount * WOOD_TARGET) setGoal(p, G_IDLE, G_CHOP);  // done
+                if (w.wood >= w.popCount * WOOD_TARGET) {               // done: idle from tomorrow
+                    w.mind[mb + M_GOAL] = (byte) G_IDLE;                // (today already counted as chopping)
+                    w.mind[mb + M_GDAYS] = 0;
+                }
             }
         } else steps = idleStep(p, c);
         if (steps > 0) rollWalk(p, years);

@@ -150,16 +150,16 @@ public final class Psych {
         Health h = w.health;
         if (h == null) return;
         int deadYears = Config.years(w.age[dead]);
-        int m = w.mother[dead], f = w.father[dead];
-        if (m != NOBODY && w.alive[m]) grieve(w, h, m, deadYears < 1 ? 7000 : 10000);
-        if (f != NOBODY && w.alive[f]) grieve(w, h, f, deadYears < 1 ? 5000 : 8000);
+        int m = w.livingMother(dead), f = w.livingFather(dead);
+        if (m != NOBODY) grieve(w, h, m, deadYears < 1 ? 7000 : 10000);
+        if (f != NOBODY) grieve(w, h, f, deadYears < 1 ? 5000 : 8000);
         for (int i = 0; i < w.popHi; i++) {
             if (!w.alive[i] || i == dead) continue;
-            if (w.mother[i] == dead || w.father[i] == dead) {
+            if (w.isChildOf(i, dead)) {
                 int y = Config.years(w.age[i]);
                 if (y < 15 && w.ace[i] < 100) w.ace[i]++;
                 grieve(w, h, i, y < 2 ? 3000 : y < 15 ? 9000 : 6000);
-            } else if (m != NOBODY && w.mother[i] == m) {
+            } else if (w.sameMother(i, dead)) {             // brothers and sisters, even if mother is dead
                 grieve(w, h, i, 4000);
             }
         }

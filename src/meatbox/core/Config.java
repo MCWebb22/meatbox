@@ -27,7 +27,7 @@ public final class Config {
     public static final int MAP_SIZE   = MAP_W * MAP_H;
     public static final int START_POP  = 40;
     public static final int HP_MAX     = 10000;    // 100.00 %
-    public static final int NSLOTS = 20;       // conditions carried at once (chronic ones pile up with age)
+    public static final int NSLOTS = 20;       // conditions carried at once (chronic ones pile up with age); at most 32 (Health uses an int bit mask)
     public static final int USABLE_HP  = 2500;     // a part under 25 % can't be used
 
     // --- ageing --------------------------------------------------------------

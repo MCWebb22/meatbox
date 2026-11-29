@@ -62,6 +62,12 @@ public final class World {
     public final char[]  name    = new char[MAX_POP];           // name seed
     public final char[]  mother  = new char[MAX_POP];           // NOBODY = none
     public final char[]  father  = new char[MAX_POP];           // NOBODY = unknown
+    // Numbers are reused after a death, so mother[]/father[] alone can point at a
+    // stranger. serial[] is unique for ever; a link is real only while the serials
+    // match. Use livingMother(), isChildOf() and sameMother() rather than mother[].
+    public final int[]   serial  = new int[MAX_POP];            // 1, 2, 3... never reused
+    public final int[]   momSerial = new int[MAX_POP];          // mother's serial, 0 = none
+    public final int[]   dadSerial = new int[MAX_POP];          // father's serial, 0 = unknown
     public final long[]  lame    = new long[MAX_POP];           // parts disabled for good (bit = part)
     public final char[]  cap     = new char[MAX_POP];           // legacy usable-parts bits (Body.EYES, LARM...)
     public final boolean[] alive = new boolean[MAX_POP];        // false = a dead (free) number
@@ -144,6 +150,7 @@ public final class World {
     public int freeTop;
     public int popHi;          // highest number ever used + 1 (loop bound)
     public int popCount;       // people alive now
+    public int lastSerial;     // the last serial[] handed out
 
     // ---- counters -------------------------------------------------------------------------
     public long menFertSum; public int menFertPrev = 100;   // men's mean fertility %, yesterday (random mating)
@@ -271,6 +278,7 @@ public final class World {
         age[p] = 0; preg[p] = 0; lame[p] = 0;
         cause[p] = 0; bleeder[p] = 0; bed[p] = false; recent[p] = 0;
         father[p] = NOBODY; doomed[p] = false;
+        serial[p] = ++lastSerial; momSerial[p] = 0; dadSerial[p] = 0;
         fat[p] = FAT_NEWBORN; warmth[p] = HP_MAX;
         rank[p] = (byte) rng.below(256);
         immune[p] = 0;
@@ -306,6 +314,30 @@ public final class World {
         blood[b + B_PATH] = 0;      blood[b + B_WASTE] = 0;    blood[b + B_TEMP] = 3700;
         blood[b + B_HR] = 75;       blood[b + B_PAIN] = 0;
     }
+
+    // =====================================================================================
+    //  FAMILY LINKS (safe against reused numbers)
+    // =====================================================================================
+    /** p's mother if she is alive (and really is p's mother), else NOBODY. */
+    public int livingMother(int p) {
+        int m = mother[p];
+        return m != NOBODY && alive[m] && serial[m] == momSerial[p] ? m : NOBODY;
+    }
+
+    /** p's father if he is alive (and really is p's father), else NOBODY. */
+    public int livingFather(int p) {
+        int f = father[p];
+        return f != NOBODY && alive[f] && serial[f] == dadSerial[p] ? f : NOBODY;
+    }
+
+    /** Is i a child of parent (who may have just died: the number is not reused yet)? */
+    public boolean isChildOf(int i, int parent) {
+        int s = serial[parent];
+        return (mother[i] == parent && momSerial[i] == s) || (father[i] == parent && dadSerial[i] == s);
+    }
+
+    /** Do i and j have the same (known) mother, alive or dead? */
+    public boolean sameMother(int i, int j) { return momSerial[i] != 0 && momSerial[i] == momSerial[j]; }
 
     /** Death: statistics, then the number goes back on the free stack. */
     public void kill(int p) {

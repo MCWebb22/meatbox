@@ -141,13 +141,27 @@ public final class Journal {
     // =====================================================================================
     //  ONCE A DAY, after Sim.day()
     // =====================================================================================
+    /** Once a day: who died and who is new, then each living person's entries. */
     public void afterDay() {
         if (w.day == lastDay) return;
         lastDay = w.day;
         wild.tick();
         int d = w.day;
+        deathsAndBirths(d);
+        boolean sf = w.foodQ < 65536, sfire = w.fireQ < 65536;    // tribe-wide news
+        int season = Climate.season(d % 365);
+        for (int p = 0; p < w.popHi; p++) {
+            if (!w.alive[p] || life[p] == null) continue;
+            Life l = life[p];
+            if (l.goal >= 0) personDay(l, p, d, sf, sfire, season);   // not their first day in the journal
+            l.lastSeason = season;
+            remember(l, p);
+        }
+        shortFood = sf; shortFire = sfire;
+    }
 
-        // ---- 1. who died, who is new (number reused, or a fresh number) ----------------
+    /** 1. Who died, who is new (a reused number, or a fresh one). Then births, then mourning. */
+    private void deathsAndBirths(int d) {
         List<Life> died = new ArrayList<>();
         for (int p = 0; p < MAX_POP; p++) {
             Life l = life[p];
@@ -160,36 +174,24 @@ public final class Journal {
             if (w.alive[p] && life[p] == null) { start(p, d - w.age[p]); born.add(p); }
         for (int c : born) newborn(c);
         for (Life l : died) mourn(l);
+    }
 
-        // ---- 2. tribe-wide news --------------------------------------------------------
-        boolean sf = w.foodQ < 65536, sfire = w.fireQ < 65536;
-        int season = Climate.season(d % 365);
-
-        // ---- 3. each person ------------------------------------------------------------
-        for (int p = 0; p < w.popHi; p++) {
-            if (!w.alive[p] || life[p] == null) continue;
-            Life l = life[p];
-            int yrs = years(p);
-            if (l.goal >= 0) {                      // not their first day in the journal
-                thoughts.actions(l, p, yrs);
-                thoughts.bodyNews(l, p);
-                if (yrs >= 6) {
-                    thoughts.feelings(l, p, yrs);
-                    if (sf && !shortFood) l.add(d, EVENT, "Rations were cut: the store is running out.");
-                    if (!sf && shortFood) l.add(d, EVENT, "Full rations again.");
-                    if (sfire && !shortFire) {
-                        l.add(d, EVENT, "The fire burned low: not enough wood.");
-                        if (yrs >= 12) l.add(d, THINK, pick("We should have cut more wood.", "Who let the woodpile run down?",
-                                "Cold nights ahead unless someone fetches wood."));
-                    }
-                    if (season != l.lastSeason && l.lastSeason >= 0) thoughts.seasonThought(l, p, season, yrs);
-                    if (d >= l.nextMuse) { thoughts.muse(l, p, yrs); l.nextMuse = d + 8 + rng.below(25); }
-                }
-            }
-            l.lastSeason = season;
-            remember(l, p);
+    /** 2. One person's entries today: actions and body news; from age 6 feelings, tribe news, the season, musing. */
+    private void personDay(Life l, int p, int d, boolean sf, boolean sfire, int season) {
+        int yrs = years(p);
+        thoughts.actions(l, p, yrs);
+        thoughts.bodyNews(l, p);
+        if (yrs < 6) return;
+        thoughts.feelings(l, p, yrs);
+        if (sf && !shortFood) l.add(d, EVENT, "Rations were cut: the store is running out.");
+        if (!sf && shortFood) l.add(d, EVENT, "Full rations again.");
+        if (sfire && !shortFire) {
+            l.add(d, EVENT, "The fire burned low: not enough wood.");
+            if (yrs >= 12) l.add(d, THINK, pick("We should have cut more wood.", "Who let the woodpile run down?",
+                    "Cold nights ahead unless someone fetches wood."));
         }
-        shortFood = sf; shortFire = sfire;
+        if (season != l.lastSeason && l.lastSeason >= 0) thoughts.seasonThought(l, p, season, yrs);
+        if (d >= l.nextMuse) { thoughts.muse(l, p, yrs); l.nextMuse = d + 8 + rng.below(25); }
     }
 
     /** The name seed the journal started with (names never change). */

@@ -222,6 +222,8 @@ public final class Config {
     public static final int BUILD_AGE = 12, CRAFT_AGE = 10;   // [src~] children help build and craft
     public static final int SITE_MAX = 60;          // buildings on one tile (a tile is 500 x 500 m) before the next
     public static final int MAX_BUILD = 1024;       // buildings standing at once
+    public static final int WORKPLACE_SERVES = 200;  // [src~] people one tradesman's shop serves (medieval towns: a smith or
+                                                     // baker per ~100-500); a growing town builds another of the same kind
     // --- materials ----------------------------------------------------------------------
     public static final int HIDE_KCAL = 200_000;    // [src~] a red deer gives ~75,000 kcal; ~40 % of wild food is game
     public static final int BONE_KCAL = 100_000;

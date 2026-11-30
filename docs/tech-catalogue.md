@@ -343,7 +343,7 @@ Warmth = degrees C kept above the outdoors before the fire, at full repair. Labo
 
 ## Workplaces and public buildings
 
-Built in the sim when the tech is known and the population reaches *min pop*; one person is taken on there and the effect applies while they live and the building stands.
+Built in the sim when the tech is known and the population reaches *min pop*; one person is taken on there and the effect applies while they live and the building stands. The newest workshop for each kind of work is built again for every 200 people (Config.WORKPLACE_SERVES), and its full effect needs all of them staffed.
 
 | Building | Kind | Size | From | Trade | Effect | Min pop | Labour | Materials | Description |
 |---|---|---|---|---|---|---|---|---|---|

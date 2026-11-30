@@ -19,13 +19,17 @@ import static meatbox.tech.Structures.*;
  *    1 decay()     every building loses repair; at 0 it falls down
  *    2 plan()      homeless people -> plan the newest dwelling the tribe knows;
  *                  a workplace whose tech and population have come -> plan it
- *                  (oldest first, one of each); a plan waits until the
+ *                  (oldest first; one of each, then more of the newest
+ *                  workshop of each kind of work, one per WORKPLACE_SERVES
+ *                  people: wanted()); a plan waits until the
  *                  materials are in the stocks, then they are taken and the
  *                  building is staked out on the camp tile
  *    3 house()     homeless people move in: a child goes to its mother's home
  *    4 staff()     an empty workplace takes on a free adult
  *  Every day:
- *    bonus()       w.wBonus[] = what staffed workplaces add (Structures.W_*)
+ *    bonus()       w.wBonus[] = what staffed workplaces add (Structures.W_*):
+ *                  the leading workshop's full bonus needs all the shops
+ *                  wanted() to be staffed; fewer give a share of it
  *  Builders (goal G_BUILD) call work(): the house first, then the workplace,
  *  then the worst repair.
  *
@@ -158,16 +162,32 @@ public final class Settlement {
     }
     public static final int UPGRADE_WARMTH = 100;   // [guess] a dwelling 1 C warmer is worth moving for
 
-    /** The oldest workplace (or store, well, public building) that is due and not standing yet. */
+    /** The oldest workplace (or store, well, public building) that is due and not standing yet;
+     *  once every kind is up, the oldest trade that has fewer shops than the town needs. */
     static Structure nextWorkplace(World w) {
-        Structure pick = null;
+        Structure pick = null, more = null;
+        int[] n = new int[Structures.N];
+        for (int b = 0; b < w.bHi; b++) if (w.bType[b] >= 0) n[w.bType[b]]++;
         for (Structure s : Structures.ALL) {
             if (s.kind == HOME || !available(w, s) || s.minPop > w.popCount) continue;
             if (s.kind == WATER && s.effect == W_NONE && Water.piped(w)) continue;   // no wells once water is piped
-            if (has(w, s.id)) continue;
-            if (pick == null || s.year() < pick.year()) pick = s;
+            if (n[s.id] == 0) { if (pick == null || s.year() < pick.year()) pick = s; }
+            else if (n[s.id] < wanted(w, s) && (more == null || s.year() < more.year())) more = s;
         }
-        return pick;
+        return pick != null ? pick : more;
+    }
+
+    /** Shops of one trade the town needs: one per WORKPLACE_SERVES people. */
+    public static int shopsWanted(World w) { return Math.max(1, (w.popCount + WORKPLACE_SERVES - 1) / WORKPLACE_SERVES); }
+
+    /** How many of s the town wants: shopsWanted for the newest workshop of each kind of work
+     *  (the blacksmith's forge, not the knapping floor it replaced), one of anything else. */
+    public static int wanted(World w, Structure s) {
+        if (s.kind != WORK || s.prof.isEmpty() || s.effect == W_NONE) return 1;
+        for (Structure o : Structures.ALL)
+            if (o != s && o.kind == WORK && o.effect == s.effect && !o.prof.isEmpty() && available(w, o)
+                    && o.minPop <= w.popCount && o.year() > s.year()) return 1;
+        return shopsWanted(w);
     }
 
     static boolean has(World w, int type) {
@@ -367,6 +387,7 @@ public final class Settlement {
     /** w.wBonus[]: the sum of what staffed (or unstaffed, if they need no one) workplaces add. */
     static void bonus(World w) {
         java.util.Arrays.fill(w.wBonus, 0);
+        int[] staffed = new int[Structures.N];
         for (int b = 0; b < w.bHi; b++) {
             if (!standing(w, b)) continue;
             Structure s = type(w, b);
@@ -375,7 +396,12 @@ public final class Settlement {
                 int p = w.bWorker[b];
                 if (p == NOBODY || !w.alive[p] || w.serial[p] != w.bWorkerSerial[b]) continue;
             }
-            w.wBonus[s.effect] += s.pct;
+            staffed[s.id]++;
+        }
+        for (Structure s : Structures.ALL) {
+            if (staffed[s.id] == 0) continue;
+            int want = wanted(w, s);                                                   // 1 for wells, temples, old trades
+            w.wBonus[s.effect] += s.pct * Math.min(staffed[s.id], want) / want;        // one smith cannot shoe a city
         }
     }
 

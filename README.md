@@ -195,4 +195,6 @@ People who marry out are listed under "Moved away" in the window, with their jou
 
 **What farming does.** Farming populations grow far past forager numbers: over 12 seeds, the tribe reaches 800-1,300 people by year 300 and the tech clock reaches about 100 BCE to 700 CE. Firewood then becomes the limit: the forest near the camp can be cut down to nothing, as happened across Bronze Age Europe.
 
-**What is not in yet.** Industry that uses the later materials, healers that treat illness, towns and specialists beyond one worker per workplace, and genetics.
+**Growing towns.** Each kind of workplace is built once when its tech and population come. After that, the newest workshop for each kind of work (the blacksmith's forge, not the knapping floor it replaced) is built again for every 200 people (`WORKPLACE_SERVES`). Its full bonus needs all of those shops staffed; with fewer, the town gets a share. Wells, granaries, temples and markets stay one of each.
+
+**What is not in yet.** Industry that uses the later materials, healers that treat illness, more than one worker inside a shop, and genetics.

@@ -121,6 +121,8 @@ public final class Sim {
             if (w.home[m] != NOBODY) { w.home[c] = w.home[m]; w.bOcc[w.home[m]]++; }   // born at home
             w.dadSerial[c] = f < 0 ? 0 : w.serial[f];
             Genes.inherit(w, c, m, f);
+            meatbox.people.Personality.inherit(w, c, m, f);   // own random numbers (w.persRng)
+            meatbox.people.Names.give(w, c);                   // named in the family's tradition (no random numbers)
             w.births++;
             w.log(w.personName(c) + " born to " + w.personName(m));
             h.rollEvent(c, NEWBORN, -1);                       // the baby's risks

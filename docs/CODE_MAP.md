@@ -23,9 +23,10 @@ Short sections. Read only the one you need.
 | `build/` | what people make of it: water, materials, kit, houses and workplaces, the tech clock | `Water`, `Gathering`, `Crafting`, `Settlement`, `Research` |
 | `body/` | organs, bones, blood, abilities, genes, a person's illnesses | `Body`, `Bones`, `Skeleton`, `Health`, `BodyChemistry`, `Abilities`, `Genes` |
 | `illness/` | the condition engine and the 550 conditions | `Afflictions`, `Catalogue`, `CatalogueGbd`, `CatalogueDsm`, `Risk`, `Coverage` |
-| `mind/` | decisions and state of mind | `Mind`, `Psych`, `BaselineBehaviour` |
+| `mind/` | decisions and state of mind | `Mind`, `Psych`, `Needs`, `BaselineBehaviour` |
+| `people/` | names and personalities: naming traditions, families, Myers-Briggs types and variants | `NameLists`, `Cultures`, `Names`, `Types`, `Personality`, `PeopleCatalogue` |
 | `report/` | the `--headless` statistics | `Headless`, `HealthReport` |
-| `ui/` | the windows and the journals | `Browser`, `HealthText`, `TextMode`, `Journal`, `Thoughts`, `Screen` |
+| `ui/` | the windows and the journals | `Browser`, `HealthText`, `TextMode`, `Journal`, `Thoughts`, `MindLog`, `Screen` |
 
 Each folder has a `package-info.java` with a one-line description of every file in it. Each file starts with a summary box (`=====`) saying what it does and who calls it.
 
@@ -59,6 +60,11 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | change broken bones | `body/Skeleton.java` (physics; `fracture()` = `malunion`, `openFracture`, `nearbyDamage`) and `body/Bones.java` (the table) |
 | change blood values | `body/BodyChemistry.java` and `PersonDay.bloodstream()` (`oxygen`, `infection`, `toxins`, `heartRate`) |
 | change walking, hands, sight... scores | `body/Abilities.java`: one method per score (`leg`, `mobility`, `hand`, `vision`...) |
+| add names, or a naming tradition | the lists in `tools/names/` then `python3 tools/names/gen.py`; group traditions into families with dates in `people/Cultures.java` |
+| change a personality type or variant | `people/Types.java`: one `t(...)` line per type (goal %, stress, rest, sticky...), one `v(...)` line per type's Assertive and Turbulent variants |
+| change personal needs, the grip | `mind/Needs.java` (`afterDay` builds and meets them, `weight` bends job choice) |
+| change the thought log or the Mind tab | `ui/MindLog.java` |
+| regenerate the names and personality docs | `java -cp out meatbox.people.PeopleCatalogue names > docs/names-catalogue.md` and `... personality > docs/personality-catalogue.md` (the people test fails if you forget) |
 | change mood, anxiety, suicide | `mind/Psych.java`: `compute()` is the sum, one method per part of it |
 | change what causes a death to be blamed on | `PersonDay.blame()` |
 | change births | `Sim.giveBirth()` and `PersonDay.pregnancy()` |

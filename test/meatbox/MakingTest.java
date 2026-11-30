@@ -76,7 +76,9 @@ public final class MakingTest {
         for (int d = 0; d < 365; d++) sim.day();               // a settled camp
         int[] normal = goals(w, sim, 30, false);
         int[] dry = goals(w, sim, 3, true);
-        int shelterDry = dry[G_BUILD] + dry[G_CRAFT] + dry[G_GATHER] + dry[G_TRADE];
+        // making water vessels while they are too few is a water job (Mind.choose), not shelter work
+        boolean vesselCraft = w.craftItem >= 0 && meatbox.tech.Items.ALL.get(w.craftItem).kit == meatbox.tech.Items.K_VESSEL;
+        int shelterDry = dry[G_BUILD] + (vesselCraft ? 0 : dry[G_CRAFT]) + dry[G_GATHER] + dry[G_TRADE];
         int shelterNormal = normal[G_BUILD] + normal[G_CRAFT] + normal[G_GATHER] + normal[G_TRADE];
         int dryPct = dry[G_WATER] * 100 / Math.max(1, sum(dry));
         int normalPct = normal[G_WATER] * 100 / Math.max(1, sum(normal));

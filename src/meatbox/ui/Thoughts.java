@@ -120,6 +120,9 @@ public final class Thoughts {
             case G_FARM -> l.add(d, Journal.ACT, meatbox.land.Farming.season(w) ? (back ? "Back to the fields." : j.pick("Worked in the fields.", "Hoed and weeded the fields.", "Worked the crop by the camp."))
                     : meatbox.land.Farming.orchardWanted(w) > 0 ? j.pick("Planted fruit trees.", "Dug pits for young trees.", "Minded the herds.") : "Minded the herds.");
             case G_HUNT -> l.add(d, Journal.ACT, (back ? "Back to hunting" : "Went hunting") + (place == Places.CAMP ? " near the camp." : " in " + here + "."));
+            case G_SOCIAL -> l.add(d, Journal.ACT, j.pick("Spent the day with the others at " + here + ".", "Sat and talked with the others.",
+                    "Visited round the camp: news, stories, laughter."));
+            case G_EXPLORE -> l.add(d, Journal.ACT, "Went exploring" + (place == Places.CAMP ? " beyond the camp." : " into " + here + "."));
             default -> { }
         }
     }
@@ -176,7 +179,8 @@ public final class Thoughts {
     public String monthSummary(Journal.Life l) {
         StringBuilder sb = new StringBuilder("The past month: ");
         String[] what = {"", "gathering", "felling trees", "resting", "around camp", "with mother", "in bed",
-                         "carrying water", "building", "making things", "gathering materials", "at their trade", "hunting", "farming"};
+                         "carrying water", "building", "making things", "gathering materials", "at their trade", "hunting", "farming",
+                         "with the others", "exploring"};
         int n = 0;
         for (int g = 1; g < NGOALS; g++) {
             if (l.goalDays[g] == 0) continue;

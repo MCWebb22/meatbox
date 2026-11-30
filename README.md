@@ -16,7 +16,7 @@ v0.5 adds water, tools, houses, trades and a technology clock that starts in the
 | 300-year statistics | `bench.bat` or `java -jar meatbox.jar --headless` |
 | Any number of years | `java -jar meatbox.jar --headless 1000` |
 | Rebuild after editing | `build.bat` (needs a JDK: `javac` and `jar` on PATH) |
-| Regression, shortage, coverage, journal and making tests | `test.bat` (or `./test.sh`) |
+| Regression, shortage, coverage, journal, making and people tests | `test.bat` (or `./test.sh`) |
 | Start in another year, or run history faster | `java -Dmeatbox.start=-5000 -Dmeatbox.pace=200 -jar meatbox.jar --headless` |
 
 **Map window keys:** Space = pause · `+`/`-` = speed (1, 7, 30, 365 days per frame) · N/P, arrows or Tab = next/previous person · Q/Esc = quit.
@@ -35,9 +35,10 @@ v0.5 adds water, tools, houses, trades and a technology clock that starts in the
 | `build/` | what people make of it: `Water`, `Gathering`, `Crafting`, `Settlement` (houses and workplaces), `Research` (the tech clock) |
 | `body/` | `Body` (52 parts), `Bones` (206 bones), `Skeleton`, `Health` (a person's conditions), `BodyChemistry`, `Abilities`, `Genes` |
 | `illness/` | `Afflictions` (the condition engine), `Catalogue`, `CatalogueGbd`, `CatalogueDsm` (550 conditions), `Risk` (risk channels), `Coverage` |
-| `mind/` | `Mind` (decisions), `Psych` (state of mind), `BaselineBehaviour` (the old v0.2 rules) |
+| `mind/` | `Mind` (decisions), `Psych` (state of mind), `Needs` (personal needs, the grip), `BaselineBehaviour` (the old v0.2 rules) |
+| `people/` | `NameLists`, `Cultures`, `Names` (naming), `Types`, `Personality` (Myers-Briggs types and variants), `PeopleCatalogue` (writes `docs/names-catalogue.md` and `docs/personality-catalogue.md`) |
 | `report/` | `Headless`, `HealthReport` (the statistics) |
-| `ui/` | `Browser` (default window), `HealthText`, `TextMode` (`--text`), `Journal`, `Thoughts`, `Screen` (`--map`) |
+| `ui/` | `Browser` (default window), `HealthText`, `TextMode` (`--text`), `Journal`, `Thoughts`, `MindLog` (the thought log), `Screen` (`--map`) |
 
 To add an illness, add one `add(new Aff(...))` entry in `illness/Catalogue.java`, in the section for its kind. See the section on health below.
 
@@ -51,7 +52,7 @@ Once you change any rule, the numbers will stop matching. That is expected: the 
 
 ## Regression test
 
-`test.bat` (or `./test.sh` on Linux/macOS) runs the 300-year fixed-seed headless simulation and compares it line by line with `test/baseline.txt`, ignoring the timing lines. The whole `test.sh` takes about 3 minutes (the shortage test uses every core; farming villages grow past 1,000 people) and exits with 1 on any difference, printing the lines that moved. GitHub runs it on every push. While tidying, `./test.sh --quick` (about 10 seconds) runs only the fingerprint, coverage, journal and making tests.
+`test.bat` (or `./test.sh` on Linux/macOS) runs the 300-year fixed-seed headless simulation and compares it line by line with `test/baseline.txt`, ignoring the timing lines. The whole `test.sh` takes about 3 minutes (the shortage test uses every core; farming villages grow past 1,000 people) and exits with 1 on any difference, printing the lines that moved. GitHub runs it on every push. While tidying, `./test.sh --quick` (about 10 seconds) runs only the fingerprint, coverage, journal, making and people tests.
 
 The first baseline was a copy of `asm_reference.txt`. v0.2 changed the rules, so the baseline now holds the v0.2 output.
 
@@ -151,13 +152,25 @@ What goes in is decided by two published lists, not by taste. The **GBD 2021 cau
 
 1. **Places** (left). The map is cut into 24 places of 8x8 tiles, each with a name made when the world starts (`Hazel Wood`, `Fox Meadow`... and `the Camp` in the middle). Each row shows how many people, mature trees and animals are there now. The last row, **Recently died**, keeps the last 150 people to die with their journals.
 2. **The place** (middle). Its land (mature and young trees, saplings, seedlings, grass, stumps), its resources (standing wild food, timber; the Camp also shows the shared store and the woodpile), the animals around it, and the list of people there right now with their age, what they are doing, how many conditions they have and flags such as hungry or pregnant.
-3. **The person** (right). **Health**: family, what they are doing and why (urges), vital signs, what the body can do, the 8 dimensions of mind, all 52 organs, muscles and joints, bones, and every condition with its site, severity and source. **Journal**: their life in date order, mixing what they did, what they thought (in quotes) and what happened to them (marked `*`).
+3. **The person** (right). **Health**: family, what they are doing and why (urges), vital signs, what the body can do, the 8 dimensions of mind, all 52 organs, muscles and joints, bones, and every condition with its site, severity and source. **Journal**: their life in date order, mixing what they did, what they thought (in quotes) and what happened to them (marked `*`). **Mind**: the thought log (see below).
 
 The sim keeps running while you browse; use Pause, `+1 day`, `+1 year` and the speed box. A selected person stays selected when they walk to another place.
 
 **Where thoughts come from.** `ui/Journal.java` compares everyone with yesterday after each day; `ui/Thoughts.java` writes the lines. A new goal becomes a line ("Went to fell trees in Hazel Wood"); the reason comes from the real urges and stocks ("The woodpile is nearly gone"). Hunger, cold, tiredness, mood, anxiety, pain and psychosis crossing a threshold become thoughts; so do new illnesses, recoveries, pregnancies, births and deaths in the family, the seasons, rationing, a failing fire, and animals seen nearby. Routine (the same job in the same place within a month) is summed up once a month instead of every day. Thoughts are a window on the state; they do not change what people do (`Mind.java` decides that).
 
 **It changes nothing.** The browser only reads the world and uses its own random numbers, so a seed plays out exactly the same with or without it. `JournalTest` checks this, and that every death lands in "Recently died" with its cause.
+
+## Names, personalities, needs and the thought log
+
+**Names.** Every person gets a real name from a real tradition, in the tradition's own era. The lists come from studying all 296 cultural "usages" on Behind the Name (up to 20 masculine, 20 feminine and 6 unisex names each), plus hand-added ancient lists (Sumerian, Akkadian, Egyptian, Hittite, Mycenaean, Etruscan, Gaulish...): 301 traditions and 7,220 names in [`docs/names-catalogue.md`](docs/names-catalogue.md). Traditions are grouped into 46 families with dates (the Norse go Germanic, Old Norse, medieval Scandinavian, then Danish, Swedish...). The tribe draws one European or Near Eastern family by seed (`-Dmeatbox.culture=Norse`, or `any` for the whole world); neighbouring bands have related families, so incomers bring their own names. Before a family's oldest record its oldest attested names stand in. Children are sometimes named after a grandparent, never share a name with a living brother or sister, and get a second name in their family's style once the era used one (`Helgi Ketilsson`, `Ali ibn Musa`, `Aled ap Rhys`).
+
+**Personalities** follow 16Personalities' version of Myers-Briggs, studied in full: the 16 type profiles and all 16 "Assertive vs Turbulent" articles, so 32 variants ([`docs/personality-catalogue.md`](docs/personality-catalogue.md)). Each person has five scales (Introverted/Extraverted, Observant/Intuitive, Feeling/Thinking, Prospecting/Judging, Turbulent/Assertive), drawn to give the MBTI Manual's US frequencies, about 45 % inherited, pulled toward Turbulent by anxiety and mood genes and by childhood bereavement, and growing more Assertive and Judging with age. The type sets how much they lean to each job, how long they push on before resting, how firmly they stick to a job, how much they work for the store rather than themselves, how hard grief hits and how quick their temper is; the variant adds its own leans (a Turbulent Executive angers faster, an Assertive Adventurer explores more). Under heavy stress a person can fall "in the grip" of their inferior function and act out of character (Quenk).
+
+**Needs-driven behaviour.** Above water, food and warmth each person carries four needs: company, time alone, something new, and to get something done. Extraverts need company faster; introverts need quiet after days at the busy camp; Intuitive and Prospecting types get bored; Judging and Turbulent types need to achieve. Unmet needs lower mood and pull choices: a free day goes to socialising or exploring, the need for quiet favours jobs away from camp, the need to achieve favours work over idling. Pastimes only ever fill free days, so the tribe's survival comes first.
+
+**The thought log** (the Mind tab): who they are (type, variant, scales, functions, strengths and weaknesses), their needs now, their mood month by month over their whole life (with the months they spent in the grip marked), and the last 120 days line by line: what they did, why (water needed, lonely, kept at it, likes it, in the grip...), mood, stress and their most pressing need. The journal gains thoughts in their own voice: why they chose a job, a need coming to a head, falling into and out of the grip, Turbulent rumination or Assertive calm, and musings in the voice of their dominant function.
+
+`-Dmeatbox.personality=off` makes everyone a neutral type, for comparison runs. `PeopleTest` checks the tables, the docs, the type frequencies, heritability, names, that Extraverts socialise more and Intuitive Prospectors explore more, and the thought log.
 
 **Animals** come from the 113-species catalogue in `tech/Animals.java` (`land/Game.java` keeps their numbers, see v0.6): each place carries what its trees, grass and wild food can feed, shy species avoid busy places, and animals wander between places. Since v0.6 they are hunted (rabies bites still come from `Config.ANIMALS`).
 

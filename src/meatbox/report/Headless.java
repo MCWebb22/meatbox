@@ -115,6 +115,7 @@ public final class Headless {
         for (long g : sim.mind.goalDays) all += g;
         sb.append("how person-days were spent:");
         for (int g = 1; g < World.NGOALS; g++)
+            if (g < World.G_SOCIAL || sim.mind.goalDays[g] > 0)          // the pastimes only when someone had one (personality off: none)
             sb.append(String.format("  %s %.1f%%", World.GOAL_NAME[g], all == 0 ? 0 : sim.mind.goalDays[g] * 100.0 / all));
         sb.append(String.format("%ntiles walked per person-day: %.2f%n", all == 0 ? 0 : sim.mind.stepsWalked * 1.0 / all));
     }

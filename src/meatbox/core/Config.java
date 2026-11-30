@@ -174,6 +174,7 @@ public final class Config {
     // goal already in hand gets a bonus so people finish what they started.
     public static final int  URGE_MIN      = 24;   // [guess] below this nothing is pressing: idle
     public static final int  STICKY        = 24;   // [guess] bonus for the goal already in hand
+    public static final int  PASTIME_MIN   = 24;   // [tune] urge (0..255) at which a free day goes to socialising or exploring instead of idling
     public static final int  FAT_OK        = 7000; // [guess] own reserve under this sharpens the food urge
     public static final int  WARM_OK       = 8000; // [guess] own warmth under this sharpens the wood urge
     // tiredness (mind slot M_TIRED, 0..255)

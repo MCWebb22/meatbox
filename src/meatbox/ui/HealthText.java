@@ -50,9 +50,12 @@ public final class HealthText {
     static void who(StringBuilder sb, World w, Journal j, int p) {
         int yrs = Config.years(w.age[p]);
         Journal.Life l = j == null ? null : j.life[p];
-        sb.append(w.personName(p)).append(w.sex[p] == SEX_M ? ", male, " : ", female, ").append(yrs).append(" years");
+        sb.append(meatbox.people.Names.full(w, p)).append(w.sex[p] == SEX_M ? ", male, " : ", female, ").append(yrs).append(" years");
         if (w.origin[p] != 0) sb.append(", ").append(meatbox.society.Neighbours.from(w, p));
         sb.append('\n');
+        sb.append("Name: ").append(meatbox.people.Names.origin(w, p)).append('\n');
+        if (!meatbox.people.Personality.OFF) sb.append("Personality: ").append(meatbox.people.Personality.code(w, p)).append(' ')
+                .append(meatbox.people.Personality.type(w, p).nick()).append(" (see the Mind tab)\n");
         if (l == null) return;
         sb.append("Mother: ").append(l.motherName.isEmpty() ? "-" : l.motherName + (j.isParent(w.mother[p], l.motherUid) ? "" : " (dead or moved away)"));
         sb.append("   Father: ").append(l.fatherName.isEmpty() ? "unknown" : l.fatherName + (j.isParent(w.father[p], l.fatherUid) ? "" : " (dead or moved away)"));

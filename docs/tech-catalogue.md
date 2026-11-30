@@ -1609,21 +1609,21 @@ Sources: Zohary, Hopf and Weiss, *Domestication of Plants in the Old World* (4th
 
 | Crop | Latin | Domesticated | Where | Here | Yield kg/ha | kcal/kg | Days | Notes |
 |---|---|---|---|---|---|---|---|---|
-| almond | *Prunus dulcis* | 3,000 BCE | Fertile Crescent and Near East | never (too cold) | 1,000 | 5,790 | 200 | bitter wild almonds hold cyanide; sweet ones are a mutant |
+| almond | *Prunus dulcis* | 3,000 BCE | Fertile Crescent and Near East | never (too cold) | 500 | 5,790 | 200 | bitter wild almonds hold cyanide; sweet ones are a mutant |
 | canarium nut | *Canarium indicum* | 3,000 BCE | New Guinea and Oceania | never (too cold) | 2,000 | 6,000 | 200 | galip nut of Melanesia |
 | Chinese chestnut | *Castanea mollissima* | 2,000 BCE | China and East Asia | 1900 CE | 2,000 | 2,240 | 180 | blight-resistant |
-| pistachio | *Pistacia vera* | 1,000 BCE | Central Asia and Caucasus | never (too cold) | 1,000 | 5,600 | 200 | Central Asian deserts |
-| walnut | *Juglans regia* | 1,000 BCE | Central Asia and Caucasus | 100 CE | 2,000 | 6,540 | 180 | Persian walnut; Roman nux |
+| pistachio | *Pistacia vera* | 1,000 BCE | Central Asia and Caucasus | never (too cold) | 500 | 5,600 | 200 | Central Asian deserts |
+| walnut | *Juglans regia* | 1,000 BCE | Central Asia and Caucasus | 100 CE | 800 | 6,540 | 180 | Persian walnut; Roman nux |
 | coconut | *Cocos nucifera* | 1,000 BCE | Southeast Asia and islands | never (too cold) | 4,000 | 3,540 | 365 | two domestications, Pacific and Indian Ocean; copra, coir, toddy |
 | Brazil nut | *Bertholletia excelsa* | 1,000 BCE | Amazonia and lowland South America | never (too cold) | 300 | 6,560 | 400 | gathered from wild groves tended for millennia |
 | candlenut | *Aleurites moluccanus* | 1,000 BCE | Southeast Asia and islands | never (too cold) | 2,000 | 6,200 | 200 | kukui; burned as candles |
 | sweet chestnut | *Castanea sativa* | 500 BCE | Mediterranean | 100 CE | 2,000 | 2,130 | 180 | the bread tree of mountain villages |
 | pine nut | *Pinus pinea* | 500 BCE | Mediterranean | never (too cold) | 300 | 6,730 | 1000 | stone pine; Roman pesto |
 | pili nut | *Canarium ovatum* | 0 CE | Southeast Asia and islands | never (too cold) | 2,000 | 7,190 | 200 | Philippines |
-| hazelnut | *Corylus avellana* | 500 CE | Europe | 1000 CE | 1,500 | 6,280 | 180 | wild hazel fed the Mesolithic; cobnuts and filberts grafted later |
+| hazelnut | *Corylus avellana* | 500 CE | Europe | 1000 CE | 700 | 6,280 | 180 | wild hazel fed the Mesolithic; cobnuts and filberts grafted later |
 | cashew | *Anacardium occidentale* | 1000 CE | Amazonia and lowland South America | never (too cold) | 800 | 5,530 | 90 | NE Brazil; the Portuguese took it to India and Africa |
-| pecan | *Carya illinoinensis* | 1846 CE | Eastern North America | never (too cold) | 1,500 | 6,910 | 200 | grafted by Antoine, an enslaved gardener, in Louisiana 1846 |
-| macadamia | *Macadamia integrifolia* | 1880 CE | New Guinea and Oceania | never (too cold) | 2,000 | 7,180 | 200 | Australian bush nut, grown in Hawaii from the 1880s |
+| pecan | *Carya illinoinensis* | 1846 CE | Eastern North America | never (too cold) | 600 | 6,910 | 200 | grafted by Antoine, an enslaved gardener, in Louisiana 1846 |
+| macadamia | *Macadamia integrifolia* | 1880 CE | New Guinea and Oceania | never (too cold) | 800 | 7,180 | 200 | Australian bush nut, grown in Hawaii from the 1880s |
 
 ### Oil crops (16)
 
@@ -1763,7 +1763,7 @@ Sources: Zohary, Hopf and Weiss, *Domestication of Plants in the Old World* (4th
 | ramie | *Boehmeria nivea* | 3,000 BCE | China and East Asia | never (too cold) | 1,500 | - | 90 | China grass; mummy cloth |
 | papyrus | *Cyperus papyrus* | 3,000 BCE | Ethiopia and East Africa | never (too cold) | 10,000 | - | 365 | Nile marsh sedge; paper, boats, sandals |
 | paper mulberry | *Broussonetia papyrifera* | 1,000 BCE | China and East Asia | never (too cold) | 1,000 | - | 365 | tapa cloth, washi paper; tracks the Austronesian voyages |
-| nettle (fibre) | *Urtica dioica* | 800 BCE | Europe | 800 BCE | 1,000 | - | 100 | Bronze Age nettle cloth at Voldtofte, Denmark; German army shirts in 1915 |
+| nettle (fibre) | *Urtica dioica* | 800 BCE | Europe | 800 BCE | 300 | - | 100 | Bronze Age nettle cloth at Voldtofte, Denmark; German army shirts in 1915 |
 | kenaf | *Hibiscus cannabinus* | 500 BCE | West Africa and Sahel | never (too cold) | 2,000 | - | 120 | rope and paper |
 | willow (osier) | *Salix viminalis* | 500 BCE | Europe | 500 BCE | 10,000 | - | 365 | coppiced withies for baskets, hurdles and wattle |
 | rush (for mats) | *Juncus effusus* | 500 CE | China and East Asia | never (too cold) | 5,000 | - | 200 | tatami matting |
@@ -1848,15 +1848,32 @@ What was first domesticated in each era, anywhere in the world, and what reached
 
 **In the sim**: once the tribe knows farming, its fields grow the year's rotation: the three best staples (cereals, pseudocereals, roots) that exist by the tech year and ripen here, plus the best pulse. A hectare gives their average kcal, times the farming tech and the year's luck. Crops of the Near East, Mediterranean, Europe and Central Asia count from their domestication (the sim's tech clock is world-first); crops from farther away from when they first reached a land like this one.
 
-| From | Rotation | kcal a hectare |
-|---|---|---|
-| 9,500 BCE | barley, emmer wheat and einkorn wheat | 2,545,000 |
-| 8,500 BCE | barley, emmer wheat, einkorn wheat and pea | 2,418,750 |
-| 8,000 BCE | barley, emmer wheat, einkorn wheat and faba bean | 2,673,750 |
-| 7,000 BCE | barley, bread wheat, emmer wheat and faba bean | 2,858,750 |
-| 4,000 BCE | barley, bread wheat, rye and faba bean | 2,868,750 |
-| 1,500 BCE | barley, broomcorn millet, oats and faba bean | 2,936,250 |
-| 1,200 BCE | barley, broomcorn millet, foxtail millet and faba bean | 2,938,750 |
-| 1600 CE | potato, maize, barley and faba bean | 4,138,750 |
-| 1875 CE | potato, triticale, maize and faba bean | 4,660,000 |
-| 1900 CE | potato, triticale, maize and narrow-leaved lupin | 4,727,500 |
+Beside the fields: a **kitchen garden** of the six best vegetables and garden roots (about 200 m2 a person, with herbs), **orchards** of the three best fruit and nut trees (planted in winter, bearing after 5 years), a **fibre plot** of flax or hemp for the fibre stock, and a **trade plot** of the best cloth dye, oil seed and drug or brewing herb, which the neighbours take in trade.
+
+| From | Field rotation | kcal a hectare | Garden | Orchard | Fibre | Trade crops |
+|---|---|---|---|---|---|---|
+| 9,500 BCE | barley, emmer wheat and einkorn wheat | 2,545,000 | - | - | - | - |
+| 8,500 BCE | barley, emmer wheat, einkorn wheat and pea | 2,418,750 | - | - | - | flax (linseed) |
+| 8,000 BCE | barley, emmer wheat, einkorn wheat and faba bean | 2,673,750 | - | - | - | flax (linseed) |
+| 7,000 BCE | barley, bread wheat, emmer wheat and faba bean | 2,858,750 | - | - | flax (linen) | flax (linseed) |
+| 6,000 BCE | barley, bread wheat, emmer wheat and faba bean | 2,858,750 | - | grape | flax (linen) | flax (linseed) |
+| 5,500 BCE | barley, bread wheat, emmer wheat and faba bean | 2,858,750 | - | grape | flax (linen) | opium poppy (seed) and opium poppy (latex) |
+| 4,000 BCE | barley, bread wheat, rye and faba bean | 2,868,750 | - | grape | flax (linen) | opium poppy (seed) and opium poppy (latex) |
+| 3,500 BCE | barley, bread wheat, rye and faba bean | 2,868,750 | onion | grape | flax (linen) | opium poppy (seed) and opium poppy (latex) |
+| 3,000 BCE | barley, bread wheat, rye and faba bean | 2,868,750 | garlic and onion | grape | flax (linen) | woad, opium poppy (seed) and opium poppy (latex) |
+| 2,500 BCE | barley, bread wheat, rye and faba bean | 2,868,750 | garlic, onion, lettuce and radish | grape | flax (linen) | woad, opium poppy (seed) and opium poppy (latex) |
+| 2,000 BCE | barley, bread wheat, rye and faba bean | 2,868,750 | garlic, leek, onion, Swiss chard, turnip and lettuce | quince and grape | flax (linen) | woad, gold-of-pleasure and opium poppy (latex) |
+| 1,500 BCE | barley, broomcorn millet, oats and faba bean | 2,936,250 | garlic, leek, onion, Swiss chard, turnip and lettuce | quince and grape | flax (linen) | madder, gold-of-pleasure and opium poppy (latex) |
+| 1,200 BCE | barley, broomcorn millet, foxtail millet and faba bean | 2,938,750 | garlic, leek, onion, Swiss chard, turnip and lettuce | quince and grape | flax (linen) | madder, gold-of-pleasure and opium poppy (latex) |
+| 1,000 BCE | barley, broomcorn millet, foxtail millet and faba bean | 2,938,750 | garlic, leek, onion, beet (root), Swiss chard and turnip | walnut, pear and apple | flax (linen) | madder, gold-of-pleasure and opium poppy (latex) |
+| 500 BCE | barley, broomcorn millet, foxtail millet and faba bean | 2,938,750 | garlic, leek, shallot, kale, cabbage and onion | walnut, pear and sweet chestnut | hemp | madder, turnip rape and cannabis |
+| 0 CE | barley, broomcorn millet, foxtail millet and faba bean | 2,938,750 | garlic, leek, shallot, kale, parsnip and cabbage | walnut, pear and sweet chestnut | hemp | madder, turnip rape and cannabis |
+| 500 CE | barley, broomcorn millet, foxtail millet and faba bean | 2,938,750 | garlic, leek, shallot, kale, parsnip and cabbage | walnut, pear and hazelnut | hemp | madder, turnip rape and cannabis |
+| 700 CE | barley, broomcorn millet, foxtail millet and faba bean | 2,938,750 | garlic, leek, shallot, kale, parsnip and cabbage | walnut, pear and hazelnut | hemp | madder, turnip rape and hop |
+| 1300 CE | barley, broomcorn millet, foxtail millet and faba bean | 2,938,750 | garlic, leek, shallot, kale, parsnip and cabbage | walnut, pear and hazelnut | hemp | madder, rapeseed and hop |
+| 1600 CE | potato, maize, barley and faba bean | 4,138,750 | garlic, winter squash, leek, shallot, kale and parsnip | walnut, pear and hazelnut | hemp | madder, rapeseed and hop |
+| 1610 CE | potato, maize, barley and faba bean | 4,138,750 | garlic, Jerusalem artichoke, winter squash, leek, shallot and kale | walnut, pear and hazelnut | hemp | madder, rapeseed and hop |
+| 1800 CE | potato, maize, barley and faba bean | 4,138,750 | garlic, Jerusalem artichoke, winter squash, leek, shallot and kale | persimmon, walnut and pear | hemp | madder, rapeseed and hop |
+| 1875 CE | potato, triticale, maize and faba bean | 4,660,000 | garlic, Jerusalem artichoke, winter squash, leek, shallot and kale | persimmon, walnut and pear | hemp | madder, rapeseed and hop |
+| 1900 CE | potato, triticale, maize and narrow-leaved lupin | 4,727,500 | garlic, Jerusalem artichoke, sweet corn, winter squash, leek and shallot | persimmon, walnut and pear | hemp | madder, rapeseed and hop |
+| 1980 CE | potato, triticale, maize and narrow-leaved lupin | 4,727,500 | garlic, Jerusalem artichoke, sweet corn, winter squash, leek and shallot | kiwifruit, persimmon and walnut | hemp | madder, rapeseed and hop |

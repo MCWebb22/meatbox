@@ -34,6 +34,21 @@ import static meatbox.tech.Materials.*;
  *            into the store, and straw and dung for the fire (STRAW_LOADS_HA
  *            a hectare). Then the work starts again at 0.
  *
+ *  BESIDE THE FIELDS (each needs a crop that exists and ripens here; tech/Crops)
+ *    kitchen garden  GARDEN_HA100 a person, by the houses (no tile). Worked
+ *            first, at GARDEN_WORK_X times a field's work a hectare. On
+ *            HARVEST_DAY it gives the average kcal of Crops.garden() (cabbage,
+ *            onions, leeks, beets...), with herbs beside them.
+ *    fibre plot  FIBRE_HA100 a person in the fields: flax, later hemp. Gives
+ *            kg / FIBRE_KG_LOAD loads to the fibre stock (worked after the grain).
+ *    trade plot  GOODS_HA100 a person: the best dye, oil and medicine crop.
+ *            Loads go to w.goods, which the neighbours take in trade first.
+ *    orchards  ORCHARD_HA100 a person on T_ORCHARD tiles. Trees are planted in
+ *            winter (farm work outside the growing season, once the herds are
+ *            minded): ORCHARD_PLANT_DAYS person-days a hectare. They bear after
+ *            ORCHARD_YEARS; on ORCHARD_DAY each bearing hectare gives the
+ *            average kcal of Crops.orchard() x the year's luck.
+ *
  *  HERDS (w.herd, by Animals id, in hundredths of a head)
  *    Each month: a species whose date has come starts with HERD_START head.
  *    A herd grows at its catalogue r toward perPerson x people, less when
@@ -72,18 +87,40 @@ public final class Farming {
         return (int) (ha * Math.max(25, 100 - (days - 365) * 75 / 365) / 100);   // down to a quarter at two years
     }
 
-    /** Hectares cropped so far this season. */
-    public static int croppedHa(World w) {
-        return (int) Math.min((long) w.fields * FIELD_HA, w.fieldWork / (WORK_DAYS_HA * 10L));
+    /** Hundredths of a hectare of kitchen garden, fibre and trade plots wanted (0 when nothing to grow). */
+    public static int gardenHa100(World w) { return farms(w) && !Crops.garden(Research.year(w)).isEmpty() ? w.popCount * GARDEN_HA100 : 0; }
+    public static int fibreHa100(World w) { return farms(w) && !Crops.fibre(Research.year(w)).isEmpty() ? w.popCount * FIBRE_HA100 : 0; }
+    public static int goodsHa100(World w) { return farms(w) && !Crops.goods(Research.year(w)).isEmpty() ? w.popCount * GOODS_HA100 : 0; }
+
+    /** Tenths of person-days the season's ground needs: garden, then grain, fibre and trade plots. */
+    public static long workWanted(World w) {
+        long grain = (long) Math.min(wantHa(w) * 100L, Math.max(0, w.fields * FIELD_HA * 100L - fibreHa100(w) - goodsHa100(w)));
+        long ha100 = (long) gardenHa100(w) * GARDEN_WORK_X + grain + fibreHa100(w) + goodsHa100(w);
+        return ha100 * WORK_DAYS_HA * 10 / 100;
     }
+
+    /** What this season's work has covered so far, hundredths of a hectare: {garden, grain, fibre, goods}. */
+    public static long[] worked(World w) {
+        long left = w.fieldWork * 100 / (WORK_DAYS_HA * 10L);        // hundredths of a field-hectare's work
+        long garden = Math.min(gardenHa100(w), left / GARDEN_WORK_X); left -= garden * GARDEN_WORK_X;
+        long fibre = fibreHa100(w), goods = goodsHa100(w);
+        long grain = Math.min(left, Math.max(0, (long) w.fields * FIELD_HA * 100 - fibre - goods)); left -= grain;
+        fibre = Math.min(fibre, left); left -= fibre;
+        goods = Math.min(goods, left);
+        return new long[] {garden, grain, fibre, goods};
+    }
+
+    /** Hectares of grain cropped so far this season. */
+    public static int croppedHa(World w) { return (int) (worked(w)[1] / 100); }
 
     // =====================================================================================
     //  DAILY
     // =====================================================================================
     public static void day(World w) {
         int d = w.day % 365;
-        if (d == 0) planFields(w);
+        if (d == 0) { planFields(w); ageOrchards(w); }
         if (d == HARVEST_DAY) harvest(w);
+        if (d == ORCHARD_DAY) pickOrchards(w);
         if (w.day % 30 == 20) herds(w);
     }
 
@@ -91,15 +128,17 @@ public final class Farming {
     public static void work(World w, int work) {
         int tenths = Math.max(1, 10 * work / meatbox.core.Config.HP_MAX);
         long dueSoFar = herdNeed(w) * ((w.day - 20) % 30 + 1) / 30;       // herding keeps pace through the month
-        if (w.herdWork < dueSoFar || !season(w)) w.herdWork += tenths;
-        else w.fieldWork += tenths;
+        if (w.herdWork < dueSoFar) w.herdWork += tenths;
+        else if (season(w)) w.fieldWork += tenths;
+        else if (orchardWanted(w) > 0) plant(w, tenths);
+        else w.herdWork += tenths;
     }
 
     /** The farm urge (0..255): field work in season while there is ground to crop; herding otherwise. */
     public static int urge(World w) {
         int herd = w.herdWork < herdNeed(w) * ((w.day - 20) % 30 + 1) / 30 ? 90 : 0;
-        if (!season(w)) return herd;
-        long want = (long) Math.min(wantHa(w), w.fields * FIELD_HA) * WORK_DAYS_HA * 10;
+        if (!season(w)) return orchardWanted(w) > 0 ? Math.max(herd, 60) : herd;   // winter: plant trees
+        long want = workWanted(w);
         if (want == 0 || w.fieldWork >= want) return herd;
         return Math.max(herd, (int) (60 + 140 * (want - w.fieldWork) / want));
     }
@@ -108,7 +147,7 @@ public final class Farming {
     //  FIELDS
     // =====================================================================================
     static void planFields(World w) {
-        int want = (wantHa(w) + FIELD_HA - 1) / FIELD_HA;
+        int want = (wantHa(w) + (fibreHa100(w) + goodsHa100(w)) / 100 + FIELD_HA - 1) / FIELD_HA;
         while (w.fields < want) {
             int t = nearestTile(w, true);
             if (t < 0) break;
@@ -142,7 +181,20 @@ public final class Farming {
     }
 
     static void harvest(World w) {
-        int ha = croppedHa(w);
+        long[] done = worked(w);
+        int year = Research.year(w);
+        // the kitchen garden
+        long gk = done[0] * Crops.avgKcalHa(Crops.garden(year)) / 100 * w.harvestPct / 100;
+        w.food += gk; w.gathered += gk; w.gardenKcal += gk; w.lastGardenKcal = gk;
+        // fibre and trade crops
+        int fibre = (int) (done[2] * Crops.avgKgHa(Crops.fibre(year)) / 100 * w.harvestPct / 100 / FIBRE_KG_LOAD);
+        w.mat[S_FIBRE] = Math.min(Gathering.stockCap(w) + w.needMat[S_FIBRE], w.mat[S_FIBRE] + fibre);
+        w.fibreGrown += fibre;
+        int goods = (int) (done[3] * Crops.avgKgHa(Crops.goods(year)) / 100 * w.harvestPct / 100 / GOODS_KG_LOAD);
+        w.goods = Math.min(Gathering.stockCap(w), w.goods + goods);
+        w.goodsGrown += goods;
+        // the grain
+        int ha = (int) (done[1] / 100);
         long kcal = (long) ha * Crops.kcalHa(Research.year(w)) * techPct(w) / 100 * w.harvestPct / 100;
         w.food += kcal;
         w.gathered += kcal;
@@ -150,8 +202,58 @@ public final class Farming {
         w.wood += ha * STRAW_LOADS_HA;                              // straw, chaff and dung cakes burn too
         w.lastHarvestHa = ha;
         w.lastHarvest = kcal;
-        if (kcal > 0) w.log("harvest: " + ha + " ha of " + Crops.names(rotation(w)) + ", " + kcal / 1_000_000 + "M kcal");
+        if (kcal > 0) w.log("harvest: " + ha + " ha of " + Crops.names(rotation(w)) + ", " + kcal / 1_000_000 + "M kcal"
+                + (gk > 0 ? "; garden " + gk / 1_000_000 + "M kcal" : "") + (fibre > 0 ? "; " + fibre + " loads of " + Crops.fibre(year).get(0).name() : "")
+                + (goods > 0 ? "; " + goods + " loads to trade" : ""));
         w.fieldWork = 0;
+    }
+
+    // =====================================================================================
+    //  ORCHARDS
+    // =====================================================================================
+    /** Hectares of orchard planted (bearing and young). */
+    public static int orchardTotal(World w) {
+        int n = w.orchardHa;
+        for (int h : w.orchardYoung) n += h;
+        return n;
+    }
+
+    /** Hectares of orchard still to plant (0 before farming or with no fruit tree that grows here). */
+    public static int orchardWanted(World w) {
+        if (!farms(w) || Crops.orchard(Research.year(w)).isEmpty()) return 0;
+        return Math.max(0, w.popCount * ORCHARD_HA100 / 100 - orchardTotal(w));
+    }
+
+    /** A winter day's planting. Each ORCHARD_PLANT_DAYS person-days sets a hectare of trees. */
+    static void plant(World w, int tenths) {
+        w.orchardWork += tenths;
+        if (w.orchardWork < ORCHARD_PLANT_DAYS * 10L) return;
+        w.orchardWork = 0;
+        if (orchardTotal(w) >= w.orchardTiles * FIELD_HA) {            // a new tile for the trees
+            int t = nearestTile(w, true);
+            if (t < 0) return;
+            w.map[t] = T_ORCHARD;
+            w.forage[t] = 0;
+            w.orchardTiles++;
+            w.treesMoved = true;
+        }
+        w.orchardYoung[0]++;
+    }
+
+    /** 1 Jan: every planting is a year older; the oldest start to bear. */
+    static void ageOrchards(World w) {
+        int n = w.orchardYoung.length;
+        w.orchardHa += w.orchardYoung[n - 1];
+        System.arraycopy(w.orchardYoung, 0, w.orchardYoung, 1, n - 1);
+        w.orchardYoung[0] = 0;
+    }
+
+    static void pickOrchards(World w) {
+        if (w.orchardHa == 0) return;
+        List<Crop> trees = Crops.orchard(Research.year(w));
+        long kcal = (long) w.orchardHa * Crops.avgKcalHa(trees) * w.harvestPct / 100;
+        w.food += kcal; w.gathered += kcal; w.orchardKcal += kcal; w.lastOrchardKcal = kcal;
+        if (kcal > 0) w.log("orchards: " + w.orchardHa + " ha of " + Crops.names(trees) + ", " + kcal / 1_000_000 + "M kcal");
     }
 
     // =====================================================================================

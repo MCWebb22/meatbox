@@ -59,8 +59,8 @@ public final class Screen extends JPanel {
     public static final Color WHITE   = new Color(242, 242, 242);   // 97  titles
     public static final Color SEL_BG  = WHITE;                      // 7;97 selected = inverted
 
-    public static final char[]  TILE_CH  = {'.', ',', '"', 't', 'T', '_', '~', '#'};
-    public static final Color[] TILE_COL = {GRAY, GREEN, GREEN, GREEN, BGREEN, YELLOW, BCYAN, YELLOW};
+    public static final char[]  TILE_CH  = {'.', ',', '"', 't', 'T', '_', '~', '#', 'Y'};
+    public static final Color[] TILE_COL = {GRAY, GREEN, GREEN, GREEN, BGREEN, YELLOW, BCYAN, YELLOW, GREEN};
 
     // ---- the cell grid ------------------------------------------------------------------
     public final char[][]  ch  = new char[ROWS][COLS];

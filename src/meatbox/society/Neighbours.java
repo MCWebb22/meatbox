@@ -25,7 +25,7 @@ import static meatbox.tech.Materials.*;
  *                  Nobody of the right sex to send: only the newcomer.
  *    3. fuse       under FUSE_POP people, a family from a big band may join us
  *    4. trade      a visiting party brings what our projects are short of
- *                  (stone, fibre, clay, ore), paid in hides, bone, then food
+ *                  (stone, fibre, clay, ore), paid in trade-plot goods, hides, bone, then food
  *
  *  Contact also speeds the tech clock: Research counts CONTACT_PCT % of the
  *  neighbours' people (see contactPop).
@@ -173,13 +173,14 @@ public final class Neighbours {
     static void trade(World w) {
         if (w.rng.below(100) >= TRADE_MONTH_PCT) return;
         int b = w.rng.below(NEIGHBOURS);
-        int got = 0, paidHide = 0, paidBone = 0;
+        int got = 0, paidHide = 0, paidBone = 0, paidGoods = 0;
         long paidFood = 0;
         long foodSpare = w.food - (long) w.popCount * RATION * FOOD_MET_DAYS * 2;
         for (int m : WANTED) {
             int want = Math.min(TRADE_LOADS, w.needMat[m] - w.mat[m]);
             for (int k = 0; k < want; k++) {
-                if (w.mat[S_HIDE] > w.needMat[S_HIDE]) { w.mat[S_HIDE]--; paidHide++; }
+                if (w.goods > 0) { w.goods--; paidGoods++; }                     // dyes, oil and herbs from the trade plot
+                else if (w.mat[S_HIDE] > w.needMat[S_HIDE]) { w.mat[S_HIDE]--; paidHide++; }
                 else if (w.mat[S_BONE] > w.needMat[S_BONE]) { w.mat[S_BONE]--; paidBone++; }
                 else if (foodSpare >= TRADE_KCAL) { foodSpare -= TRADE_KCAL; w.food -= TRADE_KCAL; paidFood += TRADE_KCAL; }
                 else break;
@@ -190,7 +191,7 @@ public final class Neighbours {
         if (got == 0) return;
         w.tradeVisits++;
         w.tradeLoads += got;
-        w.log("traded with " + bandName(w, b) + ": " + got + " loads for " + paidHide + " hides, "
+        w.log("traded with " + bandName(w, b) + ": " + got + " loads for " + (paidGoods > 0 ? paidGoods + " loads of dye, oil and herbs, " : "") + paidHide + " hides, "
                 + paidBone + " bone, " + paidFood / 1000 + "k kcal");
     }
 

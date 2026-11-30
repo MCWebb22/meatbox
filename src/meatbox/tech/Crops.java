@@ -18,7 +18,7 @@ import java.util.List;
  *        growing days (sowing, planting out or flowering to harvest),
  *        "uses and notes")
  *
- *  Where the numbers come from [src~]: Zohary, Hopf and Weiss, "Domestication
+ *  Nut yields are kernels (shelled). Where the numbers come from [src~]: Zohary, Hopf and Weiss, "Domestication
  *  of Plants in the Old World" (4th ed. 2012); Meyer, DuVal and Jensen 2012
  *  "Patterns and processes in crop domestication" (New Phytologist; a
  *  database of 203 food crops); Larson et al. 2014 (PNAS) for the centres of
@@ -35,7 +35,11 @@ import java.util.List;
  *  best staples by kcal a hectare plus the best pulse; the harvest is their
  *  average. So einkorn, emmer and barley with peas feed the first farmers,
  *  bread wheat, then faba beans, millets, spelt and rye join, and potatoes change everything ~1600.
- *  Everything else (orchards, gardens, spices, fibres, dyes) is catalogue.
+ *  Beside the fields: a kitchen garden (garden(): the six best vegetables and
+ *  garden roots, with herbs), orchards (orchard(): the three best fruit and nut
+ *  trees, bearing after some years), a fibre plot (fibre(): flax, later hemp)
+ *  and trade crops (goods(): the best dye, oil and medicine crop), sold to the
+ *  neighbours. Crops that will not ripen here stay catalogue.
  *
  *  The Columbian exchange: nothing from the Americas grows here before 1492,
  *  and nothing from the Old World grows in the Americas before then either.
@@ -375,11 +379,11 @@ public final class Crops {
         c("sweet cherry", "Prunus avium", FRUIT, EUROPE, -300, 100, 5000, 630, 90, "wild gean of the forest edge; grafted by Romans");
         c("apricot", "Prunus armeniaca", FRUIT, CHINA, -2_000, 1_600, 6000, 480, 120, "north China, via Armenia; warm walls here");
         c("peach", "Prunus persica", FRUIT, CHINA, -5_500, 1_600, 6000, 390, 120, "Yangtze stones ~5,500 BCE; fan-trained on walls here");
-        c("almond", "Prunus dulcis", NUT, FERTILE, -3_000, NEVER, 1000, 5790, 200, "bitter wild almonds hold cyanide; sweet ones are a mutant");
-        c("pistachio", "Pistacia vera", NUT, CASIA, -1_000, NEVER, 1000, 5600, 200, "Central Asian deserts");
-        c("walnut", "Juglans regia", NUT, CASIA, -1_000, 100, 2000, 6540, 180, "Persian walnut; Roman nux");
+        c("almond", "Prunus dulcis", NUT, FERTILE, -3_000, NEVER, 500, 5790, 200, "bitter wild almonds hold cyanide; sweet ones are a mutant");
+        c("pistachio", "Pistacia vera", NUT, CASIA, -1_000, NEVER, 500, 5600, 200, "Central Asian deserts");
+        c("walnut", "Juglans regia", NUT, CASIA, -1_000, 100, 800, 6540, 180, "Persian walnut; Roman nux");
         c("sweet chestnut", "Castanea sativa", NUT, MEDIT, -500, 100, 2000, 2130, 180, "the bread tree of mountain villages");
-        c("hazelnut", "Corylus avellana", NUT, EUROPE, 500, 1_000, 1500, 6280, 180, "wild hazel fed the Mesolithic; cobnuts and filberts grafted later");
+        c("hazelnut", "Corylus avellana", NUT, EUROPE, 500, 1_000, 700, 6280, 180, "wild hazel fed the Mesolithic; cobnuts and filberts grafted later");
         c("strawberry (garden)", "Fragaria x ananassa", FRUIT, EUROPE, 1_750, 1_800, 8000, 320, 60,
           "Chilean x Virginian strawberries crossed by chance in Brittany ~1750");
         c("woodland strawberry", "Fragaria vesca", FRUIT, EUROPE, 1_300, 1_300, 1000, 320, 60, "alpine strawberry, the medieval garden berry");
@@ -454,8 +458,8 @@ public final class Crops {
           "two domestications, Pacific and Indian Ocean; copra, coir, toddy");
         c("Brazil nut", "Bertholletia excelsa", NUT, AMAZON, -1_000, NEVER, 300, 6560, 400, "gathered from wild groves tended for millennia");
         c("cashew", "Anacardium occidentale", NUT, AMAZON, 1_000, NEVER, 800, 5530, 90, "NE Brazil; the Portuguese took it to India and Africa");
-        c("macadamia", "Macadamia integrifolia", NUT, NGUINEA, 1_880, NEVER, 2000, 7180, 200, "Australian bush nut, grown in Hawaii from the 1880s");
-        c("pecan", "Carya illinoinensis", NUT, NAMERICA, 1_846, NEVER, 1500, 6910, 200, "grafted by Antoine, an enslaved gardener, in Louisiana 1846");
+        c("macadamia", "Macadamia integrifolia", NUT, NGUINEA, 1_880, NEVER, 800, 7180, 200, "Australian bush nut, grown in Hawaii from the 1880s");
+        c("pecan", "Carya illinoinensis", NUT, NAMERICA, 1_846, NEVER, 600, 6910, 200, "grafted by Antoine, an enslaved gardener, in Louisiana 1846");
         c("Chinese chestnut", "Castanea mollissima", NUT, CHINA, -2_000, 1_900, 2000, 2240, 180, "blight-resistant");
         c("pine nut", "Pinus pinea", NUT, MEDIT, -500, NEVER, 300, 6730, 1000, "stone pine; Roman pesto");
         c("candlenut", "Aleurites moluccanus", NUT, SEASIA, -1_000, NEVER, 2000, 6200, 200, "kukui; burned as candles");
@@ -631,7 +635,7 @@ public final class Crops {
         c("kenaf", "Hibiscus cannabinus", FIBRE, WAFRICA, -500, NEVER, 2000, 0, 120, "rope and paper");
         c("sisal", "Agave sisalana", FIBRE, MESO, 1_000, NEVER, 1000, 0, 1000, "Yucatan twine; henequen boom 1880s");
         c("abaca", "Musa textilis", FIBRE, SEASIA, 1_000, NEVER, 1000, 0, 700, "Manila hemp; ship rope, tea bags");
-        c("nettle (fibre)", "Urtica dioica", FIBRE, EUROPE, -800, -800, 1000, 0, 100,
+        c("nettle (fibre)", "Urtica dioica", FIBRE, EUROPE, -800, -800, 300, 0, 100,
           "Bronze Age nettle cloth at Voldtofte, Denmark; German army shirts in 1915");
         c("paper mulberry", "Broussonetia papyrifera", FIBRE, CHINA, -1_000, NEVER, 1000, 0, 365, "tapa cloth, washi paper; tracks the Austronesian voyages");
         c("papyrus", "Cyperus papyrus", FIBRE, EAFRICA, -3_000, NEVER, 10000, 0, 365, "Nile marsh sedge; paper, boats, sandals");
@@ -711,7 +715,7 @@ public final class Crops {
     }
 
     /** The rotation for year y: the three best staples by kcal a hectare, and the best pulse. */
-    public static List<Crop> rotation(int y) {
+    static List<Crop> rotationOf(int y) {
         List<Crop> out = new ArrayList<>();
         Crop pulse = null;
         for (Crop c : fieldCrops(y)) {
@@ -723,12 +727,75 @@ public final class Crops {
     }
 
     /** Average kcal a hectare of the rotation in year y (0 = nothing grows here yet). */
-    public static long kcalHa(int y) {
-        List<Crop> r = rotation(y);
+    static long kcalHaOf(int y) {
+        List<Crop> r = rotationOf(y);
         if (r.isEmpty()) return 0;
         long s = 0;
         for (Crop c : r) s += c.kcalHa();
         return s / r.size();
+    }
+
+    /** The best `n` crops that pass `ok` and grow in year y, by `score`, best first. */
+    static List<Crop> best(int y, int n, java.util.function.Predicate<Crop> ok, java.util.function.ToLongFunction<Crop> score) {
+        List<Crop> out = new ArrayList<>();
+        for (Crop c : ALL) if (ok.test(c) && c.grownIn(y)) out.add(c);
+        out.sort((a, b) -> Long.compare(score.applyAsLong(b), score.applyAsLong(a)));
+        return out.size() > n ? new ArrayList<>(out.subList(0, n)) : out;
+    }
+
+    /** What grows in one year, worked out once (the sim asks many times a day). */
+    record Year(int y, List<Crop> rotation, long kcalHa, List<Crop> garden, List<Crop> herbs, List<Crop> orchard,
+                List<Crop> fibre, List<Crop> goods) {}
+    private static volatile Year cached;
+    static Year at(int y) {
+        Year c = cached;
+        if (c == null || c.y != y) cached = c = new Year(y, List.copyOf(rotationOf(y)), kcalHaOf(y), List.copyOf(gardenOf(y)),
+                List.copyOf(herbsOf(y)), List.copyOf(orchardOf(y)), List.copyOf(fibreOf(y)), List.copyOf(goodsOf(y)));
+        return c;
+    }
+    public static List<Crop> rotation(int y) { return at(y).rotation; }
+    public static long kcalHa(int y) { return at(y).kcalHa; }
+    public static List<Crop> garden(int y) { return at(y).garden; }
+    public static List<Crop> herbs(int y) { return at(y).herbs; }
+    public static List<Crop> orchard(int y) { return at(y).orchard; }
+    public static List<Crop> fibre(int y) { return at(y).fibre; }
+    public static List<Crop> goods(int y) { return at(y).goods; }
+
+    /** Kitchen garden in year y: the six best vegetables and garden roots by kcal a hectare. */
+    static List<Crop> gardenOf(int y) { return best(y, 6, c -> (c.kind == VEG || c.kind == ROOT && !c.field()) && c.kcalKg > 0 && c.kgHa > 0, Crop::kcalHa); }
+    /** Herbs grown beside them (for flavour and the healer; no kcal counted). */
+    static List<Crop> herbsOf(int y) { return best(y, 4, c -> c.kind == SPICE && c.kgHa > 0, c -> c.kgHa); }
+    /** Orchard in year y: the three best fruit and nut trees by kcal a hectare. */
+    static List<Crop> orchardOf(int y) { return best(y, 3, c -> (c.kind == FRUIT || c.kind == NUT) && c.kcalKg > 0 && c.kgHa > 0, Crop::kcalHa); }
+    /** Fibres spun and woven into cloth (willow, bamboo and the like are not). */
+    public static final java.util.Set<String> TEXTILE = java.util.Set.of("flax (linen)", "hemp", "nettle (fibre)");
+    /** Crops grown to sell: cloth dyes, and drugs and brewing herbs. */
+    public static final java.util.Set<String> DYES = java.util.Set.of("woad", "madder", "weld");
+    public static final java.util.Set<String> DRUGS = java.util.Set.of("opium poppy (latex)", "cannabis", "hop", "tobacco", "Aztec tobacco");
+
+    /** The fibre crop in year y (best yield of the textile fibres), or none. */
+    static List<Crop> fibreOf(int y) { return best(y, 1, c -> TEXTILE.contains(c.name), c -> c.kgHa); }
+    /** Trade crops in year y: the best cloth dye, oil seed, and drug or brewing herb that grow here. */
+    static List<Crop> goodsOf(int y) {
+        List<Crop> out = new ArrayList<>();
+        out.addAll(best(y, 1, c -> DYES.contains(c.name), c -> c.kgHa));
+        out.addAll(best(y, 1, c -> c.kind == OIL && c.kgHa > 0, c -> c.kgHa));
+        out.addAll(best(y, 1, c -> DRUGS.contains(c.name), c -> c.kgHa));
+        return out;
+    }
+
+    /** Average kcal a hectare of a list (0 if empty). */
+    public static long avgKcalHa(List<Crop> cs) {
+        long s = 0;
+        for (Crop c : cs) s += c.kcalHa();
+        return cs.isEmpty() ? 0 : s / cs.size();
+    }
+
+    /** Average kg a hectare of a list (0 if empty). */
+    public static long avgKgHa(List<Crop> cs) {
+        long s = 0;
+        for (Crop c : cs) s += c.kgHa;
+        return cs.isEmpty() ? 0 : s / cs.size();
     }
 
     /** "barley, emmer wheat, einkorn wheat and pea". */

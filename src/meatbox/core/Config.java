@@ -102,6 +102,7 @@ public final class Config {
         220_000,   // stump / clearing
         120_000,   // river: fish, eels, waterfowl, cattail roots  [guess]
         0,         // field: no wild food; the crop is counted apart (land/Farming)
+        0,         // orchard: the fruit is counted apart (land/Farming)
     };
     public static final int FORAGE_FLOOR_PCT = 15;  // [tune] share of yield spread over the year (hunting)
     public static final int FORAGE_CAP_PCT   = 30;  // [tune] most standing food a tile holds (% of yield)
@@ -191,8 +192,8 @@ public final class Config {
 
     // tile states
     public static final byte T_GRASS = 0, T_SEED = 1, T_SAPLING = 2, T_YOUNG = 3,
-                      T_TREE = 4, T_STUMP = 5, T_WATER = 6, T_FIELD = 7;
-    public static final int NTILE = 8;
+                      T_TREE = 4, T_STUMP = 5, T_WATER = 6, T_FIELD = 7, T_ORCHARD = 8;
+    public static final int NTILE = 9;
 
     // =====================================================================================
     //  WATER, SHELTER, CRAFTING, TECHNOLOGY  (build/: Water, Settlement, Crafting, Research)
@@ -278,6 +279,17 @@ public final class Config {
     public static final int HEAD_PER_HERDER = 100;   // [src~] one herder (often a child) minds ~30-150 sheep and goats (counted in 50 kg animals)
     public static final int HERD_START = 4;          // the first few animals of a newly kept species
     public static final int HERD_LOSS_PCT = 10;      // [guess] monthly loss of an untended herd (wolves, straying)
+    // gardens, orchards, fibre and trade crops (hundredths of a hectare a person; land/Farming)
+    public static final int GARDEN_HA100 = 2;        // [src~] ~200 m2 of kitchen garden a person (cottage gardens)
+    public static final int GARDEN_WORK_X = 3;       // [src~] a garden takes ~3x the work of a field a hectare (digging, watering, weeding)
+    public static final int FIBRE_HA100 = 1;         // [src~] ~100 m2 of flax a person: a shirt and some cord a year
+    public static final int FIBRE_KG_LOAD = 20;      // [guess] kg of dressed fibre in one load of the fibre stock
+    public static final int GOODS_HA100 = 1;         // [guess] dye, oil and medicine plots for trade
+    public static final int GOODS_KG_LOAD = 20;      // [guess] kg of dye, oil or dried herbs in one trade load
+    public static final int ORCHARD_HA100 = 2;       // [src~] ~200 m2 of orchard a person (a few trees a household)
+    public static final int ORCHARD_PLANT_DAYS = 60; // [guess] person-days to dig, plant, stake and fence a hectare of trees
+    public static final int ORCHARD_YEARS = 5;       // [src~] years before planted fruit trees bear (apple 3-8, walnut 10+)
+    public static final int ORCHARD_DAY = 260;       // [src~] mid-September: apples, pears, grapes, nuts
 
     public static final int SEX_F = 0, SEX_M = 1;
 

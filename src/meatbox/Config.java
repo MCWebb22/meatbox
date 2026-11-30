@@ -160,6 +160,31 @@ final class Config {
                                              //   -> ~150 loads per tree tile on average
     static final int WOOD_TARGET   = 8;      // chop while stock < 8 loads per person (~half a year)
 
+    // =====================================================================================
+    //  MIND: needs -> goal -> action  (Mind.java)   [guess] = first-pass tuning, not sourced
+    // =====================================================================================
+    static final int  HOME_X = MAP_W / 2, HOME_Y = MAP_H / 2;   // the camp
+    static final int  HOME_R        = 8;    // idle people drift back inside this range
+    // urges are 0..255. Forage vs chop is a lottery weighted by urge squared; the
+    // goal already in hand gets a bonus so people finish what they started.
+    static final int  URGE_MIN      = 24;   // [guess] below this nothing is pressing: idle
+    static final int  STICKY        = 24;   // [guess] bonus for the goal already in hand
+    static final int  FAT_OK        = 7000; // [guess] own reserve under this sharpens the food urge
+    static final int  WARM_OK       = 8000; // [guess] own warmth under this sharpens the wood urge
+    // tiredness (mind slot M_TIRED, 0..255)
+    static final int  TIRED_DAY     = 6;    // [guess] being up and about
+    static final int  TIRED_STEP    = 2;    // [guess] per tile walked
+    static final int  TIRED_WORK    = 16;   // [guess] a day of chopping or gathering
+    static final int  SLEEP_RECOVER = 12;   // [guess] a normal night
+    static final int  REST_RECOVER  = 48;   // [guess] a whole day off (or in bed)
+    static final int  SEEK_REST     = 150;  // [guess] tired enough to want a day off
+    static final int  EXHAUSTED     = 230;  // must rest, whatever else is going on
+    static final int  REST_DONE     = 40;
+    static final int  LOW_ENERGY    = 5000; // [guess] PSY_ENERGY under this: tiredness builds faster...
+    static final int  LOW_ENERGY_DIV = 500; // [guess] ...by up to 5000/500 = +10 a day at zero energy
+    static final int  EXHAUST_STRESS = 20;  // [guess] w.stress added per exhausted day
+    static final int  WALK_STEPS    = 6;    // [guess] tiles a day when heading somewhere (~3 km)
+
     // tile states
     static final byte T_GRASS = 0, T_SEED = 1, T_SAPLING = 2, T_YOUNG = 3,
                       T_TREE = 4, T_STUMP = 5;

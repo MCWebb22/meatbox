@@ -44,7 +44,7 @@ final class World {
     final byte[]  affN    = new byte[MAX_POP];           // slots in use
     final char[]  blood   = new char[MAX_POP * 8];       // B_* below (stride 8 kept for v0.1 code)
     final char[]  blood2  = new char[MAX_POP * 4];       // B2_* below: haemoglobin, glucose, BP, metabolism
-    final byte[]  mind    = new byte[MAX_POP * 16];      // RESERVED for the behaviour code
+    final byte[]  mind    = new byte[MAX_POP * 16];      // needs + goal: mind[p*16 + M_xxx] (Mind.java)
     final long[]  immune  = new long[MAX_POP];           // bit n = immune to the n-th IMMUNE condition
     final char[]  age     = new char[MAX_POP];           // days
     final short[] preg    = new short[MAX_POP];          // >0 pregnant, <0 postpartum
@@ -159,6 +159,20 @@ final class World {
     Health health;             // set by Sim
 
     final Rng rng;
+    Sim sim;                     // set by Sim's constructor (Mind needs rollTrigger)
+    java.util.function.IntConsumer onDeath;   // optional watcher, told just before a death is recorded
+
+    // ---- mind slots: mind[person*16 + M_xxx], read as unsigned (& 0xFF) --------------------
+    //   goal  : G_xxx, what they are doing      gdays : days on that goal
+    //   tired : 0 fresh .. 255 spent            lean  : temperament, fixed at birth
+    //   food/work/rest : today's urge for each goal (0..255), kept for the screen
+    //   slots 7..15 are free (mood, family, remembered places ...)
+    static final int M_GOAL = 0, M_TIRED = 1, M_U_FOOD = 2, M_U_WORK = 3, M_U_REST = 4, M_GDAYS = 5,
+                     M_LEAN = 6;      // >128 prefers felling, <128 gathering
+    static final int G_NONE = 0, G_FORAGE = 1, G_CHOP = 2, G_REST = 3, G_IDLE = 4,
+                     G_FOLLOW = 5, G_BED = 6, NGOALS = 7;
+    static final String[] GOAL_NAME =
+        {"-", "forage", "chop wood", "rest", "idle", "with mother", "in bed"};
     World(long seed) { rng = new Rng(seed); }
 
     // =====================================================================================
@@ -258,6 +272,7 @@ final class World {
 
     /** Death: statistics, then the number goes back on the free stack. */
     void kill(int p) {
+        if (onDeath != null) onDeath.accept(p);     // the text browser's journal (reads only)
         alive[p] = false;
         popCount--;
         deaths++;

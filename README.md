@@ -8,13 +8,15 @@ v0.2 adds seasons, wild food, a shared food store, firewood heating, and what hu
 
 | What | Command |
 |---|---|
-| Window | `run.bat` or `java -jar meatbox.jar` |
+| Places and people (text window) | `run.bat` or `java -jar meatbox.jar` |
+| Same, printed as text (no window) | `java -jar meatbox.jar --text 30` (30 years, fixed seed) |
+| The character map window | `java -jar meatbox.jar --map` |
 | 300-year statistics | `bench.bat` or `java -jar meatbox.jar --headless` |
 | Any number of years | `java -jar meatbox.jar --headless 1000` |
 | Rebuild after editing | `build.bat` (needs a JDK: `javac` and `jar` on PATH) |
-| Regression test + shortage test | `test.bat` (or `./test.sh`) |
+| Regression, shortage, coverage and journal tests | `test.bat` (or `./test.sh`) |
 
-**Keys:** Space = pause · `+`/`-` = speed (1, 7, 30, 365 days per frame) · N/P, arrows or Tab = next/previous person · Q/Esc = quit.
+**Map window keys:** Space = pause · `+`/`-` = speed (1, 7, 30, 365 days per frame) · N/P, arrows or Tab = next/previous person · Q/Esc = quit.
 
 ## Where things live
 
@@ -36,10 +38,15 @@ v0.2 adds seasons, wild food, a shared food store, firewood heating, and what hu
 | `World.java` | all state: map, people (one array per field), counters, log | `.bss`, `new_person`, `kill_person` |
 | `Sim.java` | the rules: one day, one person's day, damage, disease rolls, acting, birth | sections 7 and up |
 | `Rng.java` | the xorshift random generator | `rand32`, `rand_below` |
-| `Screen.java` | the window: the same 120x30 layout as the console | `render`, `poll_input` |
+| `Screen.java` | the map window (`--map`): the same 120x30 layout as the console | `render`, `poll_input` |
+| `Browser.java` | the default window: lists of places and people, a person's health and journal; also `--text` | (new) |
+| `Places.java` | the map cut into 24 named places of 8x8 tiles | (new) |
+| `Journal.java` | each person's journal: what they did and thought, illnesses, births, deaths | (new) |
+| `Wildlife.java` | animals per place (deer, boar, hares, squirrels, foxes, badgers, wolves, bears, grouse) | (new) |
 | `Headless.java` | the statistics report | `headless_run` |
 | `Climate.java` | v0.2: seasonal temperature curve, growing degree days | (new) |
 | `Food.java` | v0.2: wild food on tiles, gathering, daily need, reserve size | (new) |
+| `Mind.java` | needs -> goal (forage / chop / rest / idle) -> walk to it and work | (new, was `act`) |
 
 To add an illness, add one `add(new Aff(...))` entry in `Catalogue.java`, in the section for its kind. See the section on health below.
 
@@ -105,6 +112,24 @@ Labels as above, plus `[guess]` for a number with no source behind it. A full li
 
 **Environment hooks.** `Config.java` has switches for things the world does not model yet: alcohol, opiates, tobacco, indoor smoke, salt, obesity, dirty water, mosquitoes, rodents, animals, sunlight, UV and iodine. Set them to try another kind of society; later code can drive them per person.
 
+## How people decide what to do (Mind.java)
+
+Each day every person who can act turns needs into three urges (0..255):
+
+| Urge | Comes from |
+|---|---|
+| forage | the shared store under `STORE_DAYS`; emptier = stronger, own low reserve sharpens it |
+| chop | wood stock under `WOOD_TARGET` per person; being cold sharpens it |
+| rest | tiredness: walking, gathering and felling build it, nights and days off clear it |
+
+Exhausted people always rest. Otherwise forage vs. chop is a weighted lottery (chance ~ urge squared), so the work splits across the tribe instead of everyone doing the same job on the same day. A fixed temperament (`M_LEAN`) makes some people prefer felling and others gathering, and the job in hand gets a bonus so people finish a trip. With nothing pressing, people idle near camp.
+
+To get there, once a day two **distance maps** are flood-filled: steps to the nearest spot with a full day's haul within reach, and steps to the nearest mature tree. People walk downhill on them, up to 6 tiles a day; a short walk still leaves time to gather (`Food.forageAct`) or chop.
+
+Everything a person thinks lives in `World.mind` (16 bytes each, slots `M_xxx`; 7..15 are free). Numbers marked `[guess]` in `Config.java` are first-pass tuning.
+
+Compare with the v0.2 behaviour (gather where you stand, step to the richest neighbour) using `java -Dmeatbox.mind=off -jar meatbox.jar --headless`.
+
 ## Every disease and mental disorder (v0.4)
 
 What goes in is decided by two published lists, not by taste. The **GBD 2021 cause list** (IHME) has 305 leaf causes of illness, injury and death that together cover every ICD-10 code. The **DSM-5-TR** names every recognised mental disorder. `Coverage.java` maps each entry to the conditions that stand for it, or gives the reason there are none, and `docs/coverage.md` is generated from it. Today 292 of 305 GBD causes and 114 of 119 DSM-5-TR disorders have conditions, 550 in all. The rest are folded into other rows (for example "other leukaemia") or need a system that is not there yet: drug-resistant TB needs TB drugs, transport injuries need transport, executions need a state.
@@ -122,3 +147,19 @@ What goes in is decided by two published lists, not by taste. The **GBD 2021 cau
 **Speed.** 550 conditions run at about 600 ns per person-day, about the same as v0.3's 270 (580 ns). Healing now visits only damaged parts, the condition loop stops after the last condition a person has, and the rare daily chances of each condition share one random draw.
 
 **Calibration.** Over 12 seeds x 300 years the suicide rate sits around 7-13 per 100,000 (WHO: about 9). Single runs swing a lot because suicides are rare in a village of 150. Prevalences were checked against published figures; the largest corrections were specific phobia (now about 5 %), agoraphobia, ARFID, Raynaud's and the worms.
+
+## Places, people and journals (the text window)
+
+`java -jar meatbox.jar` opens a window with no map and no pictures, only lists and text:
+
+1. **Places** (left). The map is cut into 24 places of 8x8 tiles, each with a name made when the world starts (`Hazel Wood`, `Fox Meadow`... and `the Camp` in the middle). Each row shows how many people, mature trees and animals are there now. The last row, **Recently died**, keeps the last 150 people to die with their journals.
+2. **The place** (middle). Its land (mature and young trees, saplings, seedlings, grass, stumps), its resources (standing wild food, timber; the Camp also shows the shared store and the woodpile), the animals around it, and the list of people there right now with their age, what they are doing, how many conditions they have and flags such as hungry or pregnant.
+3. **The person** (right). **Health**: family, what they are doing and why (urges), vital signs, what the body can do, the 8 dimensions of mind, all 52 organs, muscles and joints, bones, and every condition with its site, severity and source. **Journal**: their life in date order, mixing what they did, what they thought (in quotes) and what happened to them (marked `*`).
+
+The sim keeps running while you browse; use Pause, `+1 day`, `+1 year` and the speed box. A selected person stays selected when they walk to another place.
+
+**Where thoughts come from.** `Journal.java` compares everyone with yesterday after each day. A new goal becomes a line ("Went to fell trees in Hazel Wood"); the reason comes from the real urges and stocks ("The woodpile is nearly gone"). Hunger, cold, tiredness, mood, anxiety, pain and psychosis crossing a threshold become thoughts; so do new illnesses, recoveries, pregnancies, births and deaths in the family, the seasons, rationing, a failing fire, and animals seen nearby. Routine (the same job in the same place within a month) is summed up once a month instead of every day. Thoughts are a window on the state; they do not change what people do (`Mind.java` decides that).
+
+**It changes nothing.** The browser only reads the world and uses its own random numbers, so a seed plays out exactly the same with or without it. `JournalTest` checks this, and that every death lands in "Recently died" with its cause.
+
+**Animals are a first pass** (`Wildlife.java`, numbers marked `[guess]`/`[src~]`): each place carries what its trees, grass and wild food can feed, shy species avoid busy places, and animals wander between places. Nobody hunts them yet and they bite nobody (rabies bites still come from `Config.ANIMALS`).

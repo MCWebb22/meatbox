@@ -9,6 +9,8 @@ if "%1"=="--update" exit /b 0
 java -cp out-test meatbox.ShortageTest
 if errorlevel 1 exit /b 1
 java -cp out-test meatbox.CoverageTest
+if errorlevel 1 exit /b 1
+java -cp out-test meatbox.JournalTest
 exit /b %errorlevel%
 :fail
 echo BUILD FAILED

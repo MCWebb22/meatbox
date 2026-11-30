@@ -1,0 +1,318 @@
+package meatbox;
+
+import static meatbox.Config.*;
+import static meatbox.Body.*;
+import static meatbox.World.*;
+
+/**
+ * =============================================================================
+ *  MIND  -  what a person decides to do today, and how they get there.
+ * =============================================================================
+ *  Replaces the old "chop if a tree happens to be next to you, else take one
+ *  random step". Each day, for each person who can act:
+ *
+ *    1. NEEDS -> URGES   three numbers 0..255, one per goal:
+ *         forage  = own hunger (fat) or the tribe store running low
+ *         chop    = own cold, or the wood stock under target
+ *         rest    = tiredness (mind slot M_TIRED)
+ *    2. CHOOSE           the highest urge wins. The goal already in hand gets a
+ *                        STICKY bonus so people finish a trip. Nothing over
+ *                        URGE_MIN -> idle near camp. Exhausted -> rest, always.
+ *    3. ACT              walk toward the target along a distance map, then work.
+ *
+ *  KEY IDEA: DISTANCE MAPS INSTEAD OF SEARCHING
+ *  --------------------------------------------
+ *  4096 people each searching the map for the nearest bush would be 6 million
+ *  tile reads a day. Instead, once a day, ONE flood fill (breadth-first search)
+ *  starts from every food tile at once and writes "steps to the nearest food"
+ *  into each tile. A person then just steps to any neighbour with a smaller
+ *  number: 8 reads per step, however many people there are. Same for trees.
+ *
+ *  Health inputs (v0.3): FN_WORK scales the forage and chop urges, FN_MOBILITY
+ *  the tiles walked per day, low PSY_ENERGY makes tiredness build faster, and an
+ *  exhausted day adds to w.stress through Health.addStress.
+ *
+ *  Everything a person "thinks" lives in World.mind (16 bytes each, M_xxx).
+ */
+final class Mind {
+    final World w;
+    final Rng rng;
+
+    final short[] distFood = new short[MAP_SIZE];   // steps to a spot worth foraging
+    final int[]   area     = new int[MAP_SIZE];     // kcal within reach (3x3) of each tile
+    int foodWorth;                                  // today's "worth walking to" level
+    final short[] distTree = new short[MAP_SIZE];   // steps to a mature tree
+    final int[] queue = new int[MAP_SIZE];
+    static final short FAR = Short.MAX_VALUE;
+
+    /** Counts of how today's choices went, for the statistics. */
+    final long[] goalDays = new long[NGOALS];
+    long stepsWalked;
+
+    Mind(World w) { this.w = w; this.rng = w.rng; }
+
+    /** -Dmeatbox.mind=off : the no-planning baseline, for comparison runs. */
+    static final boolean OFF = "off".equals(System.getProperty("meatbox.mind"));
+
+    // =====================================================================================
+    //  ONCE A DAY: rebuild the distance maps
+    // =====================================================================================
+    void dayStart() {
+        // a spot is worth walking to if a day's gathering there pays. When the
+        // whole map is poor (late winter) the bar halves until somewhere qualifies.
+        int[] fg = w.forage;
+        int top = 0;
+        for (int i = 0; i < MAP_SIZE; i++) {
+            int x = i & (MAP_W - 1), y = i >>> 6, sum = fg[i];
+            for (int k = 0; k < 8; k++) {
+                int nx = x + DIR_DX[k], ny = y + DIR_DY[k];
+                if (Integer.compareUnsigned(nx, MAP_W) >= 0) continue;
+                if (Integer.compareUnsigned(ny, MAP_H) >= 0) continue;
+                sum += fg[ny * MAP_W + nx];
+            }
+            area[i] = sum;
+            if (sum > top) top = sum;
+        }
+        int worth = GATHER_ADULT;                       // a full day's haul within reach
+        while (worth > top && worth > 64) worth >>= 1;
+        foodWorth = worth;
+        for (int i = 0; i < MAP_SIZE; i++) distFood[i] = area[i] >= worth && area[i] > 0 ? 0 : FAR;
+        flood(distFood);
+        for (int i = 0; i < MAP_SIZE; i++) distTree[i] = w.map[i] == T_TREE ? 0 : FAR;
+        flood(distTree);
+    }
+
+    /** Multi-source breadth-first fill: every 0 tile is a source, 8 neighbours = 1 step. */
+    void flood(short[] d) {
+        int head = 0, tail = 0;
+        for (int i = 0; i < MAP_SIZE; i++) if (d[i] == 0) queue[tail++] = i;
+        while (head < tail) {
+            int i = queue[head++];
+            int x = i & (MAP_W - 1), y = i >>> 6;
+            short nd = (short) (d[i] + 1);
+            for (int k = 0; k < 8; k++) {
+                int nx = x + DIR_DX[k], ny = y + DIR_DY[k];
+                if (Integer.compareUnsigned(nx, MAP_W) >= 0) continue;
+                if (Integer.compareUnsigned(ny, MAP_H) >= 0) continue;
+                int j = ny * MAP_W + nx;
+                if (d[j] > nd) { d[j] = nd; queue[tail++] = j; }
+            }
+        }
+    }
+
+    // =====================================================================================
+    //  ONE PERSON
+    // =====================================================================================
+    static final int ARMS = (1 << LARM) | (1 << RARM);
+    static final int LEGS = (1 << LLEG) | (1 << RLEG);
+
+    void act(int p, int years) {
+        if (OFF) { w.sim.actBaseline(p, years); return; }
+        final byte[] mind = w.mind;
+        final int mb = p * 16;
+        int tired = mind[mb + M_TIRED] & 0xFF;
+        int goal = mind[mb + M_GOAL] & 0xFF;
+
+        // ---- in bed: nothing to decide, it counts as rest ------------------------------
+        if (w.bed[p]) {
+            setGoal(p, G_BED, goal);
+            mind[mb + M_TIRED] = (byte) Math.max(0, tired - REST_RECOVER);
+            return;
+        }
+
+        // ---- small children go where their mother goes -----------------------------------
+        int m = w.mother[p];
+        if (years < FOLLOW_AGE && m != 0xFFFF && w.alive[m]) {
+            w.x[p] = w.x[m];
+            w.y[p] = w.y[m];
+            setGoal(p, G_FOLLOW, goal);
+            return;
+        }
+
+        int c = w.cap[p];
+        boolean canChop = years >= CHOP_AGE
+                && w.blood[p * 8 + B_PAIN] < PAIN_WORK
+                && (c & (1 << EYES)) != 0 && (c & ARMS) != 0;
+        boolean canForage = years >= GATHER_AGE
+                && w.blood[p * 8 + B_PAIN] < PAIN_WORK && (c & ARMS) != 0;
+
+        // ---- 1. needs -> urges (0..255) -----------------------------------------------------
+        int uFood = 0, uWork = 0, uRest = 0;
+        // Everyone eats from the shared store, so gathering only helps while the
+        // store is under its target (STORE_DAYS). The emptier it is, the stronger
+        // the urge; a person's own hunger sharpens it.
+        long perDay = Math.max(1, (long) w.popCount * RATION);
+        long storeDays = w.food / perDay;
+        if (canForage && distFood[tile(p)] != FAR && storeDays < STORE_DAYS) {
+            int tribe = 40 + (int) ((STORE_DAYS - storeDays) * 200 / STORE_DAYS);
+            int own = FAT_OK - w.fat[p];
+            uFood = clamp(tribe + (own > 0 ? own / 32 : 0));
+        }
+        if (canChop && distTree[tile(p)] != FAR) {
+            int target = w.popCount * WOOD_TARGET;
+            int shortBy = target - w.wood;
+            int stock = shortBy > 0 ? shortBy * 160 / Math.max(1, target) : 0;
+            int cold = WARM_OK - w.warmth[p];                          // cold makes fuel urgent
+            uWork = clamp(Math.max(stock, shortBy > 0 && cold > 0 ? cold / 16 + 80 : 0));
+        }
+        if (tired >= SEEK_REST) uRest = tired;
+
+        // health inputs (Health/Psych, v0.3): work capacity scales both jobs (body,
+        // energy and pain in one number); low energy makes a day off more tempting.
+        int work = w.func[p * NFN + FN_WORK];
+        uFood = (int) ((long) uFood * work / HP_MAX);
+        uWork = (int) ((long) uWork * work / HP_MAX);
+        // Low energy has no hard cut-off: it makes tiredness build faster (below),
+        // so low-energy people reach SEEK_REST sooner and take more days off.
+        int energy = w.psy[p * NPSY + PSY_ENERGY];
+
+        // temperament: some people lean toward felling, some toward gathering (+-32)
+        int lean = ((mind[mb + M_LEAN] & 0xFF) - 128) >> 2;
+        if (uWork > 0) uWork = clamp(uWork + lean);
+        if (uFood > 0) uFood = clamp(uFood - lean);
+
+        // ---- 2. choose -----------------------------------------------------------------------
+        int pick;
+        if (tired >= EXHAUSTED) {
+            pick = G_REST;
+            Health.addStress(w, p, EXHAUST_STRESS);                 // worn out: it tells
+        }
+        else if (goal == G_REST && tired > REST_DONE) pick = G_REST;  // finish the rest
+        else {
+            if (goal == G_FORAGE && uFood > 0) uFood += STICKY;
+            if (goal == G_CHOP && uWork > 0) uWork += STICKY;
+            // Forage or chop: a weighted lottery, chance ~ urge squared. If everyone
+            // simply took the biggest urge, the whole tribe would gather on one day
+            // and chop on the next. The lottery splits the work in proportion to
+            // how pressing each job is; STICKY then keeps each person on their job.
+            pick = G_IDLE;
+            int a = uFood >= URGE_MIN ? uFood : 0, b = uWork >= URGE_MIN ? uWork : 0;
+            int best = Math.max(a, b);
+            if (a > 0 && b > 0) {
+                long wa = (long) a * a, wb = (long) b * b;
+                pick = (rng.next32() * (wa + wb) >>> 32) < wa ? G_FORAGE : G_CHOP;
+            } else if (a > 0) pick = G_FORAGE;
+            else if (b > 0) pick = G_CHOP;
+            if (uRest > best) pick = G_REST;
+        }
+        mind[mb + M_U_FOOD] = (byte) clamp(uFood);
+        mind[mb + M_U_WORK] = (byte) clamp(uWork);
+        mind[mb + M_U_REST] = (byte) clamp(uRest);
+        setGoal(p, pick, goal);
+
+        // ---- 3. act ----------------------------------------------------------------------------
+        int steps = 0;
+        boolean worked = false;
+        int maxSteps = stepsToday(c, p);
+        switch (pick) {
+            case G_REST -> {
+                mind[mb + M_TIRED] = (byte) Math.max(0, tired - REST_RECOVER);
+                return;
+            }
+            case G_FORAGE -> {
+                steps = walkDown(p, distFood, 0, maxSteps);
+                if (steps <= WALK_STEPS / 2) {                         // a short walk leaves time to gather
+                    Food.forageAct(w, p, years, c);
+                    worked = true;
+                }
+            }
+            case G_CHOP -> {
+                steps = walkDown(p, distTree, 1, maxSteps);
+                if (distTree[tile(p)] <= 1) {
+                    worked = true;
+                    if (rng.next32() < CHOP_P32
+                            && ((c & ARMS) == ARMS || (rng.next32() & 1) == 0)) chop(p, years);
+                    if (w.wood >= w.popCount * WOOD_TARGET) setGoal(p, G_IDLE, G_CHOP);  // done
+                }
+            }
+            default -> steps = idleStep(p, c);
+        }
+        if (steps > 0) rollWalk(p, years);
+
+        tired += TIRED_DAY - SLEEP_RECOVER + steps * TIRED_STEP + (worked ? TIRED_WORK : 0);
+        if (energy < LOW_ENERGY) tired += (LOW_ENERGY - energy) / LOW_ENERGY_DIV;   // sliding, 0..LOW/DIV
+        mind[mb + M_TIRED] = (byte) Math.max(0, Math.min(255, tired));
+        stepsWalked += steps;
+    }
+
+    void setGoal(int p, int g, int old) {
+        int mb = p * 16;
+        if (g != old) { w.mind[mb + M_GOAL] = (byte) g; w.mind[mb + M_GDAYS] = 0; }
+        else { int d = w.mind[mb + M_GDAYS] & 0xFF; if (d < 255) w.mind[mb + M_GDAYS] = (byte) (d + 1); }
+        goalDays[g]++;
+    }
+
+    int tile(int p) { return (w.y[p] & 0xFF) * MAP_W + (w.x[p] & 0xFF); }
+    static int clamp(int v) { return Math.max(0, Math.min(255, v)); }
+
+    /** Tiles a day with a purpose: two legs WALK_STEPS, one leg a third, none = crawl. */
+    int stepsToday(int c, int p) {
+        int legs = Integer.bitCount(c & LEGS);
+        if (legs == 2) return Math.max(1, WALK_STEPS * w.func[p * NFN + FN_MOBILITY] / HP_MAX);
+        if (legs == 1) return Math.max(1, WALK_STEPS / 3);
+        return (rng.next32() & 3) == 0 ? 1 : 0;
+    }
+
+    /** Step downhill on a distance map until at most 'stop' away. Returns tiles walked. */
+    int walkDown(int p, short[] d, int stop, int maxSteps) {
+        int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF, n = 0;
+        while (n < maxSteps) {
+            int here = d[py * MAP_W + px];
+            if (here <= stop || here == FAR) break;
+            // first downhill neighbour, starting the look-around at a random
+            // direction so people fan out instead of all taking the same path
+            int pick = -1, k0 = rng.below(8);
+            for (int j = 0; j < 8; j++) {
+                int k = (k0 + j) & 7;
+                int nx = px + DIR_DX[k], ny = py + DIR_DY[k];
+                if (Integer.compareUnsigned(nx, MAP_W) >= 0) continue;
+                if (Integer.compareUnsigned(ny, MAP_H) >= 0) continue;
+                if (d[ny * MAP_W + nx] < here) { pick = k; break; }
+            }
+            if (pick < 0) break;
+            px += DIR_DX[pick]; py += DIR_DY[pick];
+            n++;
+        }
+        w.x[p] = (byte) px; w.y[p] = (byte) py;
+        return n;
+    }
+
+    /** Fell a mature tree on or next to the person. */
+    void chop(int p, int years) {
+        int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF;
+        for (int k = -1; k < 8; k++) {
+            int nx = px + (k < 0 ? 0 : DIR_DX[k]), ny = py + (k < 0 ? 0 : DIR_DY[k]);
+            if (Integer.compareUnsigned(nx, MAP_W) >= 0) continue;
+            if (Integer.compareUnsigned(ny, MAP_H) >= 0) continue;
+            int i = ny * MAP_W + nx;
+            if (w.map[i] == T_TREE) {
+                if (rng.next32() < CLEAR_P32) w.map[i] = T_STUMP;      // stand used up
+                w.wood += CHOP_YIELD;
+                w.sim.rollTrigger(p, Afflictions.CHOP, false, years);   // axe accidents
+                return;
+            }
+        }
+    }
+
+    /** Nothing pressing: a random step, drifting back toward camp if far from it. */
+    int idleStep(int p, int c) {
+        int legs = Integer.bitCount(c & LEGS);
+        if (legs < 2 && (rng.next32() & (legs == 1 ? 1 : 3)) != 0) return 0;
+        int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF;
+        int dx, dy;
+        if (Math.max(Math.abs(px - HOME_X), Math.abs(py - HOME_Y)) > HOME_R) {
+            dx = Integer.signum(HOME_X - px);
+            dy = Integer.signum(HOME_Y - py);
+        } else {
+            dx = rng.below(3) - 1;
+            dy = rng.below(3) - 1;
+        }
+        int nx = px + dx, ny = py + dy;
+        if (Integer.compareUnsigned(nx, MAP_W) < 0) w.x[p] = (byte) nx;
+        if (Integer.compareUnsigned(ny, MAP_H) < 0) w.y[p] = (byte) ny;
+        return (dx | dy) != 0 ? 1 : 0;
+    }
+
+    /** Trips and falls: rates are per person-YEAR, so one roll per day spent walking. */
+    void rollWalk(int p, int years) { w.sim.rollTrigger(p, Afflictions.WALK, false, years); }
+}

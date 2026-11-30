@@ -72,6 +72,12 @@ final class Headless {
             if (n != 0) sb.append(String.format("  %-36s%6d  %8d  %8d%n", Afflictions.TABLE[id].name, n,
                     w.causeKids[id], w.causeAgeSum[id] / n));
         }
+        long all = 0;
+        for (long g : sim.mind.goalDays) all += g;
+        sb.append("how person-days were spent:");
+        for (int g = 1; g < World.NGOALS; g++)
+            sb.append(String.format("  %s %.1f%%", World.GOAL_NAME[g], all == 0 ? 0 : sim.mind.goalDays[g] * 100.0 / all));
+        sb.append(String.format("%ntiles walked per person-day: %.2f%n", all == 0 ? 0 : sim.mind.stepsWalked * 1.0 / all));
         HealthReport.append(w, sb);
         int aliveFlags = 0;
         for (int i = 0; i < w.popHi; i++) if (w.alive[i]) aliveFlags++;

@@ -69,8 +69,8 @@ public final class Game {
         Animal a = SPECIES[s];
         if (!a.presentIn(Research.year(w))) return 0;
         int[] t = Places.tiles(w, b);
-        double forest = t[T_TREE] + 0.5 * t[T_YOUNG];
-        double open = t[T_GRASS] + t[T_STUMP] + t[T_SEED] + 0.5 * t[T_SAPLING] + 0.5 * t[T_YOUNG];
+        double forest = t[T_TREE] + 0.5 * t[T_YOUNG] + 0.5 * t[T_ORCHARD];
+        double open = t[T_GRASS] + t[T_STUMP] + t[T_SEED] + 0.5 * t[T_SAPLING] + 0.5 * t[T_YOUNG] + 0.5 * t[T_ORCHARD];
         double water = t[T_WATER];
         double k = (a.forest * forest + a.open * open + a.water * water) * KM2_PER_TILE;
         long full = (long) Places.BW * Places.BH * FORAGE_YIELD[T_TREE];

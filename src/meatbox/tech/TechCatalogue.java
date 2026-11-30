@@ -62,6 +62,8 @@ public final class TechCatalogue {
             if (Crops.FIELD_KINDS[c.kind()] && c.kcalKg() > 0 && c.kgHa() <= 0) bad.add("crop " + c.name() + ": a field crop with no yield");
         }
         if (Crops.kcalHa(Techs.get("farming").year) <= 0) bad.add("crops: nothing to sow when farming begins");
+        for (java.util.Set<String> set : List.of(Crops.FIELD_ROOTS, Crops.TEXTILE, Crops.DYES, Crops.DRUGS))
+            for (String n : set) if (!seen.contains(n)) bad.add("crops: unknown crop " + n + " in a named set");
         return bad;
     }
 
@@ -234,6 +236,8 @@ public final class TechCatalogue {
         }
     }
 
+    static String or(String s) { return s.isEmpty() ? "-" : s; }
+
     static String here(Crops.Crop c) { return c.here() == Crops.NEVER ? "never (too cold)" : Units.year(c.here()); }
 
     static void crops(PrintStream o) {
@@ -286,16 +290,21 @@ public final class TechCatalogue {
                 + " gives their average kcal, times the farming tech and the year's luck. Crops of the Near East, Mediterranean,"
                 + " Europe and Central Asia count from their domestication (the sim's tech clock is world-first); crops from"
                 + " farther away from when they first reached a land like this one.\n");
-        o.println("| From | Rotation | kcal a hectare |\n|---|---|---|");
+        o.println("Beside the fields: a **kitchen garden** of the six best vegetables and garden roots (about 200 m2 a person, with"
+                + " herbs), **orchards** of the three best fruit and nut trees (planted in winter, bearing after 5 years), a **fibre"
+                + " plot** of flax or hemp for the fibre stock, and a **trade plot** of the best cloth dye, oil seed and drug or"
+                + " brewing herb, which the neighbours take in trade.\n");
+        o.println("| From | Field rotation | kcal a hectare | Garden | Orchard | Fibre | Trade crops |\n|---|---|---|---|---|---|---|");
         String last = "";
         java.util.TreeSet<Integer> years = new java.util.TreeSet<>();
-        for (Crops.Crop c : Crops.ALL) if (c.field() && c.here() != Crops.NEVER) years.add(c.simYear());
+        for (Crops.Crop c : Crops.ALL) if (c.here() != Crops.NEVER && c.simYear() >= Techs.get("farming").year) years.add(c.simYear());
         years.add(Techs.get("farming").year);
         for (int y : years) {
-            String names = Crops.names(Crops.rotation(y));
-            if (names.equals(last)) continue;
-            last = names;
-            o.printf("| %s | %s | %,d |%n", Units.year(y), names, Crops.kcalHa(y));
+            String row = String.format("%s | %,d | %s | %s | %s | %s", Crops.names(Crops.rotation(y)), Crops.kcalHa(y),
+                    or(Crops.names(Crops.garden(y))), or(Crops.names(Crops.orchard(y))), or(Crops.names(Crops.fibre(y))), or(Crops.names(Crops.goods(y))));
+            if (row.equals(last)) continue;
+            last = row;
+            o.printf("| %s | %s |%n", Units.year(y), row);
         }
     }
 }

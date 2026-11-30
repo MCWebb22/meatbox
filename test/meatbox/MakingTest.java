@@ -37,6 +37,9 @@ import static meatbox.core.World.*;
  *     keeps herds within 20 years; hunters kill game.
  *  9. Crops: the first fields grow the founder cereals of the Near East;
  *     by 1700 CE potatoes are in the rotation, and no tropical crop ever is.
+ * 10. Gardens, orchards, fibre and trade crops: a world started in 1,000 BCE
+ *     has kitchen gardens, plants orchards that bear within 20 years, grows
+ *     flax for the fibre stock and dyes, oil and herbs to trade.
  *
  *  Run with  test.sh  /  test.bat  (also in --quick). Exit 0 = pass.
  */
@@ -145,6 +148,18 @@ public final class MakingTest {
         if (!later.contains("potato")) { System.out.println("  FAIL: no potatoes by 1700"); fails++; }
         for (meatbox.tech.Crops.Crop c : meatbox.tech.Crops.fieldCrops(2_000))
             if (c.here() == meatbox.tech.Crops.NEVER) { System.out.println("  FAIL: " + c.name() + " cannot ripen here"); fails++; }
+
+        // ---- 10. gardens, orchards, fibre and trade crops -------------------------
+        World w6 = Main.newWorld(Main.FIXED_SEED);
+        meatbox.build.Research.start(w6, -1_000);
+        Sim sim6 = new Sim(w6);
+        for (int d = 0; d < 20 * 365; d++) sim6.day();
+        System.out.printf("from 1,000 BCE, 20 years: gardens %,d kcal, orchards %d ha bearing (%,d kcal), %d loads of fibre, %d loads of trade goods%n",
+                w6.gardenKcal, w6.orchardHa, w6.orchardKcal, w6.fibreGrown, w6.goodsGrown);
+        if (w6.gardenKcal == 0) { System.out.println("  FAIL: no kitchen gardens"); fails++; }
+        if (w6.orchardKcal == 0) { System.out.println("  FAIL: no orchard ever bore fruit"); fails++; }
+        if (w6.fibreGrown == 0) { System.out.println("  FAIL: no flax grown"); fails++; }
+        if (w6.goodsGrown == 0) { System.out.println("  FAIL: no trade crops grown"); fails++; }
 
         System.out.println(fails == 0 ? "PASS" : "FAIL (" + fails + ")");
         System.exit(fails == 0 ? 0 : 1);

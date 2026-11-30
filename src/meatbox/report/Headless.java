@@ -145,6 +145,8 @@ public final class Headless {
                 w.fields, w.lastHarvestHa, w.lastHarvest, w.harvested, w.herdKcal));
         for (meatbox.tech.Animals.Animal a : meatbox.tech.Animals.ALL) if (w.herd[a.id] >= 100) sb.append(' ').append(w.herd[a.id] / 100).append(' ').append(a.many);
         sb.append('\n');
+        sb.append(String.format("gardens gave %,d kcal; orchards %d ha bearing (%d planted), gave %,d kcal; fibre grown %d loads; trade goods grown %d loads%n",
+                w.gardenKcal, w.orchardHa, meatbox.land.Farming.orchardTotal(w), w.orchardKcal, w.fibreGrown, w.goodsGrown));
     }
 
     /** A sanity check on the alive flags, and the speed. */

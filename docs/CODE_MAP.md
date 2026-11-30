@@ -17,7 +17,7 @@ Short sections. Read only the one you need.
 |---|---|---|
 | `meatbox/` | how a run starts | `Main` |
 | `core/` | state, the daily loop, tuning, randomness | `Config`, `World`, `Sim`, `PersonDay`, `Rng` |
-| `land/` | seasons, forest, river, wild food, store, fire, places, wild animals and hunting, fields and herds | `Climate`, `Trees`, `Food`, `Fire`, `Places`, `Game`, `Farming`, `Wildlife` (words for the window) |
+| `land/` | seasons, forest, river, wild food, store, fire, places, wild animals and hunting, fields, gardens, orchards and herds | `Climate`, `Trees`, `Food`, `Fire`, `Places`, `Game`, `Farming`, `Wildlife` (words for the window) |
 | `society/` | the neighbouring bands: marriages across band lines, families joining, trade | `Neighbours` |
 | `tech/` | the encyclopedia, data only: eras, techs, buildings, trades, items, materials, animals, crops | `Units`, `Eras`, `Techs`, `Structures`, `Professions`, `Items`, `Materials`, `Animals`, `Crops`, `TechCatalogue` |
 | `build/` | what people make of it: water, materials, kit, houses and workplaces, the tech clock | `Water`, `Gathering`, `Crafting`, `Settlement`, `Research` |
@@ -45,10 +45,10 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | add a building or a trade's workplace | one `s(...)` line in `tech/Structures.java` (`.home(people, warmth)` or `.work(trade, W_..., pct, minPop)`), and the trade in `tech/Professions.java` |
 | add a tool, weapon, garment or vessel | one `i(...)` line in `tech/Items.java`. `.kit(class, effect, ...)` makes the sim craft it |
 | add an animal | one `a(...)` line in `tech/Animals.java` (`.dom(year, perPerson)` for livestock) |
-| add a crop, or change what fields yield | one `c(...)` line in `tech/Crops.java`; the field rotation is `Crops.rotation`, used by `land/Farming.harvest` |
+| add a crop, or change what fields yield | one `c(...)` line in `tech/Crops.java`; the field rotation is `Crops.rotation`, used by `land/Farming.harvest`; gardens, orchards, fibre and trade plots use `Crops.garden`/`orchard`/`fibre`/`goods` |
 | change how houses are planned, built, decay or filled | `build/Settlement.java`: `plan`, `work`, `decay`, `house`, `spread`, `bestHome` |
 | change hunting (success, quarry, danger) | `land/Game.java` (`hunt`, `month`) and `Mind.huntUrge`; numbers under HUNTING in Config |
-| change fields, harvests or herds | `land/Farming.java` (`planFields`, `work`, `harvest`, `herds`); numbers under FARMING in Config |
+| change fields, harvests or herds | `land/Farming.java` (`planFields`, `work`, `harvest`, `plant`, `pickOrchards`, `herds`); numbers under FARMING in Config |
 | change marriages, families joining, trade with other bands | `society/Neighbours.java`; numbers under NEIGHBOURS in Config |
 | change when the tribe forgets a skill | `Research.maybeForget` (`FORGET_POP`, `FORGET_PCT`) |
 | change tool wear and crafting | `build/Crafting.java`: `day` (wear, then plan), `need`, `work` |
@@ -81,7 +81,7 @@ Each folder has a `package-info.java` with a one-line description of every file 
 3. `Trees.tick` : the forest regrows (32 random tiles)
 4. `Food.growDay` : wild food grows and rots on every tile
 5. `Game.day` : monthly: wild animals breed and wander
-6. `Farming.day` : 1 January: plan the fields; harvest day; monthly: the herds
+6. `Farming.day` : 1 January: plan the fields, age the orchards; harvest day (fields, garden, flax, trade plot); orchard day; monthly: the herds
 7. `Research.day` : the tech year moves on; techs whose date has come are learned (once a year: maybe forget one)
 8. `Crafting.day` : tools and clothes wear; what to make next
 9. `Settlement.day` : monthly: decay, homes, plans, who works where; daily: workplace bonuses
@@ -139,7 +139,7 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | `sb` | `p * NSLOTS`: their condition slots (`w.affId`, `affSev`, `affDays`, `affPart`) |
 | `Aff`, `a` | one condition from the catalogue |
 
-Name prefixes: `T_` tile (`T_WATER` = river, `T_FIELD` = field), `S_` material stock, `K_` kit class, `W_` workplace effect, `FX_` tech effect, `b...` building slot arrays (`bType`, `bCond`...), `G_` goal, `M_` mind slot, `B_` / `B2_` blood slot, `FN_` ability, `PSY_` mind dimension, `CH_` risk channel, `E_` world switch, `C_` condition group, `SEX_F` / `SEX_M`.
+Name prefixes: `T_` tile (`T_WATER` = river, `T_FIELD` = field, `T_ORCHARD` = orchard), `S_` material stock, `K_` kit class, `W_` workplace effect, `FX_` tech effect, `b...` building slot arrays (`bType`, `bCond`...), `G_` goal, `M_` mind slot, `B_` / `B2_` blood slot, `FN_` ability, `PSY_` mind dimension, `CH_` risk channel, `E_` world switch, `C_` condition group, `SEX_F` / `SEX_M`.
 
 ## Rules that keep a seed giving the same world
 

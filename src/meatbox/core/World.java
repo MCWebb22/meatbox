@@ -182,6 +182,14 @@ public final class World {
     public final int[] herd = new int[meatbox.tech.Animals.N];   // kept animals, by Animals id
     public long harvested, herdKcal, lastHarvest;   // kcal (statistics)
     public int lastHarvestHa;
+    // gardens, orchards, fibre and trade plots (hundredths of a hectare unless named)
+    public long gardenKcal, orchardKcal, lastGardenKcal, lastOrchardKcal;   // kcal (statistics)
+    public int orchardHa;                 // hectares of orchard bearing fruit
+    public final int[] orchardYoung = new int[meatbox.core.Config.ORCHARD_YEARS];   // ha planted 0, 1, .. years ago
+    public int orchardTiles;              // T_ORCHARD tiles
+    public long orchardWork;              // tenths of person-days toward the next hectare of trees
+    public int goods;                     // loads of dye, oil and herbs to trade
+    public int fibreGrown, goodsGrown;    // loads (statistics)
 
     // ---- strides: how many slots each person has in the packed arrays --------------
     public static final int BLOOD_N = 8, BLOOD2_N = 4, MIND_N = 16;

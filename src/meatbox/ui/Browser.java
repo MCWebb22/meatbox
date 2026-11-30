@@ -311,6 +311,7 @@ public final class Browser {
         sb.append(String.format("  seedlings    %3d   open grass  %3d   stumps   %3d%n", t[T_SEED], t[T_GRASS], t[T_STUMP]));
         if (t[T_WATER] > 0) sb.append(String.format("  river        %3d tiles (fish, clay, gravel, bog iron)%n", t[T_WATER]));
         if (t[T_FIELD] > 0) sb.append(String.format("  fields       %3d tiles (%d ha of grain land)%n", t[T_FIELD], t[T_FIELD] * meatbox.land.Farming.FIELD_HA));
+        if (t[T_ORCHARD] > 0) sb.append(String.format("  orchards     %3d tiles%n", t[T_ORCHARD]));
         long kcal = Places.forage(w, b);
         sb.append(String.format("%nResources:%n  wild food standing  %,d kcal (%,d person-days)%n", kcal, kcal / RATION));
         sb.append(String.format("  timber              %d trees to fell, %d growing%n", t[T_TREE], t[T_YOUNG] + t[T_SAPLING] + t[T_SEED]));
@@ -357,6 +358,19 @@ public final class Browser {
             for (meatbox.tech.Crops.Crop c : meatbox.land.Farming.rotation(w))
                 sown.append(sown.length() == 0 ? "" : ", ").append(String.format("%s (%,d kg/ha)", c.name(), c.kgHa()));
             if (sown.length() > 0) sb.append("  sown: ").append(wrap(sown.toString(), 50, "  ")).append('\n');
+            int y = Research.year(w);
+            if (meatbox.land.Farming.gardenHa100(w) > 0)
+                sb.append(String.format("  kitchen gardens: %.1f ha of %s; herbs: %s; last gave %,d kcal%n", meatbox.land.Farming.gardenHa100(w) / 100.0,
+                        meatbox.tech.Crops.names(meatbox.tech.Crops.garden(y)), meatbox.tech.Crops.names(meatbox.tech.Crops.herbs(y)), w.lastGardenKcal));
+            if (meatbox.land.Farming.orchardTotal(w) > 0)
+                sb.append(String.format("  orchards: %d ha bearing, %d ha young (%s); last gave %,d kcal%n", w.orchardHa,
+                        meatbox.land.Farming.orchardTotal(w) - w.orchardHa, meatbox.tech.Crops.names(meatbox.tech.Crops.orchard(y)), w.lastOrchardKcal));
+            if (meatbox.land.Farming.fibreHa100(w) > 0)
+                sb.append(String.format("  fibre plot: %.1f ha of %s (%d loads grown so far)%n", meatbox.land.Farming.fibreHa100(w) / 100.0,
+                        meatbox.tech.Crops.names(meatbox.tech.Crops.fibre(y)), w.fibreGrown));
+            if (meatbox.land.Farming.goodsHa100(w) > 0)
+                sb.append(String.format("  trade plot: %.1f ha of %s; %d loads in store for the neighbours%n", meatbox.land.Farming.goodsHa100(w) / 100.0,
+                        meatbox.tech.Crops.names(meatbox.tech.Crops.goods(y)), w.goods));
             sb.append("  herds: ").append(wrap(wild.kept(), 50, "  ")).append('\n');
         }
         int[] count = new int[Structures.N];

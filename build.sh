@@ -3,6 +3,8 @@
 set -e
 cd "$(dirname "$0")"
 rm -rf out
-javac --release 17 -d out src/meatbox/*.java
+find src -name '*.java' > sources.txt
+javac --release 17 -d out @sources.txt
+rm sources.txt
 jar --create --file meatbox.jar --main-class meatbox.Main -C out .
 echo Built meatbox.jar

@@ -1,0 +1,6 @@
+seed 9e3779b97f4a7c15  years 40  pop 81  hash 18d6e467f1c556bd
+seed 0000000000000001  years 40  pop 56  hash 31979a384b6105a2
+seed 0000000000003039  years 40  pop 76  hash a87fbe823e348151
+seed 0000000000000309  years 40  pop 91  hash c599e081d5cbba47
+seed 0000000000007a69  years 40  pop 73  hash aaa2fbfe172ba1d5
+seed 0000000000c0ffee  years 40  pop 93  hash 87dda03edb5c665a

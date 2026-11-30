@@ -1,0 +1,127 @@
+package meatbox.core;
+
+import meatbox.body.Genes;
+import meatbox.body.Health;
+import meatbox.land.Climate;
+import meatbox.land.Fire;
+import meatbox.land.Food;
+import meatbox.land.Trees;
+import meatbox.mind.Mind;
+import meatbox.mind.Psych;
+
+import static meatbox.core.Config.*;
+import static meatbox.core.World.*;
+import static meatbox.illness.Afflictions.*;
+import static meatbox.illness.Catalogue.*;
+
+/**
+ * =============================================================================
+ *  SIM  -  the rules. One call of day() = one day for the whole world.
+ * =============================================================================
+ *  day(), in order:
+ *    1 weather        Climate.today: this year's harvest luck, today's temperature
+ *    2 land           Trees.tick (forest regrows), Food.growDay (wild food grows)
+ *    3 maps           Mind.dayStart: distance maps to food and trees
+ *    4 fire + store   Fire.burnToday, Food.openStore (today's ration, fertility)
+ *    5 people         PersonDay.run for each living person (the 9 steps are there)
+ *
+ *  Births are here too (giveBirth, pickFather), because a birth makes a new
+ *  person in the middle of the people loop.
+ *
+ *  RANDOM NUMBERS: every step draws from the one world Rng in a fixed order.
+ *  Same seed + same order = the same world, which is what the regression test
+ *  checks. Moving a step changes the world.
+ *
+ *  History: up to v0.1 this matched meatbox.asm draw for draw. v0.2 (food,
+ *  seasons) changed the rules, so the Java is now the master copy.
+ */
+public final class Sim {
+    public final World w;
+    public final Rng rng;
+
+    public final Health h;
+    public final Mind mind;
+    final PersonDay person;
+
+    public Sim(World w) {
+        this.w = w;
+        this.rng = w.rng;
+        this.h = new Health(w);
+        w.sim = this;
+        this.mind = new Mind(w);
+        this.person = new PersonDay(this);
+    }
+
+    // =====================================================================================
+    //  ONE DAY
+    // =====================================================================================
+    public void day() {
+        w.day++;
+        Climate.today(w);
+        Food.foldReturn(w);
+        Trees.tick(w);
+        Food.growDay(w);
+        mind.dayStart();                 // distance maps to food and trees
+        Fire.burnToday(w);
+        Food.openStore(w);
+        menOfYesterday();
+
+        int hi = w.popHi, oldest = w.lastSerial;   // babies born today start tomorrow,
+        for (int i = 0; i < hi; i++) {               // even in a reused (lower) number
+            if (!w.alive[i] || w.serial[i] > oldest) continue;
+            person.run(i);
+            w.personDays++;
+        }
+    }
+
+    /** "Is there a man?" and men's mean fertility use YESTERDAY's count; reset today's. */
+    void menOfYesterday() {
+        w.menPrev = w.menCount;
+        w.menFertPrev = w.menCount == 0 ? 100 : (int) (w.menFertSum / w.menCount);
+        w.menFertSum = 0;
+        w.menCount = 0;
+    }
+
+    /** What person p does today: see Mind.java. */
+    public void act(int p, int years) { mind.act(p, years); }
+
+    // =====================================================================================
+    //  BIRTH
+    // =====================================================================================
+    public void giveBirth(int m) {
+        w.preg[m] = -POSTPARTUM_DAYS;
+        h.rollEvent(m, BIRTH, -1);                             // the mother's risks, stillbirth first
+        if (h.hasAff(m, STILLBIRTH.id)) {
+            w.stillbirths++;
+            w.pregFlags[m] = 0;
+            w.log(w.personName(m) + ": stillbirth");
+            Psych.grieve(w, h, m, 8000);
+            return;
+        }
+        int c = w.newPerson();
+        if (c != -1) {
+            w.x[c] = w.x[m];
+            w.y[c] = w.y[m];
+            w.mother[c] = (char) m;
+            int f = pickFather(m);
+            w.father[c] = (char) (f < 0 ? NOBODY : f);
+            w.momSerial[c] = w.serial[m];
+            w.dadSerial[c] = f < 0 ? 0 : w.serial[f];
+            Genes.inherit(w, c, m, f);
+            w.births++;
+            w.log(w.personName(c) + " born to " + w.personName(m));
+            h.rollEvent(c, NEWBORN, -1);                       // the baby's risks
+            Genes.express(w, h, c);
+        }
+        w.pregFlags[m] = 0;
+    }
+
+    /** No couples yet: the father is a random living man of 16+ (behaviour code can replace this). */
+    public int pickFather(int m) {
+        for (int k = 0; k < 24; k++) {
+            int j = rng.below(w.popHi);
+            if (j != m && w.alive[j] && w.sex[j] == SEX_M && Config.years(w.age[j]) >= FERTILE_MIN) return j;
+        }
+        return -1;
+    }
+}

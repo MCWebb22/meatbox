@@ -1,0 +1,122 @@
+# Code map: where everything is
+
+Short sections. Read only the one you need.
+
+## The 30-second version
+
+- **All state** is in one object, `World` (`src/meatbox/core/World.java`). Every person is a number `p`, and each field is an array indexed by `p`.
+- **One day** is `Sim.day()` (`core/Sim.java`). It does the land, then runs `PersonDay.run(p)` for every living person.
+- **One person's day** is 9 short steps in `core/PersonDay.java`, in order.
+- **Every tuning number** is in `core/Config.java`.
+- **The windows only look.** Nothing in `ui/` changes what happens.
+
+## Folders
+
+| Folder | What lives there | Files |
+|---|---|---|
+| `meatbox/` | how a run starts | `Main` |
+| `core/` | state, the daily loop, tuning, randomness | `Config`, `World`, `Sim`, `PersonDay`, `Rng` |
+| `land/` | seasons, forest, wild food, store, fire, places, animals | `Climate`, `Trees`, `Food`, `Fire`, `Places`, `Wildlife` |
+| `body/` | organs, bones, blood, abilities, genes, a person's illnesses | `Body`, `Bones`, `Skeleton`, `Health`, `BodyChemistry`, `Abilities`, `Genes` |
+| `illness/` | the condition engine and the 550 conditions | `Afflictions`, `Catalogue`, `CatalogueGbd`, `CatalogueDsm`, `Risk`, `Coverage` |
+| `mind/` | decisions and state of mind | `Mind`, `Psych`, `BaselineBehaviour` |
+| `report/` | the `--headless` statistics | `Headless`, `HealthReport` |
+| `ui/` | the windows and the journals | `Browser`, `HealthText`, `TextMode`, `Journal`, `Thoughts`, `Screen` |
+
+Each folder has a `package-info.java` with a one-line description of every file in it. Each file starts with a summary box (`=====`) saying what it does and who calls it.
+
+## "I want to..."
+
+| I want to... | Go to |
+|---|---|
+| change a number (birth rate, food yield, cold...) | `core/Config.java`. Labels: `[src]` sourced, `[src~]` loosely sourced, `[tune]` chosen to make it behave, `[guess]` no source |
+| add an illness | one `add(new Aff(...))` line in `illness/Catalogue.java` (or `CatalogueGbd` / `CatalogueDsm`), in the section for its kind. The chain methods are listed at the top of `illness/Afflictions.java` |
+| change what happens when someone catches an illness | `Health.giveAff()`: `freeSlot`, `pickSite`, `firstHit`, `lastingDamage`, `duringPregnancy` |
+| add a risk factor for illnesses | `illness/Risk.java`: a new `CH_` number and its case in `channel()` |
+| change what people decide to do | `mind/Mind.java`, method `act()`: `urges()` (needs), `choose()` (goal), `carryOut()` (walk and work) |
+| change how food grows or is shared | `land/Food.java` (growing, gathering, the store) and `PersonDay.eat()` (who eats what) |
+| change how cold hurts | `PersonDay.eatAndWarm()` (how cold a person gets), `land/Fire.java` (firewood) |
+| change healing, ageing, organ damage | `PersonDay.bodyHeals()` and the `Body.java` table (regen, age, o2, pain per part) |
+| change broken bones | `body/Skeleton.java` (physics; `fracture()` = `malunion`, `openFracture`, `nearbyDamage`) and `body/Bones.java` (the table) |
+| change blood values | `body/BodyChemistry.java` and `PersonDay.bloodstream()` (`oxygen`, `infection`, `toxins`, `heartRate`) |
+| change walking, hands, sight... scores | `body/Abilities.java`: one method per score (`leg`, `mobility`, `hand`, `vision`...) |
+| change mood, anxiety, suicide | `mind/Psych.java`: `compute()` is the sum, one method per part of it |
+| change what causes a death to be blamed on | `PersonDay.blame()` |
+| change births | `Sim.giveBirth()` and `PersonDay.pregnancy()` |
+| add a column to the statistics | `report/Headless.java` (`yearRow`, `deaths`, `timeUse`) or `report/HealthReport.java` (one method per section) |
+| change the window | `ui/Browser.java` (default), `ui/HealthText.java` (its Health tab), `ui/Screen.java` (`--map`, side panel = `panelWho`, `panelBlood`...) |
+| change journal entries | `ui/Thoughts.java` (what people think and notice), `ui/Journal.java` (births, deaths, grief) |
+
+## One day, in order
+
+`Sim.day()`:
+
+1. `Climate.today` : harvest luck (early March), today's temperature
+2. `Food.foldReturn` : yesterday's foraging success into a running average
+3. `Trees.tick` : the forest regrows (32 random tiles)
+4. `Food.growDay` : wild food grows and rots on every tile
+5. `Mind.dayStart` : distance maps (steps to food, steps to a tree)
+6. `Fire.burnToday` : firewood burnt; `w.fireQ` = share of heat needed that was met
+7. `Food.openStore` : spoilage; today's ration share `w.foodQ`; fertility from food `w.fertQ`
+8. `Sim.menOfYesterday` : yesterday's count of fertile men
+9. for each living person: `PersonDay.run(p)`
+
+`PersonDay.run(p)`:
+
+1. `age()` : one day older
+2. `conditions()` : every illness they have does its work (`Health.afflictions`)
+3. `eatAndWarm()` : eat (`eat()`), how cold they get
+4. `bloodstream()` : oxygen, infection, temperature, toxins, heart rate, then `systemicStress()`
+5. `bodyHeals()` : parts heal, age, wear and take the stress; starvation and cold damage; bones knit
+6. `abilities()` : pain, function scores, bed or not, state of mind (`Psych.compute`)
+7. `pregnancy()` : carry, give birth, breastfeed, or maybe conceive
+8. `Health.rollTrigger` (a new illness?) and `Mind.act` (what they do)
+9. `diesToday()` : if so, `World.kill(p)` records it
+
+## Reading the numbers
+
+| You see | It means |
+|---|---|
+| `HP_MAX` = 10000 | 100.00 %. Most health values are 0..10000 |
+| `3700` for a temperature | 37.00 C (hundredths of a degree) |
+| `..._P32` | a chance out of 2^32, compared with one `rng.next32()` draw. `4294967296L / 40` = 1 in 40 |
+| `65536` in `foodQ`, `fireQ`, `fertQ`, `returnQ` | a share out of 65536 (65536 = all of it) |
+| `>>> 16` after multiplying by such a share | "times the share" without a division |
+| `char[]` for numbers | an unsigned 16-bit number (0..65535). Never a letter |
+| `& 0xFF` after reading a `byte[]` | read it as 0..255 |
+| `NOBODY` | no such person (no mother, unknown father) |
+| `w.livingMother(p)`, `w.isChildOf(i, parent)`, `w.sameMother(i, j)` | family links. Numbers are reused after a death, so don't read `mother[]` / `father[]` alone: these check `serial[]` too |
+| `w.day` | days since the start; `w.day % 365` = day of year (0 = 1 January) |
+
+## Short names you will see everywhere
+
+| Name | Meaning |
+|---|---|
+| `w` | the `World` |
+| `p` | a person's number (0 .. `w.popHi`-1). Check `w.alive[p]` |
+| `h` | the `Health` object |
+| `years` | the person's age in whole years (`Config.years(days)`) |
+| `hb` | `p * NPARTS`: where this person's 52 parts start in `w.hp` |
+| `bb` | `p * BLOOD_N`: their slots in `w.blood` (`B_VOL`, `B_O2`, `B_PAIN`...) |
+| `b2` | `p * BLOOD2_N`: their slots in `w.blood2` (`B2_HB`, `B2_GLU`, `B2_BP`, `B2_META`) |
+| `mb` | `p * MIND_N`: their slots in `w.mind` (`M_GOAL`, `M_TIRED`...) |
+| `fb` | `p * NFN`: their slots in `w.func` (`FN_MOBILITY`, `FN_WORK`...) |
+| `pb` | `p * NPSY`: their slots in `w.psy` (`PSY_MOOD`, `PSY_ENERGY`...) |
+| `sb` | `p * NSLOTS`: their condition slots (`w.affId`, `affSev`, `affDays`, `affPart`) |
+| `Aff`, `a` | one condition from the catalogue |
+
+Name prefixes: `T_` tile, `G_` goal, `M_` mind slot, `B_` / `B2_` blood slot, `FN_` ability, `PSY_` mind dimension, `CH_` risk channel, `E_` world switch, `C_` condition group, `SEX_F` / `SEX_M`.
+
+## Rules that keep a seed giving the same world
+
+1. **One random generator** (`w.rng`) drives everything. Same seed and same order of draws = same world.
+2. **Don't reorder steps** in `Sim.day()` or `PersonDay.run()`, and don't add or remove a draw by accident. If you mean to change the rules, that's fine: see below.
+3. **The windows never draw from `w.rng`.** `Journal` and `Wildlife` have their own generators. `JournalTest` checks that a run with the browser gives the same world as one without.
+
+## Checking a change
+
+- `./test.sh` (or `test.bat`): about 50 seconds. It runs the 300-year fixed-seed run against `test/baseline.txt`, the 6-seed world fingerprint against `test/fingerprints.txt`, then the shortage, coverage and journal tests.
+- `./test.sh --quick`: about 10 seconds. Only the fingerprint, coverage and journal tests. Use it after each small step while tidying; run the full one before you commit.
+- **Tidying code without changing rules?** The fingerprint must not move. It catches a moved random draw that the one-seed statistics can miss for decades.
+- If you changed a rule on purpose, the regression test fails and shows the lines that moved. If the new numbers look right, accept them with `./test.sh --update` and commit `test/baseline.txt` and `test/fingerprints.txt` with your change.
+- `java -jar meatbox.jar --headless` prints the 300-year statistics; `-Devery=1` prints every year.

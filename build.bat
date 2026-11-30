@@ -2,7 +2,8 @@
 rem Compile all sources into out\ and pack a double-clickable meatbox.jar
 rem Needs a JDK 17 or newer (javac + jar on PATH).
 if exist out rmdir /s /q out
-javac --release 17 -d out src\meatbox\*.java || goto :fail
+rem One wildcard per package folder; -sourcepath also finds anything they use.
+javac --release 17 -d out -sourcepath src src\meatbox\*.java src\meatbox\core\*.java src\meatbox\land\*.java src\meatbox\body\*.java src\meatbox\illness\*.java src\meatbox\mind\*.java src\meatbox\report\*.java src\meatbox\ui\*.java || goto :fail
 jar --create --file meatbox.jar --main-class meatbox.Main -C out . || goto :fail
 echo Built meatbox.jar
 goto :eof

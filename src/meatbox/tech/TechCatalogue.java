@@ -156,7 +156,8 @@ public final class TechCatalogue {
     static void workplaces(PrintStream o) {
         o.println("\n## Workplaces and public buildings\n");
         o.println("Built in the sim when the tech is known and the population reaches *min pop*; one person is taken on there and the"
-                + " effect applies while they live and the building stands.\n");
+                + " effect applies while they live and the building stands. The newest workshop for each kind of work is built again"
+                + " for every 200 people (Config.WORKPLACE_SERVES), and its full effect needs all of them staffed.\n");
         o.println("| Building | Kind | Size | From | Trade | Effect | Min pop | Labour | Materials | Description |");
         o.println("|---|---|---|---|---|---|---|---|---|---|");
         for (Structures.Structure s : Structures.ALL) {

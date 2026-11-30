@@ -71,9 +71,9 @@ public final class Places {
         return n[T_TREE] * 100 / (BW * BH);
     }
 
-    /** Tiles of each kind (T_GRASS .. T_STUMP) in a place. */
+    /** Tiles of each kind (T_GRASS .. T_WATER) in a place. */
     public static int[] tiles(World w, int b) {
-        int[] n = new int[6];
+        int[] n = new int[NTILE];
         int x0 = (b % COLS) * BW, y0 = (b / COLS) * BH;
         for (int y = y0; y < y0 + BH; y++)
             for (int x = x0; x < x0 + BW; x++) n[w.map[y * MAP_W + x]]++;

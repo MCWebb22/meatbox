@@ -100,6 +100,9 @@ public final class Config {
         260_000,   // young trees
         150_000,   // mature forest: nuts, game; little understorey
         220_000,   // stump / clearing
+        120_000,   // river: fish, eels, waterfowl, cattail roots  [guess]
+        0,         // field: no wild food; the crop is counted apart (land/Farming)
+        0,         // orchard: the fruit is counted apart (land/Farming)
     };
     public static final int FORAGE_FLOOR_PCT = 15;  // [tune] share of yield spread over the year (hunting)
     public static final int FORAGE_CAP_PCT   = 30;  // [tune] most standing food a tile holds (% of yield)
@@ -140,8 +143,8 @@ public final class Config {
     public static final int FAT_HEAL    = 3000;     // under 30 %: healing slows (to 25 % at zero)
     public static final int FAT_FERTILE_HI = 5000, FAT_FERTILE_LO = 2000;  // [src~] famine amenorrhoea
     public static final int STORE_FERTILE_PCT = 50; // [tune] store under 50 % of target: fewer conceptions
-    public static final int RETURN_FERTILE_HI = 95, RETURN_FERTILE_LO = 70;  // [tune] foraging return %:
-        // full fertility when gatherers find 95 %+ of what they look for, none at 70 %.
+    public static final int RETURN_FERTILE_HI = 90, RETURN_FERTILE_LO = 65;  // [tune] foraging return %:
+        // full fertility when gatherers find 90 %+ of what they look for, none at 65 %.
         // Stands in for harder work, thinner mothers and longer breastfeeding [src~ Hadza/!Kung].
     public static final int FAT_WASTING = 1000;     // under 10 %: the body eats its own organs
     public static final int FAT_BED     = 500;      // under 5 %: too weak to get up
@@ -149,7 +152,7 @@ public final class Config {
     public static final int FAT_HUNGER_PAIN = 3000; // hunger pain under 30 %
 
     // --- cold & firewood ---------------------------------------------------------------------
-    public static final int SHELTER_BONUS = 800;    // [tune] hut + clothing: +8 C over outdoors
+    // (v0.5: the old SHELTER_BONUS of +8 C is now the house's warmth plus the clothes', see WATER, SHELTER below)
     public static final int COLD_COMFORT  = 1200;   // [tune] below 12 C (sheltered, clothed) the body cools
     public static final int COLD_K_ADULT  = 25;     // [tune] core drops 0.25 C per degree of cold
     public static final int HYPO_T        = 3500;   // [src] hypothermia below 35 C
@@ -189,7 +192,106 @@ public final class Config {
 
     // tile states
     public static final byte T_GRASS = 0, T_SEED = 1, T_SAPLING = 2, T_YOUNG = 3,
-                      T_TREE = 4, T_STUMP = 5;
+                      T_TREE = 4, T_STUMP = 5, T_WATER = 6, T_FIELD = 7, T_ORCHARD = 8;
+    public static final int NTILE = 9;
+
+    // =====================================================================================
+    //  WATER, SHELTER, CRAFTING, TECHNOLOGY  (build/: Water, Settlement, Crafting, Research)
+    // =====================================================================================
+    // --- needs come in order: water first, then food, then shelter (Mind.choose) ---------
+    public static final int  WATER_MET_DAYS = 1;    // [guess] camp water for a day: water is "met"
+    public static final int  FOOD_MET_DAYS  = 30;   // [guess] a month of food in store: food is "met", shelter work can start
+    public static final int  TIER_WATER = 4, TIER_FOOD = 2;   // [guess] lottery weight x4 / x2 over shelter jobs
+    // --- water ---------------------------------------------------------------------------
+    // Drinking water a day, mL [src] IOM 2004 adequate intake from drinks (food gives ~20 % more)
+    public static final int DRINK_1_3 = 900, DRINK_4_8 = 1200, DRINK_9_13 = 1800, DRINK_TEEN = 2300,
+                            DRINK_F = 2200, DRINK_M = 3000;
+    public static final int DRINK_PREG = 300, DRINK_NURSE = 700;  // [src] IOM 2004
+    public static final int DRINK_HOT_PCT = 5;      // [src~] +5 % per degree over 25 C
+    public static final int DRINK_WORK_PCT = 25;    // [src~] a day of heavy work
+    public static final int DRY_DAYS_ADULT = 4, DRY_DAYS_CHILD = 2;  // [src~] no water at all: death in ~3-5 days (sooner in heat, children)
+    public static final int HYD_THIRST = 9000;      // [src~] ~1-2 % body water lost: thirst, worse work
+    public static final int HYD_BED    = 4000;      // [src~] ~6-8 %: too weak and dizzy to work
+    public static final int HYD_DAMAGE = 2000;      // [src~] ~10 %+: kidneys and brain start to fail
+    public static final int WATER_AGE  = 7;         // [src~] children fetch water young (UNICEF/WHO JMP)
+    public static final int WATER_TRIPS_TILES = 24; // [guess] walking budget for water trips in a day, tiles there and back (~12 km)
+    public static final int WATER_STORE_DAYS = 3;   // fetch while the camp holds less than this
+    public static final int RIVER_OFFSET = 3;       // [src~] camps sit near water: the river passes ~1.5 km east
+    // --- shelter -----------------------------------------------------------------------
+    public static final int HOMELESS_WARMTH = 150;  // [guess] a windbreak and the fire: +1.5 C
+    public static final int BUILD_AGE = 12, CRAFT_AGE = 10;   // [src~] children help build and craft
+    public static final int SITE_MAX = 60;          // buildings on one tile (a tile is 500 x 500 m) before the next
+    public static final int MAX_BUILD = 1024;       // buildings standing at once
+    public static final int WORKPLACE_SERVES = 200;  // [src~] people one tradesman's shop serves (medieval towns: a smith or
+                                                     // baker per ~100-500); a growing town builds another of the same kind
+    // --- materials ----------------------------------------------------------------------
+    public static final int HIDE_KCAL = 200_000;    // [src~] a red deer gives ~75,000 kcal; ~40 % of wild food is game
+    public static final int BONE_KCAL = 100_000;
+    public static final int[] GATHER_MAT = {0, 4, 8, 0, 0, 6, 1};   // [guess] loads a day: -, stone, fibre, -, -, clay, ore
+    // --- technology --------------------------------------------------------------------
+    public static final int START_YEAR = Integer.getInteger("meatbox.start", -20_000);  // calendar year the world starts in
+    public static final int PACE_PCT   = Integer.getInteger("meatbox.pace", 100);       // % of Eras.pace
+    public static final int REF_POP    = 100;       // Eras.pace is for this many people; more go faster, as the square root (0.5x .. 3x)
+
+    // =====================================================================================
+    //  NEIGHBOURS  (society/Neighbours: marriage, families joining, trade, shared know-how)
+    // =====================================================================================
+    // Foragers live in bands of ~25-50 inside a "tribe" of ~500 that marry between bands
+    // [src~ Marlowe 2005; Hill et al. 2011: most band-mates are not kin]. The sim keeps
+    // bodies only for our band; the neighbours are a head count each.
+    public static final int NEIGHBOURS = 3;          // [guess] bands within a few days' walk
+    public static final int BAND_MIN = 20, BAND_MAX = 60;   // [src~] forager band sizes (start between these)
+    public static final int BAND_GROWTH_PCT = 2;     // [guess] a neighbour band's yearly drift toward BAND_MAX/2..BAND_MAX
+    public static final int MARRY_PER_100 = 1;       // [src~] ~2 people in 100 marry a year (crude rate ~1 %), about half to another band
+    public static final int MARRY_MIN = 16, MARRY_MAX = 30;   // ages that marry out or in
+    public static final int FUSE_POP = 30;           // [src~] a band under this asks to join kin elsewhere...
+    public static final int FUSE_MONTH_PCT = 15;     // [guess] ...and a family arrives in a given month with this chance
+    public static final int FORGET_POP = 40, FORGET_PCT = 30;   // [guess] under 40 minds in contact, a 30 % yearly chance to lose the newest skill
+    public static final int CONTACT_PCT = 25;        // [src~ Henrich 2004] neighbours count this much toward the tech clock
+    public static final int TRADE_MONTH_PCT = 50;    // [guess] a trading visit in a given month
+    public static final int TRADE_LOADS = 20;        // [guess] most loads of one material a visit brings
+    public static final int TRADE_KCAL = 5_000;      // [guess] food paid per load when there are no hides or bones to spare
+
+    // =====================================================================================
+    //  HUNTING  (land/Game: wild animals per place; Mind goal G_HUNT)
+    // =====================================================================================
+    public static final int HUNT_AGE = 14;           // [src~] boys join hunts in their teens (Hadza, !Kung)
+    public static final int HUNT_SHARE_M = 100, HUNT_SHARE_F = 35;   // [src~] % of the food urge that turns to hunting:
+        // most large game is hunted by men, but women hunt too (Agta, Martu; Anderson et al. 2023)
+    public static final double HUNT_MIN_KG = 1;      // [guess] smaller animals are snared with the gathering (forage floor)
+    public static final int HUNT_PCT = 30;           // [tune] chance a hunter-day kills, at full density with stone spears
+    public static final int HUNT_FULL_KG = 6_000;    // [tune] kg of quarry in a place (16 km2) for full success and a full urge
+    public static final double HUNT_SMALL_KG = 6;    // [guess] a day's catch of small animals (several hares or birds)
+    public static final int MEAT_PCT = 50;           // [src~] edible share of live weight (deer ~50-55 %)
+    public static final int KCAL_PER_KG = 1500;      // [src~] lean wild meat and fat, USDA venison 1,200-1,600
+    public static final double HIDE_MIN_KG = 10;     // [guess] a hide worth tanning
+    public static final int BONE_KG = 50;            // [guess] one load of bone per 50 kg of animal
+    public static final int HURT_DANGEROUS_PCT = 2, HURT_DEADLY_PCT = 5;   // [guess] a kill of a boar, aurochs or bear hurts the hunter
+
+    // =====================================================================================
+    //  FARMING  (land/Farming: fields near the camp, herds; Mind goal G_FARM)
+    // =====================================================================================
+    public static final int FARM_AGE = 10;           // [src~] children weed, scare birds, herd goats
+    public static final int FIELD_HA_PER_PERSON = 5; // [src~] tenths of a hectare: ~0.5 ha of grain per person (Neolithic)
+    public static final int WORK_DAYS_HA = 40;       // [src~] hoe, sow, weed, reap, thresh: 30-60 person-days per ha
+    // yields and kcal of each crop are in tech/Crops (the rotation of the year's best field crops)
+    public static final int SOW_DAY = 75, HARVEST_DAY = 220;   // [src~] mid-March sowing, early-August harvest
+    public static final int STRAW_LOADS_HA = 10;     // [guess] fuel loads of straw, chaff and dung a cropped hectare gives a year
+    public static final int FIELD_RADIUS = 6;        // [src~] tiles (3 km): farmers rarely walk further to their fields (Chisholm 1968)
+    public static final int HEAD_PER_HERDER = 100;   // [src~] one herder (often a child) minds ~30-150 sheep and goats (counted in 50 kg animals)
+    public static final int HERD_START = 4;          // the first few animals of a newly kept species
+    public static final int HERD_LOSS_PCT = 10;      // [guess] monthly loss of an untended herd (wolves, straying)
+    // gardens, orchards, fibre and trade crops (hundredths of a hectare a person; land/Farming)
+    public static final int GARDEN_HA100 = 2;        // [src~] ~200 m2 of kitchen garden a person (cottage gardens)
+    public static final int GARDEN_WORK_X = 3;       // [src~] a garden takes ~3x the work of a field a hectare (digging, watering, weeding)
+    public static final int FIBRE_HA100 = 1;         // [src~] ~100 m2 of flax a person: a shirt and some cord a year
+    public static final int FIBRE_KG_LOAD = 20;      // [guess] kg of dressed fibre in one load of the fibre stock
+    public static final int GOODS_HA100 = 1;         // [guess] dye, oil and medicine plots for trade
+    public static final int GOODS_KG_LOAD = 20;      // [guess] kg of dye, oil or dried herbs in one trade load
+    public static final int ORCHARD_HA100 = 2;       // [src~] ~200 m2 of orchard a person (a few trees a household)
+    public static final int ORCHARD_PLANT_DAYS = 60; // [guess] person-days to dig, plant, stake and fence a hectare of trees
+    public static final int ORCHARD_YEARS = 5;       // [src~] years before planted fruit trees bear (apple 3-8, walnut 10+)
+    public static final int ORCHARD_DAY = 260;       // [src~] mid-September: apples, pears, grapes, nuts
 
     public static final int SEX_F = 0, SEX_M = 1;
 

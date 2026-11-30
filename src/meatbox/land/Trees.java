@@ -38,8 +38,8 @@ public final class Trees {
                 if (Integer.compareUnsigned(ny, MAP_H) >= 0) continue;
                 if (map[ny * MAP_W + nx] != T_TREE) continue;
                 if (rng.next32() < SEED_P32) map[i] = T_SEED;                // seed from neighbour
-            } else if (tile == T_TREE) {
-                // mature: nothing to do
+            } else if (tile == T_TREE || tile == T_WATER || tile == T_FIELD || tile == T_ORCHARD) {
+                // mature tree, river, or a field kept clear: nothing to do
             } else if (tile == T_STUMP) {
                 long r = rng.next32();
                 if (r >= ROT_P32) continue;

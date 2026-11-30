@@ -1,6 +1,10 @@
 package meatbox.core;
 
 import meatbox.body.Genes;
+import meatbox.build.Crafting;
+import meatbox.build.Research;
+import meatbox.build.Settlement;
+import meatbox.build.Water;
 import meatbox.body.Health;
 import meatbox.land.Climate;
 import meatbox.land.Fire;
@@ -21,9 +25,10 @@ import static meatbox.illness.Catalogue.*;
  *  day(), in order:
  *    1 weather        Climate.today: this year's harvest luck, today's temperature
  *    2 land           Trees.tick (forest regrows), Food.growDay (wild food grows)
- *    3 maps           Mind.dayStart: distance maps to food and trees
- *    4 fire + store   Fire.burnToday, Food.openStore (today's ration, fertility)
- *    5 people         PersonDay.run for each living person (the 9 steps are there)
+ *    3 making         Research.day (tech year), Crafting.day (kit), Settlement.day (buildings)
+ *    4 maps           Mind.dayStart: distance maps to food, trees and water
+ *    5 fire + stores  Fire.burnToday, Food.openStore (ration, fertility), Water.openStore
+ *    6 people         PersonDay.run for each living person (the 9 steps are there)
  *
  *  Births are here too (giveBirth, pickFather), because a birth makes a new
  *  person in the middle of the people loop.
@@ -61,9 +66,16 @@ public final class Sim {
         Food.foldReturn(w);
         Trees.tick(w);
         Food.growDay(w);
-        mind.dayStart();                 // distance maps to food and trees
+        meatbox.land.Game.day(w);        // monthly: the wild animals breed, wander, and feel the hunting
+        meatbox.land.Farming.day(w);     // 1 Jan: plan fields; harvest day; monthly: herds
+        Research.day(w);                 // the tech year moves on; new techs learned
+        Crafting.day(w);                 // kit wears out; what to make next
+        Settlement.day(w);               // monthly: decay, plans, homes, jobs; daily: workplace bonuses
+        meatbox.society.Neighbours.day(w);   // monthly: marriages, families joining, trade
+        mind.dayStart();                 // distance maps to food, trees and water
         Fire.burnToday(w);
         Food.openStore(w);
+        Water.openStore(w);              // what the vessels hold; today's drinking share
         menOfYesterday();
 
         int hi = w.popHi, oldest = w.lastSerial;   // babies born today start tomorrow,
@@ -106,6 +118,7 @@ public final class Sim {
             int f = pickFather(m);
             w.father[c] = (char) (f < 0 ? NOBODY : f);
             w.momSerial[c] = w.serial[m];
+            if (w.home[m] != NOBODY) { w.home[c] = w.home[m]; w.bOcc[w.home[m]]++; }   // born at home
             w.dadSerial[c] = f < 0 ? 0 : w.serial[f];
             Genes.inherit(w, c, m, f);
             w.births++;

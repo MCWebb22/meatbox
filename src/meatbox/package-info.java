@@ -5,7 +5,10 @@
  *
  * <pre>
  *   core/     the state (World), the daily loop (Sim, PersonDay), tuning (Config), randomness (Rng)
- *   land/     seasons, forest, wild food, the store, the fire, places, animals
+ *   land/     seasons, forest, the river, wild food, the store, the fire, places, wild animals and hunting, fields and herds
+ *   tech/     the encyclopedia (data only): eras, techs, buildings, trades, items, materials, animals
+ *   build/    water, tool kit, houses and workplaces, the tech clock
+ *   society/  the neighbouring bands: marriage across band lines, families joining, trade
  *   body/     organs, bones, blood chemistry, abilities, genes, the illnesses a person has
  *   illness/  the condition engine, the catalogue of 550 conditions, risk channels
  *   mind/     what people decide to do (Mind) and their state of mind (Psych)

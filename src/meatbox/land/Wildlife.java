@@ -1,129 +1,117 @@
 package meatbox.land;
 
+import meatbox.build.Research;
 import meatbox.core.Rng;
 import meatbox.core.World;
+import meatbox.tech.Animals;
+import meatbox.tech.Animals.Animal;
 
 import static meatbox.core.Config.*;
 
 /**
  * =============================================================================
- *  WILDLIFE  -  wild animals per place, for the text browser.  [guess] numbers
+ *  WILDLIFE  -  words about the animals of each place, for the text browser.
  * =============================================================================
- *  Each place holds a head count for each species. Once a month every count
- *  moves toward what the place can carry (logistic growth), with a little luck
- *  either way, and some animals wander to a neighbouring place: more of them
- *  when the place is over its capacity.
+ *  The numbers live in the sim (land/Game, w.game: they breed, wander and are
+ *  hunted). This class only turns them into text: the big-animal count for
+ *  the places list, "4 red deer, 2 wild boar..." for a place, the kept animals
+ *  of the camp, and a species to "see" for the journals. It has its own random
+ *  numbers, so the world plays out the same without it.
  *
- *  Capacity comes from the land: forest species need mature trees, open-country
- *  species need grass, and everyone likes standing wild food. Shy species
- *  (wolf, bear, deer, boar) stay away from places where many people are.
- *
- *  THIS DOES NOT FEED BACK INTO THE SIMULATION YET: nobody hunts, nobody is
- *  bitten by these animals (rabies bites still come from Config.ANIMALS). It
- *  shows what lives around each place and how it changes as the forest is cut.
- *  It has its own random numbers, so the world plays out the same without it.
+ *  Kept animals (dogs, sheep, cattle... from their domestication date) and the
+ *  ones that live off people (mice, rats, sparrows) are counted in the camp,
+ *  per person.
  */
 public final class Wildlife {
-    /**
-     * name, plural, head count per place (64 tiles) if all forest, if all open land,
-     * growth per year (r), shy of people (head count per person in the place that scares one off)
-     */
-    public record Species(String one, String many, double forest, double open, double r, double shy) {}
-
-    public static final Species[] SPECIES = {
-        // A place (8 x 8 tiles) is taken as roughly 4 km2 of temperate land. [guess]
-        new Species("red deer",     "red deer",      12,  4,  0.25, 0.5),   // [src~] 2-5 / km2 in mixed wood
-        new Species("roe deer",     "roe deer",      18,  8,  0.35, 0.5),   // [src~] 3-10 / km2
-        new Species("wild boar",    "wild boar",     10,  1,  0.60, 0.5),   // [src~] 1-5 / km2
-        new Species("hare",         "hares",          3, 25,  1.00, 0.0),   // [src~] up to ~10 / km2 on open land
-        new Species("red squirrel", "red squirrels", 50,  0,  0.80, 0.0),   // [src~] ~0.5-1.5 / ha in conifer wood
-        new Species("fox",          "foxes",          4,  4,  0.50, 0.1),
-        new Species("badger",       "badgers",        5,  2,  0.30, 0.1),
-        new Species("wolf",         "wolves",       0.8, 0.3, 0.30, 1.0),   // [src~] ~1-3 / 100 km2: packs range far
-        new Species("brown bear",   "brown bears",  0.3,  0,  0.15, 1.0),
-        new Species("wood grouse",  "wood grouse",   10,  1,  0.60, 0.2),
-    };
-    public static final int NS = SPECIES.length;
+    /** The wild species shown, in catalogue order (the same list as Game). */
+    public static final Animal[] SPECIES = Game.SPECIES;
+    public static final int NS = Game.NS;
 
     public final World w;
-    public final double[] n = new double[Places.N * NS];    // head count (fractions allowed internally)
     public final Rng rng;
-    public int lastMonth = -1;
 
     public Wildlife(World w) {
         this.w = w;
         this.rng = new Rng(0xA11A1L ^ w.day);
-        for (int b = 0; b < Places.N; b++)
-            for (int s = 0; s < NS; s++) n[b * NS + s] = capacity(b, s, 0) * (0.6 + 0.4 * u());
     }
 
-    public double u() { return (rng.next32() & 0xFFFFFF) / (double) 0x1000000; }
+    /** Kept for the journal's daily call; the sim moves the animals now (Game.month). */
+    public void tick() { }
 
-    /** What place b can carry of species s, given how many people are there. */
-    public double capacity(int b, int s, int people) {
-        int[] t = Places.tiles(w, b);
-        Species sp = SPECIES[s];
-        double forest = t[T_TREE] + 0.5 * t[T_YOUNG];
-        double open = t[T_GRASS] + t[T_STUMP] + t[T_SEED] + 0.5 * t[T_SAPLING] + 0.5 * t[T_YOUNG];
-        double k = (sp.forest() * forest + sp.open() * open) / (Places.BW * Places.BH);
-        long full = (long) Places.BW * Places.BH * FORAGE_YIELD[T_TREE];
-        double food = full == 0 ? 1 : Math.min(1.5, 0.5 + Places.forage(w, b) / (double) full);
-        k *= food;
-        if (sp.shy() > 0) k = Math.max(0, k - people * sp.shy() * 0.2);
-        return k;
-    }
+    double v(int b, int s) { return w.game[b * NS + s] / (double) Game.H; }
 
-    /** Call once a day; it only does work on the first day of each month. */
-    public void tick() {
-        int month = w.day * 12 / 365;
-        if (month == lastMonth) return;
-        lastMonth = month;
-        int[] people = new int[Places.N];
-        for (int p = 0; p < w.popHi; p++) if (w.alive[p]) people[Places.ofPerson(w, p)]++;
-        double[] move = new double[n.length];
-        for (int b = 0; b < Places.N; b++) {
-            int[] nb = Places.neighbours(b);
-            for (int s = 0; s < NS; s++) {
-                int i = b * NS + s;
-                double k = capacity(b, s, people[b]);
-                double v = n[i], r = SPECIES[s].r() / 12;
-                v += k <= 0 ? -v * 0.3 : r * v * (1 - v / k);
-                v *= 0.95 + 0.1 * u();                              // a good or bad month
-                if (k >= 1 && v < 0.3 && u() < 0.5) v = 0;          // the last one dies or leaves (not rare roamers)
-                double out = v * (k > 0 && v > k ? 0.15 : 0.03);    // wander off, more when crowded
-                v -= out;
-                for (int j : nb) move[j * NS + s] += out / nb.length;
-                n[i] = Math.max(0, v);
-            }
-        }
-        for (int i = 0; i < n.length; i++) n[i] += move[i];
-    }
-
-    public int count(int b, int s) { return (int) Math.round(n[b * NS + s]); }
+    public int count(int b, int s) { return (int) Math.round(v(b, s)); }
     /** For sightings: a rare roamer counts as 1 when its signs are about. */
-    public int seen(int b, int s) { int c = count(b, s); return c > 0 ? c : n[b * NS + s] >= 0.1 ? 1 : 0; }
+    public int seen(int b, int s) { int c = count(b, s); return c > 0 ? c : v(b, s) >= 0.1 ? 1 : 0; }
 
-    /** "4 roe deer, 2 foxes, 1 wolf" or "no large animals". */
+    /** Large animals (5 kg and up) in place b: the number in the places list. */
+    public int large(int b) {
+        int t = 0;
+        for (int s = 0; s < NS; s++) if (SPECIES[s].kg >= 5) t += count(b, s);
+        return t;
+    }
+
+    /**
+     * "Large: 4 red deer, 2 wild boar. Small: ~1,200 wood mice... Birds: ...
+     * In the water: ..." (the commonest few of each, then "and N more kinds").
+     */
     public String describe(int b) {
         StringBuilder sb = new StringBuilder();
-        for (int s = 0; s < NS; s++) {
-            int c = count(b, s);
-            double v = n[b * NS + s];
-            if (c <= 0 && v < 0.1) continue;
-            if (sb.length() > 0) sb.append(", ");
-            if (c <= 0) sb.append("signs of ").append(SPECIES[s].many());     // a roamer passes through now and then
-            else sb.append(c).append(' ').append(c == 1 ? SPECIES[s].one() : SPECIES[s].many());
-        }
-        return sb.length() == 0 ? "no animals to speak of" : sb.toString();
+        group(sb, b, "Large animals", s -> SPECIES[s].group == Animals.MAMMAL && SPECIES[s].kg >= 5, 8);
+        group(sb, b, "Small mammals", s -> SPECIES[s].group == Animals.MAMMAL && SPECIES[s].kg < 5, 5);
+        group(sb, b, "Birds", s -> SPECIES[s].group == Animals.BIRD, 6);
+        group(sb, b, "In the water", s -> SPECIES[s].group == Animals.FISH, 5);
+        group(sb, b, "Reptiles, frogs, bees", s -> SPECIES[s].group >= Animals.REPTILE, 4);
+        return sb.length() == 0 ? "no animals to speak of" : sb.toString().trim();
     }
 
-    /** A species that lives in place b, picked at random weighted by numbers, or -1. */
+    void group(StringBuilder sb, int b, String title, java.util.function.IntPredicate in, int show) {
+        java.util.List<Integer> ss = new java.util.ArrayList<>();
+        for (int s = 0; s < NS; s++) if (in.test(s) && (count(b, s) > 0 || v(b, s) >= 0.1)) ss.add(s);
+        if (ss.isEmpty()) return;
+        ss.sort((x, y) -> Double.compare(v(b, y), v(b, x)));
+        sb.append(title).append(": ");
+        for (int i = 0; i < Math.min(show, ss.size()); i++) {
+            int s = ss.get(i), c = count(b, s);
+            if (i > 0) sb.append(", ");
+            if (c <= 0) sb.append("signs of ").append(SPECIES[s].many);
+            else sb.append(c >= 100 ? String.format("~%,d", c) : Integer.toString(c)).append(' ').append(c == 1 ? SPECIES[s].one : SPECIES[s].many);
+        }
+        if (ss.size() > show) sb.append(" and ").append(ss.size() - show).append(" more kinds");
+        sb.append(". ");
+    }
+
+    /** The kept animals and the hangers-on in the camp, from the tribe's tech year and head count. */
+    public String kept() {
+        int year = Research.year(w);
+        StringBuilder sb = new StringBuilder();
+        for (Animal a : Animals.ALL) {
+            int c;
+            if (w.herd[a.id] >= 100) c = w.herd[a.id] / 100;                        // herds (Farming)
+            else {                                                                   // dogs, cats, mice: per person
+                double per = a.keptIn(year) && a.diet == Animals.CARNIVORE ? a.perPerson
+                        : a.withPeople > 0 && year >= a.from && year < a.until ? a.withPeople : 0;
+                c = (int) Math.round(per * w.popCount);
+            }
+            if (c <= 0) continue;
+            sb.append(sb.length() == 0 ? "" : ", ").append(c >= 100 ? String.format("~%,d", c) : Integer.toString(c)).append(' ')
+              .append(c == 1 ? a.one : a.many);
+        }
+        return sb.length() == 0 ? "none" : sb.toString();
+    }
+
+    /** A species that lives in place b, picked at random (big animals far more noticeable), or -1. */
     public int pick(int b, Rng r) {
+        int[] wt = new int[NS];
         int tot = 0;
-        for (int s = 0; s < NS; s++) tot += seen(b, s);
+        for (int s = 0; s < NS; s++) {
+            int c = Math.min(30, seen(b, s));
+            wt[s] = SPECIES[s].kg >= 1 ? c * 10 : c;
+            tot += wt[s];
+        }
         if (tot == 0) return -1;
         int k = r.below(tot);
-        for (int s = 0; s < NS; s++) { k -= seen(b, s); if (k < 0) return s; }
+        for (int s = 0; s < NS; s++) { k -= wt[s]; if (k < 0) return s; }
         return -1;
     }
 }

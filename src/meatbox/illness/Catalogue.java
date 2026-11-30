@@ -42,6 +42,7 @@ public final class Catalogue {
     public static final Aff SUICIDE     = add(new Aff("Suicide", NONE).src("emergent from mood, impulsivity, psychosis"));
     public static final Aff HEATSTROKE  = add(new Aff("Heat stroke", NONE));
     public static final Aff DKA         = add(new Aff("Diabetic coma", NONE).src("emergent: glucose > 30 mmol/L"));
+    public static final Aff DEHYDRATION = add(new Aff("Dehydration", NONE).src("emergent: not enough drinking water (build/Water)"));
 
     // =================================================================================
     //  INJURIES  (Bones.injure does the fracture physics; these are the events)

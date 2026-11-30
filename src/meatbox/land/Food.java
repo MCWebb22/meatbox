@@ -1,7 +1,11 @@
 package meatbox.land;
 
 import meatbox.body.Body;
+import meatbox.build.Gathering;
 import meatbox.core.World;
+import meatbox.tech.Items;
+import meatbox.tech.Structures;
+import meatbox.tech.Techs;
 
 import static meatbox.core.Config.*;
 import static meatbox.core.World.*;
@@ -34,12 +38,17 @@ public final class Food {
         for (int t = 0; t < CAP.length; t++) CAP[t] = FORAGE_YIELD[t] * FORAGE_CAP_PCT / 100;
     }
 
-    /** Grow and rot every tile for one day at outdoor temperature outT. */
+    /**
+     * Grow and rot every tile for one day at outdoor temperature outT.
+     * Wild land only: farming techs raise the fields' yield instead (Farming).
+     */
     public static void growDay(World w) {
         long gdd = Math.max(0, w.outT - GDD_BASE);
-        int[] grow = new int[FORAGE_YIELD.length];
+        int land = 100;
+        int[] grow = new int[FORAGE_YIELD.length], cap = new int[FORAGE_YIELD.length];
         for (int t = 0; t < grow.length; t++) {
-            long y = FORAGE_YIELD[t];
+            cap[t] = (int) ((long) CAP[t] * land / 100);
+            long y = (long) FORAGE_YIELD[t] * land / 100;
             long g = y * FORAGE_FLOOR_PCT / (100 * 365)
                    + y * (100 - FORAGE_FLOOR_PCT) * gdd / (100 * Climate.GDD_YEAR);
             grow[t] = (int) (g * w.harvestPct / 100);
@@ -49,7 +58,7 @@ public final class Food {
         for (int i = 0; i < MAP_SIZE; i++) {
             int t = map[i];
             int v = f[i] - (f[i] >>> FORAGE_DECAY_SH) + grow[t];
-            f[i] = Math.min(CAP[t], v);
+            f[i] = Math.min(cap[t], v);
         }
     }
 
@@ -68,11 +77,13 @@ public final class Food {
      * Returns kcal brought in.
      */
     public static int forageAct(World w, int p, int years, int cap) {
-        int amount = GATHER_ADULT;
-        if (years < 14) amount >>= 1;
-        if ((cap & Body.ARMS) != Body.ARMS) amount >>= 1;
-        if ((cap & Body.LEGS) != Body.LEGS) amount >>= 1;
-        w.gatherTry += amount;
+        int base = GATHER_ADULT;
+        if (years < 14) base >>= 1;
+        if ((cap & Body.ARMS) != Body.ARMS) base >>= 1;
+        if ((cap & Body.LEGS) != Body.LEGS) base >>= 1;
+        int amount = (int) ((long) base * w.kitEff[Items.K_DIGGER] * w.kitEff[Items.K_HUNT] / 10000);   // tools and weapons
+        amount = amount * (100 + w.wBonus[Structures.W_FORAGE]) / 100;
+        w.gatherTry += base;
         int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF;
         int got = gather(w, py * MAP_W + px, amount);
         for (int d = 0; d < 8 && got < amount; d++) {
@@ -81,7 +92,8 @@ public final class Food {
             if (Integer.compareUnsigned(ny, MAP_H) >= 0) continue;
             got += gather(w, ny * MAP_W + nx, amount - got);
         }
-        w.gatherGot += got;
+        w.gatherGot += Math.min(got, base);   // return %: did they find what a bare-handed forager would? (tools are not scarcity)
+        Gathering.byProduct(w, got);                            // game brings hides and bones
         return got;
     }
 
@@ -141,13 +153,15 @@ public final class Food {
      * (w.foodQ) and the conception multiplier from food security (w.fertQ).
      */
     public static void openStore(World w) {
-        w.food -= w.food / STORE_SPOIL;
+        int keep = Math.max(STORE_SPOIL, w.fx[Techs.FX_SPOIL]) * (100 + w.wBonus[Structures.W_SPOIL]) / 100;
+        w.food -= w.food / keep;                               // pits, granaries, cans, fridges keep it longer
         // Under RATION_DAYS left, everyone tightens their belt to stretch it.
         w.foodQ = w.demandPrev == 0 ? 65536
                 : (int) Math.min(65536, w.food * 65536 / (w.demandPrev * RATION_DAYS));
         long secure = (long) w.popCount * RATION * STORE_DAYS * STORE_FERTILE_PCT / 100;
         int fq = secure == 0 ? 65536 : (int) Math.min(65536, w.food * 65536 / secure);
         int rpct = w.returnQ * 100 / 65536;
+        if (w.food >= (long) w.popCount * RATION * STORE_DAYS) rpct = 100;   // a full store (a harvest): the land's return doesn't matter
         int rq = rpct >= RETURN_FERTILE_HI ? 65536 : rpct <= RETURN_FERTILE_LO ? 0
                : (rpct - RETURN_FERTILE_LO) * 65536 / (RETURN_FERTILE_HI - RETURN_FERTILE_LO);
         w.fertQ = Math.min(fq, rq);

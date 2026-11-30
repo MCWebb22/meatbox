@@ -1,6 +1,15 @@
 package meatbox.report;
 
+import meatbox.build.Crafting;
+import meatbox.build.Research;
+import meatbox.build.Settlement;
+import meatbox.build.Water;
 import meatbox.core.Config;
+import meatbox.tech.Items;
+import meatbox.tech.Materials;
+import meatbox.tech.Structures;
+import meatbox.tech.Techs;
+import meatbox.tech.Units;
 import meatbox.core.Sim;
 import meatbox.core.World;
 import meatbox.illness.Afflictions;
@@ -30,7 +39,7 @@ public final class Headless {
         long t0 = System.nanoTime();
         int every = Integer.getInteger("every", years <= 100 ? 5 : 25);
         out.println("year    pop  births  deaths  disab  food(d/p)  wood/p  fire%  trees  fat%  harvest%"
-                  + "  land(d/p)  gath(d/p)  return%  coldest  winter-dead");
+                  + "  land(d/p)  gath(d/p)  return%  coldest  winter-dead  water(d)  thirsty  homes  homeless  tech year");
         long gath0 = 0;
         for (int yr = 1; yr <= years; yr++) {
             int minT = Integer.MAX_VALUE, minFire = 65536, winterDead = 0;
@@ -51,6 +60,7 @@ public final class Headless {
         StringBuilder sb = new StringBuilder(4096);
         deaths(sb, w);
         timeUse(sb, sim);
+        making(sb, w);
         HealthReport.append(w, sb);
         footer(sb, w, ms);
         out.print(sb);
@@ -66,12 +76,16 @@ public final class Headless {
         int pop = Math.max(1, w.popCount);
         long land = 0;
         for (int f : w.forage) land += f;
-        out.printf("%4d  %5d  %6d  %6d  %5d  %9d  %6d  %5d  %5d  %4d  %8d  %9d  %9d  %7d  %6.1fC  %11d%n",
+        int homes = 0;
+        for (int b = 0; b < w.bHi; b++) if (Settlement.standing(w, b) && Settlement.type(w, b).kind == Structures.HOME) homes++;
+        out.printf("%4d  %5d  %6d  %6d  %5d  %9d  %6d  %5d  %5d  %4d  %8d  %9d  %9d  %7d  %6.1fC  %11d  %8d  %7d  %5d  %8d  %s%n",
                 yr, w.popCount, w.births, w.deaths, w.disabledN,
                 w.food / Config.RATION / pop, w.wood / pop, minFire * 100 / 65536, trees,
                 fatSum / pop / 100, w.harvestPct, land / Config.RATION / pop,
                 (w.gathered - gath0) / Config.RATION / pop / every, w.returnQ * 100 / 65536,
-                minT / 100.0, winterDead);
+                minT / 100.0, winterDead, Water.storeDays(w), w.dehydrated / 365 / every, homes, Settlement.homeless(w),
+                Units.year(Research.year(w)));
+        w.dehydrated = 0;
     }
 
     /** Deaths by age and season, infant deaths, mean age at death, and every cause of death. */
@@ -103,6 +117,35 @@ public final class Headless {
         for (int g = 1; g < World.NGOALS; g++)
             sb.append(String.format("  %s %.1f%%", World.GOAL_NAME[g], all == 0 ? 0 : sim.mind.goalDays[g] * 100.0 / all));
         sb.append(String.format("%ntiles walked per person-day: %.2f%n", all == 0 ? 0 : sim.mind.stepsWalked * 1.0 / all));
+    }
+
+    /** Technology, buildings standing, the kit, the stocks. */
+    static void making(StringBuilder sb, World w) {
+        sb.append(String.format("%ntechnology: %s (%s), %d techs learned during the run, %d forgotten; next: %s%n", Units.year(Research.year(w)),
+                Research.era(w).name(), w.learned, w.forgotten, w.nextTech < Techs.N ? Techs.BY_DATE[w.nextTech].name : "-"));
+        int[] count = new int[Structures.N];
+        for (int b = 0; b < w.bHi; b++) if (Settlement.standing(w, b)) count[w.bType[b]]++;
+        sb.append(String.format("buildings: %d houses and %d workplaces built during the run, %d fell down; standing:%n",
+                w.housesBuilt, w.workplacesBuilt, w.collapsed));
+        for (Structures.Structure s : Structures.ALL)
+            if (count[s.id] > 0) sb.append(String.format("  %3d x %s%n", count[s.id], s.label()));
+        sb.append("kit (have/need, effect):");
+        for (int k = 0; k < Items.NKIT; k++)
+            sb.append(String.format("  %s %d/%d %d", Items.KIT_NAME[k], w.kitHave[k], w.kitNeed[k], w.kitEff[k]));
+        sb.append(String.format("%nitems crafted: %d   stocks:", w.crafted));
+        for (int m = 0; m < Materials.NSIM; m++) sb.append(' ').append(Materials.SIM[m]).append(' ').append(Crafting.stock(w, m));
+        sb.append(String.format("%nwater: fetched %,d L, drunk %,d L%n", w.fetched / 1000, w.drunk / 1000));
+        sb.append(String.format("neighbours: married in %d, married out %d, families joined %d, trade visits %d (%d loads); bands now",
+                w.marriedIn, w.marriedOut, w.familiesJoined, w.tradeVisits, w.tradeLoads));
+        for (int b = 0; b < meatbox.core.Config.NEIGHBOURS; b++) sb.append(' ').append(w.bandPop[b]);
+        sb.append('\n');
+        sb.append(String.format("hunting: %d hunter-days, %d kills, %,d kg, %d hunters hurt%n", w.hunts, w.hunted, w.huntedKg, w.huntInjuries));
+        sb.append(String.format("farming: %d fields, last harvest %d ha = %,d kcal; all harvests %,d kcal; herds gave %,d kcal; herds now:",
+                w.fields, w.lastHarvestHa, w.lastHarvest, w.harvested, w.herdKcal));
+        for (meatbox.tech.Animals.Animal a : meatbox.tech.Animals.ALL) if (w.herd[a.id] >= 100) sb.append(' ').append(w.herd[a.id] / 100).append(' ').append(a.many);
+        sb.append('\n');
+        sb.append(String.format("gardens gave %,d kcal; orchards %d ha bearing (%d planted), gave %,d kcal; fibre grown %d loads; trade goods grown %d loads%n",
+                w.gardenKcal, w.orchardHa, meatbox.land.Farming.orchardTotal(w), w.orchardKcal, w.fibreGrown, w.goodsGrown));
     }
 
     /** A sanity check on the alive flags, and the speed. */

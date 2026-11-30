@@ -556,7 +556,7 @@ public final class Coverage {
     /** Catalogue entries that are not diseases in either list: causes of death the sim needs, and
      *  complications that belong to a parent row. */
     public static final java.util.Set<String> UNLISTED = java.util.Set.of(
-        "Organ failure", "Old age");
+        "Organ failure", "Old age", "Dehydration");
 
     /** Why a condition cannot happen in the default world, or "" if it can. Reads only switches that are
      *  the same for everyone (Config), so per-person gates (age, sex, other conditions) are not reported. */

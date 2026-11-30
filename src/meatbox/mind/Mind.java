@@ -1,10 +1,20 @@
 package meatbox.mind;
 
 import meatbox.body.Health;
+import meatbox.build.Crafting;
+import meatbox.build.Gathering;
+import meatbox.build.Settlement;
+import meatbox.build.Water;
+import meatbox.tech.Items;
+import meatbox.tech.Materials;
+import meatbox.tech.Structures;
 import meatbox.core.Rng;
 import meatbox.core.World;
 import meatbox.illness.Afflictions;
 import meatbox.land.Food;
+import meatbox.land.Farming;
+import meatbox.land.Game;
+import meatbox.land.Places;
 
 import static meatbox.core.Config.*;
 import static meatbox.body.Body.*;
@@ -17,13 +27,23 @@ import static meatbox.core.World.*;
  *  Replaces the old "chop if a tree happens to be next to you, else take one
  *  random step". Each day, for each person who can act:
  *
- *    1. NEEDS -> URGES   three numbers 0..255, one per goal:
+ *    1. NEEDS -> URGES   numbers 0..255, one per goal:
+ *         water   = the camp's water store under WATER_STORE_DAYS, own thirst
  *         forage  = own hunger (fat) or the tribe store running low
- *         chop    = own cold, or the wood stock under target
+ *         chop    = own cold, the wood stock under target, timber for projects
+ *         build   = homeless people, a workplace going up, repairs (Settlement)
+ *         craft   = kit short or out of date, materials in hand (Crafting)
+ *         gather  = a project or craft short of stone, fibre, clay or ore
+ *         trade   = they hold a job at a workplace
  *         rest    = tiredness (mind slot M_TIRED)
- *    2. CHOOSE           the highest urge wins. The goal already in hand gets a
- *                        STICKY bonus so people finish a trip. Nothing over
- *                        URGE_MIN -> idle near camp. Exhausted -> rest, always.
+ *    2. CHOOSE           NEEDS IN ORDER: water, then food, then shelter. Shelter
+ *                        jobs (chop, build, craft, gather, trade) only come up
+ *                        once the camp has a day of water and a month of food;
+ *                        a fire running short lets chopping in early. Among the
+ *                        jobs that are open, a lottery weighted by urge squared
+ *                        (x4 for water, x2 for food). The goal already in hand
+ *                        gets a STICKY bonus. Nothing over URGE_MIN -> idle near
+ *                        camp. Exhausted -> rest, always.
  *    3. ACT              walk toward the target along a distance map, then work.
  *
  *  KEY IDEA: DISTANCE MAPS INSTEAD OF SEARCHING
@@ -48,6 +68,7 @@ public final class Mind {
     public final int[]   area     = new int[MAP_SIZE];     // kcal within reach (3x3) of each tile
     public int foodWorth;                                  // today's "worth walking to" level
     public final short[] distTree = new short[MAP_SIZE];   // steps to a mature tree
+    public final short[] distWater = new short[MAP_SIZE];  // steps to the river or a well
     public static final short FAR = Short.MAX_VALUE;
 
     /** Counts of how today's choices went, for the statistics. */
@@ -66,7 +87,7 @@ public final class Mind {
         // a spot is worth walking to if a day's gathering there pays. When the
         // whole map is poor (late winter) the bar halves until somewhere qualifies.
         int top = sum3x3(w.forage, area);
-        int worth = GATHER_ADULT;                       // a full day's haul within reach
+        int worth = (int) ((long) GATHER_ADULT * w.kitEff[Items.K_DIGGER] * w.kitEff[Items.K_HUNT] / 10000);   // a full day's haul (with tools) within reach
         while (worth > top && worth > 64) worth >>= 1;
         foodWorth = worth;
         for (int i = 0; i < MAP_SIZE; i++) distFood[i] = area[i] >= worth && area[i] > 0 ? 0 : FAR;
@@ -78,7 +99,18 @@ public final class Mind {
             flood(distTree);
             w.treesMoved = false;
         }
+        if (w.waterMoved || w.day % 30 == 1) {           // the river, plus any well (checked monthly)
+            for (int i = 0; i < MAP_SIZE; i++) distWater[i] = w.map[i] == T_WATER ? 0 : FAR;
+            int well = Structures.get("well").id;
+            for (int b = 0; b < w.bHi; b++)
+                if (w.bType[b] == well && w.bBuilt[b] > 0) distWater[(w.bY[b] & 0xFF) * MAP_W + (w.bX[b] & 0xFF)] = 0;
+            flood(distWater);
+            w.waterMoved = false;
+        }
     }
+
+    /** Tiles from the camp to the nearest water. */
+    public int homeToWater() { return distWater[HOME_Y * MAP_W + HOME_X]; }
 
     /**
      * out[i] = the tile plus its 8 neighbours (edges count only what is on the map).
@@ -184,6 +216,7 @@ public final class Mind {
 
         int c = w.cap[p];
         urges(p, years, c, tired);
+        shelterUrges(p, years, c);
         int pick = choose(p, goal, tired);
         w.mind[mb + M_U_FOOD] = (byte) clamp(uFood);
         w.mind[mb + M_U_WORK] = (byte) clamp(uWork);
@@ -193,7 +226,8 @@ public final class Mind {
     }
 
     /** Today's urges for the person being decided (0..255, before the STICKY bonus is clamped). */
-    int uFood, uWork, uRest;
+    int uFood, uWork, uRest, uWater, uBuild, uCraft, uGather, uTrade, uHunt, uFarm;
+    int gatherMat = -1;    // what a gatherer goes for today
 
     /** 1. Needs -> urges. Sets uFood, uWork, uRest. */
     void urges(int p, int years, int c, int tired) {
@@ -205,6 +239,10 @@ public final class Mind {
         int uFood = canForage && distFood[tile(p)] != FAR ? foodUrge(p) : 0;
         int uWork = canChop && distTree[tile(p)] != FAR ? woodUrge(p) : 0;
         int uRest = tired >= SEEK_REST ? tired : 0;
+        boolean canFetch = years >= WATER_AGE && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK
+                && Integer.bitCount(c & LEGS) == 2 && distWater[tile(p)] != FAR;
+        uWater = canFetch ? Water.urge(w, p) : 0;
+        uWater = (int) ((long) uWater * w.func[p * NFN + FN_WORK] / HP_MAX);
 
         // health inputs (Health/Psych, v0.3): work capacity scales both jobs (body,
         // energy and pain in one number). Low energy has no hard cut-off: it makes
@@ -218,6 +256,26 @@ public final class Mind {
         if (uWork > 0) uWork = clamp(uWork + lean);
         if (uFood > 0) uFood = clamp(uFood - lean);
         this.uFood = uFood; this.uWork = uWork; this.uRest = uRest;
+        uHunt = huntUrge(p, years, c, uFood);
+        boolean canFarm = years >= FARM_AGE && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK && (c & ARMS) != 0;
+        uFarm = canFarm ? (int) ((long) Farming.urge(w) * work / HP_MAX) : 0;
+    }
+
+    /**
+     * Hunting is the other half of getting food. Its urge is a share of the food
+     * urge (HUNT_SHARE_M / _F), more when hides are short, and it fades where
+     * there is little game (Game.quarryKg). Needs two legs, an arm and eyes.
+     */
+    int huntUrge(int p, int years, int c, int food) {
+        if (years < HUNT_AGE || Integer.bitCount(c & LEGS) < 2 || (c & ARMS) == 0 || (c & (1 << EYES)) == 0) return 0;
+        if (distFood[tile(p)] == FAR) return 0;
+        int share = w.sex[p] == SEX_M ? HUNT_SHARE_M : HUNT_SHARE_F;
+        int u = food * share / 100;
+        long kg = Game.quarryKg(w, Places.ofPerson(w, p));
+        u = (int) (u * Math.min(HP_MAX, kg * HP_MAX / HUNT_FULL_KG) / HP_MAX);
+        if (w.mat[Materials.S_HIDE] < w.needMat[Materials.S_HIDE])                // hides wanted for clothes, bags, tents
+            u += (int) (100 * Math.min(HP_MAX, kg * HP_MAX / HUNT_FULL_KG) / HP_MAX);
+        return clamp((int) ((long) u * w.func[p * NFN + FN_WORK] / HP_MAX));
     }
 
     /**
@@ -234,37 +292,98 @@ public final class Mind {
         return clamp(tribe + (own > 0 ? own / 32 : 0));
     }
 
+    /** 3rd tier: building, crafting, gathering, a trade. Sets uBuild, uCraft, uGather, uTrade. */
+    void shelterUrges(int p, int years, int c) {
+        int work = w.func[p * NFN + FN_WORK];
+        boolean able = w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK && (c & ARMS) != 0;
+        boolean adult = able && years >= BUILD_AGE;
+        uBuild = adult ? (int) ((long) Settlement.urge(w) * work / HP_MAX) : 0;
+        uCraft = able && years >= CRAFT_AGE && (c & (1 << EYES)) != 0 ? (int) ((long) Crafting.urge(w) * work / HP_MAX) : 0;
+        gatherMat = adult ? Gathering.mostNeeded(w) : -1;
+        uGather = gatherMat >= 0 && (!Gathering.atRiver(gatherMat) || distWater[tile(p)] != FAR)
+                ? (int) (90L * work / HP_MAX) : 0;
+        uTrade = Settlement.hasTrade(w, p) && able ? (int) (110L * work / HP_MAX) : 0;
+    }
+
     /** The woodpile under its target makes felling urgent, more so for someone cold. 0..255. */
     int woodUrge(int p) {
-        int target = w.popCount * WOOD_TARGET;
+        int target = w.popCount * WOOD_TARGET + w.needMat[Materials.S_WOOD];   // fuel plus timber for projects
         int shortBy = target - w.wood;
         int stock = shortBy > 0 ? shortBy * 160 / Math.max(1, target) : 0;
         int cold = WARM_OK - w.warmth[p];                          // cold makes fuel urgent
         return clamp(Math.max(stock, shortBy > 0 && cold > 0 ? cold / 16 + 80 : 0));
     }
 
-    /** 2. Urges -> goal: rest if exhausted or resting, else a lottery between the jobs, else idle. */
+    /**
+     * 2. Urges -> goal: rest if exhausted or resting; else the needs in order
+     * (water, food, then shelter jobs once the first two are met), shared out by
+     * a lottery; else idle.
+     */
     int choose(int p, int goal, int tired) {
         if (tired >= EXHAUSTED) {
             Health.addStress(w, p, EXHAUST_STRESS);                 // worn out: it tells
             return G_REST;
         }
         if (goal == G_REST && tired > REST_DONE) return G_REST;      // finish the rest
-        if (goal == G_FORAGE && uFood > 0) uFood += STICKY;
-        if (goal == G_CHOP && uWork > 0) uWork += STICKY;
-        // Forage or chop: a weighted lottery, chance ~ urge squared. If everyone
-        // simply took the biggest urge, the whole tribe would gather on one day
-        // and chop on the next. The lottery splits the work in proportion to
-        // how pressing each job is; STICKY then keeps each person on their job.
-        int pick = G_IDLE;
-        int a = uFood >= URGE_MIN ? uFood : 0, b = uWork >= URGE_MIN ? uWork : 0;
-        if (a > 0 && b > 0) {
-            long wa = (long) a * a, wb = (long) b * b;
-            pick = (rng.next32() * (wa + wb) >>> 32) < wa ? G_FORAGE : G_CHOP;
-        } else if (a > 0) pick = G_FORAGE;
-        else if (b > 0) pick = G_CHOP;
-        if (uRest > Math.max(a, b)) pick = G_REST;
+        // the job in hand gets a bonus, so people finish what they started
+        switch (goal) {
+            case G_WATER -> { if (uWater > 0) uWater += STICKY; }
+            case G_FORAGE -> { if (uFood > 0) uFood += STICKY; }
+            case G_HUNT -> { if (uHunt > 0) uHunt += STICKY; }
+            case G_FARM -> { if (uFarm > 0) uFarm += STICKY; }
+            case G_CHOP -> { if (uWork > 0) uWork += STICKY; }
+            case G_BUILD -> { if (uBuild > 0) uBuild += STICKY; }
+            case G_CRAFT -> { if (uCraft > 0) uCraft += STICKY; }
+            case G_GATHER -> { if (uGather > 0) uGather += STICKY; }
+            case G_TRADE -> { if (uTrade > 0) uTrade += STICKY; }
+            default -> { }
+        }
+        // NEEDS IN ORDER. Water and food are always open; shelter jobs wait until
+        // the camp has WATER_MET_DAYS of water and FOOD_MET_DAYS of food. If the
+        // fire ran short, fuel counts as a survival need and chopping opens early.
+        // "Met" also counts a store that is as full as the vessels allow, and if the
+        // vessels themselves are too few for a day's water, making them is a water job.
+        long perDay = Math.max(1, (long) w.popCount * RATION);
+        boolean waterMet = Water.piped(w) || Water.storeDays(w) >= WATER_MET_DAYS || w.water * 10 >= w.waterCap * 9;
+        boolean foodMet = w.food / perDay >= FOOD_MET_DAYS;
+        boolean shelter = waterMet && foodMet;
+        boolean freezing = w.fireQ < 65536;
+        boolean vessels = w.craftItem >= 0 && Items.ALL.get(w.craftItem).kit == Items.K_VESSEL
+                && w.waterCap < (long) w.popCount * 2400 * WATER_STORE_DAYS;
+        n = 0;
+        offer(G_WATER, uWater, TIER_WATER);
+        offer(G_FORAGE, uFood, TIER_FOOD);
+        offer(G_HUNT, uHunt, TIER_FOOD);
+        offer(G_FARM, uFarm, TIER_FOOD);
+        if (shelter || freezing) offer(G_CHOP, uWork, 1);
+        if (!shelter && vessels) offer(G_CRAFT, uCraft, TIER_FOOD);
+        if (shelter) {
+            offer(G_BUILD, uBuild, 1);
+            offer(G_CRAFT, uCraft, 1);
+            offer(G_GATHER, uGather, 1);
+            offer(G_TRADE, uTrade, 1);
+        }
+        int pick = G_IDLE, top = 0;
+        if (n == 1) pick = cand[0];
+        else if (n > 1) {
+            long total = 0;
+            for (int i = 0; i < n; i++) total += weight[i];
+            long r = rng.next32() * total >>> 32;
+            for (int i = 0; i < n; i++) { r -= weight[i]; if (r < 0) { pick = cand[i]; break; } }
+        }
+        for (int i = 0; i < n; i++) top = Math.max(top, urgeOf[i]);
+        if (uRest > top) pick = G_REST;
         return pick;
+    }
+
+    /** The jobs open today: goal, urge, lottery weight. */
+    final int[] cand = new int[NGOALS], urgeOf = new int[NGOALS];
+    final long[] weight = new long[NGOALS];
+    int n;
+    void offer(int goal, int urge, int tier) {
+        if (urge < URGE_MIN) return;
+        cand[n] = goal; urgeOf[n] = urge; weight[n] = (long) urge * urge * tier;
+        n++;
     }
 
     /** 3. Walk toward the goal and do it, then update tiredness. */
@@ -283,6 +402,12 @@ public final class Mind {
                 Food.forageAct(w, p, years, c);
                 worked = true;
             }
+        } else if (pick == G_FARM) {
+            steps = walkHome(p, maxSteps);                              // the fields and pens are by the camp
+            if (atHome(p)) { Farming.work(w, w.func[p * NFN + FN_WORK]); worked = true; }
+        } else if (pick == G_HUNT) {
+            steps = walkDown(p, distFood, 0, maxSteps);                // game feeds where wild food grows
+            if (steps <= WALK_STEPS / 2) { Game.hunt(w, p, years); worked = true; }
         } else if (pick == G_CHOP) {
             steps = walkDown(p, distTree, 1, maxSteps);
             if (distTree[tile(p)] <= 1) {
@@ -294,6 +419,27 @@ public final class Mind {
                     w.mind[mb + M_GDAYS] = 0;
                 }
             }
+        } else if (pick == G_WATER) {
+            steps = walkDown(p, distWater, 1, maxSteps);
+            if (distWater[tile(p)] <= 1) {
+                Water.fetch(w, p, Math.max(1, homeToWater()), maxSteps - steps);
+                worked = true;
+            }
+        } else if (pick == G_BUILD || pick == G_CRAFT || pick == G_TRADE) {
+            steps = walkHome(p, maxSteps);
+            if (atHome(p)) {
+                int work = w.func[p * NFN + FN_WORK];
+                if (pick == G_BUILD) Settlement.work(w, work);
+                else if (pick == G_CRAFT) Crafting.work(w, work);
+                worked = true;                                       // a trade's day: the workplace counts it (Settlement.bonus)
+            }
+        } else if (pick == G_GATHER) {
+            if (gatherMat >= 0 && Gathering.atRiver(gatherMat)) steps = walkDown(p, distWater, 1, maxSteps);
+            else steps = 0;
+            boolean there = gatherMat >= 0 && (Gathering.atRiver(gatherMat) ? distWater[tile(p)] <= 1
+                          : w.map[tile(p)] != T_TREE && w.map[tile(p)] != T_WATER);
+            if (there) { Gathering.gather(w, gatherMat, w.func[p * NFN + FN_WORK]); worked = true; }
+            else if (gatherMat >= 0 && !Gathering.atRiver(gatherMat)) steps = idleStep(p, c);
         } else steps = idleStep(p, c);
         if (steps > 0) rollWalk(p, years);
 
@@ -356,11 +502,27 @@ public final class Mind {
             int i = ny * MAP_W + nx;
             if (w.map[i] == T_TREE) {
                 if (rng.next32() < CLEAR_P32) { w.map[i] = T_STUMP; w.treesMoved = true; }   // stand used up
-                w.wood += CHOP_YIELD;
+                w.wood += CHOP_YIELD * w.kitEff[Items.K_AXE] / 100 * (100 + w.wBonus[Structures.W_CHOP]) / 100;   // better axes, more wood
                 w.health.rollTrigger(p, Afflictions.CHOP, false, years);   // axe accidents
                 return;
             }
         }
+    }
+
+    /** Walk straight toward the camp. Returns tiles walked. */
+    public int walkHome(int p, int maxSteps) {
+        int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF, k = 0;
+        while (k < maxSteps && Math.max(Math.abs(px - HOME_X), Math.abs(py - HOME_Y)) > 1) {
+            px += Integer.signum(HOME_X - px);
+            py += Integer.signum(HOME_Y - py);
+            k++;
+        }
+        w.x[p] = (byte) px; w.y[p] = (byte) py;
+        return k;
+    }
+
+    public boolean atHome(int p) {
+        return Math.max(Math.abs((w.x[p] & 0xFF) - HOME_X), Math.abs((w.y[p] & 0xFF) - HOME_Y)) <= 1;
     }
 
     /** Nothing pressing: a random step, drifting back toward camp if far from it. */

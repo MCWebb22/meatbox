@@ -4,6 +4,8 @@ import meatbox.body.Abilities;
 import meatbox.body.BodyChemistry;
 import meatbox.body.Health;
 import meatbox.body.Skeleton;
+import meatbox.build.Settlement;
+import meatbox.build.Water;
 import meatbox.land.Food;
 import meatbox.mind.Psych;
 
@@ -22,7 +24,7 @@ import static meatbox.illness.Catalogue.*;
  *
  *    1 age()          a day older; is it their monthly check today?
  *    2 conditions()   every illness they have does its work (Health)
- *    3 eatAndWarm()   eat from the store, how cold they get
+ *    3 eatAndWarm()   drink, eat from the store, how cold they get
  *    4 bloodstream()  oxygen, infection, temperature, toxins, heart rate,
  *                     and one "systemic stress" number for the organs
  *    5 bodyHeals()    organs heal, age, wear and suffer that stress; starving
@@ -58,6 +60,7 @@ public final class PersonDay {
     int painSum;           // pain from conditions (and hunger), before scaling
     int sev, drv;          // worst condition today: its score and its id
     int fat;               // energy reserve after today's meal
+    int hyd;               // body water after today's drink (0..10000)
     long coldDrop;         // how far the core cooled, hundredths C
     int perf, temp, path, waste, glu;   // blood: O2 delivery, core temp, infection, toxins, glucose
     int stress, coldStress, sugarStress;   // systemic stress, and the cold / sugar shares of it
@@ -103,11 +106,16 @@ public final class PersonDay {
     }
 
     // =====================================================================================
-    //  3. FOOD AND COLD
+    //  3. WATER, FOOD AND COLD
     // =====================================================================================
     void eatAndWarm() {
-        // Cold: how far the hut is below comfort, minus whatever the fire covers.
-        int coldDef = Math.max(0, COLD_COMFORT - (w.outT + SHELTER_BONUS));
+        // Water first: at the river, the well, a tap, or from the camp store.
+        int tile = (w.y[p] & 0xFF) * MAP_W + (w.x[p] & 0xFF);
+        hyd = Water.drink(w, p, years, sim.mind.distWater[tile]);
+        if (hyd < HYD_THIRST) painSum += (HYD_THIRST - hyd) / 150;           // thirst hurts
+
+        // Cold: how far their home (house + clothes) is below comfort, minus whatever the fire covers.
+        int coldDef = Math.max(0, COLD_COMFORT - (w.outT + Settlement.warmth(w, p)));
         coldDef -= (int) (((long) coldDef * w.fireQ) >>> 16);
 
         int need = Food.baseNeed(w, p, years);
@@ -264,6 +272,13 @@ public final class PersonDay {
             h.hurt(p, SMALL_INT, s * 3 / 20, STARVATION.id);   // gut lining
             h.hurt(p, LIVER,  s / 10,     STARVATION.id);
         }
+        if (hyd < HYD_DAMAGE) {                                // [src~] severe dehydration: kidneys, then brain and heart
+            int s = Health.ageScale((HYD_DAMAGE - hyd) / 2, years);
+            h.hurt(p, L_KIDNEY, s, DEHYDRATION.id);
+            h.hurt(p, R_KIDNEY, s, DEHYDRATION.id);
+            h.hurt(p, BRAIN, s / 2, DEHYDRATION.id);
+            h.hurt(p, HEART, s / 3, DEHYDRATION.id);
+        }
         if (temp < HYPO_HEART_T)                               // [tune] cold heart misfires
             h.hurt(p, HEART, HYPO_HEART_T - temp, HYPOTHERMIA.id);
         Skeleton.dailyHeal(w, p, years, healPct);
@@ -318,7 +333,7 @@ public final class PersonDay {
         w.blood[p * BLOOD_N + B_PAIN] = (char) pain;
         abilities.compute(p, years, perf, pain);
         w.bed[p] = h.bedAff || pain >= PAIN_BED || perf < BED_PERF || temp >= BED_TEMP
-                 || temp < HYPO_BED_T || fat < FAT_BED || w.boneBed[p];
+                 || temp < HYPO_BED_T || fat < FAT_BED || hyd < HYD_BED || w.boneBed[p];
         if (w.bed[p] && w.bedDays[p] < 31) w.bedDays[p]++;
         h.delirium(p, years, perf, temp, waste, glu, path);
         Psych.compute(w, h, p, years);
@@ -386,6 +401,7 @@ public final class PersonDay {
     int blame() {
         if (coldStress * 2 > stress) return HYPOTHERMIA.id;    // mostly the cold
         if (sugarStress * 2 > stress && glu > GLU_COMA) return DKA.id;
+        if (hyd < HYD_DAMAGE) return DEHYDRATION.id;           // thirst kills long before hunger
         if (sev >= SERIOUS_SEV) return drv;
         if (fat == 0) return STARVATION.id;
         if (years >= OLD_AGE_YEARS) return OLDAGE.id;

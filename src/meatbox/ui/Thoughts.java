@@ -1,5 +1,12 @@
 package meatbox.ui;
 
+import meatbox.build.Gathering;
+import meatbox.build.Settlement;
+import meatbox.build.Water;
+import meatbox.tech.Items;
+import meatbox.tech.Materials;
+import meatbox.tech.Structures;
+
 import meatbox.body.Body;
 import meatbox.body.Bones;
 import meatbox.core.Rng;
@@ -59,7 +66,8 @@ public final class Thoughts {
         monthEnd(l, d);
         if (goal != l.goal && !routine) newGoal(l, p, d, goal, place, yrs);
         else if (goal == l.goal && place != l.place && (goal == G_FORAGE || goal == G_CHOP) && l.place >= 0) walkedOn(l, d, goal, place);
-        if (goal == G_FORAGE || goal == G_CHOP) l.lastWorkDay = d;
+        if (goal == G_FORAGE || goal == G_CHOP || goal == G_HUNT) l.lastWorkDay = d;
+        if (w.killDay[p] == d && w.lastKill[p] >= 0) kill(l, p, d, place);
         if (l.goal == G_FOLLOW && goal != G_FOLLOW && yrs >= FOLLOW_AGE && yrs < FOLLOW_AGE + 1)
             l.add(d, Journal.THINK, "Big enough to wander away from mother now.");
     }
@@ -90,7 +98,7 @@ public final class Thoughts {
         String here = places.name[place];
         // after a short rest, going back to the same job is routine: say it briefly
         boolean back = l.goal == G_REST && goal == l.lastWork && d - l.lastWorkDay < 15;
-        if (goal == G_FORAGE || goal == G_CHOP) l.lastWork = goal;
+        if (goal == G_FORAGE || goal == G_CHOP || goal == G_HUNT) l.lastWork = goal;
         switch (goal) {
             case G_FORAGE -> {
                 l.add(d, Journal.ACT, (back ? "Back to gathering" : "Went out gathering food") + (place == Places.CAMP ? " near the camp." : " in " + here + "."));
@@ -104,8 +112,55 @@ public final class Thoughts {
             case G_IDLE -> { if (yrs >= FOLLOW_AGE) l.add(d, Journal.ACT, "Spent the day around " + here + "."); }
             case G_FOLLOW -> { if (l.goal != G_NONE) l.add(d, Journal.ACT, "Stayed close to " + (l.motherName.isEmpty() ? "mother" : l.motherName) + "."); }
             case G_BED -> l.add(d, Journal.ACT, "Took to bed at " + here + ".");
+            case G_WATER -> l.add(d, Journal.ACT, (back ? "Back to carrying water" : "Went to fetch water") + " from " + waterName() + ".");
+            case G_BUILD -> l.add(d, Journal.ACT, "Worked on " + buildingName() + ".");
+            case G_CRAFT -> l.add(d, Journal.ACT, "Sat down to make " + craftName() + ".");
+            case G_GATHER -> l.add(d, Journal.ACT, "Went to gather " + gatherName() + ".");
+            case G_TRADE -> l.add(d, Journal.ACT, "Worked as " + tradeName(p) + ".");
+            case G_FARM -> l.add(d, Journal.ACT, meatbox.land.Farming.season(w) ? (back ? "Back to the fields." : j.pick("Worked in the fields.", "Hoed and weeded the fields.", "Worked the crop by the camp."))
+                    : meatbox.land.Farming.orchardWanted(w) > 0 ? j.pick("Planted fruit trees.", "Dug pits for young trees.", "Minded the herds.") : "Minded the herds.");
+            case G_HUNT -> l.add(d, Journal.ACT, (back ? "Back to hunting" : "Went hunting") + (place == Places.CAMP ? " near the camp." : " in " + here + "."));
             default -> { }
         }
+    }
+
+    /** A kill today: what it was, and sometimes how it felt. */
+    private void kill(Journal.Life l, int p, int d, int place) {
+        meatbox.tech.Animals.Animal a = meatbox.land.Game.SPECIES[w.lastKill[p]];
+        boolean small = a.kg < HUNT_SMALL_KG;
+        l.add(d, Journal.ACT, small ? "Caught " + a.many + " in " + places.name[place] + "."
+                : "Killed " + (a.one.matches("^[aeiou].*") ? "an " : "a ") + a.one + " in " + places.name[place] + ".");
+        if (!small && ready(l, K_WORK, 20))
+            l.add(d, Journal.THINK, a.kg >= 100 ? j.pick("Meat for everyone tonight.", "We will need help carrying it home.",
+                    "The " + a.one + " fought hard. Its hide will keep someone warm.")
+                    : j.pick("A good day.", "Something for the store, and a hide.", "My arm is steadier than last year."));
+    }
+
+    String waterName() {
+        return Water.piped(w) ? "the tap" : Water.countStanding(w, "well") > 0 ? "the well" : "the river";
+    }
+
+    String buildingName() {
+        int b = w.houseProject >= 0 ? w.houseProject : w.workProject;
+        if (b < 0) return "repairs to the houses";
+        Structures.Structure s = Settlement.type(w, b);
+        return "a new " + s.name.toLowerCase() + " (" + s.size() + ")";
+    }
+
+    String craftName() {
+        return w.craftItem < 0 ? "something" : "a " + Items.ALL.get(w.craftItem).name.toLowerCase();
+    }
+
+    String gatherName() {
+        int m = Gathering.mostNeeded(w);
+        return m < 0 ? "materials" : Materials.SIM[m];
+    }
+
+    String tradeName(int p) {
+        int j = w.job[p];
+        if (j == NOBODY || !Settlement.standing(w, j)) return "a worker";
+        String t = Settlement.type(w, j).prof;
+        return (t.matches("^[aeiou].*") ? "an " : "a ") + t + " at the " + Settlement.type(w, j).name.toLowerCase();
     }
 
     /** Same job, new place: they walked on, and may see an animal. */
@@ -120,7 +175,8 @@ public final class Thoughts {
 
     public String monthSummary(Journal.Life l) {
         StringBuilder sb = new StringBuilder("The past month: ");
-        String[] what = {"", "gathering", "felling trees", "resting", "around camp", "with mother", "in bed"};
+        String[] what = {"", "gathering", "felling trees", "resting", "around camp", "with mother", "in bed",
+                         "carrying water", "building", "making things", "gathering materials", "at their trade", "hunting", "farming"};
         int n = 0;
         for (int g = 1; g < NGOALS; g++) {
             if (l.goalDays[g] == 0) continue;
@@ -146,15 +202,18 @@ public final class Thoughts {
     }
 
     public String sighting(int s, String where) {
-        Wildlife.Species sp = Wildlife.SPECIES[s];
-        return switch (sp.one()) {
+        meatbox.tech.Animals.Animal sp = Wildlife.SPECIES[s];
+        return switch (sp.one) {
             case "wolf" -> j.pick("Heard wolves howling in " + where + ". I kept my back to a tree.", "Wolf tracks in " + where + ". Fresh.");
             case "brown bear" -> j.pick("A bear in " + where + "! I stayed well away.", "Claw marks on a tree in " + where + ". A bear lives here.");
             case "wild boar" -> j.pick("Boar have been rooting up " + where + ".", "A sow and her piglets crashed through " + where + ".");
-            case "red deer", "roe deer" -> j.pick("Saw " + sp.many() + " grazing in " + where + ". If only we hunted.", "A " + sp.one() + " watched me from the trees in " + where + ".");
-            case "hare" -> j.pick("A hare bolted across " + where + ".", "Hares everywhere in " + where + " this year.");
+            case "red deer", "roe deer", "elk", "aurochs", "European bison", "wild horse", "reindeer" ->
+                j.pick("Saw " + sp.many + " grazing in " + where + ". If only we hunted.", "A " + sp.one + " watched me from the trees in " + where + ".");
+            case "woolly mammoth" -> j.pick("Mammoths moving through " + where + ". The ground shook.", "Mammoth dung in " + where + ", still warm.");
+            case "cave lion" -> j.pick("A cave lion roared near " + where + ". Nobody slept.", "Lion tracks in " + where + ".");
+            case "brown hare" -> j.pick("A hare bolted across " + where + ".", "Hares everywhere in " + where + " this year.");
             case "red squirrel" -> j.pick("Squirrels chattering at me in " + where + ".", "The squirrels in " + where + " have beaten me to the nuts.");
-            default -> j.pick("Saw a " + sp.one() + " in " + where + ".", "Signs of " + sp.many() + " in " + where + ".");
+            default -> j.pick("Saw " + (sp.one.matches("^[aeiouAEIOU].*") ? "an " : "a ") + sp.one + " in " + where + ".", "Signs of " + sp.many + " in " + where + ".");
         };
     }
 

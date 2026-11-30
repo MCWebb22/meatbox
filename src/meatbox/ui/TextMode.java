@@ -27,8 +27,8 @@ public final class TextMode {
         for (int p = 0; p < w.popHi; p++) if (w.alive[p]) count[Places.ofPerson(w, p)]++;
         for (int pl = 0; pl < Places.N; pl++) {
             int[] t = Places.tiles(w, pl);
-            out.printf("%-17s %3d people  %3d trees  %6d kcal  %s%n", b.places.name[pl], count[pl], t[T_TREE],
-                    Places.forage(w, pl), b.wild.describe(pl));
+            out.printf("%-17s %3d people  %3d trees  %3d river  %7d kcal  %3d large animals%n", b.places.name[pl], count[pl], t[T_TREE],
+                    t[T_WATER], Places.forage(w, pl), b.wild.large(pl));
         }
         out.println();
         out.println("=== " + b.places.name[Places.CAMP] + " ===");

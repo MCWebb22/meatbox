@@ -9,6 +9,7 @@
  *   Thoughts    the lines in the diary: what people did, noticed, felt and thought
  *   MindLog     the thought log: a line a day (job, why, mood, stress, need), personality thoughts, the Mind tab
  *   Screen      the character-map window (--map)
+ *   ascii/      the Dwarf Fortress style camp map, 1 m per cell (--camp): see ascii/package-info
  * </pre>
  */
 package meatbox.ui;

@@ -1,267 +1,279 @@
 year    pop  births  deaths  disab  food(d/p)  wood/p  fire%  trees  fat%  harvest%  land(d/p)  gath(d/p)  return%  coldest  winter-dead  water(d)  thirsty  homes  homeless  tech year
-  25     78      80      42      0        119       4    100    664   100        95        339        296       93   -14.9C            0         2        0     10         0  17,619 BCE
-  50     97     178     121      2        119       4    100   1239   100        78        164        342       86   -16.2C            0         2        0     13         0  14,910 BCE
-  75    133     300     207      2        119       4    100   1315    99        92         93        339       83   -16.1C            1         2        0     18         0  12,181 BCE
- 100    174     427     293      2        119       3    100   1245   100        95         51        340       74   -12.9C            1         2        0     23         0  10,484 BCE
- 125    187     543     396      2        547       5    100   1225    99        98        147        381       57   -14.1C            3         1        0     25         0  9,045 BCE
- 150    233     755     562      3        611       5    100   1216    99       109        124        369       57    -5.3C            1         3        0     31         0  7,803 BCE
- 175    390    1153     803      4        796       5    100   1083    99        99         77        343       57   -11.0C            5         2        0     53         0  6,301 BCE
- 200    658    1830    1212      7        757       5    100    522    99        82         47        367       57   -12.4C            8         2        0     79         1  4,684 BCE
- 225    731    2914    2223     12        837       5    100     21    99       117         53        470       57   -13.4C            8         2        0     99         1  3,555 BCE
- 250    667    3774    3147     16       1038       5    100     23    99        96         57        500       57   -13.9C            3         2        0     99         0  2,044 BCE
- 275    908    4789    3921     18        951       5    100    143    99        78         38        412       57   -17.3C            8         2        0    100         1  676 BCE
- 300   1113    6259    5186     22       1280       4      0      1    99        80         34        511       57   -17.2C          117         2        0    115         0  515 CE
+  25     71      58      29      0        119       5    100    675   100       122        398        306       93   -14.6C            0         2        0      9         0  17,976 BCE
+  50     91     127      81      0        120       5    100   1246   100        92        214        367       86   -15.9C            0         2        0     13         0  15,563 BCE
+  75    109     211     149      3        119       4    100   1351   100        88        146        360       81   -11.8C            1         2        0     15         0  12,965 BCE
+ 100    126     310     233      3        119       4    100   1309   100        80         96        370       83   -11.7C            0         2        0     17         0  11,305 BCE
+ 125    130     408     328      4        118       4    100   1307    99        55         38        395       80   -17.0C            2         2        0     18         0  9,817 BCE
+ 150    131     513     432      5        761       5    100   1328   100       114        211        441       71   -17.9C            0         2        0     18         0  8,781 BCE
+ 175    144     647     553      5        754       5    100   1358   100       105        183        421       71   -11.3C            2         3        0     19         0  7,765 BCE
+ 200    177     805     679      5        530       6    100   1371    99        79        148        414       71   -10.9C            1         3        0     24         1  6,649 BCE
+ 225    228     990     813      6        876       5    100   1321   100       122        119        443       71   -13.3C            2         2        0     29         0  5,426 BCE
+ 250    264    1196     983      7        809       5    100   1235   100        78        104        455       71   -17.4C            0         2        0     33         0  4,541 BCE
+ 275    304    1440    1187      9        883       5    100   1149   100        97         92        479       71   -11.7C            5         2        0     37         0  3,812 BCE
+ 300    392    1764    1423     11        719       5    100   1075    99        55         64        436       71   -12.3C            1         2        0     43         0  2,944 BCE
 
-deaths by age:  <1 1914  1-14 1475  15-49 913  50-69 667  70+ 217
-infant deaths per 1000 births: 305
-mean age at death (all): 17   (those who reached 15): 47
-deaths by season:  winter 1935  spring 1419  summer 936  autumn 896
+deaths by age:  <1 411  1-14 270  15-49 307  50-69 289  70+ 146
+infant deaths per 1000 births: 232
+mean age at death (all): 27   (those who reached 15): 51
+deaths by season:  winter 361  spring 339  summer 370  autumn 353
 causes of death:                       deaths  under-15  mean age
-  Old age                                660         0        65
-  Organ failure                           98        95         0
-  Starvation                             154       154         0
-  Hypothermia                            295       223        13
-  Suicide                                 28         0        41
-  Diabetic coma                            6         2        15
-  Fall                                     3         1        34
-  Crushed by tree                         17         2        21
-  Struck by branch                         2         0        37
-  Burn                                    49        49         1
-  Wound infection                         10         3        39
-  Collapsed lung                           1         0        18
-  Common cold                              5         5         0
-  Influenza                               91        62        10
-  Gastroenteritis                       1535      1035        12
-  Pneumonia                              937       926         1
-  Tuberculosis                             1         1         1
-  Appendicitis                             1         0        36
-  Polio                                   33        33         1
-  Measles                                 52        50         2
-  Smallpox                                24        22         2
+  Old age                                334         0        66
+  Organ failure                            1         1         0
+  Starvation                              54        54         0
+  Suicide                                 10         1        41
+  Diabetic coma                            4         3        13
+  Fall                                     2         1        26
+  Crushed by tree                          6         1        28
+  Burn                                    18        18         1
+  Wound infection                          2         1        11
+  Influenza                               22        11        18
+  Gastroenteritis                        303       142        19
+  Pneumonia                              262       254         2
+  Appendicitis                             1         0        21
+  Polio                                    7         7         3
+  Measles                                  6         5         7
+  Smallpox                                 1         1         0
   Whooping cough                           2         2         0
-  Diphtheria                              60        59         1
-  Rheumatic fever                          6         5         8
-  Chickenpox                              84        80         2
-  Cholera                                 29        15        18
-  Typhoid fever                            3         1        19
-  Dysentery                              105       103         2
-  Hepatitis A                              1         1         1
-  Hepatitis B                              2         1        13
-  Chronic hepatitis B                      1         0        54
-  Urinary tract infection                 78        31        23
-  Pressure ulcer                          30         0        65
-  Neonatal tetanus                        27        27         0
-  Neurosyphilis                            1         0        35
-  Congenital syphilis                      6         6         0
-  Pelvic inflammatory disease              2         2         2
-  Meningitis                               9         9         1
-  Ear infection                          138       132         4
-  Heart attack                            12         0        55
-  Ischaemic stroke                         1         0        66
-  Cardiomyopathy                           7         1        36
-  Asthma attack                           25        12        18
-  Type 1 diabetes                          5         3        11
-  Type 2 diabetes                         11         0        60
-  Gestational diabetes                     2         0        24
-  Chronic pancreatitis                     2         0        67
-  Crohn's disease                          2         1        35
-  Bowel obstruction                        1         1         3
-  Joint bleed                              2         2         0
-  Acute lymphoid leukaemia                 1         1         2
-  Myeloma                                  1         0        73
-  Lung cancer                              2         0        50
-  Breast cancer                            2         0        67
-  Bowel cancer                             4         0        62
-  Stomach cancer                           4         0        69
-  Liver cancer                             5         0        57
-  Pancreatic cancer                        2         0        65
-  Cervical cancer                          8         0        59
-  Womb cancer                              4         0        74
-  Ovarian cancer                           1         0        76
-  Testicular cancer                        2         0        55
-  Bladder cancer                           5         0        67
-  Oesophageal cancer                       2         0        62
-  Brain tumour                             9         1        38
-  Bone metastases                          9         0        65
-  Liver metastases                        38         0        53
-  Brain metastases                        12         0        55
-  Lung metastases                          1         0        37
-  Epilepsy                                 1         0        51
-  Spina bifida                             1         0        16
+  Diphtheria                              15        15         1
+  Chickenpox                              17        14         4
+  Cholera                                  8         4        22
+  Dysentery                               41        41         0
+  Hepatitis B                              1         0        31
+  Urinary tract infection                 26         5        32
+  Pyelonephritis                           1         1         7
+  Cellulitis                               2         0        30
+  Pressure ulcer                          19         0        68
+  Osteomyelitis                            1         1         8
+  Neonatal tetanus                         6         6         0
+  Congenital syphilis                      2         2         0
+  Pelvic inflammatory disease              2         0        45
+  Meningitis                               1         1         1
+  Ear infection                           19        14        10
+  Heart attack                             7         0        59
+  Ischaemic stroke                         2         0        69
+  Pulmonary embolism                       2         0        43
+  Aortic aneurysm                          1         0        64
+  Asthma attack                            9         2        35
+  Type 2 diabetes                          3         0        68
+  Gestational diabetes                     2         0        30
+  Myeloma                                  1         0        63
+  Lung cancer                              1         0        72
+  Prostate cancer                          1         0        67
+  Bowel cancer                             1         0        72
+  Stomach cancer                           2         0        55
+  Liver cancer                             6         0        46
+  Cervical cancer                          5         0        61
+  Womb cancer                              1         0        71
+  Testicular cancer                        1         0        65
+  Bladder cancer                           3         0        68
+  Oesophageal cancer                       2         0        59
+  Brain tumour                             2         0        56
+  Bone metastases                          4         0        67
+  Liver metastases                        15         0        62
+  Brain metastases                         5         0        43
+  Lung metastases                          1         0        61
   Anencephaly                              1         1         0
-  Hydrocephalus                            2         2         1
-  Miscarriage                             15         0        31
-  Ectopic pregnancy                       41         0        27
-  Obstructed labour                        1         0        24
-  Birth haemorrhage                       75         0        27
-  Childbed fever                           5         0        23
-  Uterine fibroids                         2         0        36
-  Premature birth                         28        28         0
-  Birth asphyxia                          60        60         0
-  Newborn sepsis                          92        92         0
-  Trisomy 13/18                            2         2         1
-  Cleft lip and palate                     4         4         1
-  Alzheimer's disease                     10         0        64
-  Invasive salmonella                      3         3         0
-  Amoebic dysentery                        4         4         0
-  Whipworm infection                       6         4        11
-  Epidemic typhus                          1         0        18
-  Uterine rupture                          3         0        32
-  Amniotic fluid embolism                  1         0        19
-  Severe newborn jaundice                  1         1         0
-  Mouth cancer                             3         0        67
-  Nasopharynx cancer                       2         0        62
-  Throat cancer                            3         0        59
-  Larynx cancer                            1         0        41
-  Intracerebral haemorrhage                3         0        60
-  Subarachnoid haemorrhage                 3         0        51
-  Myocarditis                              1         1         0
-  Pulmonary arterial hypertension          1         0        72
-  Ulcerative colitis                       1         0        48
-  Cushing's syndrome                       2         0        65
-  Anaphylaxis                              2         1        26
-  Heavy periods                            4         0        29
-  Pyloric stenosis                        16        16         0
-  Hirschsprung disease                     1         1         1
-  Oesophageal atresia                      2         2         0
-  Drowning                                11         7        17
-  Carbon monoxide poisoning                2         0        20
-  Animal attack                            1         1         0
-how person-days were spent:  forage 4.3%  chop wood 2.7%  rest 7.3%  idle 38.9%  with mother 12.8%  in bed 2.0%  fetch water 1.8%  build 0.3%  craft 0.9%  gather materials 0.1%  work at trade 3.0%  hunt 0.2%  farm 22.2%  socialise 2.5%  explore 1.1%
-tiles walked per person-day: 0.62
+  Miscarriage                              4         0        39
+  Ectopic pregnancy                        9         0        27
+  Birth haemorrhage                       30         0        27
+  Childbed fever                           3         0        33
+  Premature birth                          1         1         0
+  Birth asphyxia                          14        14         0
+  Newborn sepsis                          39        39         0
+  Alzheimer's disease                      5         0        66
+  Vascular dementia                        1         0        61
+  Invasive salmonella                      1         1         0
+  Uterine rupture                          1         0        17
+  Nasopharynx cancer                       1         0        53
+  Throat cancer                            1         0        43
+  Hepatoblastoma                           1         1         4
+  Chronic myeloid leukaemia                1         0        22
+  Intracerebral haemorrhage                1         0        61
+  Subarachnoid haemorrhage                 2         0        42
+  Aortic valve stenosis                    1         0        58
+  Endocarditis                             2         1        34
+  Anaphylaxis                              1         0        50
+  Heavy periods                            1         0        36
+  Pyloric stenosis                         6         6         0
+  Drowning                                 6         4        20
+  Animal attack                            4         3        10
+  Lightning strike                         1         1        10
+  Stab wound                              11         0        29
+  Beating                                  1         1        14
+how person-days were spent:  forage 9.3%  chop wood 0.8%  rest 6.4%  idle 45.0%  with mother 9.8%  in bed 1.8%  fetch water 2.6%  build 0.1%  craft 1.9%  gather materials 0.2%  work at trade 2.2%  hunt 0.5%  farm 15.2%  socialise 3.0%  explore 1.2%
+tiles walked per person-day: 0.64
 
-technology: 515 CE (Early Middle Ages), 58 techs learned during the run, 0 forgotten; next: Heavy mouldboard plough
-buildings: 134 houses and 136 workplaces built during the run, 0 fell down; standing:
-   41 x Semi-sunken pit house, 6 x 5 x 2.5 m (20 x 16 x 8 ft)
-   40 x Wattle-and-daub roundhouse, 10 x 10 x 6 m (33 x 33 x 20 ft)
-   15 x Stone and brick town house (domus), 20 x 15 x 6 m (66 x 49 x 20 ft)
-   19 x Timber and turf longhouse, 25 x 6 x 5 m (82 x 20 x 16 ft)
+technology: 2,944 BCE (Bronze Age), 35 techs learned during the run, 0 forgotten; next: Soap from fat and ashes
+buildings: 40 houses and 34 workplaces built during the run, 0 fell down; standing:
+   16 x Mammoth-bone hut, 5 x 5 x 2.5 m (16 x 16 x 8 ft)
+   11 x Semi-sunken pit house, 6 x 5 x 2.5 m (20 x 16 x 8 ft)
+   13 x Wattle-and-daub roundhouse, 10 x 10 x 6 m (33 x 33 x 20 ft)
+    3 x Mudbrick courtyard house, 12 x 10 x 4 m (39 x 33 x 13 ft)
     1 x Lined storage pit, 1.5 x 1.5 x 1.5 m (5 x 5 x 5 ft)
     1 x Raised granary, 3 x 3 x 3 m (10 x 10 x 10 ft)
     1 x Dug well, 1.5 x 1.5 x 8 m (5 x 5 x 26 ft)
     1 x Plastered cistern, 4 x 4 x 3 m (13 x 13 x 10 ft)
     1 x Knapping floor, 4 x 4 m (13 x 13 ft), open air
-    2 x Hide-working area with racks, 5 x 4 x 2 m (16 x 13 x 7 ft)
+    1 x Hide-working area with racks, 5 x 4 x 2 m (16 x 13 x 7 ft)
     1 x Shrine and ritual enclosure, 20 x 20 x 5 m (66 x 66 x 16 ft)
-    5 x Pottery firing pit, 3 x 3 x 1 m (10 x 10 x 3 ft)
-    5 x Weaving house with loom, 6 x 5 x 3 m (20 x 16 x 10 ft)
-    3 x Flint mine, 10 x 10 m (33 x 33 ft), open air
-    5 x Boat shed, 12 x 4 x 3 m (39 x 13 x 10 ft)
+    2 x Pottery firing pit, 3 x 3 x 1 m (10 x 10 x 3 ft)
+    2 x Weaving house with loom, 6 x 5 x 3 m (20 x 16 x 10 ft)
+    2 x Flint mine, 10 x 10 m (33 x 33 ft), open air
+    2 x Boat shed, 12 x 4 x 3 m (39 x 13 x 10 ft)
     1 x Brewhouse, 8 x 6 x 4 m (26 x 20 x 13 ft)
-    5 x Copper smelting furnace, 6 x 6 x 3 m (20 x 20 x 10 ft)
-    7 x Tannery, 15 x 10 x 3 m (49 x 33 x 10 ft)
-    4 x Bronzesmith's workshop, 8 x 6 x 4 m (26 x 20 x 13 ft)
-    4 x Potter's workshop with wheel and kiln, 10 x 8 x 4 m (33 x 26 x 13 ft)
-    4 x Bakery with domed oven, 8 x 6 x 4 m (26 x 20 x 13 ft)
-    4 x Carpenter's workshop, 10 x 6 x 4 m (33 x 20 x 13 ft)
-    4 x Stonemason's yard, 15 x 15 m (49 x 49 ft), open air
+    2 x Copper smelting furnace, 6 x 6 x 3 m (20 x 20 x 10 ft)
+    2 x Tannery, 15 x 10 x 3 m (49 x 33 x 10 ft)
+    2 x Bronzesmith's workshop, 8 x 6 x 4 m (26 x 20 x 13 ft)
+    2 x Potter's workshop with wheel and kiln, 10 x 8 x 4 m (33 x 26 x 13 ft)
+    2 x Bakery with domed oven, 8 x 6 x 4 m (26 x 20 x 13 ft)
+    2 x Carpenter's workshop, 10 x 6 x 4 m (33 x 20 x 13 ft)
+    2 x Stonemason's yard, 15 x 15 m (49 x 49 ft), open air
     1 x Tablet house (scribal school), 12 x 10 x 4 m (39 x 33 x 13 ft)
-    1 x Temple on a platform, 40 x 30 x 15 m (131 x 98 x 49 ft)
-    1 x Market place, 30 x 30 m (98 x 98 ft), open air
     1 x Tavern and inn, 12 x 8 x 6 m (39 x 26 x 20 ft)
-    1 x Physician's house, 10 x 8 x 4 m (33 x 26 x 13 ft)
-    1 x Glassworks, 12 x 10 x 5 m (39 x 33 x 16 ft)
-    7 x Wheelwright's shop, 12 x 8 x 4 m (39 x 26 x 13 ft)
-    7 x Bloomery furnace, 3 x 3 x 2 m (10 x 10 x 7 ft)
-    7 x Blacksmith's forge, 8 x 6 x 4 m (26 x 20 x 13 ft)
-    7 x Fletcher's and bowyer's workshop, 6 x 5 x 4 m (20 x 16 x 13 ft)
-    7 x Cooper's shop, 8 x 6 x 4 m (26 x 20 x 13 ft)
-    1 x Mint, 10 x 8 x 5 m (33 x 26 x 16 ft)
-    7 x Fuller's and dyer's works, 12 x 10 x 4 m (39 x 33 x 13 ft)
-    7 x Water mill, 10 x 8 x 6 m (33 x 26 x 20 ft)
-    1 x Public baths, 40 x 30 x 10 m (131 x 98 x 33 ft)
-    1 x Library, 30 x 20 x 10 m (98 x 66 x 33 ft)
-    4 x Shipyard, 60 x 20 x 10 m (197 x 66 x 33 ft)
-    6 x Butcher's shop and slaughter yard, 8 x 6 x 4 m (26 x 20 x 13 ft)
-    7 x Shoemaker's shop, 6 x 5 x 4 m (20 x 16 x 13 ft)
-    1 x Ropewalk, 300 x 5 x 3 m (984 x 16 x 10 ft)
-    1 x Monastery and scriptorium, 30 x 20 x 10 m (98 x 66 x 33 ft)
-kit (have/need, effect):  axes 83/261 129  water vessels 176/557 7  digging and reaping tools 124/391 107  hunting gear 123/391 102  clothes 349/1113 147
-items crafted: 64140   stocks: wood 4662 stone 0 fibre 3012 hide 11087 bone 11090 clay 2 ore 0
-water: fetched 40,786,768 L, drunk 92,075,239 L
-neighbours: married in 1209, married out 1209, families joined 0, trade visits 525 (901 loads); bands now 36 43 47
-hunting: 76023 hunter-days, 13970 kills, 1,691,188 kg, 79 hunters hurt
-farming: 8 fields, last harvest 159 ha = 497,165,969 kcal; all harvests 63,684,679,127 kcal; herds gave 51,459,176,892 kcal; herds now: 221 pigeons 332 mallards 332 greylag geese 3327 chickens 110 honey bee colonies 1109 goats 2218 sheep 776 cattle 776 pigs 55 donkeys 110 horses
-gardens gave 4,683,551,886 kcal; orchards 27 ha bearing (27 planted), gave 6,624,661,743 kcal; fibre grown 22798 loads; trade goods grown 13136 loads
+    2 x Shoemaker's shop, 6 x 5 x 4 m (20 x 16 x 13 ft)
+kit (have/need, effect):  axes 53/93 140  water vessels 111/197 7  digging and reaping tools 78/139 112  hunting gear 78/139 105  clothes 218/392 261
+items crafted: 59256   stocks: wood 2116 stone 5 fibre 10 hide 3908 bone 3908 clay 52 ore 0
+water: fetched 21,881,964 L, drunk 40,683,865 L
+neighbours: married in 490, married out 478, families joined 0, trade visits 473 (752 loads); bands now 86 86 86
+hunting: 86599 hunter-days, 16607 kills, 1,960,861 kg, 87 hunters hurt
+farming: 3 fields, last harvest 67 ha = 133,198,931 kcal; all harvests 26,335,916,634 kcal; herds gave 14,804,136,750 kcal; herds now: 12 pigeons 391 goats 782 sheep 273 cattle 273 pigs 19 donkeys 34 horses
+gardens gave 336,995,120 kcal; orchards 7 ha bearing (7 planted), gave 1,135,050,000 kcal; fibre grown 1045 loads; trade goods grown 1647 loads
 
-health (living: 746 adults, 367 children)
-  suicides 28 = 22.8 per 100k person-years   stillbirths 33   miscarriages 1709
-  fractures 1382 = 1.13 per 100 person-years   osteoporosis in women 50+: 13 of 70
-  most broken bones: R radius 83, L radius 64, L clavicle 49, R clavicle 47, L ulna 34, L nasal bone 32
-  mind (mean of the living): mood -31 anxiety 31 energy 59 clarity 65 impulse 30 aggression 16 social -7 psychosis 0
-  body (mean of the living): walk 82 L hand 68 R hand 68 sight 89 hearing 99 stamina 92 brain 70 speech 74 work 49
-  conditions dropped because all 20 slots were full: 1465
+SOCIETY
+couples: 1274 marriages (7 to a second or later wife), 879 divorces; 187 of 269 adults married now; 0 captives, 0 slaves
+violence: 27 assaults, 5 homicides (10 per 100,000 a year), 0 killers put to death, 1 driven out, 0 feuds
+war: 11 raids, 0 battles, 2 wars, 7 of ours killed by enemies; 1 massacres; 0 peoples destroyed; 0 captives taken; 0 of ours carried off; 0 forced marriages; 0 rebellions
+violent deaths among us: 0.8 % of all deaths; sacrifices 0
+rule: Jugurtha son of Massinissa, chief for 5 years; 15 leaders so far
+our customs: sharing 161 hierarchy 79 honour and revenge 120 mercy to enemies 137 suspicion of strangers 104 polygyny 120 cousin marriage 122 wife joins husband 151 ritual 114
+we are the Jugurtha people; 3 peoples have existed; 0 of our band split off to found new bands
+faiths: 7 founded (4 prophets among us), 0 conversions; held now:
+  the old ways of the Jugurtha people  391 of us,  2 bands: spirits in all things
+  the old ways of the Basim people      0 of us,  1 bands: spirits in all things, the ancestors watch
+bands:   name                         people   km  feel(us->them / them->us)  people of / faith / status
+  the band of Jugurtha                  86   39    3910 /   1537   the Jugurtha people / the old ways of the Jugurtha people
+  the band of Cheops                    86   37   -1755 /  -3792   the Iahmesu people / the old ways of the Jugurtha people
+  the band of Masoud                    86   34   -2030 /  -4956   the Basim people / the old ways of the Basim people
+history (51 events; the last 40):
+  Y152  leaders    Masensen son of Jugurtha won over the band from Masensen son of Jugurtha and is now headman
+  Y154  raids      we raided the band of Cheops at dawn: 1 of theirs killed, none of ours killed
+  Y155  bands      sickness swept the band of Jugurtha: about 14 died
+  Y156  raids      the band of Cheops raided us: 1 of ours killed, 1 of theirs killed
+  Y156  war        war between the band of Cheops and us (the Iahmesu people against the Jugurtha people)
+  Y157  raids      we raided the band of Cheops: 1 of theirs killed, none of ours killed
+  Y159  raids      the band of Cheops raided us: 1 of ours killed, 1 of theirs killed
+  Y160  raids      we raided the band of Cheops: 1 of theirs killed, none of ours killed
+  Y161  war        we made peace with the band of Cheops after 4 years of war
+  Y167  leaders    Massinissa son of Jugurtha is now headman, after Masensen son of Jugurtha
+  Y170  atrocities we raided the band of Cheops at dawn: 1 of theirs killed, none of ours killed; the raiders killed 1 who could not fight; took their stores
+  Y170  war        war between us and the band of Cheops (the Jugurtha people against the Iahmesu people)
+  Y172  war        we made peace with the band of Cheops after 1 year of war
+  Y183  violence   Massinissa son of Yugurten killed Massinissa son of Masensen
+  Y183  law        Massinissa son of Yugurten was driven out of the band and went to the band of Jugurtha
+  Y184  leaders    Massinissa son of Masensen is now headman, after Massinissa son of Jugurtha
+  Y186  raids      the band of Cheops raided us at dawn: 1 of ours killed, none of theirs killed
+  Y186  violence   one of our men killed a man of the band of Masoud in a quarrel over a woman
+  Y196  violence   Jugurtha son of Massinissa killed Jugurtha son of Massinissa
+  Y196  law        Jugurtha son of Massinissa's family paid a blood price to Jugurtha son of Massinissa's kin
+  Y198  bands      sickness swept the band of Cheops: about 10 died
+  Y201  leaders    Massinissa son of Jugurtha is now headman, after Massinissa son of Masensen
+  Y210  bands      sickness swept the band of Cheops: about 10 died
+  Y215  leaders    Masensen son of Yugurten is now headman, after Massinissa son of Jugurtha
+  Y216  bands      sickness swept the band of Jugurtha: about 13 died
+  Y224  violence   Massinissa son of Jugurtha killed Massinissa son of Yugurten
+  Y224  law        Massinissa son of Jugurtha's family paid a blood price to Massinissa son of Yugurten's kin
+  Y224  raids      the band of Masoud raided us at dawn: 1 of ours killed, none of theirs killed
+  Y226  leaders    Yugurten son of Jugurtha won over the band from Masensen son of Yugurten and is now headman
+  Y233  violence   Jugurtha son of Jugurtha killed Jugurtha son of Jugurtha
+  Y233  law        Jugurtha son of Jugurtha's family paid a blood price to Jugurtha son of Jugurtha's kin
+  Y236  raids      the band of Cheops raided us at dawn: 1 of ours killed, none of theirs killed
+  Y256  faith      the band of Cheops took up the old ways of the Jugurtha people from us, leaving the old ways of the Iahmesu people
+  Y258  bands      sickness swept the band of Jugurtha: about 17 died
+  Y264  violence   one of our men killed a man of the band of Masoud in a quarrel over water
+  Y266  violence   Yugurten son of Massinissa killed Jugurtha son of Massinissa
+  Y266  law        Yugurten son of Massinissa's family paid a blood price to Jugurtha son of Massinissa's kin
+  Y266  leaders    Massinissa son of Jugurtha won over the band from Yugurten son of Jugurtha and is now chief
+  Y281  bands      sickness swept the band of Jugurtha: about 14 died
+  Y294  leaders    Jugurtha son of Massinissa is now chief, after Massinissa son of Jugurtha
+
+health (living: 269 adults, 123 children)
+  suicides 10 = 19.8 per 100k person-years   stillbirths 9   miscarriages 500
+  fractures 793 = 1.57 per 100 person-years   osteoporosis in women 50+: 4 of 32
+  most broken bones: L radius 48, R radius 41, R clavicle 30, L ulna 22, R ulna 22, L nasal bone 19
+  mind (mean of the living): mood -10 anxiety 27 energy 63 clarity 78 impulse 31 aggression 16 social 11 psychosis 0
+  body (mean of the living): walk 88 L hand 93 R hand 92 sight 99 hearing 99 stamina 93 brain 84 speech 93 work 66
+  conditions dropped because all 20 slots were full: 218
   by group:                    cases   now  prevalence%
-    Infectious                 1021724  1883        169.2
-    Injury                       15498    14          1.3
-    Heart & vessels               2128   176         15.8
-    Lungs                         7761   236         21.2
-    Endocrine & metabolic         2135   129         11.6
-    Digestive                     9815   254         22.8
-    Kidney & urinary              1242    54          4.9
-    Blood                         7978   189         17.0
-    Cancer                         733    73          6.6
-    Bones, joints & muscles       8879   143         12.8
-    Neurological                 44776   352         31.6
-    Eyes & ears                   1510   199         17.9
-    Skin                         48433   719         64.6
-    Pregnancy & reproductive      4971   262         23.5
-    Nutritional                    114     2          0.2
-    Congenital & genetic          1309    33          3.0
-    Mental & behavioural         37906  1198        107.6
-    Emergent state              258433   191         17.2
+    Infectious                  379670   306         78.1
+    Injury                        6819    19          4.8
+    Heart & vessels                865    66         16.8
+    Lungs                         3322    73         18.6
+    Endocrine & metabolic          980    49         12.5
+    Digestive                     4077   120         30.6
+    Kidney & urinary               492    29          7.4
+    Blood                         2866    75         19.1
+    Cancer                         335    42         10.7
+    Bones, joints & muscles       3946    53         13.5
+    Neurological                 16498   121         30.9
+    Eyes & ears                    769   105         26.8
+    Skin                         17771   251         64.0
+    Pregnancy & reproductive      1584    77         19.6
+    Nutritional                     39     3          0.8
+    Congenital & genetic           380     6          1.5
+    Mental & behavioural         12582   361         92.1
+    Emergent state               94076    61         15.6
   commonest now (prevalence among the living):
-    Leprosy                                  1011   90.8%   (2386 cases in run)
-    Warts                                     438   39.4%   (33825 cases in run)
-    Anaemia                                   188   16.9%   (257875 cases in run)
-    Tension-type headache                     179   16.1%   (2659 cases in run)
-    Iron-deficiency anaemia                   171   15.4%   (7810 cases in run)
-    Migraine                                  160   14.4%   (1183 cases in run)
-    Eczema                                    155   13.9%   (3308 cases in run)
-    Scabies                                   133   11.9%   (106676 cases in run)
-    Tooth decay                               127   11.4%   (7273 cases in run)
-    Asthma                                    126   11.3%   (892 cases in run)
-    Major depressive disorder                 117   10.5%   (2394 cases in run)
-    Gum disease                               113   10.2%   (861 cases in run)
-    Prolonged grief disorder                  112   10.1%   (1864 cases in run)
-    Painful periods                           110    9.9%   (941 cases in run)
-    Presbyopia                                109    9.8%   (884 cases in run)
-    Generalised anxiety disorder               91    8.2%   (1191 cases in run)
-    Genital herpes                             87    7.8%   (444 cases in run)
-    Chlamydia                                  81    7.3%   (9247 cases in run)
-    Common cold                                80    7.2%   (549062 cases in run)
-    Latent tuberculosis                        79    7.1%   (426 cases in run)
-    Roundworm infection                        76    6.8%   (5526 cases in run)
-    Varicose veins                             75    6.7%   (459 cases in run)
-    Specific phobia                            73    6.6%   (690 cases in run)
-    Insomnia disorder                          69    6.2%   (1648 cases in run)
-    Short sight                                61    5.5%   (235 cases in run)
+    Warts                                     151   38.5%   (11884 cases in run)
+    Gum disease                                73   18.6%   (417 cases in run)
+    Presbyopia                                 72   18.4%   (482 cases in run)
+    Tension-type headache                      59   15.1%   (1105 cases in run)
+    Migraine                                   58   14.8%   (455 cases in run)
+    Anaemia                                    58   14.8%   (93730 cases in run)
+    Iron-deficiency anaemia                    57   14.5%   (2773 cases in run)
+    Eczema                                     57   14.5%   (1308 cases in run)
+    Genital herpes                             38    9.7%   (184 cases in run)
+    Asthma                                     37    9.4%   (351 cases in run)
+    Tooth decay                                36    9.2%   (3070 cases in run)
+    Major depressive disorder                  34    8.7%   (936 cases in run)
+    Chlamydia                                  34    8.7%   (2677 cases in run)
+    Whipworm infection                         31    7.9%   (1695 cases in run)
+    Latent tuberculosis                        30    7.7%   (142 cases in run)
+    Scabies                                    30    7.7%   (33011 cases in run)
+    Common cold                                29    7.4%   (207447 cases in run)
+    Painful periods                            29    7.4%   (324 cases in run)
+    Roundworm infection                        28    7.1%   (2062 cases in run)
+    Generalised anxiety disorder               26    6.6%   (411 cases in run)
+    Hookworm disease                           24    6.1%   (1427 cases in run)
+    Varicose veins                             23    5.9%   (187 cases in run)
+    Insomnia disorder                          23    5.9%   (694 cases in run)
+    High blood pressure                        21    5.4%   (204 cases in run)
+    Underactive thyroid                        20    5.1%   (153 cases in run)
   mental & behavioural, cases in run:
-    Major depressive disorder 2394   Persistent depressive disorder 390   Bipolar disorder 27   Manic episode 121
-    Bipolar depression 305   Generalised anxiety disorder 1191   Panic disorder 411   Social anxiety disorder 196
-    Specific phobia 690   Post-traumatic stress disorder 115   Obsessive-compulsive disorder 65   Schizophrenia 19
-    Psychotic episode 139   Postpartum depression 956   Postpartum psychosis 13   Grief 12572
-    Prolonged grief disorder 1864   Post-traumatic stress (bereavement) 463   Insomnia disorder 1648   ADHD 343
-    Autism 59   Tourette syndrome 34   Conduct disorder 367   Antisocial personality disorder 128
-    Borderline personality disorder 76   Anorexia nervosa 4   Bulimia nervosa 9   Alzheimer's disease 41
-    Vascular dementia 3   Chronic fatigue syndrome 40   Language disorder 408   Speech sound disorder 168
-    Stuttering 392   Social communication disorder 45   Specific learning disorder 453   Developmental coordination disorder 327
-    Stereotypic movement disorder 23   Persistent tic disorder 73   Provisional tic disorder 898   Schizotypal personality disorder 40
-    Delusional disorder 1   Brief psychotic disorder 8   Schizophreniform disorder 2   Schizoaffective disorder 5
-    Bipolar II disorder 15   Hypomanic episode 293   Cyclothymic disorder 15   Disruptive mood dysregulation disorder 226
-    Premenstrual dysphoric disorder 124   Separation anxiety disorder 694   Selective mutism 32   Agoraphobia 104
-    Body dysmorphic disorder 43   Hoarding disorder 34   Hair-pulling disorder 81   Skin-picking disorder 85
-    Reactive attachment disorder 8   Disinhibited social engagement disorder 25   Acute stress disorder 124   Adjustment disorder 1261
-    Dissociative identity disorder 12   Dissociative amnesia 29   Depersonalisation-derealisation disorder 24   Somatic symptom disorder 560
-    Illness anxiety disorder 163   Functional neurological disorder 24   Factitious disorder 5   Pica 323
-    Rumination disorder 49   Avoidant-restrictive food intake disorder 170   Binge-eating disorder 123   Bedwetting 826
-    Soiling 203   Hypersomnolence disorder 11   Central sleep apnoea 2   Sleep-related hypoventilation 4
-    Circadian rhythm sleep disorder 125   Sleepwalking and night terrors 1763   Nightmare disorder 491   REM sleep behaviour disorder 3
-    Restless legs syndrome 374   Erectile disorder 53   Premature ejaculation 77   Delayed ejaculation 9
-    Male low sexual desire disorder 35   Female sexual interest/arousal disorder 262   Female orgasmic disorder 175   Genito-pelvic pain disorder 105
-    Oppositional defiant disorder 696   Intermittent explosive disorder 154   Pyromania 11   Kleptomania 14
-    Hallucinogen use disorder 3   Gambling disorder 9   Paranoid personality disorder 45   Schizoid personality disorder 20
-    Histrionic personality disorder 19   Narcissistic personality disorder 26   Avoidant personality disorder 42   Dependent personality disorder 12
-    Obsessive-compulsive personality disorder 58   Voyeuristic disorder 38   Exhibitionistic disorder 31   Frotteuristic disorder 16
-    Sexual masochism disorder 1   Sexual sadism disorder 5   Fetishistic disorder 16
-person-days simulated: 44814703
+    Major depressive disorder 936   Persistent depressive disorder 125   Bipolar disorder 6   Manic episode 63
+    Bipolar depression 123   Generalised anxiety disorder 411   Panic disorder 153   Social anxiety disorder 61
+    Specific phobia 252   Post-traumatic stress disorder 72   Obsessive-compulsive disorder 13   Schizophrenia 5
+    Psychotic episode 45   Postpartum depression 251   Postpartum psychosis 2   Grief 3459
+    Prolonged grief disorder 507   Post-traumatic stress (bereavement) 102   Insomnia disorder 694   ADHD 96
+    Autism 16   Tourette syndrome 4   Conduct disorder 143   Antisocial personality disorder 46
+    Borderline personality disorder 33   Anorexia nervosa 4   Bulimia nervosa 2   Alzheimer's disease 14
+    Vascular dementia 2   Chronic fatigue syndrome 14   Language disorder 104   Speech sound disorder 49
+    Stuttering 100   Social communication disorder 15   Specific learning disorder 117   Developmental coordination disorder 90
+    Stereotypic movement disorder 6   Persistent tic disorder 22   Provisional tic disorder 327   Schizotypal personality disorder 13
+    Delusional disorder 1   Brief psychotic disorder 4   Schizophreniform disorder 2   Schizoaffective disorder 3
+    Bipolar II disorder 4   Hypomanic episode 154   Cyclothymic disorder 7   Disruptive mood dysregulation disorder 61
+    Premenstrual dysphoric disorder 41   Separation anxiety disorder 218   Selective mutism 7   Agoraphobia 47
+    Body dysmorphic disorder 15   Hoarding disorder 17   Hair-pulling disorder 22   Skin-picking disorder 32
+    Reactive attachment disorder 2   Disinhibited social engagement disorder 5   Acute stress disorder 76   Adjustment disorder 571
+    Dissociative identity disorder 5   Dissociative amnesia 17   Depersonalisation-derealisation disorder 6   Somatic symptom disorder 203
+    Illness anxiety disorder 62   Functional neurological disorder 3   Factitious disorder 1   Pica 129
+    Rumination disorder 21   Avoidant-restrictive food intake disorder 61   Binge-eating disorder 35   Bedwetting 323
+    Soiling 87   Hypersomnolence disorder 6   Central sleep apnoea 1   Circadian rhythm sleep disorder 42
+    Sleepwalking and night terrors 643   Nightmare disorder 222   REM sleep behaviour disorder 2   Restless legs syndrome 149
+    Erectile disorder 47   Premature ejaculation 53   Delayed ejaculation 5   Male low sexual desire disorder 27
+    Female sexual interest/arousal disorder 85   Female orgasmic disorder 64   Genito-pelvic pain disorder 30   Oppositional defiant disorder 239
+    Intermittent explosive disorder 58   Pyromania 4   Kleptomania 5   Gambling disorder 4
+    Paranoid personality disorder 22   Schizoid personality disorder 8   Histrionic personality disorder 6   Narcissistic personality disorder 11
+    Avoidant personality disorder 16   Dependent personality disorder 2   Obsessive-compulsive personality disorder 32   Voyeuristic disorder 23
+    Exhibitionistic disorder 14   Frotteuristic disorder 6   Sexual masochism disorder 2   Sexual sadism disorder 4
+    Pedophilic disorder 2   Fetishistic disorder 7   Transvestic disorder 2
+person-days simulated: 18411149

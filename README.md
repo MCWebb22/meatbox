@@ -30,7 +30,7 @@ v0.5 adds water, tools, houses, trades and a technology clock that starts in the
 | `src/meatbox/Main.java` | how a run starts (window, `--map`, `--text`, `--headless`) |
 | `core/` | `Config` (every tuning number), `World` (all state), `Sim` (one day), `PersonDay` (one person's day, 9 steps), `Rng` |
 | `land/` | `Climate`, `Trees`, `Food`, `Fire`, `Places`, `Game` (wild animals, hunting), `Farming` (fields, herds), `Wildlife` (words for the window) |
-| `society/` | `Neighbours`: the other bands, marriages across band lines, families joining, trade |
+| `society/` | `Society` (start here), `Ties`, `Kin`, `Bonds` (couples), `Status` (leaders), `Culture` (customs, peoples), `Faith`, `Bands`, `Neighbours`, `Conflict` (feuds, law), `War`, `Polity` (realms), `Report` |
 | `tech/` | the encyclopedia, data only: `Eras`, `Techs`, `Structures` (buildings), `Professions`, `Items`, `Materials`, `Animals`, `TechCatalogue` (writes `docs/tech-catalogue.md`) |
 | `build/` | what people make of it: `Water`, `Gathering`, `Crafting`, `Settlement` (houses and workplaces), `Research` (the tech clock) |
 | `body/` | `Body` (52 parts), `Bones` (206 bones), `Skeleton`, `Health` (a person's conditions), `BodyChemistry`, `Abilities`, `Genes` |
@@ -211,3 +211,17 @@ People who marry out are listed under "Moved away" in the window, with their jou
 **Growing towns.** Each kind of workplace is built once when its tech and population come. After that, the newest workshop for each kind of work (the blacksmith's forge, not the knapping floor it replaced) is built again for every 200 people (`WORKPLACE_SERVES`). Its full bonus needs all of those shops staffed; with fewer, the town gets a share. Wells, granaries, temples and markets stay one of each.
 
 **What is not in yet.** Industry that uses the later materials, healers that treat illness, more than one worker inside a shop, and genetics.
+
+## Couples, peoples, faiths and war (society/)
+
+Nothing here is scripted: every marriage, feud, faith, people, war and realm comes from the state of the world. See [`docs/society.md`](docs/society.md).
+
+- **Couples and kin**: women choose among men by liking, age, standing, kinship (never close kin; cousins only where custom allows) and how foreign they seem; several wives where custom and standing allow; divorce; widowhood. A child's father is usually the husband. Kinship is computed from parents and grandparents.
+- **Ties and leaders**: friendships and hatreds grow from time together and from events; standing comes from age, hunting, children, friends, killing (honour or shame by custom), faith. The leader is the one with most standing and goodwill; where custom defers to rank, rule is inherited.
+- **Customs and peoples**: 9 values (sharing, rank, revenge, mercy, suspicion of strangers, polygyny, cousin marriage, residence, ritual) and 3 markers (dress, speech, art) pass from parents, friends and leaders; ways of life push them (farming and storage bring rank and polygyny; war hardens). Groups that drift apart become separate peoples.
+- **Faith**: folk religions at the start; prophets in hard times (more often among those who hear voices); conversion along friendships; bands adopt faiths from neighbours or overlords; sacrifice where a faith demands blood.
+- **Bands**: neighbouring bands grow, starve, catch epidemics, move, split and die out; our band splits along its quarrels when it grows past what its customs hold together.
+- **Violence**: hatred plus temper (aggression, impulsiveness from the psychiatric model) and custom lead to beatings and stabbings through the body model; killings start feuds; the band pays a blood price, leaves it to the family, drives the killer out, or puts them to death.
+- **War**: groups' feelings drift with kinship, foreignness, faith, crowding and remembered wrongs; raids, war, open battle, captives, massacres, tribute, rebellion, and the destruction of whole peoples, all written into the history as plain fact.
+
+`-Dmeatbox.society=off` turns it all off and reproduces the previous world exactly. In the window, the **Peoples, history** row shows it all.

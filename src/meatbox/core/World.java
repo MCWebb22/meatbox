@@ -249,6 +249,7 @@ public final class World {
     public final int[] histCount = new int[meatbox.society.Society.NH];
     public java.util.function.BiConsumer<Integer, String> onNote;   // optional watcher: a line for one person's journal
     public final java.util.HashMap<Integer, Integer> lastRaid = new java.util.HashMap<>();
+    public final int[] grief = new int[(MAX_BANDS + 1) * (MAX_BANDS + 1)];   // grudges between groups (War), index (g+1)*(MAX_BANDS+1)+(h+1)
     // statistics
     public int marriages, polygynous, divorces, conversions, prophets, sacrifices, homicides, assaults, feuds,
                executions, exiles, warDead, raids, battles, wars, massacres, massacred, captivesTaken, carriedOff,

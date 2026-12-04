@@ -63,7 +63,7 @@ public final class Culture {
     static final int PRESTIGE_PCT = 10;      // [src~] and toward the leader's
     static final int FRIEND_PCT = 8;         // [tune] yearly pull toward friends
     static final int MARK_DRIFT = 2;         // [tune] yearly random step of a band's markers (x 1/sqrt(pop/50))
-    public static final int ETH_SPLIT = 70;  // [tune] distance from its people's centre at which a group is a new people
+    public static final int ETH_SPLIT = 45;  // [tune] distance from its people's centre at which a group is a new people
     public static final int MAX_ETH = 128;
 
     public static int of(World w, int p, int t) { return w.cult[p * N + t] & 0xFF; }
@@ -208,11 +208,11 @@ public final class Culture {
                 if (c == b || (c >= 0 && !w.bandAlive[c])) continue;
                 int att = c < 0 ? w.bandAtt[b] : w.bandRel[b * MAX_BANDS + c];
                 int score = att / 10 - Bands.distKm(w, b, c) * 3;
-                if (att > 2000 && score > best) { best = score; closest = c; }
+                if (att > 4000 && score > best) { best = score; closest = c; }
             }
             if (closest > -2) for (int t = 0; t < N; t++) {
                 int d = group(w, closest, t) - band(w, b, t);
-                if (d != 0) shiftBand(w, b, t, Integer.signum(d) * (Math.abs(d) > 20 ? 2 : 1));
+                if (d != 0 && (t < C_MARK0 || r.below(2) == 0)) shiftBand(w, b, t, Integer.signum(d));
             }
         }
         peoples(w);

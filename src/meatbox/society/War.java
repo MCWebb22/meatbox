@@ -74,7 +74,13 @@ public final class War {
         else if (h < 0) w.bandAtt[g] = (short) v;
         else w.bandRel[g * MAX_BANDS + h] = (short) v;
     }
-    static void hurtAtt(World w, int g, int h, int d) { setAtt(w, g, h, att(w, g, h) - d); }
+    /** A wrong done to g by h: feeling drops now, and a grudge stays that fades over decades. */
+    static void hurtAtt(World w, int g, int h, int d) {
+        setAtt(w, g, h, att(w, g, h) - d);
+        int i = (g + 1) * (MAX_BANDS + 1) + (h + 1);
+        w.grief[i] = Math.min(20000, w.grief[i] + d);
+    }
+    static int grief(World w, int g, int h) { return w.grief[(g + 1) * (MAX_BANDS + 1) + (h + 1)]; }
 
     static int warDay(World w, int g, int h) {
         if (g < 0) return w.bandWarSince[h];
@@ -85,6 +91,13 @@ public final class War {
         if (g < 0) w.bandWarSince[h] = day;
         else if (h < 0) w.bandWarSince[g] = day;
         else w.bandWarB[Math.min(g, h) * MAX_BANDS + Math.max(g, h)] = day;
+    }
+
+    /** Does g pay tribute to h? */
+    static boolean tributary(World w, int g, int h) {
+        if (g < 0) return w.usOver == h && h >= 0;
+        int o = w.bandOver[g];
+        return h < 0 ? o == -2 : o == h;
     }
 
     /** Fighters g can put in the field. */
@@ -200,6 +213,7 @@ public final class War {
             int l = Status.leader(w);
             if (l != NOBODY) target -= w.psy[l * NPSY + PSY_AGGRESSION] / 3;
         }
+        target -= grief(w, g, h) * 2 / 3;                    // old wrongs, remembered
         int cur = att(w, g, h);
         int step = (target - cur) / ATT_DRIFT;
         if (step == 0 && target != cur) step = Integer.signum(target - cur);
@@ -208,6 +222,7 @@ public final class War {
 
     static void maybeRaid(World w, int g, int h) {
         Rng r = w.socRng;
+        if (tributary(w, g, h) || tributary(w, h, g)) return;             // overlord and tributary: rebellion is Polity's business
         int a = att(w, g, h);
         boolean atWar = warDay(w, g, h) != 0;
         if (a > -2500 && !atWar) return;
@@ -264,7 +279,7 @@ public final class War {
         if (overrun) {
             int[] res = overrun(w, g, h, r);
             massacred = res[0]; captives = res[1];
-            if (massacred > 0) sb.append("; they killed ").append(massacred).append(" women, children and old people");
+            if (massacred > 0) sb.append("; the raiders killed ").append(massacred).append(massacred == 1 ? " who could not fight" : " women, children and old people");
             if (captives > 0) sb.append("; ").append(captives).append(" carried off");
             if (res[2] > 0) sb.append("; took ").append(h < 0 ? "a quarter of our stores" : "their stores");
             if (res[3] != 0) sb.append("; took the heads of the dead as trophies");
@@ -481,6 +496,7 @@ public final class War {
     // =====================================================================================
     static void yearly(World w) {
         Rng r = w.socRng;
+        for (int i = 0; i < w.grief.length; i++) w.grief[i] -= w.grief[i] / 25 + (w.grief[i] > 0 ? 1 : 0);   // ~4 %/yr: a grudge outlives a generation
         for (int g = -1; g < w.nBands; g++) {
             for (int h = g + 1; h < w.nBands; h++) {
                 if (h < 0 || warDay(w, g, h) == 0) continue;
@@ -502,7 +518,7 @@ public final class War {
         int mercy = Culture.group(w, strong, Culture.C_MERCY);
         int alien = Culture.distance(w, strong, weak) * 30 + Faith.hostility(w, faith(w, strong), faith(w, weak));
         int food = strong < 0 ? w.foodQ * 100 / 65536 : w.bandFoodQ[strong];
-        if (ss > sw * 4 && hate > 8000 && mercy < 90 && alien > 3000 && (food < 105 || Culture.group(w, strong, Culture.C_XENO) > 190)
+        if (ss > sw * 4 && hate > 7000 && mercy < 100 && alien > 2000 && (food < 105 || Culture.group(w, strong, Culture.C_XENO) > 190)
                 && r.below(100) < 30) {
             destroy(w, strong, weak, r);
             return;

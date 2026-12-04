@@ -210,4 +210,13 @@ People who marry out are listed under "Moved away" in the window, with their jou
 
 **Growing towns.** Each kind of workplace is built once when its tech and population come. After that, the newest workshop for each kind of work (the blacksmith's forge, not the knapping floor it replaced) is built again for every 200 people (`WORKPLACE_SERVES`). Its full bonus needs all of those shops staffed; with fewer, the town gets a share. Wells, granaries, temples and markets stay one of each.
 
-**What is not in yet.** Industry that uses the later materials, healers that treat illness, more than one worker inside a shop, and genetics.
+**What is not in yet.** Industry that uses the later materials and more than one worker inside a shop.
+
+## Genes, germs and medicine (v0.7)
+
+Full design and sources: [docs/biology.md](docs/biology.md).
+
+- **Genes** (`body/Genome.java`). Each person carries 128 two-allele loci from both parents: skin, eyes, hair, height, milk digestion, CCR5 and FUT2 resistance, face shape, 64 neutral markers, two HLA types and mitochondrial and Y lineages. Starting frequencies follow ancient DNA for about 20,000 BCE by region. Each neighbouring band has its own drifting gene pool, so looks and ancestry diverge between peoples and mix again through marriage. Sunlight, rickets, skin cancer and milk make natural selection happen on its own.
+- **Germs** (`pathogen/`). Each case meets its household, its carer and a few people at the same place every day. Every catching disease has strains that mutate on passing, escape immunity and change their virulence. People remember up to 8 strains. Crowd diseases only arrive once they exist in the wider world (measles about 600 BCE). New diseases can jump from herds and kills.
+- **Medicine** (`medicine/`). 32 real remedies with true effects (willow bark, foxglove, honey, ergot, rosehips, salted gruel, and poisons too). Nobody knows the truth: beliefs are learned by trying, taught imperfectly and lost when people die. The most knowledgeable adult becomes the band's healer and trains an apprentice. Family members nurse the sick and catch what they have.
+- Switches: `-Dmeatbox.care=off`, `-Dmeatbox.hla=off`. Test: `test/meatbox/BiologyTest`.

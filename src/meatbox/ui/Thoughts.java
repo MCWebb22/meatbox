@@ -123,6 +123,8 @@ public final class Thoughts {
             case G_SOCIAL -> l.add(d, Journal.ACT, j.pick("Spent the day with the others at " + here + ".", "Sat and talked with the others.",
                     "Visited round the camp: news, stories, laughter."));
             case G_EXPLORE -> l.add(d, Journal.ACT, "Went exploring" + (place == Places.CAMP ? " beyond the camp." : " into " + here + "."));
+            case G_NURSE -> { int pt = w.nursing[p]; l.add(d, Journal.ACT, "Sat with " + (pt != NOBODY && w.alive[pt] ? w.personName(pt) : "the sick")
+                    + j.pick(", bringing water and broth.", ", keeping them warm.", ", watching over them.")); }
             default -> { }
         }
     }
@@ -180,7 +182,7 @@ public final class Thoughts {
         StringBuilder sb = new StringBuilder("The past month: ");
         String[] what = {"", "gathering", "felling trees", "resting", "around camp", "with mother", "in bed",
                          "carrying water", "building", "making things", "gathering materials", "at their trade", "hunting", "farming",
-                         "with the others", "exploring"};
+                         "with the others", "exploring", "nursing the sick"};
         int n = 0;
         for (int g = 1; g < NGOALS; g++) {
             if (l.goalDays[g] == 0) continue;

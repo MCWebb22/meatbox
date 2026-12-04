@@ -136,6 +136,8 @@ public final class Neighbours {
         w.y[p] = (byte) HOME_Y;
         w.fat[p] = FAT_START;
         w.origin[p] = (byte) (b + 1);
+        meatbox.body.Genes.immigrant(w, p, b);             // their band's gene pool (own random numbers)
+        meatbox.medicine.Healers.folk(w, p, b + 1);        // their band's folk remedies
         meatbox.people.Names.give(w, p);                   // named in their own band's tradition
         w.bandPop[b] = Math.max(0, w.bandPop[b] - 1);
         if (why != null) {

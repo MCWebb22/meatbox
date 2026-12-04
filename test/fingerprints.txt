@@ -1,6 +1,6 @@
-seed 9e3779b97f4a7c15  years 40  pop 90  hash cf14daae998b7c16
-seed 0000000000000001  years 40  pop 91  hash 7e1f52d8b018309e
-seed 0000000000003039  years 40  pop 120  hash b8f79c1b68198da3
-seed 0000000000000309  years 40  pop 101  hash 71ddf1e878e4a489
-seed 0000000000007a69  years 40  pop 84  hash 053ed2d50a02a76d
-seed 0000000000c0ffee  years 40  pop 98  hash 95f8d4edaa0295e9
+seed 9e3779b97f4a7c15  years 40  pop 138  hash 80a31c9217c4f8a0
+seed 0000000000000001  years 40  pop 142  hash cfc29d412717478b
+seed 0000000000003039  years 40  pop 154  hash 7c4d20a378289082
+seed 0000000000000309  years 40  pop 108  hash a72287dbdab3abdc
+seed 0000000000007a69  years 40  pop 144  hash cc0c430c5de2fe78
+seed 0000000000c0ffee  years 40  pop 98  hash 1a042950079a41d9

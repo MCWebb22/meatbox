@@ -73,6 +73,7 @@ public final class PersonDay {
         age();
         conditions();
         eatAndWarm();
+        meatbox.medicine.Care.support(w, p);                     // a carer's water, broth and warmth
         bloodstream();
         bodyHeals();
         abilities();
@@ -157,6 +158,8 @@ public final class PersonDay {
         int ate = (int) Math.min(w.food, ((long) want * q) >>> 16);
         w.food -= ate;
         w.eaten += ate;
+        if (years >= 5 && w.milkPct > 0 && !meatbox.body.Genome.lactase(w, p))    // [src~] fresh milk without lactase: bloating,
+            ate -= ate * w.milkPct * 30 / 10000;                                  // diarrhoea; cheese and yoghurt keep the rest
         if (years < 1) ate = ate * ORPHAN_MILK_PCT / 100;      // no milk: a poor substitute
         return ate;
     }

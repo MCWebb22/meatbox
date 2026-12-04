@@ -231,8 +231,19 @@ public final class Config {
     public static final int[] GATHER_MAT = {0, 4, 8, 0, 0, 6, 1};   // [guess] loads a day: -, stone, fibre, -, -, clay, ore
     // --- technology --------------------------------------------------------------------
     public static final int START_YEAR = Integer.getInteger("meatbox.start", -20_000);  // calendar year the world starts in
-    public static final int PACE_PCT   = Integer.getInteger("meatbox.pace", 100);       // % of Eras.pace
-    public static final int REF_POP    = 100;       // Eras.pace is for this many people; more go faster, as the square root (0.5x .. 3x)
+    // Know-how lives in people (meatbox.knowledge). There is no clock: a tech is known while
+    // someone alive here can do it, found by trying, taught to others, lost with its last holder.
+    public static final int INVENT_PCT = Integer.getInteger("meatbox.invent", 100);   // % of the invention rate below (all runs)
+    public static final double INVENT_RATE = 0.002; // [tune] inventions per curious adult-year, for a tech of difficulty 1
+                                                     // (difficulty = sqrt of the years humanity took after its needs were known)
+    public static final int NEED_GAIN_PCT = 300;     // [guess] dire need (no food, no water, freezing) multiplies tinkering by up to 4
+    public static final int KNOW_MIN = 15;           // [guess] skill (0..100) below which they cannot do it yet
+    public static final int LEARN_KID_PCT10 = 40, LEARN_YOUNG_PCT10 = 10, LEARN_OLD_PCT10 = 3;   // [guess] tenths of % a day:
+                                                     // children 3-14, people 15-29, 30+ pick up something from someone
+    public static final int COPY_MIN_PCT = 60, COPY_MAX_PCT = 105;   // [src~ Henrich 2004] a copy is mostly worse than the model, now and then better
+    public static final int PRACTICE = 4;            // [guess] skill gained a year by an adult who can already do it
+    public static final int VISIT_PCT = 15;          // [guess] chance a trading visit passes on each thing one side knows and the other does not
+    public static final int BAND_SHARE_PCT = 3;      // [guess] same, between two neighbouring bands, each month
 
     // =====================================================================================
     //  NEIGHBOURS  (society/Neighbours: marriage, families joining, trade, shared know-how)

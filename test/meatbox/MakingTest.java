@@ -27,13 +27,13 @@ import static meatbox.core.World.*;
  *     people fetch water than on an ordinary day (only as many as it takes:
  *     the urge falls as the store fills during the day).
  *  4. Shelter last, but it happens: in an ordinary 20 years people build and
- *     craft, the tech clock moves on, and nobody dies of thirst.
+ *     craft, the young learn the band's skills, and nobody dies of thirst.
  *  5. Neighbours: in those 20 years people marry in and out of other bands,
  *     the head count is unchanged by it, and trade parties come.
  *  6. A band of 12 left alone gets families from the neighbours.
- *  7. A band of 10 with no neighbours left forgets a skill, and the store
- *     of what it knew shrinks back (the Tasmanian effect).
- *  8. Farming: a world started in 9,000 BCE clears fields, harvests, and
+ *  7. A band of 10 with no neighbours left loses a skill when the last who
+ *     could do it dies (the Tasmanian effect).
+ *  8. Farming: a world started in 8,000 BCE clears fields, harvests, and
  *     keeps herds within 20 years; hunters kill game.
  *  9. Crops: the first fields grow the founder cereals of the Near East;
  *     by 1700 CE potatoes are in the rotation, and no tropical crop ever is.
@@ -98,10 +98,13 @@ public final class MakingTest {
             sim2.day();
             for (int p = 0; p < w2.popHi; p++) if (w2.alive[p]) all[w2.mind[p * MIND_N + M_GOAL] & 0xFF]++;
         }
-        System.out.printf("20 years: %d build days, %d craft days, %d items made, %d buildings put up, tech clock %d -> %d, %d died of thirst%n",
+        System.out.printf("20 years: %d build days, %d craft days, %d items made, %d buildings put up, lives like %d -> %d, %d died of thirst%n",
                 all[G_BUILD], all[G_CRAFT], w2.crafted, w2.housesBuilt + w2.workplacesBuilt, startYear, Research.year(w2), thirst[0]);
         if (all[G_BUILD] == 0 || all[G_CRAFT] == 0) { System.out.println("  FAIL: nobody ever built or crafted"); fails++; }
-        if (Research.year(w2) <= startYear) { System.out.println("  FAIL: the tech clock stood still"); fails++; }
+        int kids = 0, kidKnow = 0;                               // know-how is handed down
+        for (int p = 0; p < w2.popHi; p++) if (w2.alive[p] && w2.origin[p] == 0 && w2.years(w2.age[p]) >= 12 && w2.years(w2.age[p]) < 20) { kids++; kidKnow += w2.knowN[p]; }
+        System.out.printf("  people 12-19 born here can do %.1f things each%n", kids == 0 ? 0 : kidKnow / (double) kids);
+        if (kids == 0 || kidKnow < kids * 10) { System.out.println("  FAIL: the young never learned the band's skills"); fails++; }
         if (thirst[0] > 0) { System.out.println("  FAIL: people died of thirst beside a river"); fails++; }
 
         // ---- 5. neighbours ----------------------------------------------------
@@ -120,7 +123,7 @@ public final class MakingTest {
         if (w3.familiesJoined == 0) { System.out.println("  FAIL: nobody came to help a band of 12"); fails++; }
 
         // ---- 7. too few minds forget ----------------------------------------------
-        World w4 = farmWorld();                                   // started in 9,000 BCE: plenty to forget
+        World w4 = farmWorld();                                   // started in 8,000 BCE: plenty to forget
         Sim sim4 = new Sim(w4);
         for (int p = 0, kept = 0; p < w4.popHi; p++) if (w4.alive[p] && ++kept > 10) w4.leave(p);
         for (int d = 0; d < 20 * 365; d++) {
@@ -134,7 +137,7 @@ public final class MakingTest {
         World w5 = farmWorld();
         Sim sim5 = new Sim(w5);
         for (int d = 0; d < 20 * 365; d++) sim5.day();
-        System.out.printf("from 9,000 BCE, 20 years: %d fields, %,d kcal harvested, %d head in herds, %d kills%n",
+        System.out.printf("from 8,000 BCE, 20 years: %d fields, %,d kcal harvested, %d head in herds, %d kills%n",
                 w5.fields, w5.harvested, meatbox.land.Farming.herdHead(w5), w5.hunted);
         if (w5.fields == 0 || w5.harvested == 0) { System.out.println("  FAIL: farmers never harvested"); fails++; }
         if (meatbox.land.Farming.herdHead(w5) == 0) { System.out.println("  FAIL: no herds"); fails++; }
@@ -177,10 +180,10 @@ public final class MakingTest {
         return n;
     }
 
-    /** The fixed-seed world, but starting in 9,000 BCE (farming and the first herds known). */
+    /** The fixed-seed world, but starting in 8,000 BCE (farming and the first herds known). */
     static World farmWorld() {
         World w = Main.newWorld(Main.FIXED_SEED);
-        meatbox.build.Research.start(w, -9_000);
+        meatbox.build.Research.start(w, -8_000);
         return w;
     }
 

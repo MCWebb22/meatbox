@@ -141,11 +141,9 @@ public final class World {
     public final int[] kitHave = new int[Items.NKIT], kitNeed = new int[Items.NKIT];
     public int craftItem = -1, craftDone; // the item being made, labour done (tenths of a day)
     public int crafted;                   // items made (statistics)
-    public long techTicks;                // the tribe's technology level as a calendar year x10000 (Research)
-    public final boolean[] known = new boolean[Techs.N];
-    public int nextTech;                  // index into Techs.BY_DATE of the next thing to learn
-    public int learned;                   // techs learned during the run
-    public int forgotten;                 // techs lost when too few were left to keep them
+    public final boolean[] known = new boolean[Techs.N];   // someone alive here can do it (meatbox.knowledge)
+    public int learned;                   // techs new to the band during the run (invented or borrowed)
+    public int forgotten;                 // techs lost when the last person who could do them died or left
     public final int[] fx = new int[Techs.NFX];             // best known value of each Techs.FX_*
     public final short[] bType  = new short[MAX_BUILD];     // Structures id; -1 = free slot
     public final byte[]  bX     = new byte[MAX_BUILD], bY = new byte[MAX_BUILD];
@@ -167,6 +165,18 @@ public final class World {
     public final byte[] origin   = new byte[MAX_POP];       // 0 = born here; 1..NEIGHBOURS = came from that band
     public int marriedIn, marriedOut, familiesJoined, tradeVisits, tradeLoads;   // statistics
     public int leavingTo = -1;            // band the person being removed by leave() is going to
+
+    // ---- know-how held by people (meatbox.knowledge; build/Research drives it) ----------
+    public final byte[]  skill = new byte[MAX_POP * Techs.N];   // skill[p*Techs.N + t]: 0 = never learned .. 100 = master
+    public final int[]   knowSerial = new int[MAX_POP];   // serial[] of the person skill[] belongs to (0 = nobody yet)
+    public final short[] knowN = new short[MAX_POP];      // techs each person can do (skill >= KNOW_MIN)
+    public final int[]   holders = new int[Techs.N];      // living people here who can do each tech
+    public final boolean[] bandKnow = new boolean[bandPop.length * Techs.N];   // what each neighbouring band can do
+    public int techYear;                  // first-known date of the newest thing the band can do (Research.year)
+    public int startYear;                 // calendar year the world started in (Research.calendar)
+    public int invented, borrowed;        // techs found here / picked up from other bands (statistics)
+    public int knowVisits;                // w.tradeVisits already shared know-how (Teach)
+    public Rng knowRng;                   // know-how's own random numbers (set by Research.start)
 
     // ---- wild animals and hunting (land/Game) ---------------------------------------------
     public final int[] game = new int[meatbox.land.Places.N * meatbox.land.Game.NS];   // head x100 per place and species
@@ -342,7 +352,7 @@ public final class World {
 
     /** START_POP adults and children, scattered in the middle of the map. */
     public void popInit() {
-        techTicks = (long) START_YEAR * meatbox.build.Research.TICKS;   // so the founders are named for their era
+        techYear = START_YEAR;                               // so the founders are named for their era
         meatbox.people.Names.pickTribe(this);                // the tribe's naming tradition and its neighbours'
         for (int k = 0; k < START_POP; k++) {
             int p = newPerson();

@@ -26,6 +26,8 @@ if errorlevel 1 exit /b 1
 java -cp out-test meatbox.MakingTest
 if errorlevel 1 exit /b 1
 java -cp out-test meatbox.PeopleTest
+if errorlevel 1 exit /b 1
+java -cp out-test meatbox.SocietyTest
 exit /b %errorlevel%
 :fail
 echo BUILD FAILED

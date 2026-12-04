@@ -56,6 +56,7 @@ public final class Browser {
     public static final String[] SPEED_NAME = {"1 day", "3 days", "10 days", "1 month", "1 year"};
     public static final int DEAD = -2;                         // the "Recently died" row
     public static final int MOVED = -3;                        // the "Moved away" row
+    public static final int SOCIETY = -4;                      // the "Peoples and history" row
 
     public final World w;
     public final Sim sim;
@@ -261,13 +262,17 @@ public final class Browser {
             }
             rows.add(new Row(DEAD, String.format("%-17s %3d", "Recently died", journal.departed.size())));
             rows.add(new Row(MOVED, String.format("%-17s %3d", "Moved away", journal.moved.size())));
+            if (!meatbox.society.Society.OFF)
+                rows.add(new Row(SOCIETY, String.format("%-17s %3d", "Peoples, history", w.history.size())));
             sync(placeModel, rows);
             placeList.setSelectedValue(new Row(selPlace, ""), false);
 
-            placeText.setText(selPlace == DEAD ? deadSummary() : selPlace == MOVED ? movedSummary() : placeSummary(selPlace));
+            placeText.setText(selPlace == DEAD ? deadSummary() : selPlace == MOVED ? movedSummary()
+                    : selPlace == SOCIETY ? meatbox.society.Report.text(w, 500) : placeSummary(selPlace));
             placeText.setCaretPosition(0);
-            List<Row> ppl = selPlace == DEAD ? deadRows() : selPlace == MOVED ? movedRows() : peopleRows(selPlace);
+            List<Row> ppl = selPlace == DEAD ? deadRows() : selPlace == MOVED ? movedRows() : selPlace == SOCIETY ? standingRows() : peopleRows(selPlace);
             peopleLabel.setText(selPlace == DEAD ? " The dead (most recent first)" : selPlace == MOVED ? " Moved to other bands (most recent first)"
+                    : selPlace == SOCIETY ? " Everyone, by standing (leader first)"
                     : " People in " + places.name[selPlace] + " now: " + ppl.size());
             sync(peopleModel, ppl);
             if (selUid >= 0) {
@@ -416,6 +421,17 @@ public final class Browser {
         return rows;
     }
 
+    /** Everyone alive, most respected first (the "Peoples, history" row). */
+    public List<Row> standingRows() {
+        List<Integer> ps = new ArrayList<>();
+        for (int p = 0; p < w.popHi; p++) if (w.alive[p] && journal.life[p] != null) ps.add(p);
+        int lead = meatbox.society.Status.leader(w);
+        ps.sort((a, c) -> a == lead ? -1 : c == lead ? 1 : w.prestige[c] - w.prestige[a]);
+        List<Row> rows = new ArrayList<>();
+        for (int p : ps) rows.add(new Row(journal.uid[p], personLine(p)));
+        return rows;
+    }
+
     public String personLine(int p) {
         StringBuilder flags = new StringBuilder();
         if (w.bed[p]) flags.append(" bedridden");
@@ -449,12 +465,13 @@ public final class Browser {
     }
 
     public String movedSummary() {
-        StringBuilder sb = new StringBuilder("MOVED AWAY\n\nPeople who married into a neighbouring band. The last "
+        StringBuilder sb = new StringBuilder("MOVED AWAY\n\nPeople who married into a neighbouring band, were driven out, split off or were carried off. The last "
                 + Journal.MAX_DEPARTED + " are kept here with their journals.\n\n");
         sb.append("Married out: ").append(w.marriedOut).append("   married in: ").append(w.marriedIn)
           .append("   families joined: ").append(w.familiesJoined).append("\n\nThe neighbouring bands:\n");
-        for (int b = 0; b < NEIGHBOURS; b++)
+        if (meatbox.society.Society.OFF) for (int b = 0; b < NEIGHBOURS; b++)
             sb.append("  ").append(meatbox.society.Neighbours.bandName(w, b)).append(": about ").append(w.bandPop[b]).append(" people\n");
+        else sb.append(meatbox.society.Report.bands(w));
         sb.append("\nTrade visits: ").append(w.tradeVisits).append(" (").append(w.tradeLoads).append(" loads of stone, fibre, clay and ore)\n");
         return sb.toString();
     }

@@ -1,0 +1,358 @@
+package meatbox.society;
+
+import meatbox.core.Rng;
+import meatbox.core.World;
+import meatbox.tech.Techs;
+
+import static meatbox.core.Config.*;
+import static meatbox.core.World.*;
+
+/**
+ * =============================================================================
+ *  BANDS  -  the neighbouring groups as living societies, and our own band splitting.
+ * =============================================================================
+ *  Each neighbouring band has a place (km from our camp), a head count, a
+ *  culture, a faith, a people, feelings toward us and every other band, and an
+ *  overlord if it pays tribute. Their people are counted, not simulated one by
+ *  one; ours are. (A band that splits off from us takes real people with it.)
+ *
+ *  GROWTH: each band grows toward what its land carries, which rises with how
+ *  food is got (the tribe's FX_FORAGE: farming carries many more) and falls
+ *  when others crowd the same land. Hungry bands shrink; now and then an
+ *  epidemic cuts one down [src~ forager growth ~0.1-0.5 %/yr long-run, but
+ *  boom and bust: Hill & Hurtado 1996, Page et al. 2016].
+ *
+ *  FISSION: a group bigger than its customs can hold splits [src~ Dunbar's ~150;
+ *  Bandy 2004: villages without leaders split at ~100-300]. More hierarchy (C_HIER)
+ *  and more food per hectare let a group grow bigger before it splits. Our own
+ *  band splits along its quarrels: a man of standing who is at odds with the
+ *  leader leads his household, his close kin and his friends away to found a
+ *  new band. Old quarrels go with them, so daughter bands are often enemies.
+ *
+ *  ENDING: a band under 6 people joins a friendly neighbour or scatters; war can
+ *  end one sooner (War).
+ */
+public final class Bands {
+    private Bands() {}
+
+    static final int CARRY = 45;                 // [src~] people one band's range feeds by foraging
+    static final int SPLIT_US = 150;             // [src~ Dunbar] our band splits above this ...
+    static final int SPLIT_BAND = 120;           // ... a neighbour band above this ...
+    static final int SPLIT_HIER = 8;             // ... plus this many per point of hierarchy over 60
+    static final int MIN_FACTION = 15;           // a faction smaller than this stays
+    static final int EPIDEMIC_PCT = 3;           // [tune] a band's yearly chance of a deadly epidemic
+
+    /** km between groups (g or h = -1 is us, at 0,0). */
+    public static int distKm(World w, int g, int h) {
+        int gx = g < 0 ? 0 : w.bandX[g], gy = g < 0 ? 0 : w.bandY[g];
+        int hx = h < 0 ? 0 : w.bandX[h], hy = h < 0 ? 0 : w.bandY[h];
+        return (int) Math.sqrt((double) (gx - hx) * (gx - hx) + (double) (gy - hy) * (gy - hy));
+    }
+
+    /** How far people travel to meet, fight or trade: farther with horses, boats, roads. */
+    public static int reachKm(World w) {
+        int r = 60;
+        r = r * Math.max(100, w.fx[Techs.FX_BUILD]) / 100;   // [tune] better transport comes with building tech
+        return Math.min(400, r);
+    }
+
+    public static String name(World w, int b) { return w.bandLabel[b] != null ? w.bandLabel[b] : Neighbours.bandName(w, b); }
+
+    /** How far a war party walks to strike: a day or two on foot, farther with horses and roads. */
+    public static int strikeKm(World w) { return Math.min(150, 40 * Math.max(100, w.fx[Techs.FX_BUILD]) / 100); }
+
+    static final int REGION_KM = 150;           // the region the sim follows: bands stay within this of our camp
+
+    static int clampKm(int v) { return Math.max(-REGION_KM, Math.min(REGION_KM, v)); }
+
+    /** People of fighting age in a band (men 15-45, about a quarter of the band). */
+    public static int warriors(World w, int b) { return w.bandPop[b] * 24 / 100; }
+
+    // =====================================================================================
+    //  START
+    // =====================================================================================
+    static void start(World w) {
+        Rng r = w.socRng;
+        w.nBands = NEIGHBOURS;
+        for (int b = 0; b < NEIGHBOURS; b++) {
+            w.bandAlive[b] = true;
+            w.bandParent[b] = -1;
+            double a = r.below(360) * Math.PI / 180;
+            int km = 15 + r.below(30);
+            w.bandX[b] = (short) (Math.cos(a) * km);
+            w.bandY[b] = (short) (Math.sin(a) * km);
+            w.bandOver[b] = -1;
+            w.bandFoodQ[b] = 100;
+            w.bandAtt[b] = (short) (1500 + r.below(2000));
+            w.usAtt[b] = (short) (1500 + r.below(2000));
+            w.bandLabel[b] = Neighbours.bandName(w, b);
+        }
+        for (int a = 0; a < NEIGHBOURS; a++) for (int b = 0; b < NEIGHBOURS; b++)
+            if (a != b) w.bandRel[a * MAX_BANDS + b] = (short) (500 + r.below(2000));
+    }
+
+    // =====================================================================================
+    //  MONTHLY: growth, hunger
+    // =====================================================================================
+    static void monthly(World w) {
+        Rng r = w.socRng;
+        for (int b = 0; b < w.nBands; b++) {
+            if (!w.bandAlive[b]) continue;
+            int k = carry(w, b), n = w.bandPop[b];
+            w.bandFoodQ[b] = n == 0 ? 100 : Math.min(130, k * 100 / n);
+            // a month of births and deaths: ~+0.3 %/month with room, shrinking when short
+            int pctx100 = (w.bandFoodQ[b] - 100) * 2 + 4;                // hundredths of a percent a month
+            pctx100 = Math.max(-200, Math.min(12, pctx100));             // [src~] at most ~1.5 % a year
+            long change = (long) n * pctx100;
+            int whole = (int) (change / 10000);
+            if (r.below(10000) < Math.abs(change % 10000)) whole += Long.signum(change);
+            w.bandPop[b] = Math.max(0, n + whole);
+            if (w.bandPop[b] < 6) end(w, b, "dwindled away");
+        }
+    }
+
+    /** What band b's land feeds now. */
+    static int carry(World w, int b) {
+        int fx = Math.max(100, w.fx[Techs.FX_FORAGE]);
+        int k = CARRY * fx / 100;                                     // farming feeds more per km2 [tune]
+        int crowd = 0;
+        for (int c = -1; c < w.nBands; c++) {
+            if (c == b || (c >= 0 && !w.bandAlive[c])) continue;
+            int d = distKm(w, b, c);
+            if (d < 30) crowd += (30 - d) * Math.max(1, War.pop(w, c) / 60);
+        }
+        return Math.max(10, k * 40 / (40 + crowd));
+    }
+
+    // =====================================================================================
+    //  YEARLY: epidemics, splitting, moving, leaders
+    // =====================================================================================
+    static void yearly(World w) {
+        Rng r = w.socRng;
+        for (int b = 0; b < w.nBands; b++) {
+            if (!w.bandAlive[b]) continue;
+            if (r.below(100) < EPIDEMIC_PCT) {
+                int lost = w.bandPop[b] * (5 + r.below(25)) / 100;
+                w.bandPop[b] -= lost;
+                if (lost >= 10 && lost * 8 >= w.bandPop[b]) Society.history(w, Society.H_BAND, -1, "sickness swept " + name(w, b) + ": about " + lost + " died");
+            }
+            if (w.bandFoodQ[b] < 80 && r.below(3) == 0) move(w, b, r);
+            int split = SPLIT_BAND + Math.max(0, Culture.band(w, b, Culture.C_HIER) - 60) * SPLIT_HIER;
+            split = (int) (split * Math.sqrt(Math.max(100, w.fx[Techs.FX_FORAGE]) / 100.0));
+            if (w.bandPop[b] > split && r.below(100) < 30) splitBand(w, b, r);
+            w.bandLoss[b] = 0;
+            if (r.below(20) == 0) { w.bandName[b] = (char) r.next32(); w.bandLeaderSince[b] = w.day; }
+        }
+        splitUs(w, r);
+        w.usLoss = 0;
+    }
+
+    static void move(World w, int b, Rng r) {
+        // away from the crowd: toward the emptiest direction of 8
+        int bx = w.bandX[b], by = w.bandY[b], bestX = bx, bestY = by, bestC = Integer.MAX_VALUE;
+        for (int d = 0; d < 8; d++) {
+            int nx = bx + DIR_DX[d] * 10, ny = by + DIR_DY[d] * 10, c = 0;
+            for (int o = -1; o < w.nBands; o++) {
+                if (o == b || (o >= 0 && !w.bandAlive[o])) continue;
+                int ox = o < 0 ? 0 : w.bandX[o], oy = o < 0 ? 0 : w.bandY[o];
+                int dist = (int) Math.hypot(nx - ox, ny - oy);
+                if (dist < 30) c += 30 - dist;
+            }
+            if (c < bestC) { bestC = c; bestX = nx; bestY = ny; }
+        }
+        w.bandX[b] = (short) clampKm(bestX); w.bandY[b] = (short) clampKm(bestY);
+    }
+
+    /** A new band slot, or -1 if the table is full. */
+    static int newBand(World w, int parent, int x, int y, int pop, String label) {
+        if (w.nBands >= MAX_BANDS) return -1;
+        int b = w.nBands++;
+        w.bandAlive[b] = true;
+        w.bandParent[b] = (short) parent;
+        w.bandBorn[b] = w.day;
+        w.bandX[b] = (short) clampKm(x); w.bandY[b] = (short) clampKm(y);
+        w.bandPop[b] = pop;
+        w.bandOver[b] = -1;
+        w.bandFoodQ[b] = 100;
+        w.bandName[b] = (char) w.socRng.next32();
+        w.bandLabel[b] = label;
+        for (int c = 0; c < MAX_BANDS; c++) { w.bandRel[b * MAX_BANDS + c] = 0; w.bandRel[c * MAX_BANDS + b] = 0; }
+        return b;
+    }
+
+    static void splitBand(World w, int b, Rng r) {
+        double a = r.below(360) * Math.PI / 180;
+        int km = 12 + r.below(20);
+        int moving = w.bandPop[b] * (30 + r.below(20)) / 100;
+        w.bandFam[Math.min(MAX_BANDS - 1, w.nBands)] = w.bandFam[b];
+        int seed = r.below(65536);
+        String label = "the band of " + Society.nameIn(w, w.bandFam[b] & 0xFF, seed, false);
+        int nb = newBand(w, b, w.bandX[b] + (int) (Math.cos(a) * km), w.bandY[b] + (int) (Math.sin(a) * km), moving, label);
+        if (nb < 0) return;
+        w.bandPop[b] -= moving;
+        for (int t = 0; t < Culture.N; t++) w.bandCult[nb * Culture.N + t] = (byte) Culture.clamp(Culture.band(w, b, t) + r.below(9) - 4);
+        w.bandFaith[nb] = w.bandFaith[b];
+        w.bandEth[nb] = w.bandEth[b];
+        w.bandOver[nb] = w.bandOver[b];
+        int feel = r.below(6000) - 2500;                              // some leave in friendship, some in anger
+        w.bandRel[nb * MAX_BANDS + b] = (short) feel;
+        w.bandRel[b * MAX_BANDS + nb] = (short) feel;
+        for (int c = 0; c < w.nBands; c++) if (c != nb && c != b) {
+            w.bandRel[nb * MAX_BANDS + c] = w.bandRel[b * MAX_BANDS + c];
+            w.bandRel[c * MAX_BANDS + nb] = w.bandRel[c * MAX_BANDS + b];
+        }
+        w.bandAtt[nb] = w.bandAtt[b]; w.usAtt[nb] = w.usAtt[b];
+        Bridge.bandFounded(w, nb, b);
+        Society.history(w, Society.H_BAND, -1, "about " + moving + " people left " + name(w, b) + (feel < 0 ? " in anger" : "")
+                + " and founded " + label + ", " + km + " km away");
+    }
+
+    /** Our band splits along its quarrels when it is too big for its customs. */
+    static void splitUs(World w, Rng r) {
+        int hier = Culture.us(w, Culture.C_HIER);
+        int limit = SPLIT_US + Math.max(0, hier - 60) * SPLIT_HIER;
+        limit = (int) (limit * Math.sqrt(Math.max(100, w.fx[Techs.FX_FORAGE]) / 100.0));
+        if (w.popCount <= limit) return;
+        int pct = 20 + (w.popCount - limit) * 100 / limit;
+        if (r.below(100) >= pct) return;
+        int lead = Status.leader(w);
+        // the head of the faction: a free man of standing, not the leader's close kin, least fond of him
+        int head = NOBODY, best = Integer.MIN_VALUE;
+        for (int p = 0; p < w.popHi; p++) {
+            if (!w.alive[p] || p == lead || w.sex[p] != SEX_M || w.station[p] != Society.ST_FREE || years(w.age[p]) < 25) continue;
+            if (lead != NOBODY && Kin.r(w, p, lead) >= Kin.HALF) continue;
+            int s = w.prestige[p] - (lead == NOBODY ? 0 : Ties.get(w, p, lead) * 40);
+            if (s > best) { best = s; head = p; }
+        }
+        if (head == NOBODY) return;
+        boolean[] go = new boolean[w.popHi];
+        int n = gather(w, head, go, w.popCount / 2, lead);
+        if (n < MIN_FACTION) return;
+        double a = r.below(360) * Math.PI / 180;
+        int km = 12 + r.below(18);
+        String label = "the band of " + meatbox.people.Names.given(w, head);
+        if (w.nBands >= MAX_BANDS) return;
+        w.bandFam[w.nBands] = (byte) w.tribeFam;
+        int nb = newBand(w, -2, (int) (Math.cos(a) * km), (int) (Math.sin(a) * km), 0, label);
+        // their culture and faith: the mean of those who go
+        long[] sum = new long[Culture.N];
+        int[] fc = new int[Faith.MAX_FAITH];
+        for (int p = 0; p < w.popHi; p++) if (go[p]) {
+            for (int t = 0; t < Culture.N; t++) sum[t] += Culture.of(w, p, t);
+            fc[w.faith[p]]++;
+        }
+        for (int t = 0; t < Culture.N; t++) w.bandCult[nb * Culture.N + t] = (byte) (sum[t] / n);
+        int topF = 0; for (int f = 1; f < Faith.MAX_FAITH; f++) if (fc[f] > fc[topF]) topF = f;
+        w.bandFaith[nb] = (char) topF;
+        w.bandEth[nb] = (char) w.usEth;
+        int feel = lead == NOBODY ? 0 : (Ties.get(w, head, lead) * 60);
+        w.bandAtt[nb] = (short) Math.max(-10000, Math.min(10000, feel - 500));
+        w.usAtt[nb] = (short) Math.max(-10000, Math.min(10000, (lead == NOBODY ? 0 : Ties.get(w, lead, head) * 60) - 500));
+        for (int c = 0; c < w.nBands; c++) if (c != nb) {
+            w.bandRel[nb * MAX_BANDS + c] = w.usAtt[c];
+            w.bandRel[c * MAX_BANDS + nb] = w.bandAtt[c];
+        }
+        Bridge.bandFounded(w, nb, -1);
+        String headName = Society.who(w, head);
+        String why = lead == NOBODY ? "" : Ties.get(w, head, lead) < -30 ? " after quarrelling with " + Society.who(w, lead)
+                : " because the camp had grown too big";
+        int kept = w.popCount - n;
+        for (int p = 0; p < w.popHi; p++) if (go[p] && w.alive[p]) {
+            w.leavingTo = nb;
+            w.bandPop[nb]++;
+            w.leave(p);
+        }
+        w.leavingTo = -1;
+        w.splits++;
+        Society.history(w, Society.H_BAND, -1, headName + " led " + n + " of us away" + why + ", founding " + label
+                + " " + km + " km off; " + kept + " stayed");
+    }
+
+    /** Mark the faction around head (household, close kin, friends, and their households). Returns how many. */
+    static int gather(World w, int head, boolean[] go, int cap, int lead) {
+        int[] queue = new int[w.popHi];
+        int qh = 0, qt = 0, n = 0;
+        queue[qt++] = head; go[head] = true; n++;
+        while (qh < qt && n < cap) {
+            int p = queue[qh++];
+            for (int q = 0; q < w.popHi && n < cap; q++) {
+                if (go[q] || !w.alive[q] || q == lead) continue;
+                boolean join;
+                if (Bonds.married(w, p, q)) join = true;
+                else if (w.momSerial[q] == w.serial[p] || w.dadSerial[q] == w.serial[p]) join = w.age[q] < 15 * 365 || Ties.get(w, q, lead == NOBODY ? q : lead) < 30;
+                else if (w.age[p] >= 15 * 365 && Kin.r(w, p, q) >= Kin.HALF) join = lead == NOBODY || Ties.get(w, q, lead) < 40 && Kin.r(w, q, lead) < Kin.HALF;
+                else if (w.age[p] >= 15 * 365 && Ties.get(w, q, p) >= 40) join = lead == NOBODY || Ties.get(w, q, lead) < Ties.get(w, q, p);
+                else continue;
+                if (!join) continue;
+                if (lead != NOBODY && Bonds.married(w, q, lead)) continue;
+                go[q] = true; n++;
+                queue[qt++] = q;
+            }
+        }
+        return n;
+    }
+
+    /** A band ends: absorbed by its overlord or a friendly neighbour, or scattered. */
+    public static void end(World w, int b, String how) {
+        if (!w.bandAlive[b]) return;
+        w.bandAlive[b] = false;
+        w.bandEnded[b] = w.day;
+        int left = w.bandPop[b];
+        w.bandPop[b] = 0;
+        w.bandWarSince[b] = 0;
+        for (int c = 0; c < w.nBands; c++) if (w.bandOver[c] == b) w.bandOver[c] = -1;
+        if (w.usOver == b) w.usOver = -1;
+        // the survivors go to whoever likes them best
+        int to = -2, best = 0;
+        for (int c = -1; c < w.nBands; c++) {
+            if (c == b || (c >= 0 && !w.bandAlive[c])) continue;
+            int att = c < 0 ? w.bandAtt[b] : w.bandRel[b * MAX_BANDS + c];
+            if (distKm(w, b, c) > reachKm(w)) continue;
+            if (att > best) { best = att; to = c; }
+        }
+        if (left > 0 && to >= 0) { w.bandPop[to] += left; Bridge.bandMerged(w, to, b, 10000); }
+        else if (left > 0 && to == -1) Neighbours.refugees(w, b, left);
+        Society.history(w, Society.H_BAND, -1, name(w, b) + " " + how + (left > 0 && to != -2 ? "; the last " + left + " went to "
+                + (to < 0 ? "us" : name(w, to)) : ""));
+    }
+
+    /** Yearly: a band may take up a neighbour's faith (missionaries, prestige, intermarriage). */
+    static void faiths(World w, Rng r) {
+        for (int b = 0; b < w.nBands; b++) {
+            if (!w.bandAlive[b]) continue;
+            int cur = w.bandFaith[b];
+            for (int c = -1; c < w.nBands; c++) {
+                if (c == b || (c >= 0 && !w.bandAlive[c])) continue;
+                int f = c < 0 ? w.faithMajor : w.bandFaith[c];
+                if (f < 0 || f == cur || distKm(w, b, c) > reachKm(w)) continue;
+                int att = c < 0 ? w.bandAtt[b] : w.bandRel[b * MAX_BANDS + c];
+                int over = (c < 0 && w.bandOver[b] == -2) || w.bandOver[b] == c ? 1 : 0;
+                int zeal = Faith.doc(w, f, Faith.D_ZEAL);
+                long chance = (long) Math.max(0, att) * zeal / 2550 + over * zeal * 4;   // per 10,000
+                if (Faith.doc(w, cur, Faith.D_EXCL) > 180) chance /= 3;
+                if (r.below(10000) >= chance) continue;
+                boolean forced = over == 1 && zeal > 180 && att < 0;
+                w.bandFaith[b] = (char) f;
+                Society.history(w, forced ? Society.H_ATROCITY : Society.H_FAITH, -1, name(w, b) + (forced ? " were forced to take up " : " took up ")
+                        + Faith.name(w, f) + " from " + (c < 0 ? "us" : name(w, c)) + ", leaving " + Faith.name(w, cur));
+                break;
+            }
+            // a band's own prophet in hard times
+            if (w.nFaith < Faith.MAX_FAITH && (w.bandFoodQ[b] < 80 || w.bandLoss[b] > 0) && r.below(400) == 0) {
+                int nf = w.nFaith++;
+                for (int d = 0; d < Faith.ND; d++) Faith.setDoc(w, nf, d, Faith.doc(w, cur, d) + r.below(81) - 40);
+                w.faithParent[nf] = (short) cur;
+                w.faithBorn[nf] = w.day;
+                String prophet = Society.nameIn(w, w.bandFam[b] & 0xFF, r.below(65536), r.below(4) == 0);
+                w.faithFounder[nf] = prophet + " of " + name(w, b);
+                w.faithEth[nf] = (short) w.bandEth[b];
+                w.faithName[nf] = "the way of " + prophet;
+                w.bandFaith[b] = (char) nf;
+                Society.history(w, Society.H_FAITH, -1, "a prophet, " + prophet + ", rose among " + name(w, b) + " and they took up "
+                        + w.faithName[nf] + " (" + Faith.teaching(w, nf) + ")");
+            }
+        }
+    }
+
+    static int years(int days) { return meatbox.core.Config.years(days); }
+}

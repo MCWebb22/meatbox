@@ -357,6 +357,7 @@ public final class PersonDay {
                    && w.menPrev != 0 && fat > FAT_FERTILE_LO) {
             // fertility: her conditions and organs, times the average man's (male infertility)
             long fert = (long) h.fertPct * Math.min(w.hp[hb + GONADS], w.hp[hb + UTERUS]) / HP_MAX * w.menFertPrev / 100;
+            fert = fert * meatbox.society.Bonds.conceivePct(w, p) / 100;   // married women; the unmarried less often
             if (sim.rng.next32() < conceiveP32(fat) * fert / 100) {
                 w.preg[p] = GESTATION_DAYS;
                 w.pregFlags[p] = 0;

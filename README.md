@@ -32,7 +32,7 @@ v0.5 adds water, tools, houses, trades and a technology clock that starts in the
 | `land/` | `Climate`, `Trees`, `Food`, `Fire`, `Places`, `Game` (wild animals, hunting), `Farming` (fields, herds), `Wildlife` (words for the window) |
 | `society/` | `Neighbours`: the other bands, marriages across band lines, families joining, trade |
 | `tech/` | the encyclopedia, data only: `Eras`, `Techs`, `Structures` (buildings), `Professions`, `Items`, `Materials`, `Animals`, `TechCatalogue` (writes `docs/tech-catalogue.md`) |
-| `build/` | what people make of it: `Water`, `Gathering`, `Crafting`, `Settlement` (houses and workplaces), `Research` (the tech clock) |
+| `build/` | what people make of it: `Water`, `Gathering`, `Crafting`, `Settlement` (houses and workplaces), `Research` (drives `knowledge/`: who knows what) |
 | `body/` | `Body` (52 parts), `Bones` (206 bones), `Skeleton`, `Health` (a person's conditions), `BodyChemistry`, `Abilities`, `Genes` |
 | `illness/` | `Afflictions` (the condition engine), `Catalogue`, `CatalogueGbd`, `CatalogueDsm` (550 conditions), `Risk` (risk channels), `Coverage` |
 | `mind/` | `Mind` (decisions), `Psych` (state of mind), `Needs` (personal needs, the grip), `BaselineBehaviour` (the old v0.2 rules) |
@@ -188,7 +188,13 @@ taiga's order of needs: **water first, food second, shelter third.** Once a camp
 
 **Houses and workplaces.** The tribe starts with enough of the best dwelling it knows. Homes decay and need rebuilding; when a warmer kind of home is known, a household moves up and the old one is taken down. Crowded homes split. Workplaces (a knapper's floor, a tannery, a granary, later a forge...) are built when the tribe is big enough, and one person works each; they add to chopping, foraging, building, crafting, keeping food, warmth or learning.
 
-**The tech clock.** History moves at each era's pace, fast in the Palaeolithic and slower as eras get shorter, and faster with more people (in the test seed the first 20 sim-years cover about 1,100 years of history). Techs are learned in the order of their first known date. A run starts at 20,000 BCE: 300 years of sim reach roughly 5,000-11,000 BCE, and about 1,100 years reach 2030 CE, where the clock stops. `-Dmeatbox.start=` picks another start year, `-Dmeatbox.pace=` (percent) runs it faster or slower.
+**Know-how lives in people** (`knowledge/`). There is no tech clock and no timeline. Every person has a skill (0-100) in every technology; the band can do a thing while at least one living person here can.
+- *Found*: an adult who can already do everything a tech builds on may hit on it. It is likelier for curious and clear-headed people, for someone at work on that problem (a forager finds the sickle, a water carrier the pot), under pressure (hunger, thirst, cold or homelessness up to 4x), with more people, and with writing, schools and scholars. How hard each step is comes from history: the square root of the person-years humanity spent before anyone found it. A tech also needs breadth: a band that knows little of what came before it rarely finds it.
+- *Taught*: children copy parents and the most skilled people they watch, imperfectly, and practice sharpens them.
+- *Shared*: spouses and families who come from other bands bring that band's know-how; trading visits pass things both ways; the neighbouring bands invent and share among themselves.
+- *Lost*: when the last person who could do something dies or moves away, the band can no longer do it, until someone finds it again or learns it from outside (the "Tasmanian effect").
+
+So pottery may come in year 3 or never. From 20,000 BCE, 12 seeds run 300 years found 0-7 things each (see the PR for the table). `-Dmeatbox.invent=` (percent) makes everyone more or less inventive; `-Dmeatbox.start=` picks another start year. The window shows the date and the "lives like" year (the date of the newest thing the band can do), and what nobody here can do yet.
 
 ## Neighbours, hunting, fields and herds (v0.6)
 
@@ -196,7 +202,7 @@ taiga's order of needs: **water first, food second, shelter third.** Once a camp
 - About 1 in 100 of our people a year marries across band lines, one out and one in, so the head count holds. If we are short of young women, a man marries out and a woman marries in (and the other way round). Before this, a band of 40 died out the first time it ran short of young women.
 - A band under 30 people may be joined by a family from the biggest neighbour.
 - A trading party brings the stone, fibre, clay or ore our projects are short of, paid in hides, bone or spare food.
-- The neighbours count a quarter toward the tech clock. A band cut down to a handful with nobody around can forget its newest skill and has to learn it again (the "Tasmanian effect").
+- Spouses and families who come in bring their band's know-how, and trading visits pass skills both ways. A small band loses skills when the few who had them die.
 
 People who marry out are listed under "Moved away" in the window, with their journals; incomers' journals say where they came from.
 
@@ -206,7 +212,7 @@ People who marry out are listed under "Moved away" in the window, with their jou
 
 **Crops** (`tech/Crops.java`, in the catalogue doc under *Crops*, *Crops by period* and *What the fields grow*): 431 domesticated plants from every centre of domestication: cereals, pseudocereals, pulses, roots and tubers, vegetables, fruit, nuts, oil, sugar, herbs and spices, stimulants and medicines, fibres, dyes and fodder. Each has its first date, where it came from, when it first grew in a land like this one (or never, if it will not ripen here), a traditional yield and its kcal. The fields grow the three best staples within reach plus the best pulse: barley, emmer and einkorn first, then peas and faba beans, bread wheat, rye, oats and millets, and potatoes and maize from 1600 CE. Beside the fields each household keeps a **kitchen garden** (about 200 m2 a person of the six best vegetables and roots, with herbs, worked first at three times a field's labour). People plant **orchards** in winter (`Y` on the map), which bear after five years: grapes, then quince, apples, pears, walnuts, chestnuts and hazels. A **flax plot** (hemp from 500 BCE) fills the fibre stock. A **trade plot** grows a cloth dye, an oil seed and a drug or brewing herb (madder, gold-of-pleasure or rapeseed, opium poppy, cannabis or hops), and the neighbours take those loads in trade before hides, bone or food. Crops that will not ripen here, such as rice, cotton, coffee and citrus, stay in the catalogue.
 
-**What farming does.** Farming populations grow far past forager numbers: over 12 seeds, the tribe reaches 800-1,300 people by year 300 and the tech clock reaches about 100 BCE to 700 CE. Firewood then becomes the limit: the forest near the camp can be cut down to nothing, as happened across Bronze Age Europe.
+**What farming does.** Farming populations grow far past forager numbers (under the old tech clock, 12 seeds reached 800-1,300 people by year 300; now a band has to find farming first). Firewood then becomes the limit: the forest near the camp can be cut down to nothing, as happened across Bronze Age Europe.
 
 **Growing towns.** Each kind of workplace is built once when its tech and population come. After that, the newest workshop for each kind of work (the blacksmith's forge, not the knapping floor it replaced) is built again for every 200 people (`WORKPLACE_SERVES`). Its full bonus needs all of those shops staffed; with fewer, the town gets a share. Wells, granaries, temples and markets stay one of each.
 

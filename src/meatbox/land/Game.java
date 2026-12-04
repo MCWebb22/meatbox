@@ -67,7 +67,7 @@ public final class Game {
     /** What place b can carry of species s (head), given how many people are there. */
     public static double capacity(World w, int b, int s, int people) {
         Animal a = SPECIES[s];
-        if (!a.presentIn(Research.year(w))) return 0;
+        if (!a.presentIn(Research.calendar(w))) return 0;   // the wild lives by the date, not by know-how
         int[] t = Places.tiles(w, b);
         double forest = t[T_TREE] + 0.5 * t[T_YOUNG] + 0.5 * t[T_ORCHARD];
         double open = t[T_GRASS] + t[T_STUMP] + t[T_SEED] + 0.5 * t[T_SAPLING] + 0.5 * t[T_YOUNG] + 0.5 * t[T_ORCHARD];

@@ -20,9 +20,9 @@ import java.util.Map;
  *  always uses the BEST value among the techs it knows (Research.best). Tools
  *  and clothes do their work through Items (the kit), houses through Structures.
  *
- *  How the sim learns: Research moves the tribe's "tech year" forward, faster
- *  with more people, and every tech whose year has come (and whose needs are
- *  known) is learned in date order.
+ *  How the sim learns: nothing follows these dates. People find, teach and lose
+ *  techs (meatbox.knowledge); the dates only set how hard each step is
+ *  (Know.DIFF) and the "lives like" year (Research.year).
  */
 public final class Techs {
     private Techs() {}

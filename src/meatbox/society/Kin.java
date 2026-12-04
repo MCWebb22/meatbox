@@ -66,6 +66,16 @@ public final class Kin {
         w.gpSer[g + 3] = f >= 0 ? w.dadSerial[f] : 0;
     }
 
+    /** Is x a child of one of y's grandparents (but not y's parent)? */
+    static boolean childOfGrandparent(World w, int x, int y) {
+        if (w.serial[x] == w.momSerial[y] || w.serial[x] == w.dadSerial[y]) return false;
+        for (int k = 0; k < 4; k++) {
+            int g = w.gpSer[y * 4 + k];
+            if (g != 0 && (w.momSerial[x] == g || w.dadSerial[x] == g)) return true;
+        }
+        return false;
+    }
+
     /** The word for b, seen from a ("brother", "cousin", ...), or "" if not close kin. */
     public static String word(World w, int a, int b) {
         boolean male = w.sex[b] == meatbox.core.Config.SEX_M;
@@ -77,9 +87,9 @@ public final class Kin {
         for (int k = 0; k < 4; k++) if (w.gpSer[a * 4 + k] == w.serial[b]) return male ? "grandfather" : "grandmother";
         for (int k = 0; k < 4; k++) if (w.gpSer[b * 4 + k] == w.serial[a]) return male ? "grandson" : "granddaughter";
         if (r >= HALF) {
-            boolean sameGen = Math.abs(w.age[a] - w.age[b]) < 15 * 365;
-            if (sameGen) return male ? "half-brother" : "half-sister";
-            return w.age[b] > w.age[a] ? (male ? "uncle" : "aunt") : (male ? "nephew" : "niece");
+            if (childOfGrandparent(w, b, a)) return male ? "uncle" : "aunt";
+            if (childOfGrandparent(w, a, b)) return male ? "nephew" : "niece";
+            return male ? "half-brother" : "half-sister";
         }
         if (r >= COUSIN) return "cousin";
         return "";

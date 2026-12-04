@@ -68,6 +68,11 @@ public final class Ties {
             if (who == NOBODY) continue;
             if (!w.alive[who] || w.serial[who] != w.tieSer[i]) { w.tieWho[i] = (char) NOBODY; w.tieVal[i] = 0; continue; }
             int v = w.tieVal[i];
+            if (v > 0 && Bonds.married(w, p, who)) {          // spouses renew it by living together, unless it has soured
+                if (v < 60 && w.socRng.below(3) == 0) v++;
+                w.tieVal[i] = (byte) v;
+                continue;
+            }
             if (v > 0) v--; else if (v < 0 && (w.day / 30 + p) % 3 == 0) v++;   // grudges fade a third as fast
             w.tieVal[i] = (byte) v;
         }

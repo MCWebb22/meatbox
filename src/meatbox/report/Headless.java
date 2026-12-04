@@ -26,7 +26,10 @@ import meatbox.land.Climate;
  *  fire% = the worst day's share of heating met that year, fat% = average
  *  energy reserve, land(d/p) = wild food standing on the map, gath(d/p) = food
  *  gathered per person per year, return% = what foragers find vs look for,
- *  coldest = that year's coldest day, winter-dead = deaths that winter.
+ *  coldest = that year's coldest day, winter-dead = deaths that winter,
+ *  wood% = standing wood on the map vs old forest everywhere, soil% = the
+ *  fields' soil vs good lowland (100 with no fields), rain% = that year's
+ *  rain vs normal, moves = camp moves so far.
  *  Rows every 25 years (every 5 for runs of 100 years or less; -Devery=N to change).
  */
 public final class Headless {
@@ -39,7 +42,7 @@ public final class Headless {
         long t0 = System.nanoTime();
         int every = Integer.getInteger("every", years <= 100 ? 5 : 25);
         out.println("year    pop  births  deaths  disab  food(d/p)  wood/p  fire%  trees  fat%  harvest%"
-                  + "  land(d/p)  gath(d/p)  return%  coldest  winter-dead  water(d)  thirsty  homes  homeless  tech year");
+                  + "  land(d/p)  gath(d/p)  return%  coldest  winter-dead  water(d)  thirsty  homes  homeless  tech year    wood%  soil%  rain%  moves");
         long gath0 = 0;
         for (int yr = 1; yr <= years; yr++) {
             int minT = Integer.MAX_VALUE, minFire = 65536, winterDead = 0;
@@ -61,6 +64,7 @@ public final class Headless {
         deaths(sb, w);
         timeUse(sb, sim);
         making(sb, w);
+        land(sb, w);
         HealthReport.append(w, sb);
         footer(sb, w, ms);
         out.print(sb);
@@ -78,14 +82,31 @@ public final class Headless {
         for (int f : w.forage) land += f;
         int homes = 0;
         for (int b = 0; b < w.bHi; b++) if (Settlement.standing(w, b) && Settlement.type(w, b).kind == Structures.HOME) homes++;
-        out.printf("%4d  %5d  %6d  %6d  %5d  %9d  %6d  %5d  %5d  %4d  %8d  %9d  %9d  %7d  %6.1fC  %11d  %8d  %7d  %5d  %8d  %s%n",
+        out.printf("%4d  %5d  %6d  %6d  %5d  %9d  %6d  %5d  %5d  %4d  %8d  %9d  %9d  %7d  %6.1fC  %11d  %8d  %7d  %5d  %8d  %-11s  %5d  %5d  %5d  %5d%n",
                 yr, w.popCount, w.births, w.deaths, w.disabledN,
                 w.food / Config.RATION / pop, w.wood / pop, minFire * 100 / 65536, trees,
                 fatSum / pop / 100, w.harvestPct, land / Config.RATION / pop,
                 (w.gathered - gath0) / Config.RATION / pop / every, w.returnQ * 100 / 65536,
                 minT / 100.0, winterDead, Water.storeDays(w), w.dehydrated / 365 / every, homes, Settlement.homeless(w),
-                Units.year(Research.year(w)));
+                Units.year(Research.year(w)), meatbox.land.Trees.woodlandPct(w), meatbox.land.Soil.fieldSoilPct(w), w.rain, w.campMoves);
         w.dehydrated = 0;
+    }
+
+    /** The land at the end: ground kinds, the camp, its moves, soil and woods. */
+    static void land(StringBuilder sb, World w) {
+        int[] n = new int[meatbox.land.Terrain.NG];
+        int lo = Integer.MAX_VALUE, hi = 0;
+        for (int i = 0; i < Config.MAP_SIZE; i++) { n[w.ground[i]]++; lo = Math.min(lo, w.elev[i]); hi = Math.max(hi, w.elev[i]); }
+        sb.append(String.format("%nland: %d-%d m high;", lo, hi));
+        for (int g = 0; g < n.length; g++) sb.append(' ').append(meatbox.land.Terrain.G_NAME[g]).append(' ').append(n[g]);
+        sb.append(" tiles\n");
+        int home = w.homeY * Config.MAP_W + w.homeX;
+        sb.append(String.format("camp: tile %d,%d (%s); moved %d times, %d.%d km in all%n", w.homeX, w.homeY,
+                meatbox.land.Terrain.describe(w, home), w.campMoves, w.campKm10 / 10, w.campKm10 % 10));
+        sb.append(String.format("woods: %d %% of old-forest wood standing, %d loads cut in the run, %s%n",
+                meatbox.land.Trees.woodlandPct(w), w.woodCut, w.woodManaged ? "coppiced on rotation" : "not managed"));
+        sb.append(String.format("fields: %d now, soil %d %% of good lowland; %d worn fields left to fallow, %d cut out of woodland%n",
+                w.fields, meatbox.land.Soil.fieldSoilPct(w), w.fieldsRested, w.fieldsCleared));
     }
 
     /** Deaths by age and season, infant deaths, mean age at death, and every cause of death. */

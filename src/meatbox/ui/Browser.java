@@ -81,7 +81,7 @@ public final class Browser {
     public boolean updating;                                   // ignore selection events we cause ourselves
 
     // ---- what is selected ----
-    public int selPlace = Places.CAMP;
+    public int selPlace = -1;
     public int selUid = -1;                                    // living person (Journal uid) or departed uid
     public int journalShownUid = -1, journalShownSize = -1;
 
@@ -96,6 +96,7 @@ public final class Browser {
         this.w = w;
         this.sim = sim;
         places = new Places(w);
+        selPlace = Places.camp(w);
         wild = new Wildlife(w);
         journal = new Journal(w, places, wild);
     }
@@ -137,7 +138,7 @@ public final class Browser {
         root.add(all, BorderLayout.CENTER);
         root.setPreferredSize(new Dimension(1680, 900));
         refresh();
-        placeList.setSelectedValue(new Row(Places.CAMP, ""), true);
+        placeList.setSelectedValue(new Row(Places.camp(w), ""), true);
         return root;
     }
 
@@ -304,8 +305,8 @@ public final class Browser {
         int[] t = Places.tiles(w, b);
         StringBuilder sb = new StringBuilder();
         sb.append(places.name[b].toUpperCase());
-        String side = Places.side(b);
-        sb.append(b == Places.CAMP ? "   (where the houses, the stores and the fire are)\n" : side.isEmpty() ? "   (beside the camp)\n" : "   (" + side + " of the camp)\n");
+        String side = Places.side(w, b);
+        sb.append(b == Places.camp(w) ? "   (where the houses, the stores and the fire are)\n" : side.isEmpty() ? "   (beside the camp)\n" : "   (" + side + " of the camp)\n");
         sb.append(String.format("%nLand (%d tiles):%n", Places.BW * Places.BH));
         sb.append(String.format("  mature trees %3d   young trees %3d   saplings %3d%n", t[T_TREE], t[T_YOUNG], t[T_SAPLING]));
         sb.append(String.format("  seedlings    %3d   open grass  %3d   stumps   %3d%n", t[T_SEED], t[T_GRASS], t[T_STUMP]));
@@ -315,7 +316,7 @@ public final class Browser {
         long kcal = Places.forage(w, b);
         sb.append(String.format("%nResources:%n  wild food standing  %,d kcal (%,d person-days)%n", kcal, kcal / RATION));
         sb.append(String.format("  timber              %d trees to fell, %d growing%n", t[T_TREE], t[T_YOUNG] + t[T_SAPLING] + t[T_SEED]));
-        if (b == Places.CAMP) {
+        if (b == Places.camp(w)) {
             int pop = Math.max(1, w.popCount);
             sb.append(String.format("  the shared store    %,d kcal = %d days for everyone%n", w.food, w.food / RATION / pop));
             sb.append(String.format("  the woodpile        %d loads (target %d)%s%n", w.wood, w.popCount * WOOD_TARGET,
@@ -328,7 +329,7 @@ public final class Browser {
             camp(sb);
         }
         sb.append("\nAnimals around:\n  ").append(wrap(wild.describe(b), 50, "  ")).append('\n');
-        if (b == Places.CAMP) sb.append("Kept and camp animals:\n  ").append(wrap(wild.kept(), 50, "  ")).append('\n');
+        if (b == Places.camp(w)) sb.append("Kept and camp animals:\n  ").append(wrap(wild.kept(), 50, "  ")).append('\n');
         int busy[] = new int[NGOALS], n = 0, kids = 0;
         for (int p = 0; p < w.popHi; p++) {
             if (!w.alive[p] || Places.ofPerson(w, p) != b) continue;

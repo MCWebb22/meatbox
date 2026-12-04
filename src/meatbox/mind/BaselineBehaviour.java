@@ -48,9 +48,8 @@ public final class BaselineBehaviour {
             if (Integer.compareUnsigned(nx, MAP_W) >= 0) continue;
             if (Integer.compareUnsigned(ny, MAP_H) >= 0) continue;
             int i = ny * MAP_W + nx;
-            if (w.map[i] == T_TREE) {
-                if (rng.next32() < CLEAR_P32) { w.map[i] = T_STUMP; w.treesMoved = true; }   // stand used up
-                w.wood += CHOP_YIELD;
+            if (meatbox.land.Trees.cuttable(w, i)) {
+                w.wood += meatbox.land.Trees.fell(w, i, CHOP_YIELD);
                 w.health.rollTrigger(p, CHOP, false, years);   // axe accidents
                 return true;
             }

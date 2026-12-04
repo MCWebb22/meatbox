@@ -47,10 +47,33 @@ public final class World {
 
     // ---- the map: one byte per tile (T_GRASS .. T_STUMP) ----------------------
     public final byte[] map  = new byte[MAP_SIZE];
-    public final byte[] map2 = new byte[MAP_SIZE];      // scratch for smoothing
+    public final byte[] map2 = new byte[MAP_SIZE];      // scratch for smoothing (Terrain)
     public final int[]  forage = new int[MAP_SIZE];     // standing wild food on each tile, kcal
     public boolean treesMoved = true;                   // a mature tree grew or was felled since Mind last looked
     public boolean waterMoved = true;                   // a well was dug or filled in since Mind last looked
+
+    // ---- the lie of the land (land/Terrain, Soil, Trees, Camp). Fixed at the start unless noted ----
+    public final short[] elev     = new short[MAP_SIZE];   // height above sea level, metres
+    public final byte[]  ground   = new byte[MAP_SIZE];    // Terrain.G_xxx: river, lake, marsh, floodplain, lowland, hillside, upland, crag
+    public final byte[]  slope    = new byte[MAP_SIZE];    // steepest grade to a neighbour, %
+    public final byte[]  downhill = new byte[MAP_SIZE];    // direction (DIR_DX/DIR_DY index) water runs off to, -1 = off the map
+    public final int[]   flow     = new int[MAP_SIZE];     // tiles that drain through this one (how big the river is)
+    public final byte[]  moist    = new byte[MAP_SIZE];    // 0 parched .. 100 waterlogged, in a normal year
+    public final short[] tempOff  = new short[MAP_SIZE];   // hundredths C warmer (+) or colder (-) than the first camp
+    public final short[] growQ    = new short[MAP_SIZE];   // this year's wild growth, % of the tile type's FORAGE_YIELD (Soil.year)
+    public final char[]  soil     = new char[MAP_SIZE];    // fertility now, SOIL_FULL = deep virgin loam (changes)
+    public final char[]  soilMax  = new char[MAP_SIZE];    // what rest brings it back to; erosion lowers it (changes)
+    public final int[]   woodStock = new int[MAP_SIZE];    // standing wood, loads (100 kg) (changes)
+    public final int[]   woodCap  = new int[MAP_SIZE];     // standing wood of old forest here, loads
+    public final boolean[] stools = new boolean[MAP_SIZE]; // cut stumps alive: regrows as coppice (changes)
+    public final Rng landRng;                              // the land's own random numbers: terrain, rain
+    public int homeX, homeY;                               // the camp's tile (Camp moves it)
+    public int rain = 100;                                 // this year's rain, % of normal (Soil.year)
+    public int growNorm = 100;                             // scales growQ so the average land grows what FORAGE_YIELD says (Soil)
+    public boolean woodManaged;                            // coppice rotation: cut young poles, keep the stools (Trees)
+    public int campMoves, campSince, campKm10;             // moves, day of the last move, tenths of km moved (statistics)
+    public int fieldsRested, fieldsCleared;                // worn fields left to fallow, woodland cleared for fields (statistics)
+    public long woodCut;                                   // loads felled (statistics)
 
     // ---- people (index 0 .. MAX_POP-1) ---------------------------------------------
     public final char[]  hp      = new char[MAX_POP * NPARTS];  // 52 organs, muscles, joints each
@@ -299,6 +322,7 @@ public final class World {
         rng = new Rng(seed);
         this.seed = seed;
         persRng = new Rng(seed ^ 0x5EED0F5E1FL);
+        landRng = new Rng(seed ^ 0x1A2D5CA9EL);
         java.util.Arrays.fill(bType, (short) -1);
         java.util.Arrays.fill(bWorker, (char) NOBODY);
     }
@@ -309,21 +333,14 @@ public final class World {
     public static final int[] DIR_DX = {-1, 0, 1, -1, 1, -1, 0, 1};
     public static final int[] DIR_DY = {-1, -1, -1, 0, 0, 1, 1, 1};
 
-    /** Random forest, then 4 passes of "cellular automaton" smoothing into clumps. */
+    /** The land (hills, rivers, soil, forest), its wild food, and where the band first camps. */
     public void worldInit() {
-        for (int i = 0; i < MAP_SIZE; i++)
-            map[i] = rng.next32() < TREE_INIT_P32 ? T_TREE : T_GRASS;
-        for (int pass = 0; pass < 4; pass++) {
-            for (int i = 0; i < MAP_SIZE; i++) {
-                int n = countTrees(i & (MAP_W - 1), i >>> 6);
-                boolean tree = n >= 5 || (n >= 4 && map[i] == T_TREE);
-                map2[i] = tree ? T_TREE : T_GRASS;
-            }
-            System.arraycopy(map2, 0, map, 0, MAP_SIZE);
-        }
-        meatbox.build.Water.carveRiver(this);               // a river past the camp (draws random numbers)
+        meatbox.land.Terrain.generate(this);              // own random numbers (landRng)
+        meatbox.land.Camp.chooseFirst(this);
+        meatbox.land.Terrain.climate(this);               // heights now count from the first camp
+        meatbox.land.Soil.normalise(this);
         for (int i = 0; i < MAP_SIZE; i++)                  // start half-full
-            forage[i] = FORAGE_YIELD[map[i]] * FORAGE_CAP_PCT / 200;
+            forage[i] = (int) ((long) FORAGE_YIELD[map[i]] * growQ[i] / 100 * FORAGE_CAP_PCT / 200);
     }
 
     /** Mature trees among the 8 neighbours of (x, y). */
@@ -340,7 +357,7 @@ public final class World {
         return n;
     }
 
-    /** START_POP adults and children, scattered in the middle of the map. */
+    /** START_POP adults and children, scattered around the camp. */
     public void popInit() {
         techTicks = (long) START_YEAR * meatbox.build.Research.TICKS;   // so the founders are named for their era
         meatbox.people.Names.pickTribe(this);                // the tribe's naming tradition and its neighbours'
@@ -348,8 +365,8 @@ public final class World {
             int p = newPerson();
             if (p == -1) break;
             age[p] = (char) rng.below(40 * 365);
-            x[p] = (byte) (rng.below(20) + MAP_W / 2 - 10);
-            y[p] = (byte) (rng.below(10) + MAP_H / 2 - 5);
+            x[p] = (byte) Math.max(0, Math.min(MAP_W - 1, rng.below(20) + homeX - 10));
+            y[p] = (byte) Math.max(0, Math.min(MAP_H - 1, rng.below(10) + homeY - 5));
             fat[p] = FAT_START;
         }
         food = (long) popCount * RATION * START_STORE_DAYS;

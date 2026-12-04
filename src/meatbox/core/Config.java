@@ -240,7 +240,8 @@ public final class Config {
     // Foragers live in bands of ~25-50 inside a "tribe" of ~500 that marry between bands
     // [src~ Marlowe 2005; Hill et al. 2011: most band-mates are not kin]. The sim keeps
     // bodies only for our band; the neighbours are a head count each.
-    public static final int NEIGHBOURS = 3;          // [guess] bands within a few days' walk
+    public static final int NEIGHBOURS = 3;          // [guess] bands within a few days' walk (at the start)
+    public static final int MAX_BANDS = 64;          // band slots: new bands split off, old ones die out (society/Bands)
     public static final int BAND_MIN = 20, BAND_MAX = 60;   // [src~] forager band sizes (start between these)
     public static final int BAND_GROWTH_PCT = 2;     // [guess] a neighbour band's yearly drift toward BAND_MAX/2..BAND_MAX
     public static final int MARRY_PER_100 = 1;       // [src~] ~2 people in 100 marry a year (crude rate ~1 %), about half to another band

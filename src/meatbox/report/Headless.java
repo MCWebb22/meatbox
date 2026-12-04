@@ -147,6 +147,7 @@ public final class Headless {
         sb.append('\n');
         sb.append(String.format("gardens gave %,d kcal; orchards %d ha bearing (%d planted), gave %,d kcal; fibre grown %d loads; trade goods grown %d loads%n",
                 w.gardenKcal, w.orchardHa, meatbox.land.Farming.orchardTotal(w), w.orchardKcal, w.fibreGrown, w.goodsGrown));
+        if (!meatbox.society.Society.OFF) sb.append(meatbox.society.Report.text(w, Integer.getInteger("history", 40)));
     }
 
     /** A sanity check on the alive flags, and the speed. */

@@ -56,6 +56,7 @@ public final class HealthText {
         sb.append("Name: ").append(meatbox.people.Names.origin(w, p)).append('\n');
         if (!meatbox.people.Personality.OFF) sb.append("Personality: ").append(meatbox.people.Personality.code(w, p)).append(' ')
                 .append(meatbox.people.Personality.type(w, p).nick()).append(" (see the Mind tab)\n");
+        sb.append(meatbox.society.Report.person(w, p));
         if (l == null) return;
         sb.append("Mother: ").append(l.motherName.isEmpty() ? "-" : l.motherName + (j.isParent(w.mother[p], l.motherUid) ? "" : " (dead or moved away)"));
         sb.append("   Father: ").append(l.fatherName.isEmpty() ? "unknown" : l.fatherName + (j.isParent(w.father[p], l.fatherUid) ? "" : " (dead or moved away)"));

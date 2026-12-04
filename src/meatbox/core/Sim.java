@@ -72,6 +72,7 @@ public final class Sim {
         Crafting.day(w);                 // kit wears out; what to make next
         Settlement.day(w);               // monthly: decay, plans, homes, jobs; daily: workplace bonuses
         meatbox.society.Neighbours.day(w);   // monthly: marriages, families joining, trade
+        meatbox.society.Society.day(w);      // monthly: couples, ties, leaders, faith, feuds, bands, war
         mind.dayStart();                 // distance maps to food, trees and water
         Fire.burnToday(w);
         Food.openStore(w);
@@ -115,7 +116,7 @@ public final class Sim {
             w.x[c] = w.x[m];
             w.y[c] = w.y[m];
             w.mother[c] = (char) m;
-            int f = pickFather(m);
+            int f = meatbox.society.Society.OFF ? pickFather(m) : meatbox.society.Bonds.father(w, m);
             w.father[c] = (char) (f < 0 ? NOBODY : f);
             w.momSerial[c] = w.serial[m];
             if (w.home[m] != NOBODY) { w.home[c] = w.home[m]; w.bOcc[w.home[m]]++; }   // born at home
@@ -123,6 +124,7 @@ public final class Sim {
             Genes.inherit(w, c, m, f);
             meatbox.people.Personality.inherit(w, c, m, f);   // own random numbers (w.persRng)
             meatbox.people.Names.give(w, c);                   // named in the family's tradition (no random numbers)
+            meatbox.society.Society.born(w, c, m, f);         // kin, culture, faith (own random numbers)
             w.births++;
             w.log(w.personName(c) + " born to " + w.personName(m));
             h.rollEvent(c, NEWBORN, -1);                       // the baby's risks
@@ -131,7 +133,7 @@ public final class Sim {
         w.pregFlags[m] = 0;
     }
 
-    /** No couples yet: the father is a random living man of 16+ (behaviour code can replace this). */
+    /** With -Dmeatbox.society=off: the father is a random living man of 16+ (society/Bonds.father otherwise). */
     public int pickFather(int m) {
         for (int k = 0; k < 24; k++) {
             int j = rng.below(w.popHi);

@@ -18,7 +18,7 @@ Short sections. Read only the one you need.
 | `meatbox/` | how a run starts | `Main` |
 | `core/` | state, the daily loop, tuning, randomness | `Config`, `World`, `Sim`, `PersonDay`, `Rng` |
 | `land/` | seasons, forest, river, wild food, store, fire, places, wild animals and hunting, fields, gardens, orchards and herds | `Climate`, `Trees`, `Food`, `Fire`, `Places`, `Game`, `Farming`, `Wildlife` (words for the window) |
-| `society/` | the neighbouring bands: marriages across band lines, families joining, trade | `Neighbours` |
+| `society/` | couples, kin, ties, leaders, customs and peoples, faiths, the neighbouring bands, feuds, war and realms | `Society`, `Bonds`, `Culture`, `Faith`, `Bands`, `War` |
 | `tech/` | the encyclopedia, data only: eras, techs, buildings, trades, items, materials, animals, crops | `Units`, `Eras`, `Techs`, `Structures`, `Professions`, `Items`, `Materials`, `Animals`, `Crops`, `TechCatalogue` |
 | `build/` | what people make of it: water, materials, kit, houses and workplaces, the tech clock | `Water`, `Gathering`, `Crafting`, `Settlement`, `Research` |
 | `body/` | organs, bones, blood, abilities, genes, a person's illnesses | `Body`, `Bones`, `Skeleton`, `Health`, `BodyChemistry`, `Abilities`, `Genes` |
@@ -50,6 +50,11 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | change hunting (success, quarry, danger) | `land/Game.java` (`hunt`, `month`) and `Mind.huntUrge`; numbers under HUNTING in Config |
 | change fields, harvests or herds | `land/Farming.java` (`planFields`, `work`, `harvest`, `plant`, `pickOrchards`, `herds`); numbers under FARMING in Config |
 | change marriages, families joining, trade with other bands | `society/Neighbours.java`; numbers under NEIGHBOURS in Config |
+| change courtship, divorce, polygyny, paternity | `society/Bonds.java` |
+| change how customs pass on and what pushes them | `society/Culture.java` (`pressures`, `targets`) |
+| change prophets, conversion, sacrifice | `society/Faith.java` |
+| change feuds, homicide and what the band does to killers | `society/Conflict.java` |
+| change raids, war, massacres, conquest | `society/War.java`, realms in `society/Polity.java` |
 | change when the tribe forgets a skill | `Research.maybeForget` (`FORGET_POP`, `FORGET_PCT`) |
 | change tool wear and crafting | `build/Crafting.java`: `day` (wear, then plan), `need`, `work` |
 | change how fast history moves | `build/Research.java` (`day`), era pace in `tech/Eras.java`, `-Dmeatbox.start=` and `-Dmeatbox.pace=` |

@@ -120,6 +120,16 @@ public final class Settlement {
         w.job[p] = NOBODY;
     }
 
+    /** A newly married person (society/Bonds) moves into their spouse's home, if it has room. Returns true if moved. */
+    public static boolean moveIn(World w, int p, int to) {
+        if (to == NOBODY || !room(w, to, 2)) return false;
+        int h = w.home[p];
+        if (h != NOBODY && w.bOcc[h] > 0) w.bOcc[h]--;
+        w.home[p] = (char) to;
+        w.bOcc[to]++;
+        return true;
+    }
+
     /** People without a home of their own: the homeless plus the overflow of crowded homes. */
     public static int unhoused(World w) {
         int n = homeless(w);

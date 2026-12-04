@@ -27,6 +27,7 @@ Short sections. Read only the one you need.
 | `people/` | names and personalities: naming traditions, families, Myers-Briggs types and variants | `NameLists`, `Cultures`, `Names`, `Types`, `Personality`, `PeopleCatalogue` |
 | `report/` | the `--headless` statistics | `Headless`, `HealthReport` |
 | `ui/` | the windows and the journals | `Browser`, `HealthText`, `TextMode`, `Journal`, `Thoughts`, `MindLog`, `Screen` |
+| `ui/ascii/` | the Dwarf Fortress style camp map (`--camp`): one tile at 1 m per cell, a glyph and colour for every kind of thing | `Glyphs`, `Cp437`, `CampMap`, `CampGround`, `CampLayers`, `CampView` |
 
 Each folder has a `package-info.java` with a one-line description of every file in it. Each file starts with a summary box (`=====`) saying what it does and who calls it.
 
@@ -70,6 +71,8 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | change births | `Sim.giveBirth()` and `PersonDay.pregnancy()` |
 | add a column to the statistics | `report/Headless.java` (`yearRow`, `deaths`, `timeUse`) or `report/HealthReport.java` (one method per section) |
 | change the window | `ui/Browser.java` (default), `ui/HealthText.java` (its Health tab), `ui/Screen.java` (`--map`, side panel = `panelWho`, `panelBlood`...) |
+| give a new kind of thing a character and colour on the camp map | one `add(...)` (or `auto(...)`) line in `ui/ascii/Glyphs.java`; it refuses a clash. Then `java -cp out meatbox.ui.ascii.Glyphs > docs/glyphs.md` (the glyph test fails if you forget) |
+| draw something new on the camp map (soldiers, walls, hills...) | `CampMap.addLayer(order, "name", m -> ...)`; the standard layers and their order numbers are in `ui/ascii/CampLayers.java` |
 | change journal entries | `ui/Thoughts.java` (what people think and notice), `ui/Journal.java` (births, deaths, grief) |
 
 ## One day, in order

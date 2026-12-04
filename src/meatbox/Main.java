@@ -15,6 +15,9 @@ import meatbox.ui.Screen;
  * =============================================================================
  *    java -cp out meatbox.Main                   text window: places, people, health, journals
  *    java -cp out meatbox.Main --map             the character-map window (Screen)
+ *    java -cp out meatbox.Main --camp            the Dwarf Fortress style camp map, 1 m per cell (ui/ascii)
+ *    java -cp out meatbox.Main --camp-snapshot 30 camp.png   that map after 30 years, as a PNG
+ *    java -cp out meatbox.Main --camp-text 30    that map after 30 years, printed in terminal colour
  *    java -cp out meatbox.Main --text 20         20 years, then print places + one journal
  *    java -cp out meatbox.Main --headless        300 years, print statistics
  *    java -cp out meatbox.Main --headless 1000   any number of years
@@ -32,7 +35,7 @@ public final class Main {
         if (headless && args.length > 1) years = Integer.parseInt(args[1]);
 
         // Interactive runs get a fresh world each time; "| 1" keeps it non-zero.
-        boolean text = args.length > 0 && args[0].equals("--text");
+        boolean text = args.length > 0 && (args[0].equals("--text") || args[0].startsWith("--camp-"));
         long seed = headless || text ? FIXED_SEED : (System.nanoTime() * FIXED_SEED) | 1;
 
         World w = newWorld(seed);
@@ -42,12 +45,21 @@ public final class Main {
             Screen.snapshot(w, sim, Integer.parseInt(args[1]) * 365, "snapshot.png");
             return;
         }
+        if (args.length > 1 && args[0].equals("--camp-snapshot")) {   // the camp map -> PNG
+            meatbox.ui.ascii.CampView.snapshot(w, sim, Integer.parseInt(args[1]), args.length > 2 ? args[2] : "camp.png");
+            return;
+        }
+        if (args.length > 0 && args[0].equals("--camp-text")) {       // the camp map in a colour terminal
+            meatbox.ui.ascii.CampView.printAnsi(w, sim, args.length > 1 ? Integer.parseInt(args[1]) : 20, System.out);
+            return;
+        }
         if (args.length > 0 && args[0].equals("--text")) {        // the browser as plain text
             TextMode.run(w, sim, args.length > 1 ? Integer.parseInt(args[1]) : 20, System.out);
             return;
         }
         if (headless) Headless.run(w, sim, years);
         else if (args.length > 0 && args[0].equals("--map")) Screen.open(w, sim);
+        else if (args.length > 0 && args[0].equals("--camp")) meatbox.ui.ascii.CampView.open(w, sim);
         else Browser.open(w, sim);
     }
 

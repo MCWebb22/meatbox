@@ -65,7 +65,7 @@ public final class Risk {
             case CH_ACE:        return Math.min(HP_MAX, w.ace[p] * 2500);
             case CH_MALNUT:     return clamp((5000L - Health.nutrition(w, p)) * 2);
             case CH_COLD:       return clamp((7000L - Health.exposure(w, p)) * 10000 / 7000);
-            case CH_IMMOBILE:   return w.bed[p] ? HP_MAX : clamp((5000L - w.func[p * NFN + FN_MOBILITY]) * 2);
+            case CH_IMMOBILE:   return w.bed[p] ? (meatbox.medicine.Care.turned(w, p) ? 4000 : HP_MAX) : clamp((5000L - w.func[p * NFN + FN_MOBILITY]) * 2);
             case CH_BP:         return clamp((w.blood2[p * BLOOD2_N + B2_BP] - 120L) * 200);
             case CH_GLU:        return clamp((w.blood2[p * BLOOD2_N + B2_GLU] - 600L) * 5);
             case CH_ATHERO:     return HP_MAX - w.hp[p * NPARTS + VESSELS];
@@ -94,13 +94,15 @@ public final class Risk {
             case CH_MOSQUITO:   return MOSQUITO;
             case CH_RODENTS:    return RODENTS;
             case CH_ANIMALS:    return ANIMALS;
-            case CH_VITD_DEF:   return Math.max(HP_MAX - SUNLIGHT, clamp((5000L - Health.nutrition(w, p))));
+            case CH_VITD_DEF:   // little sun, or dark skin where the sun is weak (melanin slows vitamin D making) [src~ Jablonski 2010]
+                return Math.max(clamp((HP_MAX - SUNLIGHT) + (long) Genes.skin(w, p) * (HP_MAX - UV) / HP_MAX / 3),
+                                clamp((5000L - Health.nutrition(w, p))));
             case CH_IODINE_DEF: return HP_MAX - IODINE;
             case CH_SALT:       return SALT;
             case CH_OBESE:      return OBESITY;
             case CH_FRAIL:      return clamp(7000L - w.func[p * NFN + FN_MOBILITY]);
             case CH_LOWVISION:  return clamp(7000L - w.func[p * NFN + FN_VISION]);
-            case CH_SUN:        return UV;
+            case CH_SUN:        return (int) ((long) UV * (12000 - Genes.skin(w, p)) / 12000);   // dark skin shields [src~]
             case CH_SICKLE_TRAIT: return Genes.carrier(w, p, Genes.M_SICKLE) ? HP_MAX : 0;
             case CH_GENO_HD:    return Genes.affected(w, p, Genes.M_HD) ? HP_MAX : 0;
             case CH_G6PD:       return Genes.affected(w, p, Genes.M_G6PD) ? HP_MAX : 0;

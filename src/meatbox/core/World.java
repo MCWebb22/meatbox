@@ -125,6 +125,61 @@ public final class World {
     public final byte[]  liab    = new byte[MAX_POP * Genes.NFAM];  // heritable liability per family, 128 = average
     public final int[]   alleles = new int[MAX_POP];            // 2 bits per Mendelian gene
 
+    // ---- genome, looks, ancestry (body/Genome) --------------------------------------------
+    public final long[]  geno    = new long[MAX_POP * meatbox.body.Genome.GENO_W];   // 128 loci x 2 copies (Genome)
+    public final char[]  hla     = new char[MAX_POP];           // two HLA class-I types (low byte, high byte), 0..31
+    public final byte[]  anc     = new byte[MAX_POP * meatbox.body.Genome.NANC];  // ancestry share per founding population, /255
+    public final char[]  mtHap   = new char[MAX_POP];           // mitochondrial lineage (Genome.hapName)
+    public final char[]  yHap    = new char[MAX_POP];           // Y lineage (men), 0 = none
+    public final byte[]  stunt   = new byte[MAX_POP];           // mm of adult height lost to hungry childhood months
+    public final char[]  homeQ   = new char[meatbox.body.Genome.NLOC];              // our founders' allele frequencies /65535
+    public final char[]  homeHla = new char[meatbox.body.Genome.NHLA];
+    public final char[]  bandQ   = new char[meatbox.body.Genome.MAX_BANDS * meatbox.body.Genome.NLOC];   // each band's frequencies
+    public final char[]  bandHla = new char[meatbox.body.Genome.MAX_BANDS * meatbox.body.Genome.NHLA];
+    public final byte[]  bandAnc = new byte[meatbox.body.Genome.MAX_BANDS * meatbox.body.Genome.NANC];
+    public final char[]  bandMt  = new char[meatbox.body.Genome.MAX_BANDS * meatbox.body.Genome.HAP_POOL];
+    public final char[]  bandY   = new char[meatbox.body.Genome.MAX_BANDS * meatbox.body.Genome.HAP_POOL];
+    public final Rng geneRng;          // the genome's own random numbers (so adding it did not move w.rng)
+
+    // ---- strains, immunity, contacts (meatbox.pathogen) ----------------------------------
+    public final char[]  affStrain = new char[MAX_POP * NSLOTS];   // strain of the case in each condition slot, 0 = none
+    public final char[]  memCond = new char[MAX_POP * meatbox.pathogen.Contagion.MEM];   // remembered strains: profile+1
+    public final int[]   memAnti = new int[MAX_POP * meatbox.pathogen.Contagion.MEM];    // ...their coat
+    public final int[]   memDay  = new int[MAX_POP * meatbox.pathogen.Contagion.MEM];    // ...day recovered
+    public final char[]  stCond  = new char[meatbox.pathogen.Strains.MAX];   // strain table (Strains)
+    public final char[]  stParent = new char[meatbox.pathogen.Strains.MAX];
+    public final int[]   stAnti  = new int[meatbox.pathogen.Strains.MAX];
+    public final short[] stVir   = new short[meatbox.pathogen.Strains.MAX];
+    public final short[] stTrans = new short[meatbox.pathogen.Strains.MAX];
+    public final int[]   stBorn  = new int[meatbox.pathogen.Strains.MAX];
+    public final int[]   stCases = new int[meatbox.pathogen.Strains.MAX];
+    public final int[]   stLive  = new int[meatbox.pathogen.Strains.MAX];
+    public final int[]   stDeaths = new int[meatbox.pathogen.Strains.MAX];
+    public final int[]   stSerial = new int[meatbox.pathogen.Strains.MAX];
+    public final short[] stOrigin = new short[meatbox.pathogen.Strains.MAX];   // animal it jumped from (Spillover), -1 none
+    public final char[]  resStrain = new char[64];              // the wider world's strain of each profile
+    public int stNext, strainSerial, strainsMade, mutations, transmissions, blocked, spillovers, huntedSeen;
+    public meatbox.pathogen.Contagion.Index ctIndex;            // today's people by place and home (rebuilt daily)
+    /** Optional: the sexual partner of p (the society code can plug in spouses), else NOBODY. */
+    public java.util.function.IntUnaryOperator partnerOf;
+
+    // ---- care and medicine (meatbox.medicine) --------------------------------------------
+    public final char[]  carer   = new char[MAX_POP];           // who nurses p today, NOBODY = no one
+    public final char[]  nursing = new char[MAX_POP];           // whom p nurses today, NOBODY = no one
+    public final boolean[] nurseAllDay = new boolean[MAX_POP];  // p spends today at the sickbed (Mind G_NURSE)
+    public final byte[]  herbBelief = new byte[MAX_POP * meatbox.medicine.Herbs.NKNOW];  // what p thinks herb h does for use u, -127..127; 0 = no idea
+    public final byte[]  herbTries  = new byte[MAX_POP * meatbox.medicine.Herbs.NKNOW];  // times p has seen it tried (0..127)
+    public final char[]  healSkill  = new char[MAX_POP];        // nursing and diagnosis skill 0..10000, grows with practice
+    public final short[] dose   = new short[MAX_POP];           // herb given today (Herbs id), -1 none
+    public final int[]   herbStock = new int[meatbox.medicine.Herbs.N];   // doses of each herb dried and stored
+    public int healer = NOBODY;                                  // the band's recognised healer, NOBODY = none
+    public long nurseDays, herbDoses, herbHarm, herbsGathered;  // statistics
+    public int remediesFound, remediesLost, apprentice = NOBODY, healerSerial, healersSeen, milkPct;
+    public final long[] knownMask = new long[(meatbox.medicine.Herbs.NKNOW + 63) / 64];   // useful remedies someone alive believes in
+    public final byte[]  doseUse = new byte[MAX_POP];           // the complaint today's dose was for (Herbs.U_*)
+    public final char[]  doseBy  = new char[MAX_POP];           // who gave it
+    public final int[]   doseSerial = new int[MAX_POP];         // ...their serial (numbers are reused)
+
     // ---- water, materials, kit, technology, buildings (meatbox.build) -------------------
     public long water;                    // camp water store, mL (Water)
     public long waterCap;                 // what the vessels and cisterns can hold, mL
@@ -286,10 +341,10 @@ public final class World {
                      M_WHY = 12;      // why today's goal was chosen (Needs.WHY_*), for the thought log
     public static final int G_NONE = 0, G_FORAGE = 1, G_CHOP = 2, G_REST = 3, G_IDLE = 4,
                      G_FOLLOW = 5, G_BED = 6, G_WATER = 7, G_BUILD = 8, G_CRAFT = 9, G_GATHER = 10,
-                     G_TRADE = 11, G_HUNT = 12, G_FARM = 13, G_SOCIAL = 14, G_EXPLORE = 15, NGOALS = 16;
+                     G_TRADE = 11, G_HUNT = 12, G_FARM = 13, G_SOCIAL = 14, G_EXPLORE = 15, G_NURSE = 16, NGOALS = 17;
     public static final String[] GOAL_NAME =
         {"-", "forage", "chop wood", "rest", "idle", "with mother", "in bed", "fetch water", "build",
-         "craft", "gather materials", "work at trade", "hunt", "farm", "socialise", "explore"};
+         "craft", "gather materials", "work at trade", "hunt", "farm", "socialise", "explore", "nurse the sick"};
     public final long seed;            // the world's seed (names and personalities hash it)
     public final Rng persRng;          // personalities' own random numbers (so adding them did not move w.rng)
     public int tribeFam;               // the tribe's family of naming traditions (Names.pickTribe)
@@ -299,6 +354,8 @@ public final class World {
         rng = new Rng(seed);
         this.seed = seed;
         persRng = new Rng(seed ^ 0x5EED0F5E1FL);
+        geneRng = new Rng(seed ^ 0x6E6E6F6D65L);
+        java.util.Arrays.fill(stOrigin, (short) -1);
         java.util.Arrays.fill(bType, (short) -1);
         java.util.Arrays.fill(bWorker, (char) NOBODY);
     }
@@ -344,6 +401,8 @@ public final class World {
     public void popInit() {
         techTicks = (long) START_YEAR * meatbox.build.Research.TICKS;   // so the founders are named for their era
         meatbox.people.Names.pickTribe(this);                // the tribe's naming tradition and its neighbours'
+        meatbox.body.Genome.start(this);                      // our founders' and the bands' gene pools (own random numbers)
+        meatbox.pathogen.Strains.start(this);                 // the strains going round the wider world
         for (int k = 0; k < START_POP; k++) {
             int p = newPerson();
             if (p == -1) break;
@@ -351,6 +410,7 @@ public final class World {
             x[p] = (byte) (rng.below(20) + MAP_W / 2 - 10);
             y[p] = (byte) (rng.below(10) + MAP_H / 2 - 5);
             fat[p] = FAT_START;
+            meatbox.medicine.Healers.folk(this, p, 0);        // their people's folk remedies (own random numbers)
         }
         food = (long) popCount * RATION * START_STORE_DAYS;
         meatbox.build.Research.start(this, START_YEAR);       // everything known by the start year
@@ -401,6 +461,10 @@ public final class World {
         home[p] = NOBODY; job[p] = NOBODY; origin[p] = 0; lastKill[p] = -1; killDay[p] = -1;
         rank[p] = (byte) rng.below(256);
         immune[p] = 0;
+        carer[p] = (char) NOBODY; nursing[p] = (char) NOBODY; nurseAllDay[p] = false; dose[p] = -1; healSkill[p] = 0;
+        for (int k = 0; k < meatbox.pathogen.Contagion.MEM; k++) { memCond[p * meatbox.pathogen.Contagion.MEM + k] = 0; memAnti[p * meatbox.pathogen.Contagion.MEM + k] = 0; memDay[p * meatbox.pathogen.Contagion.MEM + k] = 0; }
+        java.util.Arrays.fill(herbBelief, p * meatbox.medicine.Herbs.NKNOW, (p + 1) * meatbox.medicine.Herbs.NKNOW, (byte) 0);
+        java.util.Arrays.fill(herbTries, p * meatbox.medicine.Herbs.NKNOW, (p + 1) * meatbox.medicine.Herbs.NKNOW, (byte) 0);
         mother[p] = NOBODY;
         cap[p] = 0xFFFF;
         name[p] = (char) rng.next32();                       // low 16 bits
@@ -415,7 +479,7 @@ public final class World {
         hurtMask[p] = 0;
         for (int i = 0; i < NSLOTS; i++) {
             affId[p * NSLOTS + i] = 0; affPart[p * NSLOTS + i] = 0;
-            affDays[p * NSLOTS + i] = 0; affSev[p * NSLOTS + i] = 0;
+            affDays[p * NSLOTS + i] = 0; affSev[p * NSLOTS + i] = 0; affStrain[p * NSLOTS + i] = 0;
         }
         affN[p] = 0;
         for (int i = 0; i < MIND_N; i++) mind[p * MIND_N + i] = 0;
@@ -462,6 +526,9 @@ public final class World {
     /** Death: statistics, then the number goes back on the free stack. */
     public void kill(int p) {
         if (onDeath != null) onDeath.accept(p);     // the text browser's journal (reads only)
+        meatbox.medicine.Care.died(this, p);        // a dose they died on is blamed; carers freed
+        meatbox.pathogen.Contagion.died(this, p);   // strain deaths, live cases, carers
+        meatbox.medicine.Healers.died(this, p);     // a healer's knowledge dies with them
         meatbox.build.Settlement.leave(this, p);    // out of their house and workplace
         alive[p] = false;
         popCount--;
@@ -490,6 +557,9 @@ public final class World {
     /** Moving away to another band (not a death): out of house and job, the number goes back on the free stack. */
     public void leave(int p) {
         if (onLeave != null) onLeave.accept(p);
+        meatbox.pathogen.Contagion.gone(this, p);
+        if (leavingTo >= 0) meatbox.body.Genome.emigrant(this, p, leavingTo);   // their genes join that band's pool
+        meatbox.medicine.Healers.died(this, p);
         meatbox.build.Settlement.leave(this, p);
         alive[p] = false;
         popCount--;

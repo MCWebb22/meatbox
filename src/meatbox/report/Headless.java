@@ -61,6 +61,7 @@ public final class Headless {
         deaths(sb, w);
         timeUse(sb, sim);
         making(sb, w);
+        BiologyReport.append(sb, w);
         HealthReport.append(w, sb);
         footer(sb, w, ms);
         out.print(sb);

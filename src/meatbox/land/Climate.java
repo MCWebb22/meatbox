@@ -51,6 +51,6 @@ public final class Climate {
                          : HARVEST_MIN + rng.below(HARVEST_RNG + 1);
         }
         w.anomaly = w.anomaly * WEATHER_KEEP / 8 + rng.below(2 * WEATHER_KICK + 1) - WEATHER_KICK;
-        w.outT = MEAN[doy] + w.anomaly;
+        w.outT = MEAN[doy] + w.anomaly + w.tempOff[w.homeY * MAP_W + w.homeX];   // the camp's height (Terrain)
     }
 }

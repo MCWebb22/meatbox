@@ -32,11 +32,11 @@ public final class Kin {
     }
     static final int[] DEPTH = {0, 1, 1, 2, 2, 2, 2};
     static final int[] VIA = {-1, 0, 0, 1, 1, 2, 2};      // the node below it on the line
-    private static final int[] A = new int[7], B = new int[7];
 
     /** Relatedness of a and b, 0..10000 (10000 only for a == b). */
     public static int r(World w, int a, int b) {
         if (a == b) return 10000;
+        int[] A = new int[7], B = new int[7];       // per call: worlds may run on several threads (FingerprintTest)
         tree(w, a, A);
         tree(w, b, B);
         int sum = 0;
@@ -46,16 +46,15 @@ public final class Kin {
             for (int j = 0; j < 7; j++) {
                 if (B[j] != s) continue;
                 // skip when the line below this ancestor is itself shared (already counted there)
-                if (VIA[i] >= 0 && shared(A[VIA[i]])) break;
-                if (VIA[j] >= 0 && sharedA(B[VIA[j]])) break;
+                if (VIA[i] >= 0 && in(B, A[VIA[i]])) break;
+                if (VIA[j] >= 0 && in(A, B[VIA[j]])) break;
                 sum += 10000 >> (DEPTH[i] + DEPTH[j]);
                 break;
             }
         }
         return Math.min(10000, sum);
     }
-    private static boolean shared(int s) { if (s == 0) return false; for (int x : B) if (x == s) return true; return false; }
-    private static boolean sharedA(int s) { if (s == 0) return false; for (int x : A) if (x == s) return true; return false; }
+    private static boolean in(int[] list, int s) { if (s == 0) return false; for (int x : list) if (x == s) return true; return false; }
 
     /** Called at birth: the baby's four grandparents are its parents' parents. */
     public static void born(World w, int c, int m, int f) {

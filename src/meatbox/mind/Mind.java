@@ -107,7 +107,7 @@ public final class Mind {
         // Trees only appear (sapling grows up) or vanish (felled) now and then, so the
         // tree map is rebuilt only on days after one did. Same numbers, far less work.
         if (w.treesMoved) {
-            for (int i = 0; i < MAP_SIZE; i++) distTree[i] = w.map[i] == T_TREE ? 0 : FAR;
+            for (int i = 0; i < MAP_SIZE; i++) distTree[i] = meatbox.land.Trees.cuttable(w, i) ? 0 : FAR;
             flood(distTree);
             w.treesMoved = false;
         }
@@ -122,7 +122,7 @@ public final class Mind {
     }
 
     /** Tiles from the camp to the nearest water. */
-    public int homeToWater() { return distWater[HOME_Y * MAP_W + HOME_X]; }
+    public int homeToWater() { return distWater[w.homeY * MAP_W + w.homeX]; }
 
     /**
      * out[i] = the tile plus its 8 neighbours (edges count only what is on the map).
@@ -508,7 +508,7 @@ public final class Mind {
             if (gatherMat >= 0 && Gathering.atRiver(gatherMat)) steps = walkDown(p, distWater, 1, maxSteps);
             else steps = 0;
             boolean there = gatherMat >= 0 && (Gathering.atRiver(gatherMat) ? distWater[tile(p)] <= 1
-                          : w.map[tile(p)] != T_TREE && w.map[tile(p)] != T_WATER);
+                          : w.map[tile(p)] != T_WATER);            // fibre: nettle, grass, lime and willow bast, in wood or open
             if (there) { Gathering.gather(w, gatherMat, w.func[p * NFN + FN_WORK]); worked = true; }
             else if (gatherMat >= 0 && !Gathering.atRiver(gatherMat)) steps = idleStep(p, c);
         } else if (pick == G_SOCIAL) {
@@ -577,9 +577,10 @@ public final class Mind {
             if (Integer.compareUnsigned(nx, MAP_W) >= 0) continue;
             if (Integer.compareUnsigned(ny, MAP_H) >= 0) continue;
             int i = ny * MAP_W + nx;
-            if (w.map[i] == T_TREE) {
-                if (rng.next32() < CLEAR_P32) { w.map[i] = T_STUMP; w.treesMoved = true; }   // stand used up
-                w.wood += CHOP_YIELD * w.kitEff[Items.K_AXE] / 100 * (100 + w.wBonus[Structures.W_CHOP]) / 100;   // better axes, more wood
+            if (meatbox.land.Trees.cuttable(w, i)) {
+                int haul = CHOP_YIELD * w.kitEff[Items.K_AXE] / 100 * (100 + w.wBonus[Structures.W_CHOP]) / 100;   // better axes, more wood
+                haul = Math.max(1, haul * meatbox.land.Camp.woodCarryPct(w, nx, ny) / 100);   // ...but it has to be carried home
+                w.wood += meatbox.land.Trees.fell(w, i, haul);
                 w.health.rollTrigger(p, Afflictions.CHOP, false, years);   // axe accidents
                 return;
             }
@@ -589,9 +590,9 @@ public final class Mind {
     /** Walk straight toward the camp. Returns tiles walked. */
     public int walkHome(int p, int maxSteps) {
         int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF, k = 0;
-        while (k < maxSteps && Math.max(Math.abs(px - HOME_X), Math.abs(py - HOME_Y)) > 1) {
-            px += Integer.signum(HOME_X - px);
-            py += Integer.signum(HOME_Y - py);
+        while (k < maxSteps && Math.max(Math.abs(px - w.homeX), Math.abs(py - w.homeY)) > 1) {
+            px += Integer.signum(w.homeX - px);
+            py += Integer.signum(w.homeY - py);
             k++;
         }
         w.x[p] = (byte) px; w.y[p] = (byte) py;
@@ -599,7 +600,7 @@ public final class Mind {
     }
 
     public boolean atHome(int p) {
-        return Math.max(Math.abs((w.x[p] & 0xFF) - HOME_X), Math.abs((w.y[p] & 0xFF) - HOME_Y)) <= 1;
+        return Math.max(Math.abs((w.x[p] & 0xFF) - w.homeX), Math.abs((w.y[p] & 0xFF) - w.homeY)) <= 1;
     }
 
     /** Nothing pressing: a random step, drifting back toward camp if far from it. */
@@ -608,9 +609,9 @@ public final class Mind {
         if (legs < 2 && (rng.next32() & (legs == 1 ? 1 : 3)) != 0) return 0;
         int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF;
         int dx, dy;
-        if (Math.max(Math.abs(px - HOME_X), Math.abs(py - HOME_Y)) > HOME_R) {
-            dx = Integer.signum(HOME_X - px);
-            dy = Integer.signum(HOME_Y - py);
+        if (Math.max(Math.abs(px - w.homeX), Math.abs(py - w.homeY)) > HOME_R) {
+            dx = Integer.signum(w.homeX - px);
+            dy = Integer.signum(w.homeY - py);
         } else {
             dx = rng.below(3) - 1;
             dy = rng.below(3) - 1;

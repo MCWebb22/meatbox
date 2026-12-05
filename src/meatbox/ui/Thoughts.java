@@ -101,11 +101,11 @@ public final class Thoughts {
         if (goal == G_FORAGE || goal == G_CHOP || goal == G_HUNT) l.lastWork = goal;
         switch (goal) {
             case G_FORAGE -> {
-                l.add(d, Journal.ACT, (back ? "Back to gathering" : "Went out gathering food") + (place == Places.CAMP ? " near the camp." : " in " + here + "."));
+                l.add(d, Journal.ACT, (back ? "Back to gathering" : "Went out gathering food") + (place == Places.camp(w) ? " near the camp." : " in " + here + "."));
                 if (!back && ready(l, K_WORK, 30)) l.add(d, Journal.THINK, whyForage(p));
             }
             case G_CHOP -> {
-                l.add(d, Journal.ACT, (back ? "Back to felling trees" : "Went to fell trees") + (place == Places.CAMP ? " near the camp." : " in " + here + "."));
+                l.add(d, Journal.ACT, (back ? "Back to felling trees" : "Went to fell trees") + (place == Places.camp(w) ? " near the camp." : " in " + here + "."));
                 if (!back && ready(l, K_WORK, 30)) l.add(d, Journal.THINK, whyChop(p));
             }
             case G_REST -> l.add(d, Journal.ACT, "Stopped to rest at " + here + ".");
@@ -119,10 +119,10 @@ public final class Thoughts {
             case G_TRADE -> l.add(d, Journal.ACT, "Worked as " + tradeName(p) + ".");
             case G_FARM -> l.add(d, Journal.ACT, meatbox.land.Farming.season(w) ? (back ? "Back to the fields." : j.pick("Worked in the fields.", "Hoed and weeded the fields.", "Worked the crop by the camp."))
                     : meatbox.land.Farming.orchardWanted(w) > 0 ? j.pick("Planted fruit trees.", "Dug pits for young trees.", "Minded the herds.") : "Minded the herds.");
-            case G_HUNT -> l.add(d, Journal.ACT, (back ? "Back to hunting" : "Went hunting") + (place == Places.CAMP ? " near the camp." : " in " + here + "."));
+            case G_HUNT -> l.add(d, Journal.ACT, (back ? "Back to hunting" : "Went hunting") + (place == Places.camp(w) ? " near the camp." : " in " + here + "."));
             case G_SOCIAL -> l.add(d, Journal.ACT, j.pick("Spent the day with the others at " + here + ".", "Sat and talked with the others.",
                     "Visited round the camp: news, stories, laughter."));
-            case G_EXPLORE -> l.add(d, Journal.ACT, "Went exploring" + (place == Places.CAMP ? " beyond the camp." : " into " + here + "."));
+            case G_EXPLORE -> l.add(d, Journal.ACT, "Went exploring" + (place == Places.camp(w) ? " beyond the camp." : " into " + here + "."));
             default -> { }
         }
     }

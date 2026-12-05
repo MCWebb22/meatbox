@@ -164,8 +164,8 @@ public final class Neighbours {
         int p = w.newPerson(sex);
         if (p == -1) return NOBODY;
         w.age[p] = (char) Math.min(0xFFFF, ageY * 365 + w.rng.below(365));
-        w.x[p] = (byte) HOME_X;
-        w.y[p] = (byte) HOME_Y;
+        w.x[p] = (byte) w.homeX;
+        w.y[p] = (byte) w.homeY;
         w.fat[p] = FAT_START;
         w.origin[p] = (byte) (b + 1);
         meatbox.people.Names.give(w, p);                   // named in their own band's tradition

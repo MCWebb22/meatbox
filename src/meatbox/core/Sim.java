@@ -24,7 +24,7 @@ import static meatbox.illness.Catalogue.*;
  * =============================================================================
  *  day(), in order:
  *    1 weather        Climate.today: this year's harvest luck, today's temperature
- *    2 land           Trees.tick (forest regrows), Food.growDay (wild food grows)
+ *    2 land           Trees.tick (woods grow), Soil.day (1 Jan), Food.growDay (wild food grows)
  *    3 making         Research.day (tech year), Crafting.day (kit), Settlement.day (buildings)
  *    4 maps           Mind.dayStart: distance maps to food, trees and water
  *    5 fire + stores  Fire.burnToday, Food.openStore (ration, fertility), Water.openStore
@@ -65,6 +65,7 @@ public final class Sim {
         Climate.today(w);
         Food.foldReturn(w);
         Trees.tick(w);
+        meatbox.land.Soil.day(w);        // 1 Jan: the year's rain; soil rests, erodes, gets silt
         Food.growDay(w);
         meatbox.land.Game.day(w);        // monthly: the wild animals breed, wander, and feel the hunting
         meatbox.land.Farming.day(w);     // 1 Jan: plan fields; harvest day; monthly: herds
@@ -73,6 +74,7 @@ public final class Sim {
         Settlement.day(w);               // monthly: decay, plans, homes, jobs; daily: workplace bonuses
         meatbox.society.Neighbours.day(w);   // monthly: marriages, families joining, trade
         meatbox.society.Society.day(w);      // monthly: couples, ties, leaders, faith, feuds, bands, war
+        meatbox.land.Camp.day(w);        // monthly: move camp if the land around has run out
         mind.dayStart();                 // distance maps to food, trees and water
         Fire.burnToday(w);
         Food.openStore(w);

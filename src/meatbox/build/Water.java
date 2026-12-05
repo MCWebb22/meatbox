@@ -31,20 +31,6 @@ import static meatbox.core.World.*;
 public final class Water {
     private Water() {}
 
-    /** A river running north to south, RIVER_OFFSET tiles east of the camp, wandering a tile now and then. */
-    public static void carveRiver(World w) {
-        int x = HOME_X + RIVER_OFFSET + w.rng.below(3) - 1;
-        for (int y = 0; y < MAP_H; y++) {
-            w.map[y * MAP_W + x] = T_WATER;
-            int step = w.rng.below(4);                       // 0 west, 3 east, 1-2 straight on
-            int nx = step == 0 ? x - 1 : step == 3 ? x + 1 : x;
-            nx = Math.max(HOME_X + 2, Math.min(MAP_W - 2, nx));
-            if (nx != x && y + 1 < MAP_H) w.map[y * MAP_W + nx] = T_WATER;   // a bend: no gap
-            x = nx;
-        }
-        w.waterMoved = true;
-    }
-
     public static boolean piped(World w) { return w.wBonus[Structures.W_PIPED] > 0; }
 
     /** Morning: what the vessels can hold, and today's drinking share from the store. */

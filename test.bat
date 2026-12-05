@@ -1,6 +1,6 @@
 @echo off
 rem All tests: fixed-seed regression and the 6-seed fingerprint, then shortage, coverage,
-rem journal, making (catalogue + needs order) and people (names, personalities, thought log).
+rem journal, making (catalogue + needs order), people (names, personalities, thought log) and land.
 rem Pass --update to accept new numbers as the baseline and fingerprints.
 rem Pass --quick for a ~10 second check while tidying: fingerprint, coverage, journal, making, people.
 rem Needs a JDK 17 or newer (javac on PATH).
@@ -28,6 +28,7 @@ if errorlevel 1 exit /b 1
 java -cp out-test meatbox.PeopleTest
 if errorlevel 1 exit /b 1
 java -cp out-test meatbox.SocietyTest
+java -cp out-test meatbox.LandTest
 exit /b %errorlevel%
 :fail
 echo BUILD FAILED

@@ -12,7 +12,7 @@ import static meatbox.core.Config.*;
  *  The 64 x 24 tile map is cut into 8 x 3 blocks of 8 x 8 tiles. Each block
  *  gets a name when the world starts: a word drawn without repeats from WORDS,
  *  plus a landscape word from how wooded it was compared with the rest ("Hazel Wood", "Fox Meadow").
- *  The block with the camp in it is "the Camp". Names stay fixed even if the
+ *  The camp is wherever the band lives now (camp(w)); it moves. Names stay fixed even if the
  *  wood is later cut down, the way real place names outlive their trees.
  *
  *  Nothing in the simulation reads this: it only labels where people are.
@@ -22,7 +22,6 @@ import static meatbox.core.Config.*;
 public final class Places {
     public static final int BW = 8, BH = 8;                    // block size in tiles
     public static final int COLS = MAP_W / BW, ROWS = MAP_H / BH, N = COLS * ROWS;
-    public static final int CAMP = (HOME_Y / BH) * COLS + HOME_X / BW;
 
     public static final String[] WORDS = {
         "Hazel", "Birch", "Rowan", "Elder", "Willow", "Alder", "Oak", "Ash", "Holly", "Bramble",
@@ -31,9 +30,6 @@ public final class Places {
     public static final String[] THICK = {"Wood", "Forest", "Thicket"};
     public static final String[] MIXED = {"Copse", "Grove", "Glade"};
     public static final String[] OPEN  = {"Meadow", "Heath", "Field"};
-    public static final String[] SIDE  = {"north-west", "north", "north", "north", "north", "north", "north", "north-east",
-                                   "west", "west", "west", "", "", "east", "east", "east",
-                                   "south-west", "south", "south", "south", "south", "south", "south", "south-east"};
 
     public final String[] name = new String[N];
 
@@ -49,7 +45,6 @@ public final class Places {
         java.util.Arrays.sort(sorted);
         int lo = sorted[N / 3], hi = sorted[2 * N / 3];
         for (int b = 0; b < N; b++) {
-            if (b == CAMP) { name[b] = "the Camp"; continue; }
             int k;
             do k = r.below(WORDS.length); while (used[k]);
             used[k] = true;
@@ -62,8 +57,20 @@ public final class Places {
     public static int of(int x, int y) { return (y / BH) * COLS + x / BW; }
     public static int ofPerson(World w, int p) { return of(w.x[p] & 0xFF, w.y[p] & 0xFF); }
 
-    /** "north", "south-west"... from the camp, or "" for the middle. */
-    public static String side(int b) { return SIDE[b]; }
+    /** The place the camp is in now (the camp moves: land/Camp). */
+    public static int camp(World w) { return of(w.homeX, w.homeY); }
+
+    /** "north", "south-west"... of the camp, or "" for the camp's own place. */
+    public static String side(World w, int b) {
+        int dx = (b % COLS) * BW + BW / 2 - w.homeX, dy = (b / COLS) * BH + BH / 2 - w.homeY;
+        if (b == camp(w)) return "";
+        String ns = dy < -BH / 2 ? "north" : dy > BH / 2 ? "south" : "";
+        String ew = dx < -BW / 2 ? "west" : dx > BW / 2 ? "east" : "";
+        if (Math.abs(dy) > 2 * Math.abs(dx)) ew = "";
+        if (Math.abs(dx) > 2 * Math.abs(dy)) ns = "";
+        String s = ns.isEmpty() || ew.isEmpty() ? ns + ew : ns + "-" + ew;
+        return s.isEmpty() ? (Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? "west" : "east") : (dy < 0 ? "north" : "south")) : s;
+    }
 
     /** Share of land with standing (mature) trees, %. */
     public static int treePct(World w, int b) {

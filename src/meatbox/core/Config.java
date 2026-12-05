@@ -70,11 +70,10 @@ public final class Config {
     public static final int  CHILD_AGE   = 10;     // under this, KIDS multipliers apply
     public static final int  SPREAD_DIST = 2;      // contagion reach in tiles
 
-    // --- trees -------------------------------------------------------------------------
-    // A tile ticks about 7.6 times a year (32 random tiles a day out of 1536).
-    public static final long TREE_INIT_P32 = 1932735283L;          // 45 % start as trees
+    // --- trees (land/Trees) ---------------------------------------------------------------
+    // A tile ticks about 7.6 times a year (32 random tiles a day out of 1536) for seeding
+    // and for stumps; the wood itself grows every month (WOOD_ in the LAND section).
     public static final int  TREE_TICKS    = 32;                   // random tiles per day
-    public static final long GROW_P32      = 4294967296L / 40;     // [tune] ~5 yr per stage: seed->tree ~16 yr
     public static final long SEED_P32      = 4294967296L / 8;
     public static final long ROT_P32       = 4294967296L / 8;      // stump decides in ~1 yr
     public static final int  COPPICE_PCT   = 75;                   // [tune] stumps that resprout (most hardwoods do)
@@ -161,14 +160,11 @@ public final class Config {
     public static final int BURN_COOK     = 3;      // [tune] hundredths of a load per person per day
     public static final int BURN_HEAT     = 1;      // [tune] ... plus this per degree C of cold
     public static final int CHOP_YIELD    = 12;     // [tune] loads of firewood from one day of chopping
-    public static final long CLEAR_P32    = 4294967296L / 12;  // [tune] chance a chop day clears the tile
-                                             //   -> ~150 loads per tree tile on average
     public static final int WOOD_TARGET   = 8;      // chop while stock < 8 loads per person (~half a year)
 
     // =====================================================================================
     //  MIND: needs -> goal -> action  (Mind.java)   [guess] = first-pass tuning, not sourced
     // =====================================================================================
-    public static final int  HOME_X = MAP_W / 2, HOME_Y = MAP_H / 2;   // the camp
     public static final int  HOME_R        = 8;    // idle people drift back inside this range
     // urges are 0..255. Forage vs chop is a lottery weighted by urge squared; the
     // goal already in hand gets a bonus so people finish what they started.
@@ -217,7 +213,6 @@ public final class Config {
     public static final int WATER_AGE  = 7;         // [src~] children fetch water young (UNICEF/WHO JMP)
     public static final int WATER_TRIPS_TILES = 24; // [guess] walking budget for water trips in a day, tiles there and back (~12 km)
     public static final int WATER_STORE_DAYS = 3;   // fetch while the camp holds less than this
-    public static final int RIVER_OFFSET = 3;       // [src~] camps sit near water: the river passes ~1.5 km east
     // --- shelter -----------------------------------------------------------------------
     public static final int HOMELESS_WARMTH = 150;  // [guess] a windbreak and the fire: +1.5 C
     public static final int BUILD_AGE = 12, CRAFT_AGE = 10;   // [src~] children help build and craft
@@ -240,7 +235,8 @@ public final class Config {
     // Foragers live in bands of ~25-50 inside a "tribe" of ~500 that marry between bands
     // [src~ Marlowe 2005; Hill et al. 2011: most band-mates are not kin]. The sim keeps
     // bodies only for our band; the neighbours are a head count each.
-    public static final int NEIGHBOURS = 3;          // [guess] bands within a few days' walk
+    public static final int NEIGHBOURS = 3;          // [guess] bands within a few days' walk (at the start)
+    public static final int MAX_BANDS = 64;          // band slots: new bands split off, old ones die out (society/Bands)
     public static final int BAND_MIN = 20, BAND_MAX = 60;   // [src~] forager band sizes (start between these)
     public static final int BAND_GROWTH_PCT = 2;     // [guess] a neighbour band's yearly drift toward BAND_MAX/2..BAND_MAX
     public static final int MARRY_PER_100 = 1;       // [src~] ~2 people in 100 marry a year (crude rate ~1 %), about half to another band
@@ -293,6 +289,52 @@ public final class Config {
     public static final int ORCHARD_PLANT_DAYS = 60; // [guess] person-days to dig, plant, stake and fence a hectare of trees
     public static final int ORCHARD_YEARS = 5;       // [src~] years before planted fruit trees bear (apple 3-8, walnut 10+)
     public static final int ORCHARD_DAY = 260;       // [src~] mid-September: apples, pears, grapes, nuts
+
+    // =====================================================================================
+    //  LAND  (land/Terrain, Soil, Trees, Camp): hills and rivers, soil, woodland, moving camp
+    // =====================================================================================
+    // terrain, made once from the world's seed (Terrain.generate)
+    public static final int RELIEF_M      = 260;     // [guess] hills: tallest rise above the valleys, m (lowland Europe)
+    public static final int BASE_M        = 60;      // [guess] lowest ground, m above the sea
+    public static final int RIVER_PCT     = 4;       // [guess] share of tiles that are river (a 500 m tile with a stream in it)
+    public static final int RIVER_MIN_FLOW = 12;     // [guess] a stream needs at least 12 tiles (3 km2) draining into it
+    public static final int LAKE_M        = 4;       // [guess] a hollow at least 4 m deep holds a lake...
+    public static final int LAKE_PCT      = 2;       // [guess] ...and lakes cover at most 2 % of the map (the rest were drained by their rivers)
+    public static final int LAPSE         = 65;      // [src] air cools 0.65 C per 100 m of height (standard lapse rate)
+    public static final int[] FOREST_PCT  = {0, 0, 30, 35, 45, 60, 40, 15};   // [guess] start as forest, by Terrain.G_
+    public static final int[] SOIL_PCT    = {0, 0, 65, 100, 85, 60, 50, 25};  // [src~] fertility of the ground kinds (alluvium best, crags worst)
+    public static final int[] WOOD_PCT    = {0, 0, 50, 90, 100, 90, 70, 30};  // [src~] old-forest wood each ground kind carries, % of WOOD_CAP
+    // soil (Soil): fertility 0..SOIL_FULL; yields scale by soil / SOIL_REF
+    public static final int SOIL_FULL     = 10000;
+    public static final int SOIL_REF      = 8500;    // the soil the crop yields in tech/Crops were measured on (good lowland)
+    public static final int SOIL_FLOOR_PCT = 35;     // [src~] cropping without manure runs soil down toward ~35 % (Rothamsted Broadbalk unmanured plots)
+    public static final int FIELD_DRAIN_PCT = 12;    // [src~] each harvest takes 12 % of what is above that floor: yields halve in ~6 years (swidden plots are left after 2-5)
+    public static final int SOIL_REST_PCT = 60;      // [src~] a field under 60 % of what the ground can hold is left to fallow, if better ground is near
+    public static final int[] SOIL_BACK   = {6, 7, 8, 9, 10, 5, 0, 0, 3};   // [src~] % of the gap to soilMax restored a year under each tile state (bush fallow ~15-20 yr)
+    public static final int ERODE_PCT     = 2;       // [src~] % of soilMax a tilled hillside or upland field loses a year (USLE-scale losses)
+    public static final int SILT_PCT      = 2;       // [src~] % of SOIL_FULL a floodplain gains a year from silt; three times that in a flood year
+    public static final int ASH_PCT       = 10;      // [src~] burning cleared woodland puts back 10 % of SOIL_FULL (slash and burn)
+    // rain: a slow wobble from year to year (Soil.year)
+    public static final int RAIN_KEEP     = 50;      // [guess] % of last year's departure from normal that carries over (dry spells run in years)
+    public static final int RAIN_SD       = 18;      // [src~] year-to-year rainfall varies ~15-20 % in temperate Europe
+    public static final int FLOOD_RAIN    = 125;     // a year this wet floods the floodplain
+    // woodland (Trees): standing wood in loads (~40 kg, a head-load)
+    public static final int WOOD_CAP      = 75_000;  // [src~] 25 ha x ~120 t/ha of burnable wood in old temperate forest
+    public static final int WOOD_GROW_MIN = 8, WOOD_GROW_PEAK = 30;   // [src~] per mille of WOOD_CAP a year: young stands ~0.8 %, mid-age ~3.8 % (~3-5 t/ha/yr)
+    public static final int COPPICE_START = 40;      // [src~] stools regrow as fast as a 40 %-stocked stand: poles in ~8-12 years
+    public static final int FELL_FLOOR    = 15;      // a tile felled under 15 % of WOOD_CAP is cleared (a stump field)
+    public static final int MANAGED_FLOOR = 30;      // with coppice rotation the cutters stop at 30 % and keep the stools
+    // camp (Camp): carrying home costs walking, so the land near the camp counts most
+    public static final int CARRY_FREE    = 4;       // [src~] tiles (2 km): food from closer comes home whole
+    public static final int CARRY_FALL    = 5;       // % less per tile beyond that...
+    public static final int CARRY_MIN     = 30;      // ...down to 30 % (a day mostly spent walking; ~10 km foraging radius, Kelly 1995)
+    public static final int WOOD_CARRY_FREE = 2, WOOD_CARRY_FALL = 12, WOOD_CARRY_MIN = 20;   // [src~] wood is heavy: 1 km, then fast falling
+    public static final int CAMP_R        = 10;      // tiles around a site that count when judging it
+    public static final int MOVE_GAIN_PCT = 35;      // [guess] a mobile band moves when a site looks 35 % better...
+    public static final int HOUSE_GAIN_PCT = 50;     // [guess] ...up to 50 % more when everyone lives in huts too heavy to carry...
+    public static final int SETTLED_GAIN_PCT = 150;  // [guess] ...and a village with fields only when 150 % better
+    public static final int MOVE_MIN_DAYS = 90;      // [src~] foragers in temperate lands move a few times a year (Binford 1980; Kelly 1995)
+    public static final int PORTABLE_LABOUR = 8;     // homes that take at most 8 person-days to put up are carried or rebuilt; the rest are left
 
     public static final int SEX_F = 0, SEX_M = 1;
 

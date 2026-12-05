@@ -187,6 +187,7 @@ public final class Names {
         else if (dad != NOBODY && (w.fam[dad] & 0xFF) != w.tribeFam && ((h >>> 2) & 3) == 0) fam = w.fam[dad] & 0xFF;
         else fam = w.tribeFam;
         w.fam[p] = (byte) fam;
+        if (meatbox.lang.Speech.ON && !w.langs.isEmpty()) { giveMadeUp(w, p, h, mum, dad, female); return; }
         Family F = Cultures.ALL.get(fam);
         // 2. after a grandparent?
         int id = -1;
@@ -224,6 +225,41 @@ public final class Names {
         }
     }
 
+    /**
+     * Made-up languages (meatbox.lang): p is named in their mother tongue: their
+     * band's speech if they came from one, now and then their mother's or
+     * father's if that differs from ours, else ours as it is today. The given
+     * name is a 16-bit seed the language turns into a name; a grandparent's
+     * seed is reused in the same share of cases as the real-name rule above,
+     * so the old name comes back as today's speech says it.
+     */
+    static void giveMadeUp(World w, int p, long h, int mum, int dad, boolean female) {
+        int lang;
+        if (w.origin[p] != 0) lang = w.bandLang[w.origin[p] - 1];
+        else if (mum != NOBODY && w.speaks[mum] != w.usLang && w.langs.get(w.speaks[mum]).common(w.langs.get(w.usLang)) != w.langs.get(w.speaks[mum])
+                && (h & 3) == 0) lang = w.speaks[mum];
+        else if (dad != NOBODY && w.speaks[dad] != w.usLang && w.langs.get(w.speaks[dad]).common(w.langs.get(w.usLang)) != w.langs.get(w.speaks[dad])
+                && ((h >>> 2) & 3) == 0) lang = w.speaks[dad];
+        else lang = w.usLang;
+        w.speaks[p] = (short) lang;
+        int id = -1;
+        if ((int) Long.remainderUnsigned(h >>> 8, 100) < 30) {
+            int side = ((h >>> 20) & 1) == 0 ? mum : dad;
+            if (side == NOBODY) side = mum != NOBODY ? mum : dad;
+            if (side != NOBODY) {
+                int g = parentOf(w, side, female);
+                if (g != NOBODY && w.given[g] != NONE && !sibling(w, p, w.given[g])) id = w.given[g];
+            }
+        }
+        for (int k = 0; id < 0 || id == NONE; k++) {
+            int c = (int) ((h >>> 24) + k * 40503L) & 0xFFFF;
+            if (c != NONE && (k > 8 || !sibling(w, p, c))) id = c;
+        }
+        w.given[p] = (char) id;
+        int from = dad != NOBODY ? dad : mum;
+        w.byGiven[p] = from != NOBODY ? w.given[from] : (char) (mix(h) & 0x7FFF);
+    }
+
     /** p's mother (or father), alive, or dead with the number not yet reused. */
     static int parentOf(World w, int p, boolean mother) {
         int q = mother ? w.mother[p] : w.father[p];
@@ -251,6 +287,7 @@ public final class Names {
     // =====================================================================================
     public static String given(World w, int p) {
         char g = w.given[p];
+        if (meatbox.lang.Speech.ON && !w.langs.isEmpty() && g != NONE) return meatbox.lang.Speech.given(w, p);
         return g == NONE || g >= NAME.length ? World.nameFromSeed(w.name[p]) : NAME[g];
     }
 
@@ -258,6 +295,10 @@ public final class Names {
     public static String full(World w, int p) {
         String g = given(w, p);
         char b = w.byGiven[p];
+        if (meatbox.lang.Speech.ON && !w.langs.isEmpty() && w.given[p] != NONE) {
+            String by = meatbox.lang.Speech.byname(w, p);
+            return by.isEmpty() ? g : g + " " + by;
+        }
         if (b == NONE || b >= NAME.length) return g;
         Family F = Cultures.ALL.get(w.fam[p] & 0xFF);
         if (F.byname() == Cultures.Byname.NONE || meatbox.build.Research.year(w) < F.bynameFrom()) return g;
@@ -268,6 +309,7 @@ public final class Names {
     /** "Old Norse name (Norse family)" or "... stand-in: no records this old". */
     public static String origin(World w, int p) {
         char g = w.given[p];
+        if (meatbox.lang.Speech.ON && !w.langs.isEmpty() && g != NONE) return meatbox.lang.Speech.origin(w, p);
         if (g == NONE || g >= NAME.length) return "";
         Family F = Cultures.ALL.get(w.fam[p] & 0xFF);
         return label(KEY[TRAD[g]]) + " name, " + F.name() + " family";
@@ -275,6 +317,7 @@ public final class Names {
 
     /** A neighbouring band's name: "the band of Ketill" in its own tradition. */
     public static String bandLeader(World w, int b, int seed) {
+        if (meatbox.lang.Speech.ON && !w.langs.isEmpty()) return meatbox.lang.Speech.nameIn(w, b, seed, false);
         int[] pool = pool(w.bandFam[b] & 0xFF, meatbox.build.Research.year(w), false);
         return NAME[pool[(int) Long.remainderUnsigned(mix(seed * 31L + b), pool.length)]];
     }

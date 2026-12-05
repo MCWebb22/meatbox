@@ -27,8 +27,8 @@ import static meatbox.core.World.*;
  *  rations shrink (w.foodQ, set each morning by openStore), and not equally:
  *  people with a low standing (w.rank) go short first.
  *
- *  Simplification: the store is one pile for the whole tribe, and carrying
- *  food back costs nothing however far away it was found.
+ *  The store is one pile for the whole tribe. Food found far from camp costs
+ *  the walk home: a forager beyond 2 km brings back less (Camp.carryPct).
  */
 public final class Food {
     private Food() {}
@@ -55,10 +55,11 @@ public final class Food {
         }
         int[] f = w.forage;
         byte[] map = w.map;
+        short[] q = w.growQ;                                   // this tile's warmth, soil and water (Soil)
         for (int i = 0; i < MAP_SIZE; i++) {
             int t = map[i];
-            int v = f[i] - (f[i] >>> FORAGE_DECAY_SH) + grow[t];
-            f[i] = Math.min(cap[t], v);
+            int v = f[i] - (f[i] >>> FORAGE_DECAY_SH) + grow[t] * q[i] / 100;
+            f[i] = Math.min(cap[t] * q[i] / 100, v);
         }
     }
 
@@ -85,6 +86,8 @@ public final class Food {
         amount = amount * (100 + w.wBonus[Structures.W_FORAGE]) / 100;
         w.gatherTry += base;
         int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF;
+        int carry = Camp.carryPct(w, px, py);
+        amount = amount * carry / 100;                         // far from camp, much of the day is the walk home
         int got = gather(w, py * MAP_W + px, amount);
         for (int d = 0; d < 8 && got < amount; d++) {
             int nx = px + DIR_DX[d], ny = py + DIR_DY[d];
@@ -93,7 +96,7 @@ public final class Food {
             got += gather(w, ny * MAP_W + nx, amount - got);
         }
         w.gatherGot += Math.min(got, base);   // return %: did they find what a bare-handed forager would? (tools are not scarcity)
-        Gathering.byProduct(w, got);                            // game brings hides and bones
+        Gathering.byProduct(w, got * 100 / carry);              // game brings hides and bones (light to carry)
         return got;
     }
 

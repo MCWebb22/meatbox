@@ -29,8 +29,9 @@ v0.5 adds water, tools, houses, trades and a technology clock that starts in the
 |---|---|
 | `src/meatbox/Main.java` | how a run starts (window, `--map`, `--text`, `--headless`) |
 | `core/` | `Config` (every tuning number), `World` (all state), `Sim` (one day), `PersonDay` (one person's day, 9 steps), `Rng` |
-| `land/` | `Climate`, `Trees`, `Food`, `Fire`, `Places`, `Game` (wild animals, hunting), `Farming` (fields, herds), `Wildlife` (words for the window) |
-| `society/` | `Neighbours`: the other bands, marriages across band lines, families joining, trade |
+| `land/` | `Terrain` (hills, rivers, lakes), `Soil` (rain, fertility), `Trees` (woods), `Camp` (carrying home, moving camp), `Climate`, `Food`, `Fire`, `Places`, `Game` (wild animals, hunting), `Farming` (fields, herds), `Wildlife` (words for the window) |
+| `society/` | `Society` (start here), `Ties`, `Kin`, `Bonds` (couples), `Status` (leaders), `Culture` (customs, peoples), `Faith`, `Bands`, `Neighbours`, `Conflict` (feuds, law), `War`, `Polity` (realms), `Report` |
+| `lang/` | `Speech` (start here: who speaks what, drift), `Language` (one made-up language), `Phon` (sounds), `Lexicon` (meanings) |
 | `tech/` | the encyclopedia, data only: `Eras`, `Techs`, `Structures` (buildings), `Professions`, `Items`, `Materials`, `Animals`, `TechCatalogue` (writes `docs/tech-catalogue.md`) |
 | `build/` | what people make of it: `Water`, `Gathering`, `Crafting`, `Settlement` (houses and workplaces), `Research` (the tech clock) |
 | `body/` | `Body` (52 parts), `Bones` (206 bones), `Skeleton`, `Health` (a person's conditions), `BodyChemistry`, `Abilities`, `Genes` |
@@ -180,7 +181,7 @@ taiga's order of needs: **water first, food second, shelter third.** Once a camp
 
 **The catalogue** (`src/meatbox/tech/`, written out as [`docs/tech-catalogue.md`](docs/tech-catalogue.md) in the same style as `coverage.md`): 18 eras, 177 technologies with first known dates, 109 buildings (dwellings, and workplaces from the flint knapper's floor and the blacksmith's forge to the apothecary, the drugstore and the supermarket), 131 historical professions, 248 items (tools, weapons, armour, clothing, containers, devices, medical, transport), 156 materials (stone, wood, fibre, animal, mineral, metal, reagents, medicines...) and 113 animal species. Dates are recalled from the archaeology and history literature (`[src~]`), not checked paper by paper; the notes say where they are debated.
 
-**Water.** A river runs down the map near the camp (`~` on the map). Everyone drinks every day by age, sex, pregnancy and breastfeeding (IOM figures). People within a tile of the river drink there; everyone else drinks from the camp's store, which holds what the tribe's vessels can carry (skins and gourds at first, jars, buckets and cisterns later). Fetching water is a job like foraging. Too little water makes people thirsty, then bedridden, then damages kidneys, brain and heart; deaths are blamed on "Dehydration". Wells and piped water come with technology.
+**Water.** Rivers and lakes (`~` on the map) come from the land's shape (v0.7); the camp is always beside one. Everyone drinks every day by age, sex, pregnancy and breastfeeding (IOM figures). People within a tile of the river drink there; everyone else drinks from the camp's store, which holds what the tribe's vessels can carry (skins and gourds at first, jars, buckets and cisterns later). Fetching water is a job like foraging. Too little water makes people thirsty, then bedridden, then damages kidneys, brain and heart; deaths are blamed on "Dehydration". Wells and piped water come with technology.
 
 **Needs in order.** Every job is offered in a weighted lottery (`Mind.choose`). Water weighs 4x, food 2x. House building, crafting, gathering materials and working a trade only open once the camp has a day of water and a month of food. Chopping opens early when the fire is short.
 
@@ -206,8 +207,41 @@ People who marry out are listed under "Moved away" in the window, with their jou
 
 **Crops** (`tech/Crops.java`, in the catalogue doc under *Crops*, *Crops by period* and *What the fields grow*): 431 domesticated plants from every centre of domestication: cereals, pseudocereals, pulses, roots and tubers, vegetables, fruit, nuts, oil, sugar, herbs and spices, stimulants and medicines, fibres, dyes and fodder. Each has its first date, where it came from, when it first grew in a land like this one (or never, if it will not ripen here), a traditional yield and its kcal. The fields grow the three best staples within reach plus the best pulse: barley, emmer and einkorn first, then peas and faba beans, bread wheat, rye, oats and millets, and potatoes and maize from 1600 CE. Beside the fields each household keeps a **kitchen garden** (about 200 m2 a person of the six best vegetables and roots, with herbs, worked first at three times a field's labour). People plant **orchards** in winter (`Y` on the map), which bear after five years: grapes, then quince, apples, pears, walnuts, chestnuts and hazels. A **flax plot** (hemp from 500 BCE) fills the fibre stock. A **trade plot** grows a cloth dye, an oil seed and a drug or brewing herb (madder, gold-of-pleasure or rapeseed, opium poppy, cannabis or hops), and the neighbours take those loads in trade before hides, bone or food. Crops that will not ripen here, such as rice, cotton, coffee and citrus, stay in the catalogue.
 
-**What farming does.** Farming populations grow far past forager numbers: over 12 seeds, the tribe reaches 800-1,300 people by year 300 and the tech clock reaches about 100 BCE to 700 CE. Firewood then becomes the limit: the forest near the camp can be cut down to nothing, as happened across Bronze Age Europe.
+**What farming does.** Farming populations grow far past forager numbers. Up to v0.6 the tribe reached 800-1,300 people by year 300 and then cut the whole map bare for firewood; since v0.7 the woods regrow and are cut nearest first (see below), and over 10 seeds the tribe reaches 2,150-4,100 people by year 300, about 6-10 a km2, the density of a crowded Neolithic or Bronze Age countryside. Nothing yet makes a village that big split up.
 
 **Growing towns.** Each kind of workplace is built once when its tech and population come. After that, the newest workshop for each kind of work (the blacksmith's forge, not the knapping floor it replaced) is built again for every 200 people (`WORKPLACE_SERVES`). Its full bonus needs all of those shops staffed; with fewer, the town gets a share. Wells, granaries, temples and markets stay one of each.
 
 **What is not in yet.** Industry that uses the later materials, healers that treat illness, more than one worker inside a shop, and genetics.
+
+## Couples, peoples, faiths and war (society/)
+
+Nothing here is scripted: every marriage, feud, faith, people, war and realm comes from the state of the world. See [`docs/society.md`](docs/society.md).
+
+- **Couples and kin**: women choose among men by liking, age, standing, kinship (never close kin; cousins only where custom allows) and how foreign they seem; several wives where custom and standing allow; divorce; widowhood. A child's father is usually the husband. Kinship is computed from parents and grandparents.
+- **Ties and leaders**: friendships and hatreds grow from time together and from events; standing comes from age, hunting, children, friends, killing (honour or shame by custom), faith. The leader is the one with most standing and goodwill; where custom defers to rank, rule is inherited.
+- **Customs and peoples**: 9 values (sharing, rank, revenge, mercy, suspicion of strangers, polygyny, cousin marriage, residence, ritual) and 3 markers (dress, speech, art) pass from parents, friends and leaders; ways of life push them (farming and storage bring rank and polygyny; war hardens). Groups that drift apart become separate peoples.
+- **Faith**: folk religions at the start; prophets in hard times (more often among those who hear voices); conversion along friendships; bands adopt faiths from neighbours or overlords; sacrifice where a faith demands blood.
+- **Bands**: neighbouring bands grow, starve, catch epidemics, move, split and die out; our band splits along its quarrels when it grows past what its customs hold together.
+- **Violence**: hatred plus temper (aggression, impulsiveness from the psychiatric model) and custom lead to beatings and stabbings through the body model; killings start feuds; the band pays a blood price, leaves it to the family, drives the killer out, or puts them to death.
+- **War**: groups' feelings drift with kinship, foreignness, faith, crowding and remembered wrongs; raids, war, open battle, captives, massacres, tribute, rebellion, and the destruction of whole peoples, all written into the history as plain fact.
+
+`-Dmeatbox.society=off` turns it all off and reproduces the previous world exactly. In the window, the **Peoples, speech** row shows it all.
+
+## Languages (lang/)
+
+Every band speaks a made-up language: not meaningful, but built from randomly drawn conventions (sounds picked by world frequency, syllable rules, word order and the orders that go with it, affixes, spelling, naming customs), so words and names in one language sound like each other. A band that splits off keeps its mother's speech, then drifts: about once in 60 years a regular sound law (k before i becomes ch, final vowels drop...), a few new words or a grammar shift, which nearby groups on the same speech usually pick up too. So daughter villages speak dialects of ours, and far-off ones drift into languages of their own. People, bands, peoples, prophets and realms are named in their own language; `-Dmeatbox.names=real` brings back the real-world names. The world runs identically either way. Villages now split at ~150-300 people (more under chiefs) before any of this. See [docs/language.md](docs/language.md); the headless report ends with a LANGUAGES block and the window's **Peoples, speech** row shows it.
+
+## Hills, rivers, soil and woods (v0.7)
+
+The land is no longer one flat forest with a river drawn past the camp. Full detail, and the read-only calls a camp map can use to draw it at any scale, are in [docs/land.md](docs/land.md).
+
+**Terrain** (`land/Terrain.java`, own random numbers). Each world has hills and valleys 60 to 320 m high. Rain runs downhill: the tiles most land drains through are rivers, the deepest hollows hold lakes, and every tile is floodplain, marsh, lowland, hillside, upland or crag. Each has its own soil and its own share of forest, and it is 0.65 C colder per 100 m up. The band first camps at the best site beside water.
+
+**Rain and soil** (`land/Soil.java`). Each year's rain wobbles around normal, with dry and wet runs; dry hilltops suffer in a drought, and a wet year floods the floodplain and leaves silt. Each harvest wears the fields: an unmanured field's yield halves in about six years. Dung from the herds, three-field rotation and fertiliser slow that. Farmers open the best ground within 3 km, slashing and burning woodland when they must, and leave worn fields to fallow, so the fields move around the village. Fallow and forest bring the soil back over 15-20 years. Fields on slopes erode for good.
+
+**Woods** (`land/Trees.java`). Every tile has standing wood (old forest ~3,000 t a tile) that grows every month, and people cut the nearest stands, so the woods near camp thin and regrow. Cut stumps mostly resprout as coppice. Once there are polished stone axes and the near woods run thin, the tribe coppices on rotation and keeps every stool. Before v0.7 a tile of forest gave ~150 loads and the map was clear-cut by year 300; now firewood runs short near a big camp before it runs out on the map.
+
+**Carrying and moving camp** (`land/Camp.java`). Food and wood found far from camp lose part of the day to the walk home (food beyond 2 km, wood beyond 1 km). Each month the band compares its site with every other site beside water and moves when another is clearly better: 35 % for a band in tents, more for heavy huts, 150 % for a village with fields. Tents go with it, other buildings are left, orchards go wild.
+
+Columns added to the headless table: `wood%` (standing wood vs old forest everywhere), `soil%` (the fields' soil vs good lowland), `rain%` and `moves`; a `land:` block at the end gives the ground, the camp, its moves, the woods and the fields.
+

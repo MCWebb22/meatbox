@@ -47,10 +47,33 @@ public final class World {
 
     // ---- the map: one byte per tile (T_GRASS .. T_STUMP) ----------------------
     public final byte[] map  = new byte[MAP_SIZE];
-    public final byte[] map2 = new byte[MAP_SIZE];      // scratch for smoothing
+    public final byte[] map2 = new byte[MAP_SIZE];      // scratch for smoothing (Terrain)
     public final int[]  forage = new int[MAP_SIZE];     // standing wild food on each tile, kcal
     public boolean treesMoved = true;                   // a mature tree grew or was felled since Mind last looked
     public boolean waterMoved = true;                   // a well was dug or filled in since Mind last looked
+
+    // ---- the lie of the land (land/Terrain, Soil, Trees, Camp). Fixed at the start unless noted ----
+    public final short[] elev     = new short[MAP_SIZE];   // height above sea level, metres
+    public final byte[]  ground   = new byte[MAP_SIZE];    // Terrain.G_xxx: river, lake, marsh, floodplain, lowland, hillside, upland, crag
+    public final byte[]  slope    = new byte[MAP_SIZE];    // steepest grade to a neighbour, %
+    public final byte[]  downhill = new byte[MAP_SIZE];    // direction (DIR_DX/DIR_DY index) water runs off to, -1 = off the map
+    public final int[]   flow     = new int[MAP_SIZE];     // tiles that drain through this one (how big the river is)
+    public final byte[]  moist    = new byte[MAP_SIZE];    // 0 parched .. 100 waterlogged, in a normal year
+    public final short[] tempOff  = new short[MAP_SIZE];   // hundredths C warmer (+) or colder (-) than the first camp
+    public final short[] growQ    = new short[MAP_SIZE];   // this year's wild growth, % of the tile type's FORAGE_YIELD (Soil.year)
+    public final char[]  soil     = new char[MAP_SIZE];    // fertility now, SOIL_FULL = deep virgin loam (changes)
+    public final char[]  soilMax  = new char[MAP_SIZE];    // what rest brings it back to; erosion lowers it (changes)
+    public final int[]   woodStock = new int[MAP_SIZE];    // standing wood, loads (100 kg) (changes)
+    public final int[]   woodCap  = new int[MAP_SIZE];     // standing wood of old forest here, loads
+    public final boolean[] stools = new boolean[MAP_SIZE]; // cut stumps alive: regrows as coppice (changes)
+    public final Rng landRng;                              // the land's own random numbers: terrain, rain
+    public int homeX, homeY;                               // the camp's tile (Camp moves it)
+    public int rain = 100;                                 // this year's rain, % of normal (Soil.year)
+    public int growNorm = 100;                             // scales growQ so the average land grows what FORAGE_YIELD says (Soil)
+    public boolean woodManaged;                            // coppice rotation: cut young poles, keep the stools (Trees)
+    public int campMoves, campSince, campKm10;             // moves, day of the last move, tenths of km moved (statistics)
+    public int fieldsRested, fieldsCleared;                // worn fields left to fallow, woodland cleared for fields (statistics)
+    public long woodCut;                                   // loads felled (statistics)
 
     // ---- people (index 0 .. MAX_POP-1) ---------------------------------------------
     public final char[]  hp      = new char[MAX_POP * NPARTS];  // 52 organs, muscles, joints each
@@ -68,7 +91,7 @@ public final class World {
     public final short[] preg    = new short[MAX_POP];          // >0 pregnant, <0 postpartum
     public final char[]  name    = new char[MAX_POP];           // name seed (drawn from rng; people.Names hashes it)
     // ---- who they are (people/): name, naming tradition, personality --------------------
-    public final char[]  given   = new char[MAX_POP];           // given name: index into Names.NAME
+    public final char[]  given   = new char[MAX_POP];           // given name: index into Names.NAME (made-up languages: a name seed)
     public final char[]  byGiven = new char[MAX_POP];           // parent the second name comes from (Names.NAME), NONE
     public final byte[]  fam     = new byte[MAX_POP];           // their family of naming traditions (Cultures.ALL)
     public final byte[]  pers    = new byte[MAX_POP * Personality.NAX];   // personality scales, 128 = the dividing line
@@ -162,11 +185,98 @@ public final class World {
     public final int[] wBonus = new int[Structures.NW];     // % from staffed workplaces, by Structures.W_*
 
     // ---- neighbouring bands: marriage, families joining, trade (meatbox.society) -------
-    public final int[]  bandPop  = new int[NEIGHBOURS];     // people in each neighbouring band (no bodies)
-    public final char[] bandName = new char[NEIGHBOURS];    // name seed of each band
-    public final byte[] origin   = new byte[MAX_POP];       // 0 = born here; 1..NEIGHBOURS = came from that band
+    public final int[]  bandPop  = new int[MAX_BANDS];      // people in each neighbouring band (no bodies)
+    public final char[] bandName = new char[MAX_BANDS];     // name seed of each band (its leader's name)
+    public final byte[] origin   = new byte[MAX_POP];       // 0 = born here; b+1 = came from band b
     public int marriedIn, marriedOut, familiesJoined, tradeVisits, tradeLoads;   // statistics
     public int leavingTo = -1;            // band the person being removed by leave() is going to
+
+    // ---- society (meatbox.society): couples, kin, ties, standing, culture, faith, bands, war ----
+    //  Bands are b = 0 .. nBands-1. A band that dies out or is absorbed keeps its slot
+    //  (bandAlive false) so history and origin[] stay valid; new bands are appended.
+    public int nBands = NEIGHBOURS;                         // band slots used so far
+    public final boolean[] bandAlive = new boolean[MAX_BANDS];
+    public final short[] bandParent = new short[MAX_BANDS]; // band it split from; -1 = a founding band, -2 = split from us
+    public final int[]   bandBorn   = new int[MAX_BANDS];   // day it was founded (0 = there at the start)
+    public final int[]   bandEnded  = new int[MAX_BANDS];   // day it ended (0 = still going)
+    public final short[] bandX = new short[MAX_BANDS], bandY = new short[MAX_BANDS];   // km from our camp
+    public final byte[]  bandCult  = new byte[MAX_BANDS * meatbox.society.Culture.N];   // culture traits (Culture.C_*), 128 = middling
+    public final char[]  bandFaith = new char[MAX_BANDS];   // most of them hold this faith (Faith table)
+    public final char[]  bandEth   = new char[MAX_BANDS];   // their people (Culture's ethnic table)
+    public final short[] bandAtt   = new short[MAX_BANDS];  // how they feel about us, -10000 .. 10000
+    public final short[] usAtt     = new short[MAX_BANDS];  // how we feel about them
+    public final short[] bandRel   = new short[MAX_BANDS * MAX_BANDS];   // how band a feels about band b
+    public final short[] bandOver  = new short[MAX_BANDS];  // who they pay tribute to: -1 nobody, -2 us, else a band
+    public int usOver = -1;                                 // who WE pay tribute to: -1 nobody, else a band
+    public final int[]   bandWarSince = new int[MAX_BANDS]; // day our war with them began, 0 = at peace
+    public final int[]   bandWarB = new int[MAX_BANDS * MAX_BANDS];   // day a war between bands a and b began (a < b), 0 = peace
+    public final int[]   bandLoss = new int[MAX_BANDS];     // their dead in war this year (exhaustion)
+    public int usLoss;                                      // ours
+    public final int[]   bandFoodQ = new int[MAX_BANDS];    // their food security, % of need
+    public final int[]   bandLeaderSince = new int[MAX_BANDS];
+
+    public final char[]  spouse    = new char[MAX_POP];     // husband or wife, NOBODY = none (a man with several wives: the first)
+    public final int[]   spouseSer = new int[MAX_POP];      // their serial (the link is real only while it matches)
+    public final int[]   marriedDay = new int[MAX_POP];     // day of the current marriage
+    public final byte[]  wives     = new byte[MAX_POP];     // a man's living wives
+    public final int[]   gpSer     = new int[MAX_POP * 4];  // grandparents' serials: mother's mother, mother's father, father's mother, father's father
+    public final char[]  tieWho    = new char[MAX_POP * meatbox.society.Ties.N];   // friends and rivals
+    public final int[]   tieSer    = new int[MAX_POP * meatbox.society.Ties.N];
+    public final byte[]  tieVal    = new byte[MAX_POP * meatbox.society.Ties.N];   // -127 hate .. +127 love
+    public final char[]  prestige  = new char[MAX_POP];     // standing in the band 0..10000
+    public final byte[]  cult      = new byte[MAX_POP * meatbox.society.Culture.N]; // what they hold right (Culture.C_*)
+    public final char[]  faith     = new char[MAX_POP];     // their faith (Faith table)
+    public final byte[]  piety     = new byte[MAX_POP];     // 0..127 how much it rules them
+    public final byte[]  station   = new byte[MAX_POP];     // Society.ST_*: free, captive, slave
+    public final char[]  assailant = new char[MAX_POP];     // who last wounded them on purpose, NOBODY = no one
+    public final int[]   assailSer = new int[MAX_POP];      // their serial (0 = a stranger from another band)
+    public final int[]   assailDay = new int[MAX_POP];
+    public final short[] assailBand = new short[MAX_POP];   // band of a stranger assailant, -1 = one of us
+    public final byte[]  slain     = new byte[MAX_POP];     // people they have killed
+    public int leader = NOBODY, leaderSer, leaderSince;     // the band's headman / chief / king
+    public final meatbox.core.Rng socRng;                   // society's own random numbers
+    public final char[]  prophetOf = new char[MAX_POP];     // the faith they founded, NOBODY = none
+    public final int[]   prophetSer = new int[MAX_POP];
+    public final int[]   widowDay  = new int[MAX_POP];      // day their spouse died (mourning)
+    public final int[]   feudOf    = new int[MAX_POP];      // day the band left their killing to the victim's kin (0 = never)
+    public final int[]   cuckoldBy = new int[MAX_POP];      // serial of the man who lay with their wife
+    public final boolean[] executed = new boolean[MAX_POP]; // being put to death (not a murder)
+    public String leaderName = "";
+    public int lastLeaderSer, lastLeaderDad, leaders;
+    public final String[] bandLabel = new String[MAX_BANDS];   // "the band of Ketill" (fixed at founding)
+    public final String[] bandRealm = new String[MAX_BANDS], bandRealmKind = new String[MAX_BANDS];
+    public final int[] bandRealmBorn = new int[MAX_BANDS];
+    public String usRealm, usRealmKind;
+    public int usRealmBorn;
+    // culture and peoples (society/Culture)
+    public final int[] usCult = new int[meatbox.society.Culture.N], usCultBase = new int[meatbox.society.Culture.N];   // now, and at the start
+    public int usEth, nEth;
+    public final byte[]  ethCult = new byte[meatbox.society.Culture.MAX_ETH * meatbox.society.Culture.N];
+    public final short[] ethParent = new short[meatbox.society.Culture.MAX_ETH];
+    public final int[]   ethBorn = new int[meatbox.society.Culture.MAX_ETH];
+    public final byte[]  ethFam = new byte[meatbox.society.Culture.MAX_ETH];
+    public final char[]  ethName = new char[meatbox.society.Culture.MAX_ETH];
+    // faiths (society/Faith)
+    public int nFaith, faithMajor;
+    public final byte[]  faithDoc = new byte[meatbox.society.Faith.MAX_FAITH * meatbox.society.Faith.ND];
+    public final short[] faithParent = new short[meatbox.society.Faith.MAX_FAITH];
+    public final int[]   faithBorn = new int[meatbox.society.Faith.MAX_FAITH], faithEnded = new int[meatbox.society.Faith.MAX_FAITH];
+    public final String[] faithFounder = new String[meatbox.society.Faith.MAX_FAITH], faithName = new String[meatbox.society.Faith.MAX_FAITH];
+    public final short[] faithEth = new short[meatbox.society.Faith.MAX_FAITH];
+    public final int[]   faithFollowers = new int[meatbox.society.Faith.MAX_FAITH], faithPeak = new int[meatbox.society.Faith.MAX_FAITH];
+    // hard times (Society.crisis)
+    public final int[] monthDeaths = new int[12];
+    public int deathsAtMonth, crisis, lastDefeat = -99999;
+    // history
+    public final java.util.List<meatbox.society.Society.Event> history = new java.util.ArrayList<>();
+    public final int[] histCount = new int[meatbox.society.Society.NH];
+    public java.util.function.BiConsumer<Integer, String> onNote;   // optional watcher: a line for one person's journal
+    public final java.util.HashMap<Integer, Integer> lastRaid = new java.util.HashMap<>();
+    public final int[] grief = new int[(MAX_BANDS + 1) * (MAX_BANDS + 1)];   // grudges between groups (War), index (g+1)*(MAX_BANDS+1)+(h+1)
+    // statistics
+    public int marriages, polygynous, divorces, conversions, prophets, sacrifices, homicides, assaults, feuds,
+               executions, exiles, warDead, raids, battles, wars, massacres, massacred, captivesTaken, carriedOff,
+               forcedMarriages, genocides, rebellions, splits, incidents;
 
     // ---- wild animals and hunting (land/Game) ---------------------------------------------
     public final int[] game = new int[meatbox.land.Places.N * meatbox.land.Game.NS];   // head x100 per place and species
@@ -293,12 +403,22 @@ public final class World {
     public final long seed;            // the world's seed (names and personalities hash it)
     public final Rng persRng;          // personalities' own random numbers (so adding them did not move w.rng)
     public int tribeFam;               // the tribe's family of naming traditions (Names.pickTribe)
-    public final byte[] bandFam = new byte[NEIGHBOURS];   // each neighbouring band's family
+    public final byte[] bandFam = new byte[MAX_BANDS];    // each neighbouring band's family
+    // ---- languages (meatbox.lang): every language ever spoken; who speaks which ----
+    public final java.util.ArrayList<meatbox.lang.Language> langs = new java.util.ArrayList<>();
+    public int usLang;                                       // our speech (index into langs)
+    public final short[] bandLang = new short[MAX_BANDS];    // each band's speech
+    public final short[] speaks = new short[MAX_POP];        // the language each person was named in
+    public final short[] ethLang = new short[meatbox.society.Culture.MAX_ETH];   // the speech a people was named in
+    public int langChanges;                                  // sound laws, new words, grammar shifts so far
+    public final java.util.ArrayList<int[]> langLog = new java.util.ArrayList<>();   // {day, language} our speech's changes
 
     public World(long seed) {
         rng = new Rng(seed);
         this.seed = seed;
         persRng = new Rng(seed ^ 0x5EED0F5E1FL);
+        socRng = new Rng(seed ^ 0x50C1E7FL);
+        landRng = new Rng(seed ^ 0x1A2D5CA9EL);
         java.util.Arrays.fill(bType, (short) -1);
         java.util.Arrays.fill(bWorker, (char) NOBODY);
     }
@@ -309,21 +429,14 @@ public final class World {
     public static final int[] DIR_DX = {-1, 0, 1, -1, 1, -1, 0, 1};
     public static final int[] DIR_DY = {-1, -1, -1, 0, 0, 1, 1, 1};
 
-    /** Random forest, then 4 passes of "cellular automaton" smoothing into clumps. */
+    /** The land (hills, rivers, soil, forest), its wild food, and where the band first camps. */
     public void worldInit() {
-        for (int i = 0; i < MAP_SIZE; i++)
-            map[i] = rng.next32() < TREE_INIT_P32 ? T_TREE : T_GRASS;
-        for (int pass = 0; pass < 4; pass++) {
-            for (int i = 0; i < MAP_SIZE; i++) {
-                int n = countTrees(i & (MAP_W - 1), i >>> 6);
-                boolean tree = n >= 5 || (n >= 4 && map[i] == T_TREE);
-                map2[i] = tree ? T_TREE : T_GRASS;
-            }
-            System.arraycopy(map2, 0, map, 0, MAP_SIZE);
-        }
-        meatbox.build.Water.carveRiver(this);               // a river past the camp (draws random numbers)
+        meatbox.land.Terrain.generate(this);              // own random numbers (landRng)
+        meatbox.land.Camp.chooseFirst(this);
+        meatbox.land.Terrain.climate(this);               // heights now count from the first camp
+        meatbox.land.Soil.normalise(this);
         for (int i = 0; i < MAP_SIZE; i++)                  // start half-full
-            forage[i] = FORAGE_YIELD[map[i]] * FORAGE_CAP_PCT / 200;
+            forage[i] = (int) ((long) FORAGE_YIELD[map[i]] * growQ[i] / 100 * FORAGE_CAP_PCT / 200);
     }
 
     /** Mature trees among the 8 neighbours of (x, y). */
@@ -340,16 +453,17 @@ public final class World {
         return n;
     }
 
-    /** START_POP adults and children, scattered in the middle of the map. */
+    /** START_POP adults and children, scattered around the camp. */
     public void popInit() {
         techTicks = (long) START_YEAR * meatbox.build.Research.TICKS;   // so the founders are named for their era
         meatbox.people.Names.pickTribe(this);                // the tribe's naming tradition and its neighbours'
+        meatbox.lang.Speech.start(this);                     // their languages (hashes only, no random numbers)
         for (int k = 0; k < START_POP; k++) {
             int p = newPerson();
             if (p == -1) break;
             age[p] = (char) rng.below(40 * 365);
-            x[p] = (byte) (rng.below(20) + MAP_W / 2 - 10);
-            y[p] = (byte) (rng.below(10) + MAP_H / 2 - 5);
+            x[p] = (byte) Math.max(0, Math.min(MAP_W - 1, rng.below(20) + homeX - 10));
+            y[p] = (byte) Math.max(0, Math.min(MAP_H - 1, rng.below(10) + homeY - 5));
             fat[p] = FAT_START;
         }
         food = (long) popCount * RATION * START_STORE_DAYS;
@@ -357,6 +471,7 @@ public final class World {
         meatbox.build.Crafting.startKit(this);                // the tribe arrives with its tools and clothes
         meatbox.build.Settlement.startCamp(this);             // ...and its tents
         meatbox.society.Neighbours.start(this);               // the bands around us
+        meatbox.society.Society.start(this);                  // couples, culture, faith, the bands as peoples (own random numbers)
         water = waterCap;                                    // and full water bags
         meatbox.land.Game.start(this);                        // the animals around
     }
@@ -404,8 +519,9 @@ public final class World {
         mother[p] = NOBODY;
         cap[p] = 0xFFFF;
         name[p] = (char) rng.next32();                       // low 16 bits
-        given[p] = meatbox.people.Names.NONE; byGiven[p] = meatbox.people.Names.NONE; fam[p] = 0;
+        given[p] = meatbox.people.Names.NONE; byGiven[p] = meatbox.people.Names.NONE; fam[p] = 0; speaks[p] = (short) usLang;
         konst[p] = (byte) rng.below(17);
+        meatbox.society.Society.clear(this, p);   // no spouse, ties, faith yet (no random numbers)
     }
 
     /** Every part whole (the other sex's parts absent), no conditions, a fresh mind and skeleton. */
@@ -461,6 +577,7 @@ public final class World {
 
     /** Death: statistics, then the number goes back on the free stack. */
     public void kill(int p) {
+        meatbox.society.Society.died(this, p);       // widows, killings, revenge, the leader's heir
         if (onDeath != null) onDeath.accept(p);     // the text browser's journal (reads only)
         meatbox.build.Settlement.leave(this, p);    // out of their house and workplace
         alive[p] = false;
@@ -490,6 +607,7 @@ public final class World {
     /** Moving away to another band (not a death): out of house and job, the number goes back on the free stack. */
     public void leave(int p) {
         if (onLeave != null) onLeave.accept(p);
+        meatbox.society.Society.left(this, p);
         meatbox.build.Settlement.leave(this, p);
         alive[p] = false;
         popCount--;

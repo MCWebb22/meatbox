@@ -264,12 +264,12 @@ public final class Browser {
             rows.add(new Row(DEAD, String.format("%-17s %3d", "Recently died", journal.departed.size())));
             rows.add(new Row(MOVED, String.format("%-17s %3d", "Moved away", journal.moved.size())));
             if (!meatbox.society.Society.OFF)
-                rows.add(new Row(SOCIETY, String.format("%-17s %3d", "Peoples, history", w.history.size())));
+                rows.add(new Row(SOCIETY, String.format("%-17s %3d", "Peoples, speech", w.history.size())));
             sync(placeModel, rows);
             placeList.setSelectedValue(new Row(selPlace, ""), false);
 
             placeText.setText(selPlace == DEAD ? deadSummary() : selPlace == MOVED ? movedSummary()
-                    : selPlace == SOCIETY ? meatbox.society.Report.text(w, 500) : placeSummary(selPlace));
+                    : selPlace == SOCIETY ? meatbox.society.Report.text(w, 500) + meatbox.lang.Speech.report(w) : placeSummary(selPlace));
             placeText.setCaretPosition(0);
             List<Row> ppl = selPlace == DEAD ? deadRows() : selPlace == MOVED ? movedRows() : selPlace == SOCIETY ? standingRows() : peopleRows(selPlace);
             peopleLabel.setText(selPlace == DEAD ? " The dead (most recent first)" : selPlace == MOVED ? " Moved to other bands (most recent first)"
@@ -422,7 +422,7 @@ public final class Browser {
         return rows;
     }
 
-    /** Everyone alive, most respected first (the "Peoples, history" row). */
+    /** Everyone alive, most respected first (the "Peoples, speech" row). */
     public List<Row> standingRows() {
         List<Integer> ps = new ArrayList<>();
         for (int p = 0; p < w.popHi; p++) if (w.alive[p] && journal.life[p] != null) ps.add(p);

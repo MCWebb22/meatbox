@@ -75,6 +75,7 @@ public final class Sim {
         meatbox.society.Neighbours.day(w);   // monthly: marriages, families joining, trade
         meatbox.society.Society.day(w);      // monthly: couples, ties, leaders, faith, feuds, bands, war
         meatbox.land.Camp.day(w);        // monthly: move camp if the land around has run out
+        meatbox.lang.Speech.day(w);      // yearly: each group's speech may shift (no random numbers)
         mind.dayStart();                 // distance maps to food, trees and water
         Fire.burnToday(w);
         Food.openStore(w);

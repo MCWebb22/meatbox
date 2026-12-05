@@ -176,9 +176,19 @@ public final class Society {
         return Names.NAME[pool[(int) Long.remainderUnsigned(Names.mix(seed * 0x9E37L + fam), pool.length)]];
     }
 
+    /** A name in group g's (-1 us, else band g) language, or its naming family's when names are real. */
+    public static String nameOf(World w, int g, int seed, boolean female) {
+        if (meatbox.lang.Speech.ON) return meatbox.lang.Speech.nameIn(w, g, seed, female);
+        return nameIn(w, g < 0 ? w.tribeFam : w.bandFam[g] & 0xFF, seed, female);
+    }
+
     /** "Helgi Ketilsson", or where the family uses no second name yet, "Masensen son of Jugurtha". */
     public static String who(World w, int p) {
         String full = Names.full(w, p), given = Names.given(w, p);
+        if (meatbox.lang.Speech.ON) {
+            if (!full.equals(given) || w.byGiven[p] == Names.NONE) return full;
+            return given + (w.sex[p] == SEX_F ? " daughter of " : " son of ") + meatbox.lang.Speech.of(w, p).given(w.byGiven[p], false);
+        }
         char b = w.byGiven[p];
         if (!full.equals(given) || b == Names.NONE || b >= Names.NAME.length) return full;
         return given + (w.sex[p] == SEX_F ? " daughter of " : " son of ") + Names.NAME[b];

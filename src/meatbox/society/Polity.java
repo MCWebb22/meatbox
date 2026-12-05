@@ -85,7 +85,7 @@ public final class Polity {
                 Society.history(w, Society.H_STATE, -1, "the " + w.usRealm + " begins: our " + title(w, -1) + " takes tribute from others");
             }
         } else if (w.bandRealm[g] == null) {
-            w.bandRealm[g] = "realm of " + Society.nameIn(w, w.bandFam[g] & 0xFF, w.bandName[g], false);
+            w.bandRealm[g] = "realm of " + Society.nameOf(w, g, w.bandName[g], false);
             w.bandRealmBorn[g] = w.day;
             Society.history(w, Society.H_STATE, -1, "the " + w.bandRealm[g] + " begins: " + Bands.name(w, g) + " take tribute from others");
         }

@@ -24,7 +24,7 @@ Our band: every person, with a body. Neighbouring bands (up to `Config.MAX_BANDS
 | violent share of deaths | a few % to ~15 % | Bowles 2009; Fry & Söderberg 2013 |
 | marriage | most women married by ~18-20; some polygyny | Marlowe 2004, 2010 |
 | extra-pair paternity | ~1-2 % | Anderson 2006; Larmuseau et al. 2016 |
-| band split size | ~150 (more with rank and farming) | Dunbar 1993; Bandy 2004 |
+| band split size | ~150-300 without leaders, 400-1,000 under chiefs (`Bands.splitSize`) | Dunbar 1993; Bandy 2004; Kosse 1990; Johnson 1982 |
 | war exposure hardens in-group bias | | Bauer et al. 2016 |
 | rank, polygyny, patrilocality with farming and storage | | Johnson & Earle 2000; Mattison et al. 2016 |
 | prophets in crises | | Wallace 1956 |

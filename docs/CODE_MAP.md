@@ -19,6 +19,7 @@ Short sections. Read only the one you need.
 | `core/` | state, the daily loop, tuning, randomness | `Config`, `World`, `Sim`, `PersonDay`, `Rng` |
 | `land/` | hills, rivers and lakes, rain, soil, woods, the camp and moving it, seasons, wild food, store, fire, places, wild animals and hunting, fields, gardens, orchards and herds (docs/land.md) | `Terrain`, `Soil`, `Trees`, `Camp`, `Climate`, `Food`, `Fire`, `Places`, `Game`, `Farming`, `Wildlife` (words for the window) |
 | `society/` | couples, kin, ties, leaders, customs and peoples, faiths, the neighbouring bands, feuds, war and realms | `Society`, `Bonds`, `Culture`, `Faith`, `Bands`, `War` |
+| `lang/` | made-up languages: sounds, syllable rules, grammar, naming, spelling; descent by sound laws; who speaks what (docs/language.md) | `Speech`, `Language`, `Phon`, `Lexicon` |
 | `tech/` | the encyclopedia, data only: eras, techs, buildings, trades, items, materials, animals, crops | `Units`, `Eras`, `Techs`, `Structures`, `Professions`, `Items`, `Materials`, `Animals`, `Crops`, `TechCatalogue` |
 | `build/` | what people make of it: water, materials, kit, houses and workplaces, the tech clock | `Water`, `Gathering`, `Crafting`, `Settlement`, `Research` |
 | `body/` | organs, bones, blood, abilities, genes, a person's illnesses | `Body`, `Bones`, `Skeleton`, `Health`, `BodyChemistry`, `Abilities`, `Genes` |

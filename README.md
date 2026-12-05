@@ -31,6 +31,7 @@ v0.5 adds water, tools, houses, trades and a technology clock that starts in the
 | `core/` | `Config` (every tuning number), `World` (all state), `Sim` (one day), `PersonDay` (one person's day, 9 steps), `Rng` |
 | `land/` | `Terrain` (hills, rivers, lakes), `Soil` (rain, fertility), `Trees` (woods), `Camp` (carrying home, moving camp), `Climate`, `Food`, `Fire`, `Places`, `Game` (wild animals, hunting), `Farming` (fields, herds), `Wildlife` (words for the window) |
 | `society/` | `Society` (start here), `Ties`, `Kin`, `Bonds` (couples), `Status` (leaders), `Culture` (customs, peoples), `Faith`, `Bands`, `Neighbours`, `Conflict` (feuds, law), `War`, `Polity` (realms), `Report` |
+| `lang/` | `Speech` (start here: who speaks what, drift), `Language` (one made-up language), `Phon` (sounds), `Lexicon` (meanings) |
 | `tech/` | the encyclopedia, data only: `Eras`, `Techs`, `Structures` (buildings), `Professions`, `Items`, `Materials`, `Animals`, `TechCatalogue` (writes `docs/tech-catalogue.md`) |
 | `build/` | what people make of it: `Water`, `Gathering`, `Crafting`, `Settlement` (houses and workplaces), `Research` (the tech clock) |
 | `body/` | `Body` (52 parts), `Bones` (206 bones), `Skeleton`, `Health` (a person's conditions), `BodyChemistry`, `Abilities`, `Genes` |
@@ -224,7 +225,11 @@ Nothing here is scripted: every marriage, feud, faith, people, war and realm com
 - **Violence**: hatred plus temper (aggression, impulsiveness from the psychiatric model) and custom lead to beatings and stabbings through the body model; killings start feuds; the band pays a blood price, leaves it to the family, drives the killer out, or puts them to death.
 - **War**: groups' feelings drift with kinship, foreignness, faith, crowding and remembered wrongs; raids, war, open battle, captives, massacres, tribute, rebellion, and the destruction of whole peoples, all written into the history as plain fact.
 
-`-Dmeatbox.society=off` turns it all off and reproduces the previous world exactly. In the window, the **Peoples, history** row shows it all.
+`-Dmeatbox.society=off` turns it all off and reproduces the previous world exactly. In the window, the **Peoples, speech** row shows it all.
+
+## Languages (lang/)
+
+Every band speaks a made-up language: not meaningful, but built from randomly drawn conventions (sounds picked by world frequency, syllable rules, word order and the orders that go with it, affixes, spelling, naming customs), so words and names in one language sound like each other. A band that splits off keeps its mother's speech, then drifts: about once in 60 years a regular sound law (k before i becomes ch, final vowels drop...), a few new words or a grammar shift, which nearby groups on the same speech usually pick up too. So daughter villages speak dialects of ours, and far-off ones drift into languages of their own. People, bands, peoples, prophets and realms are named in their own language; `-Dmeatbox.names=real` brings back the real-world names. The world runs identically either way. Villages now split at ~150-300 people (more under chiefs) before any of this. See [docs/language.md](docs/language.md); the headless report ends with a LANGUAGES block and the window's **Peoples, speech** row shows it.
 
 ## Hills, rivers, soil and woods (v0.7)
 

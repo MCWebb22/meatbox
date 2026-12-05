@@ -177,6 +177,7 @@ public final class Bands {
         w.bandName[b] = (char) w.socRng.next32();
         w.bandLabel[b] = label;
         for (int c = 0; c < MAX_BANDS; c++) { w.bandRel[b * MAX_BANDS + c] = 0; w.bandRel[c * MAX_BANDS + b] = 0; }
+        meatbox.lang.Speech.bandFounded(w, b, parent);              // they speak as their mother group does
         return b;
     }
 
@@ -186,7 +187,7 @@ public final class Bands {
         int moving = w.bandPop[b] * (30 + r.below(20)) / 100;
         w.bandFam[Math.min(MAX_BANDS - 1, w.nBands)] = w.bandFam[b];
         int seed = r.below(65536);
-        String label = "the band of " + Society.nameIn(w, w.bandFam[b] & 0xFF, seed, false);
+        String label = "the band of " + Society.nameOf(w, b, seed, false);
         int nb = newBand(w, b, w.bandX[b] + (int) (Math.cos(a) * km), w.bandY[b] + (int) (Math.sin(a) * km), moving, label);
         if (nb < 0) return;
         w.bandPop[b] -= moving;
@@ -356,7 +357,7 @@ public final class Bands {
                 for (int d = 0; d < Faith.ND; d++) Faith.setDoc(w, nf, d, Faith.doc(w, cur, d) + r.below(81) - 40);
                 w.faithParent[nf] = (short) cur;
                 w.faithBorn[nf] = w.day;
-                String prophet = Society.nameIn(w, w.bandFam[b] & 0xFF, r.below(65536), r.below(4) == 0);
+                String prophet = Society.nameOf(w, b, r.below(65536), r.below(4) == 0);
                 w.faithFounder[nf] = prophet + " of " + name(w, b);
                 w.faithEth[nf] = (short) w.bandEth[b];
                 w.faithName[nf] = "the way of " + prophet;

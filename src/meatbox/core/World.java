@@ -91,7 +91,7 @@ public final class World {
     public final short[] preg    = new short[MAX_POP];          // >0 pregnant, <0 postpartum
     public final char[]  name    = new char[MAX_POP];           // name seed (drawn from rng; people.Names hashes it)
     // ---- who they are (people/): name, naming tradition, personality --------------------
-    public final char[]  given   = new char[MAX_POP];           // given name: index into Names.NAME
+    public final char[]  given   = new char[MAX_POP];           // given name: index into Names.NAME (made-up languages: a name seed)
     public final char[]  byGiven = new char[MAX_POP];           // parent the second name comes from (Names.NAME), NONE
     public final byte[]  fam     = new byte[MAX_POP];           // their family of naming traditions (Cultures.ALL)
     public final byte[]  pers    = new byte[MAX_POP * Personality.NAX];   // personality scales, 128 = the dividing line
@@ -404,6 +404,14 @@ public final class World {
     public final Rng persRng;          // personalities' own random numbers (so adding them did not move w.rng)
     public int tribeFam;               // the tribe's family of naming traditions (Names.pickTribe)
     public final byte[] bandFam = new byte[MAX_BANDS];    // each neighbouring band's family
+    // ---- languages (meatbox.lang): every language ever spoken; who speaks which ----
+    public final java.util.ArrayList<meatbox.lang.Language> langs = new java.util.ArrayList<>();
+    public int usLang;                                       // our speech (index into langs)
+    public final short[] bandLang = new short[MAX_BANDS];    // each band's speech
+    public final short[] speaks = new short[MAX_POP];        // the language each person was named in
+    public final short[] ethLang = new short[meatbox.society.Culture.MAX_ETH];   // the speech a people was named in
+    public int langChanges;                                  // sound laws, new words, grammar shifts so far
+    public final java.util.ArrayList<int[]> langLog = new java.util.ArrayList<>();   // {day, language} our speech's changes
 
     public World(long seed) {
         rng = new Rng(seed);
@@ -449,6 +457,7 @@ public final class World {
     public void popInit() {
         techTicks = (long) START_YEAR * meatbox.build.Research.TICKS;   // so the founders are named for their era
         meatbox.people.Names.pickTribe(this);                // the tribe's naming tradition and its neighbours'
+        meatbox.lang.Speech.start(this);                     // their languages (hashes only, no random numbers)
         for (int k = 0; k < START_POP; k++) {
             int p = newPerson();
             if (p == -1) break;
@@ -510,7 +519,7 @@ public final class World {
         mother[p] = NOBODY;
         cap[p] = 0xFFFF;
         name[p] = (char) rng.next32();                       // low 16 bits
-        given[p] = meatbox.people.Names.NONE; byGiven[p] = meatbox.people.Names.NONE; fam[p] = 0;
+        given[p] = meatbox.people.Names.NONE; byGiven[p] = meatbox.people.Names.NONE; fam[p] = 0; speaks[p] = (short) usLang;
         konst[p] = (byte) rng.below(17);
         meatbox.society.Society.clear(this, p);   // no spouse, ties, faith yet (no random numbers)
     }

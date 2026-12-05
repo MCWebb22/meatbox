@@ -308,11 +308,13 @@ public final class Culture {
         w.ethBorn[e] = day;
         w.ethFam[e] = g < 0 ? (byte) w.tribeFam : w.bandFam[g];
         w.ethName[e] = (char) w.socRng.next32();
+        w.ethLang[e] = (short) (g < 0 ? w.usLang : w.bandLang[g]);
         return e;
     }
 
     /** "the Ketilsfolk": a people named after a founding figure in their own tradition. */
     public static String peopleName(World w, int e) {
+        if (meatbox.lang.Speech.ON && !w.langs.isEmpty()) return "the " + w.langs.get(w.ethLang[e]).ethnonym(w.ethName[e]);
         return "the " + Society.nameIn(w, w.ethFam[e] & 0xFF, w.ethName[e], false) + " people";
     }
 

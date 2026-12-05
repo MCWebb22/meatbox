@@ -38,7 +38,8 @@ public final class Bands {
     static final int CARRY = 45;                 // [src~] people one band's range feeds by foraging
     static final int SPLIT_US = 150;             // [src~ Dunbar] our band splits above this ...
     static final int SPLIT_BAND = 120;           // ... a neighbour band above this ...
-    static final int SPLIT_HIER = 8;             // ... plus this many per point of hierarchy over 60
+    static final int SPLIT_HIER_FROM = 100;      // hierarchy above this (headmen, then chiefs) ...
+    static final int SPLIT_HIER_PER = 80;        // ... adds 100 % to the split size per this many points [src~ Johnson 1982 scalar stress]
     static final int MIN_FACTION = 15;           // a faction smaller than this stays
     static final int EPIDEMIC_PCT = 3;           // [tune] a band's yearly chance of a deadly epidemic
 
@@ -137,8 +138,7 @@ public final class Bands {
                 if (lost >= 10 && lost * 8 >= w.bandPop[b]) Society.history(w, Society.H_BAND, -1, "sickness swept " + name(w, b) + ": about " + lost + " died");
             }
             if (w.bandFoodQ[b] < 80 && r.below(3) == 0) move(w, b, r);
-            int split = SPLIT_BAND + Math.max(0, Culture.band(w, b, Culture.C_HIER) - 60) * SPLIT_HIER;
-            split = (int) (split * Math.sqrt(Math.max(100, w.fx[Techs.FX_FORAGE]) / 100.0));
+            int split = splitSize(w, SPLIT_BAND, Culture.band(w, b, Culture.C_HIER));
             if (w.bandPop[b] > split && r.below(100) < 30) splitBand(w, b, r);
             w.bandLoss[b] = 0;
             if (r.below(20) == 0) { w.bandName[b] = (char) r.next32(); w.bandLeaderSince[b] = w.day; }
@@ -207,11 +207,23 @@ public final class Bands {
                 + " and founded " + label + ", " + km + " km away");
     }
 
+    /**
+     * How many people a group holds before it splits. Without leaders a village
+     * splits at ~150-300 [src~ Bandy 2004; Kosse 1990 ~150 / ~500 thresholds];
+     * more food per hectare lets it run a little bigger (square root of the
+     * forage effect), and each step of rank (headman, chief) lets one leader
+     * settle more quarrels, so ranked villages and chiefs' towns hold
+     * 400-1,000 [src~ Johnson 1982 scalar stress; Carneiro 1967].
+     */
+    public static int splitSize(World w, int base, int hier) {
+        double food = Math.sqrt(Math.max(100, w.fx[Techs.FX_FORAGE]) / 100.0);
+        double rank = 1 + Math.max(0, hier - SPLIT_HIER_FROM) / (double) SPLIT_HIER_PER;
+        return (int) (base * food * rank);
+    }
+
     /** Our band splits along its quarrels when it is too big for its customs. */
     static void splitUs(World w, Rng r) {
-        int hier = Culture.us(w, Culture.C_HIER);
-        int limit = SPLIT_US + Math.max(0, hier - 60) * SPLIT_HIER;
-        limit = (int) (limit * Math.sqrt(Math.max(100, w.fx[Techs.FX_FORAGE]) / 100.0));
+        int limit = splitSize(w, SPLIT_US, Culture.us(w, Culture.C_HIER));
         if (w.popCount <= limit) return;
         int pct = 20 + (w.popCount - limit) * 100 / limit;
         if (r.below(100) >= pct) return;
@@ -229,7 +241,8 @@ public final class Bands {
         int n = gather(w, head, go, w.popCount / 2, lead);
         if (n < MIN_FACTION) return;
         double a = r.below(360) * Math.PI / 180;
-        int km = 12 + r.below(18);
+        boolean farmers = w.fx[Techs.FX_FORAGE] >= 150;              // a daughter village on the next good land
+        int km = farmers ? 5 + r.below(10) : 12 + r.below(18);
         String label = "the band of " + meatbox.people.Names.given(w, head);
         if (w.nBands >= MAX_BANDS) return;
         w.bandFam[w.nBands] = (byte) w.tribeFam;

@@ -108,6 +108,7 @@ public final class Headless {
                 meatbox.land.Trees.woodlandPct(w), w.woodCut, w.woodManaged ? "coppiced on rotation" : "not managed"));
         sb.append(String.format("fields: %d now, soil %d %% of good lowland; %d worn fields left to fallow, %d cut out of woodland%n",
                 w.fields, meatbox.land.Soil.fieldSoilPct(w), w.fieldsRested, w.fieldsCleared));
+        sb.append(meatbox.land.Region.summary(w)).append('\n');
     }
 
     /** Deaths by age and season, infant deaths, mean age at death, and every cause of death. */

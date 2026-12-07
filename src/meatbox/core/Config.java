@@ -239,6 +239,8 @@ public final class Config {
     public static final int PRACTICE = 4;            // [guess] skill gained a year by an adult who can already do it
     public static final int VISIT_PCT = 15;          // [guess] chance a trading visit passes on each thing one side knows and the other does not
     public static final int BAND_SHARE_PCT = 3;      // [guess] same, between two neighbouring bands, each month
+    public static final int SHARE_NEAR_KM = 30;      // [guess] bands this close on foot share at the full rate; farther, less, to nothing at Bands.reachKm
+    public static final int FARM_TAKEUP_PCT = 10;    // [tune] % of that rate at which foragers take up farming from neighbours (slow: Zvelebil 1986), tuned so farming spreads ~1 km/yr
 
     // =====================================================================================
     //  NEIGHBOURS  (society/Neighbours: marriage, families joining, trade, shared know-how)

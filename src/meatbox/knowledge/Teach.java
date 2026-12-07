@@ -122,16 +122,51 @@ public final class Teach {
             while (b < nb - 1 && (pickPop -= Math.max(0, w.bandPop[b])) >= 0) b++;
             visit(w, b, r);
         }
+        if (meatbox.society.Society.OFF) {                       // no places: every band shares with every other
+            for (int a = 0; a < nb; a++)
+                for (int b = a + 1; b < nb; b++) {
+                    if (w.bandPop[a] <= 0 || w.bandPop[b] <= 0) continue;
+                    for (int t = 0; t < Know.N; t++) {
+                        boolean ka = w.bandKnow[a * Know.N + t], kb = w.bandKnow[b * Know.N + t];
+                        if (ka == kb || r.below(100) >= BAND_SHARE_PCT) continue;
+                        if (needsKnown(w, ka ? b : a, t)) w.bandKnow[(ka ? b : a) * Know.N + t] = true;
+                    }
+                }
+        } else shareByPlace(w, r, nb);
+        if (w.day % 365 == 17) for (int b = 0; b < nb; b++) bandLoss(w, b, r);
+    }
+
+    /**
+     * Bands sharing with each other, by where they live (land/Region): two
+     * bands within SHARE_NEAR_KM on foot share at BAND_SHARE_PCT a month, less
+     * the farther apart they are, nothing beyond the reach of travel
+     * (Bands.reachKm). Foragers are slow to take up farming from neighbours
+     * (FARM_TAKEUP_PCT): forager and farmer lived side by side for centuries
+     * [src~ Zvelebil 1986 "availability phase"; Rowley-Conwy 2011], so most of
+     * its spread comes from farming bands growing and splitting onto new land
+     * [src~ Ammerman & Cavalli-Sforza 1984 demic diffusion; Haak et al. 2015].
+     */
+    static void shareByPlace(World w, Rng r, int nb) {
+        int[] fx = new int[nb];
+        for (int b = 0; b < nb; b++) if (w.bandPop[b] > 0) fx[b] = meatbox.society.Bands.foodFx(w, b);
+        int reach = meatbox.society.Bands.reachKm(w);
         for (int a = 0; a < nb; a++)
             for (int b = a + 1; b < nb; b++) {
                 if (w.bandPop[a] <= 0 || w.bandPop[b] <= 0) continue;
+                int d = meatbox.society.Bands.distKm(w, a, b);
+                if (d >= reach) continue;
+                int near = d <= SHARE_NEAR_KM ? 10000 : (reach - d) * 10000 / Math.max(1, reach - SHARE_NEAR_KM);
+                int chance = BAND_SHARE_PCT * near / 100;                      // per 10,000
                 for (int t = 0; t < Know.N; t++) {
                     boolean ka = w.bandKnow[a * Know.N + t], kb = w.bandKnow[b * Know.N + t];
-                    if (ka == kb || r.below(100) >= BAND_SHARE_PCT) continue;
-                    if (needsKnown(w, ka ? b : a, t)) w.bandKnow[(ka ? b : a) * Know.N + t] = true;
+                    if (ka == kb) continue;
+                    int learner = ka ? b : a, c = chance;
+                    if (fx[learner] < meatbox.land.Region.FARM_FX && Techs.ALL.get(t).fx[Techs.FX_FORAGE] >= meatbox.land.Region.FARM_FX)
+                        c = c * FARM_TAKEUP_PCT / 100;
+                    if (r.below(10000) >= c) continue;
+                    if (needsKnown(w, learner, t)) w.bandKnow[learner * Know.N + t] = true;
                 }
             }
-        if (w.day % 365 == 17) for (int b = 0; b < nb; b++) bandLoss(w, b, r);
     }
 
     /** A trading visit with band b: each side may pick up what the other can do. */

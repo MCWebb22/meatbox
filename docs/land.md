@@ -1,11 +1,13 @@
 # The land: hills, rivers, soil, woods and moving camp
 
-Code: `src/meatbox/land/` — `Terrain`, `Soil`, `Trees`, `Camp` (and the
+Code: `src/meatbox/land/` — `Terrain`, `Soil`, `Trees`, `Camp`, `Region` (and the
 changes they make in `Food`, `Farming`, `Climate`). Numbers: the LAND section
 of `core/Config.java`.
 
-The map is still 64 x 24 tiles of 500 m (32 x 12 km). What changed is that the
+The local map is still 64 x 24 tiles of 500 m (32 x 12 km). What changed is that the
 tiles are no longer all the same flat forest with one river drawn past the camp.
+Around it lies a 320 km regional map where the neighbouring bands live (see
+*The region* below).
 
 ## Terrain (made once, `Terrain.generate`)
 
@@ -103,9 +105,78 @@ where the water comes in to where it leaves, with reeds and mud on its banks.
 So a camp map at 1-2 m a character can be drawn around `(homeX * 500 + 250,
 homeY * 500 + 250)` and match the 500 m tiles.
 
+## The region: 320 x 320 km around the camp (`Region`)
+
+The local map is 32 x 12 km: enough for one band's camp, fields and woods, far
+too small for peoples, migration or farming spreading at ~1 km a year. So the
+world also has a coarse **regional map**, 80 x 80 cells of 4 km, with the local
+map at its centre (`w.region`). Coordinates are km from the first camp (x east,
+y south), the same as the bands' `w.bandX` / `w.bandY`.
+
+| Step | What happens |
+|---|---|
+| height | smooth bumps 160 to 8 km across, a mountain range in ~60 % of worlds, a tilt. Heights by rank to a usual spread of land: half under 200 m, three quarters under 500 m, mountains (1,400 m+) in the top few % |
+| sea | in ~55 % of worlds the low side of the map is sea (10-35 % of it), joined to the map's edge. Nothing within 30 km of the first camp is sea |
+| the local map | cells under it take its mean heights and its ground kinds (and its river); land within ~50 km blends toward its height, so the two maps agree |
+| water | priority flood from the sea and the edge, as `Terrain`: lakes in hollows 20 m+ deep (at most 3 % of the land), flow, the biggest 7 % of flows are rivers |
+| ground | sea, lake, marsh, floodplain, lowland, hills, upland, mountains (`R_NAME`) |
+| living | foragers per 100 km2 by ground (marsh and floodplain 18, lowland 10, hills 6, upland 3, mountains 1), +10 by a river, +12 on a shore; 5 % less a degree colder [Binford 2001; Kelly 2013]. Farming suitability: floodplain 130 %, lowland 100 %, hills 60 %, upland 25 %, mountains 0, 8 % less a degree colder. Warmth: 0.65 C colder per 100 m up, 0.6 C cooler per 100 km north |
+
+What it changes:
+
+- **Where bands live.** Founding bands start at the best of 8 spots 15-45 km
+  away; daughter bands at the best of 6 spots 12-32 km off (5-15 km for
+  farmers). Never on sea or a lake.
+- **What a band's land feeds** (`Region.carry`): every cell within 10 km (~300
+  km2, a forager band's range), its foragers per km2, times the band's own food
+  know-how: a band that farms gets 1.5x from ground that takes crops. Less where
+  other groups' ranges overlap (as before).
+- **Moving.** Hungry bands move 10 or 20 km to the land that would feed them
+  best; foraging bands also drift to land at least 25 % richer.
+- **Walking distance.** `Bands.distKm` is now the walk over the land
+  (`Region.travelKm`): a km of hills counts 1.3, marsh 1.6, upland 1.7,
+  mountains 3.5, lake 2.5, sea 4, a river crossing +0.2. Marriage, trade,
+  raids, war, culture and know-how all use it, so mountains and water now
+  separate peoples.
+- **Know-how between bands** falls off with that distance: full rate within 30
+  km, nothing past the reach of travel. Foragers take up farming from
+  neighbours at a tenth of the usual rate (Zvelebil's "availability phase").
+
+### The farming frontier
+
+Only the bands near us (up to 64) are followed as groups; the rest of the
+region's people are a share per cell: what part of them farm
+(`region.farmShare`). Once anyone farms, each year farmers grow where crops grow
+(3 % a year on good land, logistic) and spread to the next cells (diffusion,
+D = 8.3 km2 a year, none across water): the wave of advance of Fisher and
+Skellam, as Ammerman & Cavalli-Sforza (1971, 1984) used it for the Neolithic.
+On open lowland that gives 2 x sqrt(rD) = 1 km a year; it slows on hills and
+stops at mountains. When the frontier reaches a foraging band (farmers are half
+the people of its cell), the band takes up farming.
+
+`Region.frontierKmYr` measures it the way dates against distance do: how far
+the farthest farmers' land lies from where farming began, fitted against the
+year while it is 30-140 km out. `RegionTest` gives one band farming on six
+seeds and checks 0.4-2 km a year on each and 0.6-1.4 on average (Pinhasi et al.
+2005: 0.6-1.3). It measured 0.70-1.28, mean 1.01.
+
+### Seeing it
+
+    java -cp out meatbox.Main --region 300                 the map as text after 300 years, with the bands
+    java -cp out meatbox.Main --region-snapshot 300 r.png   the same as a picture (ui/RegionView)
+
+The headless report ends its land section with the region's make-up, about how
+many people it feeds and how many farm, and how fast farming spread.
+
+### Not in the region yet
+
+Ice Age sea levels and ice sheets (the climate thread's `Climate.seaLevelM` can
+flood cells later), bands' own people walking the regional map body by body,
+roads, boats making water a highway rather than a barrier, and more than 64
+followed bands.
+
 ## Not in yet
 
 Seasonal rounds (moving between a summer and a winter camp on purpose), soil
 types beyond fertility (sand, clay, peat), irrigation and drainage changing the
-water, terraces, timber as a separate product from firewood, and a map edge
-that is not the end of the world.
+water, terraces, and timber as a separate product from firewood.

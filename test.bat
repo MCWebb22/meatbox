@@ -1,11 +1,11 @@
 @echo off
 rem All tests: fixed-seed regression and the 6-seed fingerprint, then shortage, coverage,
-rem journal, making (catalogue + needs order), people (names, personalities, thought log), society, land and language.
+rem journal, making (catalogue + needs order), people (names, personalities, thought log), knowledge, society, land, language, biology and glyph (camp map).
 rem Pass --update to accept new numbers as the baseline and fingerprints.
 rem Pass --quick for a ~10 second check while tidying: fingerprint, coverage, journal, making, people.
 rem Needs a JDK 17 or newer (javac on PATH).
 if exist out-test rmdir /s /q out-test
-javac --release 17 -d out-test -sourcepath src src\meatbox\*.java src\meatbox\core\*.java src\meatbox\land\*.java src\meatbox\body\*.java src\meatbox\illness\*.java src\meatbox\mind\*.java src\meatbox\report\*.java src\meatbox\ui\*.java src\meatbox\tech\*.java src\meatbox\build\*.java src\meatbox\society\*.java src\meatbox\people\*.java src\meatbox\lang\*.java test\meatbox\*.java || goto :fail
+javac --release 17 -d out-test -sourcepath src src\meatbox\*.java src\meatbox\core\*.java src\meatbox\land\*.java src\meatbox\body\*.java src\meatbox\pathogen\*.java src\meatbox\medicine\*.java src\meatbox\illness\*.java src\meatbox\mind\*.java src\meatbox\report\*.java src\meatbox\ui\*.java src\meatbox\ui\ascii\*.java src\meatbox\tech\*.java src\meatbox\build\*.java src\meatbox\knowledge\*.java src\meatbox\society\*.java src\meatbox\people\*.java src\meatbox\lang\*.java test\meatbox\*.java || goto :fail
 if "%1"=="--quick" goto :quick
 java -cp out-test meatbox.RegressionTest %*
 if errorlevel 1 exit /b 1
@@ -36,6 +36,8 @@ if errorlevel 1 exit /b 1
 java -cp out-test meatbox.LanguageTest
 if errorlevel 1 exit /b 1
 java -cp out-test meatbox.BiologyTest
+if errorlevel 1 exit /b 1
+java -cp out-test meatbox.GlyphTest
 exit /b %errorlevel%
 :fail
 echo BUILD FAILED

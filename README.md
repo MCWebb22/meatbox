@@ -13,6 +13,8 @@ v0.5 adds water, tools, houses, trades and a technology clock that starts in the
 | Places and people (text window) | `run.bat` or `java -jar meatbox.jar` |
 | Same, printed as text (no window) | `java -jar meatbox.jar --text 30` (30 years, fixed seed) |
 | The character map window | `java -jar meatbox.jar --map` |
+| The camp map, Dwarf Fortress style (1 m per cell, coloured glyphs, on-screen key) | `run-camp.bat` or `java -jar meatbox.jar --camp` |
+| The camp map as a picture, or in a colour terminal | `java -jar meatbox.jar --camp-snapshot 30 camp.png` · `java -jar meatbox.jar --camp-text 30` |
 | 300-year statistics | `bench.bat` or `java -jar meatbox.jar --headless` |
 | Any number of years | `java -jar meatbox.jar --headless 1000` |
 | Rebuild after editing | `build.bat` (needs a JDK: `javac` and `jar` on PATH) |
@@ -21,13 +23,15 @@ v0.5 adds water, tools, houses, trades and a technology clock that starts in the
 
 **Map window keys:** Space = pause · `+`/`-` = speed (1, 7, 30, 365 days per frame) · N/P, arrows or Tab = next/previous person · Q/Esc = quit.
 
+**Camp map keys:** arrows/WASD = scroll (Shift = faster) · N/P/Tab = next/previous person (the view follows) · click a person to select · T = daytime / evening · M = world view, Enter or click = look at that tile · C = back to the camp · Space, `+`/`-`, Q as above. The key on the right lists everything on screen; the full key is [`docs/glyphs.md`](docs/glyphs.md).
+
 ## Where things live
 
 **Start with [`docs/CODE_MAP.md`](docs/CODE_MAP.md)**: the folders, a "where do I go to change X" table, one day in order, and how to read the numbers.
 
 | Folder | What lives there |
 |---|---|
-| `src/meatbox/Main.java` | how a run starts (window, `--map`, `--text`, `--headless`) |
+| `src/meatbox/Main.java` | how a run starts (window, `--map`, `--camp`, `--text`, `--headless`) |
 | `core/` | `Config` (every tuning number), `World` (all state), `Sim` (one day), `PersonDay` (one person's day, 9 steps), `Rng` |
 | `land/` | `Terrain` (hills, rivers, lakes), `Soil` (rain, fertility), `Trees` (woods), `Camp` (carrying home, moving camp), `Climate`, `Food`, `Fire`, `Places`, `Game` (wild animals, hunting), `Farming` (fields, herds), `Wildlife` (words for the window) |
 | `society/` | `Society` (start here), `Ties`, `Kin`, `Bonds` (couples), `Status` (leaders), `Culture` (customs, peoples), `Faith`, `Bands`, `Neighbours`, `Conflict` (feuds, law), `War`, `Polity` (realms), `Report` |
@@ -39,7 +43,7 @@ v0.5 adds water, tools, houses, trades and a technology clock that starts in the
 | `mind/` | `Mind` (decisions), `Psych` (state of mind), `Needs` (personal needs, the grip), `BaselineBehaviour` (the old v0.2 rules) |
 | `people/` | `NameLists`, `Cultures`, `Names` (naming), `Types`, `Personality` (Myers-Briggs types and variants), `PeopleCatalogue` (writes `docs/names-catalogue.md` and `docs/personality-catalogue.md`) |
 | `report/` | `Headless`, `HealthReport` (the statistics) |
-| `ui/` | `Browser` (default window), `HealthText`, `TextMode` (`--text`), `Journal`, `Thoughts`, `MindLog` (the thought log), `Screen` (`--map`) |
+| `ui/` | `Browser` (default window), `HealthText`, `TextMode` (`--text`), `Journal`, `Thoughts`, `MindLog` (the thought log), `Screen` (`--map`); `ui/ascii/`: the camp map (`--camp`): `Glyphs` (the key), `CampMap` and its layers, `CampView` |
 
 To add an illness, add one `add(new Aff(...))` entry in `illness/Catalogue.java`, in the section for its kind. See the section on health below.
 

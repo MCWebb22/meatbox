@@ -52,7 +52,7 @@ public final class Genes {
         new Mendel("TYR",    "Albinism",                     REC,  0.0077,   0),        // [src~] 1/17,000
         new Mendel("G6PD",   "G6PD deficiency",              XREC, Config.G6PD_Q_PERMILLE / 1000.0, 0),  // [src~] Howes 2012
     };
-    public static final int M_SICKLE = 0, M_HD = 5, M_THAL = 7, M_OI = 8, M_G6PD = 10;
+    public static final int M_SICKLE = 0, M_HD = 5, M_ACHON = 6, M_THAL = 7, M_OI = 8, M_ALBINISM = 9, M_G6PD = 10;
     public static final int NMEND = MENDEL.length;
 
     public static int copies(World w, int p, int g) { return ((w.alleles[p] >>> (2 * g)) & 1) + ((w.alleles[p] >>> (2 * g + 1)) & 1); }
@@ -83,6 +83,7 @@ public final class Genes {
             if (!xMale && r.next32() < t) a |= 1 << (2 * g + 1);
         }
         w.alleles[p] = a;
+        Genome.founder(w, p);                                  // looks, HLA, lineages, ancestry (own random numbers)
     }
 
     /** Child c of mother m and father f (f may be -1 = unknown: drawn from the population). */
@@ -111,6 +112,7 @@ public final class Genes {
             a |= fromF << (2 * g + 1);
         }
         w.alleles[c] = a;
+        Genome.inherit(w, c, m, f);
     }
 
     /** At birth: give the conditions this genotype causes (late-onset HD comes via its rate). */
@@ -131,6 +133,74 @@ public final class Genes {
         double m = Math.pow(fold, (liab - 128) / 64.0);
         return Math.max(1 / fold, Math.min(fold, m));
     }
+
+
+    // =====================================================================================
+    //  LOOKS, ANCESTRY AND LINEAGES (the genome is in Genome.java)
+    // =====================================================================================
+    public static final int NANC = Genome.NANC;
+    public static final String[] EYE_NAME = Genome.EYE_NAME, HAIR_NAME = Genome.HAIR_NAME;
+    /** Melanin 0 (very fair) .. 10000 (very dark). */
+    public static int skin(World w, int p) { return Genome.skin(w, p); }
+    /** Eye colour code, see EYE_NAME. */
+    public static int eye(World w, int p) { return Genome.eye(w, p); }
+    /** Hair colour code, see HAIR_NAME. */
+    public static int hair(World w, int p) { return Genome.hair(w, p); }
+    /** Hair form 0 (straight) .. 10000 (coiled). */
+    public static int curl(World w, int p) { return Genome.curl(w, p); }
+    public static int heightCm(World w, int p) { return Genome.heightCm(w, p); }
+    /** Share of p's descent from founding population k (0 = our founders, 1..3 = the first bands), 0..10000. */
+    public static int ancestry(World w, int p, int k) { return (w.anc[p * NANC + k] & 0xFF) * 10000 / 255; }
+    public static String hapName(int h) { return Genome.hapName(h, false); }
+    public static String mtName(World w, int p) { return Genome.hapName(w.mtHap[p], false); }
+    public static String yName(World w, int p) { return w.yHap[p] == 0 ? "-" : Genome.hapName(w.yHap[p], true); }
+
+    /** "olive skin, brown eyes, dark brown wavy hair, 168 cm" */
+    public static String describe(World w, int p) {
+        return Genome.skinName(skin(w, p)) + " skin, " + EYE_NAME[eye(w, p)] + " eyes, " + HAIR_NAME[hair(w, p)] + " "
+             + Genome.curlName(curl(w, p)) + " hair, " + heightCm(w, p) + " cm";
+    }
+
+    /**
+     * How different two people LOOK, 0 (alike) .. 10000: skin 40 %, hair colour 15 %,
+     * hair form 15 %, eyes 10 %, face loci 15 %, adult height 5 %. What strangers would
+     * notice first; it says nothing about how related they are (see kinDistance).
+     */
+    public static int lookDistance(World w, int a, int b) {
+        long d = 0;
+        d += 40L * Math.abs(skin(w, a) - skin(w, b));
+        d += 15L * Math.min(10000, Math.abs(hair(w, a) - hair(w, b)) * 2500);
+        d += 15L * Math.abs(curl(w, a) - curl(w, b));
+        d += 10L * Math.min(10000, Math.abs(eye(w, a) - eye(w, b)) * 2500);
+        int face = 0;
+        for (int i = 0; i < Genome.NFACE; i++) face += Math.abs(Genome.copies(w, a, Genome.L_FACE + i) - Genome.copies(w, b, Genome.L_FACE + i));
+        d += 15L * face * 10000 / (2 * Genome.NFACE);
+        int ha = Genome.heightGeneMm(w, a) + (w.sex[a] == Config.SEX_M ? 0 : 130), hb = Genome.heightGeneMm(w, b) + (w.sex[b] == Config.SEX_M ? 0 : 130);
+        d += 5L * Math.min(10000, Math.abs(ha - hb) * 100);
+        return (int) Math.min(10000, d / 100);
+    }
+
+    /**
+     * Genetic distance on the 64 neutral markers, 0 (identical twins) .. 10000:
+     * mean allele-count difference per locus. Unrelated people of one band score
+     * ~3500-4000, parent and child ~2000, people from long-separated peoples more.
+     */
+    public static int kinDistance(World w, int a, int b) {
+        int ga = a * Genome.GENO_W, gb = b * Genome.GENO_W;
+        long a1 = w.geno[ga + 1], a2 = w.geno[ga + 3], b1 = w.geno[gb + 1], b2 = w.geno[gb + 3];
+        // per locus |(a1+a2) - (b1+b2)|: both copies differ the same way = 2, one copy = 1
+        long hom = (a1 & a2 & ~b1 & ~b2) | (~a1 & ~a2 & b1 & b2);
+        long het = (a1 ^ a2) ^ (b1 ^ b2);                              // one of them heterozygous: one copy apart
+        int diff = 2 * Long.bitCount(hom) + Long.bitCount(het);
+        return diff * 10000 / 128;
+    }
+
+    /** A newcomer from neighbouring band b (society code calls this after making them). */
+    public static void immigrant(World w, int p, int b) { Genome.immigrant(w, p, b); }
+    /** A band split off: parent < 0 means from us. */
+    public static void bandFounded(World w, int nb, int parent) { Genome.bandFounded(w, nb, parent); }
+    /** Band 'from' merged into 'into' (into < 0: into us); share10000 = its part of the result. */
+    public static void bandMerged(World w, int into, int from, int share10000) { Genome.bandMerged(w, into, from, share10000); }
 
     private static int pick(Rng r, int alleles, int g) { return (alleles >>> (2 * g + (int) (r.next32() & 1))) & 1; }
     /** Sum of n uniforms, centred: sd ~ 32 for n = 3, ~ 26 for n = 2. */

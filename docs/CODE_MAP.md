@@ -23,11 +23,13 @@ Short sections. Read only the one you need.
 | `tech/` | the encyclopedia, data only: eras, techs, buildings, trades, items, materials, animals, crops | `Units`, `Eras`, `Techs`, `Structures`, `Professions`, `Items`, `Materials`, `Animals`, `Crops`, `TechCatalogue` |
 | `build/` | what people make of it: water, materials, kit, houses and workplaces, and the daily know-how step | `Water`, `Gathering`, `Crafting`, `Settlement`, `Research` |
 | `knowledge/` | know-how held by people: who can do what, invention, teaching, loss | `Know`, `Invent`, `Teach` |
-| `body/` | organs, bones, blood, abilities, genes, a person's illnesses | `Body`, `Bones`, `Skeleton`, `Health`, `BodyChemistry`, `Abilities`, `Genes` |
+| `body/` | organs, bones, blood, abilities, genes, a person's illnesses | `Body`, `Bones`, `Skeleton`, `Health`, `BodyChemistry`, `Abilities`, `Genes` (disease genes and the read API for looks and ancestry), `Genome` (128 loci: skin, eyes, hair, height, lactase, immunity genes, HLA, neutral markers, lineages, band gene pools) |
+| `pathogen/` | catching diseases: who meets whom, strains that mutate, immune memory, new diseases from animals | `Profiles` (route, r0, mutation, immunity per disease), `Strains`, `Contagion`, `Spillover` |
+| `medicine/` | nursing the sick, remedies, what people believe works and how they learn it | `Herbs` (32 remedies, true effects), `Healers` (beliefs, teaching, the healer), `Care` (carers, doses, effects) |
 | `illness/` | the condition engine and the 550 conditions | `Afflictions`, `Catalogue`, `CatalogueGbd`, `CatalogueDsm`, `Risk`, `Coverage` |
 | `mind/` | decisions and state of mind | `Mind`, `Psych`, `Needs`, `BaselineBehaviour` |
 | `people/` | names and personalities: naming traditions, families, Myers-Briggs types and variants | `NameLists`, `Cultures`, `Names`, `Types`, `Personality`, `PeopleCatalogue` |
-| `report/` | the `--headless` statistics | `Headless`, `HealthReport` |
+| `report/` | the `--headless` statistics | `Headless`, `HealthReport`, `BiologyReport` (genes, germs, medicine) |
 | `ui/` | the windows and the journals | `Browser`, `HealthText`, `TextMode`, `Journal`, `Thoughts`, `MindLog`, `Screen` |
 
 Each folder has a `package-info.java` with a one-line description of every file in it. Each file starts with a summary box (`=====`) saying what it does and who calls it.
@@ -40,6 +42,10 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | add an illness | one `add(new Aff(...))` line in `illness/Catalogue.java` (or `CatalogueGbd` / `CatalogueDsm`), in the section for its kind. The chain methods are listed at the top of `illness/Afflictions.java` |
 | change what happens when someone catches an illness | `Health.giveAff()`: `freeSlot`, `pickSite`, `firstHit`, `lastingDamage`, `duringPregnancy` |
 | add a risk factor for illnesses | `illness/Risk.java`: a new `CH_` number and its case in `channel()` |
+| change how a disease spreads, mutates or is remembered | one `p(...)` line in `pathogen/Profiles.java` (every catalogue condition with `.spreads()` needs one) |
+| add a gene or change starting allele frequencies | `body/Genome.java`: the `L_` numbers and the `q(...)` table by region |
+| add a remedy | one `h(...)` line in `medicine/Herbs.java` (and raise `Herbs.N`) |
+| see how a person looks, their ancestry, who nurses them | `Genes.describe`, `Genes.ancestry`; the Health tab (`ui/HealthText.genes` and `care`) |
 | change what people decide to do | `mind/Mind.java`, method `act()`: `urges()` (needs), `choose()` (goal), `carryOut()` (walk and work) |
 | change which need comes first (water, food, shelter) | `Mind.choose()`: the tiers (`TIER_WATER`, `TIER_FOOD` in Config) and when shelter jobs open (`WATER_MET_DAYS`, `FOOD_MET_DAYS`) |
 | change drinking, thirst | `build/Water.java` (`need`, `drink`, `fetch`) and the `DRINK_`, `HYD_` numbers in Config |

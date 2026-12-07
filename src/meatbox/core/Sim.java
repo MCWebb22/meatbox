@@ -80,6 +80,9 @@ public final class Sim {
         Fire.burnToday(w);
         Food.openStore(w);
         Water.openStore(w);              // what the vessels hold; today's drinking share
+        meatbox.pathogen.Contagion.dayStart(w);   // who shares a home or a place today; strains drift; spillovers
+        meatbox.medicine.Care.day(w);    // carers for the sick, remedies given, yesterday's doses judged
+        if (w.day % 365 == 200) meatbox.body.Genome.yearly(w, w.nBands);   // the bands' gene pools drift
         menOfYesterday();
 
         int hi = w.popHi, oldest = w.lastSerial;   // babies born today start tomorrow,

@@ -105,13 +105,14 @@ public final class Health {
             if (!dormant) {
                 boolean onBone = a.has(ON_BONE);
                 noteSeverity(a, part, sv, onBone);
-                doDamage(p, a, part, sv, onBone, years);
+                doDamage(p, s, a, part, sv, onBone, years);
                 addEffects(a, sv, monthly);
             }
             boolean remitNow = rareEvents(p, a, dormant);
             if (w.affId[sb + s] != id) continue;                       // replaced meanwhile
             passTime(p, s, a, sv, dormant, remitNow, monthly);
         }
+        meatbox.medicine.Care.relieve(w, this, p);                     // a remedy's pain relief and effect on the mind
         if (drv != 0 && sev >= SERIOUS_SEV) w.recent[p] = (char) drv;
     }
 
@@ -129,8 +130,11 @@ public final class Health {
     }
 
     /** 2. Damage to its part (and the mirror part, and alsoHit parts), bleeding, infection, contagion. */
-    void doDamage(int p, Aff a, int part, int sv, boolean onBone, int years) {
+    void doDamage(int p, int slot, Aff a, int part, int sv, boolean onBone, int years) {
         final int id = a.id;
+        int st = w.affStrain[p * NSLOTS + slot];
+        if (st != 0) sv = Math.min(4 * HP_MAX, sv * w.stVir[st] / 1000);         // the strain's virulence
+        sv = sv * meatbox.medicine.Care.harmPct(w, p, a) / 100;                  // nursing and remedies today
         if (a.dot != 0) {
             int c = Math.max(1, a.dot * sv / HP_MAX);
             c = ageScale(c, years);
@@ -150,14 +154,7 @@ public final class Health {
             int i = p * BLOOD_N + B_PATH;
             w.blood[i] = (char) Math.min(HP_MAX, w.blood[i] + a.sepsis * sv / HP_MAX);
         }
-        if (a.spread != 0) {                                     // one random person: close enough?
-            int j = rng.below(w.popHi);
-            if (w.alive[j]
-                    && Math.abs((w.x[j] & 0xFF) - (w.x[p] & 0xFF)) <= SPREAD_DIST
-                    && Math.abs((w.y[j] & 0xFF) - (w.y[p] & 0xFF)) <= SPREAD_DIST
-                    && (rng.next32() & 0xFF) < a.spread)
-                giveAff(j, a.spreadId, SAME, -1);
-        }
+        if (a.spread != 0) meatbox.pathogen.Contagion.spread(w, this, p, slot, a);   // household, camp-mates, carers
     }
 
     /** 3. Add this condition's effects into today's accumulators (read by Psych, Abilities, BodyChemistry...). */
@@ -206,13 +203,14 @@ public final class Health {
         } else if (a.has(CHRONIC)) {
             if (days < 0xFFFF) days++;
         } else if (--days <= 0) {                                   // recovered
+            meatbox.pathogen.Contagion.remember(w, p, a.id, w.affStrain[i]);
             clearSlot(p, s);
             if (a.immIdx >= 0) w.immune[p] |= 1L << a.immIdx;
             if (a.thenId >= 0 && (a.then16 >= 65536 || (rng.next32() >>> 16) < a.then16))
                 giveAff(p, a.thenId, SAME, -1);
             return;
         }
-        if (remitNow) { clearSlot(p, s); return; }
+        if (remitNow) { meatbox.pathogen.Contagion.remember(w, p, a.id, w.affStrain[i]); clearSlot(p, s); return; }
         if (monthly && a.progress != 0) sv = Math.min(HP_MAX, sv + a.progress / 12);
         w.affDays[i] = (char) Math.max(1, days);
         w.affSev[i] = (char) (sv | (dormant ? 0x8000 : 0));
@@ -220,6 +218,8 @@ public final class Health {
 
     public void clearSlot(int p, int s) {
         int i = p * NSLOTS + s;
+        int st = w.affStrain[i];
+        if (st != 0) { if (w.stLive[st] > 0) w.stLive[st]--; w.affStrain[i] = 0; }
         w.affId[i] = 0; w.affPart[i] = 0; w.affDays[i] = 0; w.affSev[i] = 0;
         w.affN[p]--;
     }
@@ -289,6 +289,16 @@ public final class Health {
      * hit, lasting damage, follow-on conditions, death, pregnancy, and the log.
      * Returns false if they could not get it (wrong sex, immune, age, already have it, no slot).
      */
+    /** Give a catching disease with a known strain (contact or spillover). */
+    public boolean giveCase(int p, int id, int strain) {
+        nextStrain = strain;
+        boolean ok = giveAff(p, id, SAME, -1);
+        nextStrain = 0;
+        return ok;
+    }
+    int nextStrain;
+    static final boolean HLA_OFF = "off".equals(System.getProperty("meatbox.hla"));
+
     public boolean giveAff(int p, int id, int override, int sevOverride) {
         Aff a = TABLE[id];
         int years = Config.years(w.age[p]);
@@ -302,6 +312,16 @@ public final class Health {
                  : Math.max(1, Math.min(0xFFFF, a.durMin + rng.below(a.durRng + 1)));
         int sv = sevOverride >= 0 ? sevOverride : a.sevMin + rng.below(a.sevMax - a.sevMin + 1);
         int i = p * NSLOTS + free;
+        int strain = nextStrain != 0 ? nextStrain : a.spread != 0 ? meatbox.pathogen.Contagion.outsideStrain(w, id) : 0;
+        nextStrain = 0;
+        if (strain != 0) {                                     // HLA: how well this body sees the strain [tune]
+            int seen = HLA_OFF ? 1 : meatbox.pathogen.Contagion.presented(w, p, strain);
+            if (seen == 0) { sv = sv * 13 / 10; days = days * 13 / 10; }
+            else if (seen == 2) { sv = sv * 4 / 5; days = Math.max(1, days * 17 / 20); }
+            days = Math.min(0xFFFF, Math.max(1, days));
+            w.stCases[strain]++; w.stLive[strain]++;
+        }
+        w.affStrain[i] = (char) strain;
         w.affId[i] = (char) id; w.affPart[i] = (char) part; w.affDays[i] = (char) days;
         w.affSev[i] = (char) Math.max(1, Math.min(HP_MAX, sv));
         w.affN[p]++;
@@ -313,7 +333,7 @@ public final class Health {
         for (int k = 0; k < a.nonset; k++)
             if ((rng.next32() >>> 16) < a.onset16[k]) giveAff(p, a.onsetId[k], SAME, -1);
         if (a.has(SUDDEN) && !w.doomed[p]) { w.doomed[p] = true; w.cause[p] = (char) id; }
-        else if (a.caseFatal32 != 0 && !w.doomed[p] && rng.next32() < a.caseFatal32) { w.doomed[p] = true; w.cause[p] = (char) id; }
+        else if (a.caseFatal32 != 0 && !w.doomed[p] && rng.next32() < (strain == 0 ? a.caseFatal32 : Math.min(0xFFFFFFFFL, a.caseFatal32 * w.stVir[strain] / 1000))) { w.doomed[p] = true; w.cause[p] = (char) id; }
         if (w.preg[p] > 0) duringPregnancy(p, a);
         if (!a.has(QUIET) && (a.cat == C_CANCER || a.cat == C_MENTAL || a.cat == C_NEURO || a.cat == C_CONGEN))
             w.log(w.personName(p) + ": " + a.name);
@@ -402,6 +422,7 @@ public final class Health {
         int lo = 0, hi = cum.length - 1;
         while (lo < hi) { int mid = (lo + hi) >>> 1; if (r < cum[mid]) hi = mid; else lo = mid + 1; }
         Aff a = TABLE[CUM_ID[trig][sex][band][lo]];
+        if (a.spread != 0 && !meatbox.pathogen.Contagion.imported(w, a.id)) return;   // catching: most cases now come from contact
         if (accept(p, a, years)) giveAff(p, a.id, SAME, -1);
     }
 
@@ -455,6 +476,7 @@ public final class Health {
     // =====================================================================================
     public void monthly(int p, int years) {
         Skeleton.monthly(w, p, years, bmdMonth);
+        Genome.monthly(w, p, years);                                    // hungry childhood months stunt growth
         w.labour[p] = (char) (w.labour[p] * 4 / 5);
         final int hb = p * NPARTS;
         final char[] hp = w.hp;

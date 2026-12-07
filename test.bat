@@ -27,11 +27,15 @@ java -cp out-test meatbox.MakingTest
 if errorlevel 1 exit /b 1
 java -cp out-test meatbox.PeopleTest
 if errorlevel 1 exit /b 1
+java -cp out-test meatbox.KnowledgeTest
+if errorlevel 1 exit /b 1
 java -cp out-test meatbox.SocietyTest
 if errorlevel 1 exit /b 1
 java -cp out-test meatbox.LandTest
 if errorlevel 1 exit /b 1
 java -cp out-test meatbox.LanguageTest
+if errorlevel 1 exit /b 1
+java -cp out-test meatbox.BiologyTest
 exit /b %errorlevel%
 :fail
 echo BUILD FAILED

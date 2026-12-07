@@ -37,6 +37,8 @@ public final class HealthText {
     public static String of(World w, Journal j, int p) {
         StringBuilder sb = new StringBuilder();
         who(sb, w, j, p);
+        genes(sb, w, p);
+        care(sb, w, p);
         doing(sb, w, p);
         vitals(sb, w, p);
         body(sb, w, p);
@@ -157,11 +159,57 @@ public final class HealthText {
                     : a.has(Afflictions.CHRONIC) || a.episodic() ? "severity " + (sv & 0x7FFF) / 100 + "%, for " + since(w.affDays[i])
                     : (int) w.affDays[i] + " days left";
             sb.append(String.format("  %-36s %-15s %s%n", a.name.length() > 36 ? a.name.substring(0, 35) + "." : a.name, site, state));
+            int st = w.affStrain[i];
+            if (st != 0) sb.append(String.format("      strain %s: virulence %d%%, spread %d%%, %d cases so far%n",
+                    meatbox.pathogen.Strains.name(w, st), w.stVir[st] / 10, w.stTrans[st] / 10, w.stCases[st]));
             sb.append(String.format("      %s%s%s%n", Afflictions.CAT_NAME[a.cat], a.has(Afflictions.CHRONIC) ? ", chronic" : "",
                     a.src == null || a.src.isEmpty() ? "" : "   source: " + a.src));
             lines++;
         }
         if (lines == 0) sb.append("  none\n");
+    }
+
+    /** Looks, ancestry, lineages, HLA, and the genes that matter for food and immunity. */
+    static void genes(StringBuilder sb, World w, int p) {
+        sb.append("Looks: ").append(meatbox.body.Genes.describe(w, p)).append('\n');
+        sb.append("Ancestry:");
+        for (int k = 0; k < meatbox.body.Genes.NANC; k++) {
+            int a = meatbox.body.Genes.ancestry(w, p, k);
+            if (a > 0) sb.append(String.format(" %s %d%%", k == 0 ? "our founders" : meatbox.society.Neighbours.bandName(w, k - 1), (a + 50) / 100));
+        }
+        sb.append(String.format("   lineages: mother's line %s, father's line %s   HLA types %d/%d%n", meatbox.body.Genes.mtName(w, p),
+                meatbox.body.Genes.yName(w, p), w.hla[p] & 0x1F, (w.hla[p] >>> 8) & 0x1F));
+        List<String> g = new ArrayList<>();
+        if (meatbox.body.Genome.lactase(w, p)) g.add("digests milk as an adult");
+        if (meatbox.body.Genome.copies(w, p, meatbox.body.Genome.L_CCR5) == 2) g.add("CCR5-delta32 x2 (resists HIV)");
+        if (meatbox.body.Genome.copies(w, p, meatbox.body.Genome.L_FUT2) == 2) g.add("non-secretor (resists norovirus)");
+        if ((w.stunt[p] & 0xFF) >= 20) g.add("stunted by " + (w.stunt[p] & 0xFF) / 10 + " cm");
+        int m = 0;
+        for (int k = 0; k < meatbox.pathogen.Contagion.MEM; k++) if (w.memCond[p * meatbox.pathogen.Contagion.MEM + k] != 0) m++;
+        g.add("remembers " + m + " strains");
+        sb.append("Genes and immunity: ").append(String.join(", ", g)).append('\n');
+    }
+
+    /** Who nurses them, whom they nurse, today's remedy, and what they believe works. */
+    static void care(StringBuilder sb, World w, int p) {
+        List<String> c = new ArrayList<>();
+        if (w.carer[p] != NOBODY) c.add("nursed by " + w.personName(w.carer[p]));
+        if (w.nursing[p] != NOBODY) c.add("nursing " + w.personName(w.nursing[p]) + (w.nurseAllDay[p] ? " all day" : ""));
+        if (w.dose[p] >= 0) c.add("given " + meatbox.medicine.Herbs.get(w.dose[p]).name + " for " + meatbox.medicine.Herbs.USE_NAME[w.doseUse[p]]);
+        if (meatbox.medicine.Healers.healer(w) == p) c.add("THE BAND'S HEALER");
+        if (w.apprentice == p) c.add("the healer's apprentice");
+        if (w.healSkill[p] > 0) c.add("nursing skill " + w.healSkill[p] / 100 + "%");
+        int base = p * meatbox.medicine.Herbs.NKNOW, known = 0;
+        int best = -1, bestT = 0;
+        for (int i = 0; i < meatbox.medicine.Herbs.NKNOW; i++) {
+            if (w.herbBelief[base + i] == 0) continue;
+            known++;
+            int t = meatbox.medicine.Healers.trust(w, p, i / meatbox.medicine.Herbs.NUSE, i % meatbox.medicine.Herbs.NUSE);
+            if (t > bestT) { bestT = t; best = i; }
+        }
+        if (known > 0) c.add("knows " + known + " remedy ideas" + (best >= 0 ? ", trusts most " + meatbox.medicine.Herbs.get(best / meatbox.medicine.Herbs.NUSE).name
+                + " for " + meatbox.medicine.Herbs.USE_NAME[best % meatbox.medicine.Herbs.NUSE] : ""));
+        if (!c.isEmpty()) sb.append("Care: ").append(String.join("; ", c)).append('\n');
     }
 
     /** "3 years", "4 months" or "12 days". */

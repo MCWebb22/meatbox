@@ -152,6 +152,16 @@ public final class CatalogueGbd {
         .rate(20).needs(CH_EBOLA).on(VESSELS).dot(200).alsoHit(LIVER, L_KIDNEY, R_KIDNEY).bleeds(500)
         .sepsis(250).lasts(7, 7).pain(50).spreads(30).effects(BEDRIDDEN | IMMUNE | FLUID)
         .src("[src] WHO: average CFR ~50% (25-90% across outbreaks)"));
+    // new diseases from animals (pathogen/Spillover): only given by code; each strain sets its own virulence
+    public static final Aff NEW_RESP = add(new Aff("New respiratory fever", NONE).both()
+        .on(L_LUNG, R_LUNG).dot(60).sepsis(60).lasts(5, 5).pain(25).spreads(10).psy(PSY_ENERGY, -4000)
+        .effects(BEDRIDDEN).src("[guess] a template: Strains scale its harm"));
+    public static final Aff NEW_BOWEL = add(new Aff("New bowel fever", NONE)
+        .on(SMALL_INT).dot(30).bleeds(600).lasts(3, 4).pain(30).spreads(10).effects(BEDRIDDEN | FLUID)
+        .src("[guess] a template: Strains scale its harm"));
+    public static final Aff NEW_POX = add(new Aff("New pox", NONE)
+        .on(SKIN).dot(120).sepsis(150).lasts(12, 6).pain(40).spreads(10).onset("Blinding eye damage", 500)
+        .effects(BEDRIDDEN).src("[guess] a template: Strains scale its harm"));
     public static final Aff ZIKA = add(new Aff("Zika", DISEASE)
         .rate(1000).needs(CH_AEDES).on(SKIN).dot(1).lasts(5, 3).spreads(5).onset("Guillain-Barre syndrome", 25)
         .effects(IMMUNE | QUIET).src("[src~] mostly mild; harms the fetus (see Congenital Zika syndrome)"));

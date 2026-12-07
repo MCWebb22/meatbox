@@ -226,6 +226,16 @@ public final class Mind {
             return;
         }
 
+        // ---- nursing someone in bed (medicine/Care chose the carer this morning) -------
+        int pt = w.nursing[p];
+        if (pt != NOBODY && w.alive[pt] && w.nurseAllDay[p]) {
+            w.x[p] = w.x[pt];
+            w.y[p] = w.y[pt];
+            setGoal(p, G_NURSE, goal);
+            w.mind[mb + M_TIRED] = (byte) Math.min(255, tired + meatbox.medicine.Care.NURSE_TIRE);
+            return;
+        }
+
         int c = w.cap[p];
         Types.Type t = Personality.type(w, p);
         altruism = t.altruism() + Personality.variant(w, p).store();

@@ -60,7 +60,12 @@ public final class Screen extends JPanel {
     public static final Color SEL_BG  = WHITE;                      // 7;97 selected = inverted
 
     public static final char[]  TILE_CH  = {'.', ',', '"', 't', 'T', '_', '~', '#', 'Y'};
-    public static final Color[] TILE_COL = {GRAY, GREEN, GREEN, GREEN, BGREEN, YELLOW, BCYAN, YELLOW, GREEN};
+    /** Tile colours come from the camp map's key (ui/ascii/Glyphs), so each ground type has its own. */
+    public static final Color[] TILE_COL = new Color[meatbox.core.Config.NTILE];
+    static {
+        for (int t = 0; t < TILE_COL.length; t++)
+            TILE_COL[t] = meatbox.ui.ascii.Glyphs.get(meatbox.ui.ascii.CampView.TILE_KIND[t]).color;
+    }
 
     // ---- the cell grid ------------------------------------------------------------------
     public final char[][]  ch  = new char[ROWS][COLS];

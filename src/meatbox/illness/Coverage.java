@@ -95,7 +95,8 @@ public final class Coverage {
         {"A.5.8.4", "Acute hepatitis E", "Hepatitis E; Acute liver failure", ""},
         {"A.5.9", "Other unspecified infectious diseases",
             "Polio; Smallpox; Mumps; Mumps orchitis; Rubella; Plague; Epidemic typhus; Lyme disease; Lyme arthritis; "
-            + "Brucellosis; Anthrax; Leptospirosis; Osteomyelitis; Chronic osteomyelitis; Wound infection", ""},
+            + "Brucellosis; Anthrax; Leptospirosis; Osteomyelitis; Chronic osteomyelitis; Wound infection; "
+            + "New respiratory fever; New bowel fever; New pox", ""},
         {"A.6.1.1", "Maternal hemorrhage", "Birth haemorrhage", ""},
         {"A.6.1.2", "Maternal sepsis and other maternal infections", "Childbed fever", ""},
         {"A.6.1.3", "Maternal hypertensive disorders", "Pre-eclampsia; Eclampsia", ""},

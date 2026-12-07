@@ -8,7 +8,7 @@ Short sections. Read only the one you need.
 - **One day** is `Sim.day()` (`core/Sim.java`). It does the land, then runs `PersonDay.run(p)` for every living person.
 - **One person's day** is 9 short steps in `core/PersonDay.java`, in order.
 - **Every tuning number** is in `core/Config.java`.
-- **What can exist** (eras, techs, buildings, trades, items, materials, animals, crops) is data in `tech/`. **What does happen** with it (water, kit, houses, the tech clock) is in `build/`.
+- **What can exist** (eras, techs, buildings, trades, items, materials, animals, crops) is data in `tech/`. **What does happen** with it (water, kit, houses) is in `build/`; who knows what is in `knowledge/`.
 - **The windows only look.** Nothing in `ui/` changes what happens.
 
 ## Folders
@@ -17,16 +17,21 @@ Short sections. Read only the one you need.
 |---|---|---|
 | `meatbox/` | how a run starts | `Main` |
 | `core/` | state, the daily loop, tuning, randomness | `Config`, `World`, `Sim`, `PersonDay`, `Rng` |
-| `land/` | seasons, forest, river, wild food, store, fire, places, wild animals and hunting, fields, gardens, orchards and herds | `Climate`, `Trees`, `Food`, `Fire`, `Places`, `Game`, `Farming`, `Wildlife` (words for the window) |
-| `society/` | the neighbouring bands: marriages across band lines, families joining, trade | `Neighbours` |
+| `land/` | hills, rivers and lakes, rain, soil, woods, the camp and moving it, seasons, wild food, store, fire, places, wild animals and hunting, fields, gardens, orchards and herds (docs/land.md) | `Terrain`, `Soil`, `Trees`, `Camp`, `Climate`, `Food`, `Fire`, `Places`, `Game`, `Farming`, `Wildlife` (words for the window) |
+| `society/` | couples, kin, ties, leaders, customs and peoples, faiths, the neighbouring bands, feuds, war and realms | `Society`, `Bonds`, `Culture`, `Faith`, `Bands`, `War` |
+| `lang/` | made-up languages: sounds, syllable rules, grammar, naming, spelling; descent by sound laws; who speaks what (docs/language.md) | `Speech`, `Language`, `Phon`, `Lexicon` |
 | `tech/` | the encyclopedia, data only: eras, techs, buildings, trades, items, materials, animals, crops | `Units`, `Eras`, `Techs`, `Structures`, `Professions`, `Items`, `Materials`, `Animals`, `Crops`, `TechCatalogue` |
-| `build/` | what people make of it: water, materials, kit, houses and workplaces, the tech clock | `Water`, `Gathering`, `Crafting`, `Settlement`, `Research` |
-| `body/` | organs, bones, blood, abilities, genes, a person's illnesses | `Body`, `Bones`, `Skeleton`, `Health`, `BodyChemistry`, `Abilities`, `Genes` |
+| `build/` | what people make of it: water, materials, kit, houses and workplaces, and the daily know-how step | `Water`, `Gathering`, `Crafting`, `Settlement`, `Research` |
+| `knowledge/` | know-how held by people: who can do what, invention, teaching, loss | `Know`, `Invent`, `Teach` |
+| `body/` | organs, bones, blood, abilities, genes, a person's illnesses | `Body`, `Bones`, `Skeleton`, `Health`, `BodyChemistry`, `Abilities`, `Genes` (disease genes and the read API for looks and ancestry), `Genome` (128 loci: skin, eyes, hair, height, lactase, immunity genes, HLA, neutral markers, lineages, band gene pools) |
+| `pathogen/` | catching diseases: who meets whom, strains that mutate, immune memory, new diseases from animals | `Profiles` (route, r0, mutation, immunity per disease), `Strains`, `Contagion`, `Spillover` |
+| `medicine/` | nursing the sick, remedies, what people believe works and how they learn it | `Herbs` (32 remedies, true effects), `Healers` (beliefs, teaching, the healer), `Care` (carers, doses, effects) |
 | `illness/` | the condition engine and the 550 conditions | `Afflictions`, `Catalogue`, `CatalogueGbd`, `CatalogueDsm`, `Risk`, `Coverage` |
 | `mind/` | decisions and state of mind | `Mind`, `Psych`, `Needs`, `BaselineBehaviour` |
 | `people/` | names and personalities: naming traditions, families, Myers-Briggs types and variants | `NameLists`, `Cultures`, `Names`, `Types`, `Personality`, `PeopleCatalogue` |
-| `report/` | the `--headless` statistics | `Headless`, `HealthReport` |
+| `report/` | the `--headless` statistics, and the check against real forager and farmer data | `Headless`, `HealthReport`, `BiologyReport` (genes, germs, medicine), `Calibration` |
 | `ui/` | the windows and the journals | `Browser`, `HealthText`, `TextMode`, `Journal`, `Thoughts`, `MindLog`, `Screen` |
+| `ui/ascii/` | the Dwarf Fortress style camp map (`--camp`): one tile at 1 m per cell, a glyph and colour for every kind of thing | `Glyphs`, `Cp437`, `CampMap`, `CampGround`, `CampLayers`, `CampView` |
 
 Each folder has a `package-info.java` with a one-line description of every file in it. Each file starts with a summary box (`=====`) saying what it does and who calls it.
 
@@ -38,9 +43,18 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | add an illness | one `add(new Aff(...))` line in `illness/Catalogue.java` (or `CatalogueGbd` / `CatalogueDsm`), in the section for its kind. The chain methods are listed at the top of `illness/Afflictions.java` |
 | change what happens when someone catches an illness | `Health.giveAff()`: `freeSlot`, `pickSite`, `firstHit`, `lastingDamage`, `duringPregnancy` |
 | add a risk factor for illnesses | `illness/Risk.java`: a new `CH_` number and its case in `channel()` |
+| change how a disease spreads, mutates or is remembered | one `p(...)` line in `pathogen/Profiles.java` (every catalogue condition with `.spreads()` needs one) |
+| add a gene or change starting allele frequencies | `body/Genome.java`: the `L_` numbers and the `q(...)` table by region |
+| add a remedy | one `h(...)` line in `medicine/Herbs.java` (and raise `Herbs.N`) |
+| see how a person looks, their ancestry, who nurses them | `Genes.describe`, `Genes.ancestry`; the Health tab (`ui/HealthText.genes` and `care`) |
 | change what people decide to do | `mind/Mind.java`, method `act()`: `urges()` (needs), `choose()` (goal), `carryOut()` (walk and work) |
 | change which need comes first (water, food, shelter) | `Mind.choose()`: the tiers (`TIER_WATER`, `TIER_FOOD` in Config) and when shelter jobs open (`WATER_MET_DAYS`, `FOOD_MET_DAYS`) |
-| change drinking, thirst, the river | `build/Water.java` (`need`, `drink`, `fetch`, `carveRiver`) and the `DRINK_`, `HYD_` numbers in Config |
+| change drinking, thirst | `build/Water.java` (`need`, `drink`, `fetch`) and the `DRINK_`, `HYD_` numbers in Config |
+| change the hills, rivers, lakes or ground kinds | `land/Terrain.java` (`generate`); numbers under LAND in Config |
+| change soil, rain or shifting fields | `land/Soil.java` (`year`, `growth`, `harvest`) and `Farming.planFields` |
+| change how woods grow, are cut or coppiced | `land/Trees.java` (`grow`, `fell`, `manage`) |
+| change carrying costs or when the band moves camp | `land/Camp.java` (`carryPct`, `score`, `gainPct`, `day`) |
+| draw the land at any scale (camp map) | `Terrain.cell`, `Terrain.elevAt`, `Terrain.riverWidth` (docs/land.md, *For maps*) |
 | add a technology | one `t(...)` line in `tech/Techs.java`, in date order. `.fx(FX_..., n)` gives it an effect in the sim |
 | add a building or a trade's workplace | one `s(...)` line in `tech/Structures.java` (`.home(people, warmth)` or `.work(trade, W_..., pct, minPop)`), and the trade in `tech/Professions.java` |
 | add a tool, weapon, garment or vessel | one `i(...)` line in `tech/Items.java`. `.kit(class, effect, ...)` makes the sim craft it |
@@ -50,6 +64,11 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | change hunting (success, quarry, danger) | `land/Game.java` (`hunt`, `month`) and `Mind.huntUrge`; numbers under HUNTING in Config |
 | change fields, harvests or herds | `land/Farming.java` (`planFields`, `work`, `harvest`, `plant`, `pickOrchards`, `herds`); numbers under FARMING in Config |
 | change marriages, families joining, trade with other bands | `society/Neighbours.java`; numbers under NEIGHBOURS in Config |
+| change courtship, divorce, polygyny, paternity | `society/Bonds.java` |
+| change how customs pass on and what pushes them | `society/Culture.java` (`pressures`, `targets`) |
+| change prophets, conversion, sacrifice | `society/Faith.java` |
+| change feuds, homicide and what the band does to killers | `society/Conflict.java` |
+| change raids, war, massacres, conquest | `society/War.java`, realms in `society/Polity.java` |
 | change when the tribe forgets a skill | `Research.maybeForget` (`FORGET_POP`, `FORGET_PCT`) |
 | change tool wear and crafting | `build/Crafting.java`: `day` (wear, then plan), `need`, `work` |
 | change how fast history moves | `build/Research.java` (`day`), era pace in `tech/Eras.java`, `-Dmeatbox.start=` and `-Dmeatbox.pace=` |
@@ -68,8 +87,11 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | change mood, anxiety, suicide | `mind/Psych.java`: `compute()` is the sum, one method per part of it |
 | change what causes a death to be blamed on | `PersonDay.blame()` |
 | change births | `Sim.giveBirth()` and `PersonDay.pregnancy()` |
+| check the sim against real demography, or add a benchmark | `./calibrate.sh` writes `docs/calibration-results.md`; one `new Bench(...)` line in `report/Calibration.java`; sources in `docs/calibration.md` |
 | add a column to the statistics | `report/Headless.java` (`yearRow`, `deaths`, `timeUse`) or `report/HealthReport.java` (one method per section) |
 | change the window | `ui/Browser.java` (default), `ui/HealthText.java` (its Health tab), `ui/Screen.java` (`--map`, side panel = `panelWho`, `panelBlood`...) |
+| give a new kind of thing a character and colour on the camp map | one `add(...)` (or `auto(...)`) line in `ui/ascii/Glyphs.java`; it refuses a clash. Then `java -cp out meatbox.ui.ascii.Glyphs > docs/glyphs.md` (the glyph test fails if you forget) |
+| draw something new on the camp map (soldiers, walls, hills...) | `CampMap.addLayer(order, "name", m -> ...)`; the standard layers and their order numbers are in `ui/ascii/CampLayers.java` |
 | change journal entries | `ui/Thoughts.java` (what people think and notice), `ui/Journal.java` (births, deaths, grief) |
 
 ## One day, in order
@@ -78,20 +100,22 @@ Each folder has a `package-info.java` with a one-line description of every file 
 
 1. `Climate.today` : harvest luck (early March), today's temperature
 2. `Food.foldReturn` : yesterday's foraging success into a running average
-3. `Trees.tick` : the forest regrows (32 random tiles)
-4. `Food.growDay` : wild food grows and rots on every tile
-5. `Game.day` : monthly: wild animals breed and wander
-6. `Farming.day` : 1 January: plan the fields, age the orchards; harvest day (fields, garden, flax, trade plot); orchard day; monthly: the herds
-7. `Research.day` : the tech year moves on; techs whose date has come are learned (once a year: maybe forget one)
-8. `Crafting.day` : tools and clothes wear; what to make next
-9. `Settlement.day` : monthly: decay, homes, plans, who works where; daily: workplace bonuses
-10. `Neighbours.day` : monthly: marriages across band lines, families joining, trade
-11. `Mind.dayStart` : distance maps (steps to food, a tree, water)
-12. `Fire.burnToday` : firewood burnt; `w.fireQ` = share of heat needed that was met
-13. `Food.openStore` : spoilage; today's ration share `w.foodQ`; fertility from food `w.fertQ`
-14. `Water.openStore` : how much the camp's vessels hold
-15. `Sim.menOfYesterday` : yesterday's count of fertile men
-16. for each living person: `PersonDay.run(p)`
+3. `Trees.tick` : seeding and stumps (32 random tiles); monthly: every stand's wood grows
+4. `Soil.day` : 1 January: the year's rain; soil rests, erodes, gets silt; this year's growth per tile
+5. `Food.growDay` : wild food grows and rots on every tile
+6. `Game.day` : monthly: wild animals breed and wander
+7. `Farming.day` : 1 January: plan the fields, age the orchards; harvest day (fields, garden, flax, trade plot); orchard day; monthly: the herds
+8. `Research.day` : the dead take their know-how with them, incomers bring theirs (`Know.sweep`); people learn from each other and from neighbours (`Teach.day`); someone may find something new (`Invent.day`); `w.known`/`w.fx` updated
+9. `Crafting.day` : tools and clothes wear; what to make next
+10. `Settlement.day` : monthly: decay, homes, plans, who works where; daily: workplace bonuses
+11. `Neighbours.day` : monthly: marriages across band lines, families joining, trade
+12. `Camp.day` : monthly: move camp if a much better site is in reach
+13. `Mind.dayStart` : distance maps (steps to food, a tree, water)
+14. `Fire.burnToday` : firewood burnt; `w.fireQ` = share of heat needed that was met
+15. `Food.openStore` : spoilage; today's ration share `w.foodQ`; fertility from food `w.fertQ`
+16. `Water.openStore` : how much the camp's vessels hold
+17. `Sim.menOfYesterday` : yesterday's count of fertile men
+18. for each living person: `PersonDay.run(p)`
 
 `PersonDay.run(p)`:
 
@@ -117,7 +141,9 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | `char[]` for numbers | an unsigned 16-bit number (0..65535). Never a letter |
 | `& 0xFF` after reading a `byte[]` | read it as 0..255 |
 | `NOBODY` | no such person (no mother, unknown father), or no building (`w.home[p]`, `w.job[p]`) |
-| `w.techTicks` | the tech year times 10,000 (`Research.year(w)` reads it) |
+| `w.skill[p * Techs.N + t]` | person p's skill in tech t, 0..100; `KNOW_MIN` or more = can do it (`Know.knows`) |
+| `w.known[t]`, `w.holders[t]` | someone alive here can do t / how many can |
+| `Research.year(w)`, `Research.calendar(w)` | first-known date of the newest thing the band can do / the world's real date |
 | `kitWear`, `WHOLE` = 1,000,000 | an item's wear in millionths |
 | `w.livingMother(p)`, `w.isChildOf(i, parent)`, `w.sameMother(i, j)` | family links. Numbers are reused after a death, so don't read `mother[]` / `father[]` alone: these check `serial[]` too |
 | `w.day` | days since the start; `w.day % 365` = day of year (0 = 1 January) |
@@ -146,7 +172,7 @@ Name prefixes: `T_` tile (`T_WATER` = river, `T_FIELD` = field, `T_ORCHARD` = or
 1. **One random generator** (`w.rng`) drives everything. Same seed and same order of draws = same world.
 2. **Don't reorder steps** in `Sim.day()` or `PersonDay.run()`, and don't add or remove a draw by accident. If you mean to change the rules, that's fine: see below.
 3. **The windows never draw from `w.rng`.** `Journal` and `Wildlife` have their own generators. `JournalTest` checks that a run with the browser gives the same world as one without.
-4. **`build/` draws nothing day to day.** Only `Water.carveRiver` draws, once, when the world is made, and `Research.maybeForget` when a band is tiny. `Game.month` and `Farming` draw nothing; `Game.hunt` and `Neighbours` (once a month) do. Keep new draws deliberate and re-pin the baseline.
+4. **`build/` draws nothing day to day.** Only `Research.maybeForget` draws, when a band is tiny. The land (`land/Terrain` when the world is made, the yearly rain in `land/Soil`) draws from its own `w.landRng`. `Game.month` and `Farming` draw nothing; `Game.hunt` and `Neighbours` (once a month) do. Keep new draws deliberate and re-pin the baseline.
 
 ## Checking a change
 

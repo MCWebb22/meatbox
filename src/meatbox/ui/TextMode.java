@@ -31,9 +31,9 @@ public final class TextMode {
                     t[T_WATER], Places.forage(w, pl), b.wild.large(pl));
         }
         out.println();
-        out.println("=== " + b.places.name[Places.CAMP] + " ===");
-        out.print(b.placeSummary(Places.CAMP));
-        for (Browser.Row r : b.peopleRows(Places.CAMP)) out.println("  " + r.text());
+        out.println("=== " + b.places.name[Places.camp(w)] + " ===");
+        out.print(b.placeSummary(Places.camp(w)));
+        for (Browser.Row r : b.peopleRows(Places.camp(w))) out.println("  " + r.text());
         // the adult with the longest journal, and their health
         int best = -1;
         for (int p = 0; p < w.popHi; p++)

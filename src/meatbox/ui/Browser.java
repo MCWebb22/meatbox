@@ -56,6 +56,7 @@ public final class Browser {
     public static final String[] SPEED_NAME = {"1 day", "3 days", "10 days", "1 month", "1 year"};
     public static final int DEAD = -2;                         // the "Recently died" row
     public static final int MOVED = -3;                        // the "Moved away" row
+    public static final int SOCIETY = -4;                      // the "Peoples and history" row
 
     public final World w;
     public final Sim sim;
@@ -81,7 +82,7 @@ public final class Browser {
     public boolean updating;                                   // ignore selection events we cause ourselves
 
     // ---- what is selected ----
-    public int selPlace = Places.CAMP;
+    public int selPlace = -1;
     public int selUid = -1;                                    // living person (Journal uid) or departed uid
     public int journalShownUid = -1, journalShownSize = -1;
 
@@ -96,6 +97,7 @@ public final class Browser {
         this.w = w;
         this.sim = sim;
         places = new Places(w);
+        selPlace = Places.camp(w);
         wild = new Wildlife(w);
         journal = new Journal(w, places, wild);
     }
@@ -137,7 +139,7 @@ public final class Browser {
         root.add(all, BorderLayout.CENTER);
         root.setPreferredSize(new Dimension(1680, 900));
         refresh();
-        placeList.setSelectedValue(new Row(Places.CAMP, ""), true);
+        placeList.setSelectedValue(new Row(Places.camp(w), ""), true);
         return root;
     }
 
@@ -261,13 +263,17 @@ public final class Browser {
             }
             rows.add(new Row(DEAD, String.format("%-17s %3d", "Recently died", journal.departed.size())));
             rows.add(new Row(MOVED, String.format("%-17s %3d", "Moved away", journal.moved.size())));
+            if (!meatbox.society.Society.OFF)
+                rows.add(new Row(SOCIETY, String.format("%-17s %3d", "Peoples, speech", w.history.size())));
             sync(placeModel, rows);
             placeList.setSelectedValue(new Row(selPlace, ""), false);
 
-            placeText.setText(selPlace == DEAD ? deadSummary() : selPlace == MOVED ? movedSummary() : placeSummary(selPlace));
+            placeText.setText(selPlace == DEAD ? deadSummary() : selPlace == MOVED ? movedSummary()
+                    : selPlace == SOCIETY ? meatbox.society.Report.text(w, 500) + meatbox.lang.Speech.report(w) : placeSummary(selPlace));
             placeText.setCaretPosition(0);
-            List<Row> ppl = selPlace == DEAD ? deadRows() : selPlace == MOVED ? movedRows() : peopleRows(selPlace);
+            List<Row> ppl = selPlace == DEAD ? deadRows() : selPlace == MOVED ? movedRows() : selPlace == SOCIETY ? standingRows() : peopleRows(selPlace);
             peopleLabel.setText(selPlace == DEAD ? " The dead (most recent first)" : selPlace == MOVED ? " Moved to other bands (most recent first)"
+                    : selPlace == SOCIETY ? " Everyone, by standing (leader first)"
                     : " People in " + places.name[selPlace] + " now: " + ppl.size());
             sync(peopleModel, ppl);
             if (selUid >= 0) {
@@ -295,7 +301,7 @@ public final class Browser {
         int trees = 0;
         for (byte t : w.map) if (t == T_TREE) trees++;
         return String.format("  %s  Year %d day %d  %s %.0f C   pop %d  born %d  died %d   store %d days%s   wood %d loads%s   trees %d",
-                Units.year(Research.year(w)), w.day / 365, w.day % 365, Climate.SEASON[Climate.season(w.day % 365)], w.outT / 100.0,
+                Units.year(Research.calendar(w)), w.day / 365, w.day % 365, Climate.SEASON[Climate.season(w.day % 365)], w.outT / 100.0,
                 w.popCount, w.births, w.deaths, w.food / RATION / pop, w.foodQ < 65536 ? " (RATIONED)" : "",
                 w.wood, w.fireQ < 65536 ? " (fire short)" : "", trees);
     }
@@ -304,8 +310,8 @@ public final class Browser {
         int[] t = Places.tiles(w, b);
         StringBuilder sb = new StringBuilder();
         sb.append(places.name[b].toUpperCase());
-        String side = Places.side(b);
-        sb.append(b == Places.CAMP ? "   (where the houses, the stores and the fire are)\n" : side.isEmpty() ? "   (beside the camp)\n" : "   (" + side + " of the camp)\n");
+        String side = Places.side(w, b);
+        sb.append(b == Places.camp(w) ? "   (where the houses, the stores and the fire are)\n" : side.isEmpty() ? "   (beside the camp)\n" : "   (" + side + " of the camp)\n");
         sb.append(String.format("%nLand (%d tiles):%n", Places.BW * Places.BH));
         sb.append(String.format("  mature trees %3d   young trees %3d   saplings %3d%n", t[T_TREE], t[T_YOUNG], t[T_SAPLING]));
         sb.append(String.format("  seedlings    %3d   open grass  %3d   stumps   %3d%n", t[T_SEED], t[T_GRASS], t[T_STUMP]));
@@ -315,7 +321,7 @@ public final class Browser {
         long kcal = Places.forage(w, b);
         sb.append(String.format("%nResources:%n  wild food standing  %,d kcal (%,d person-days)%n", kcal, kcal / RATION));
         sb.append(String.format("  timber              %d trees to fell, %d growing%n", t[T_TREE], t[T_YOUNG] + t[T_SAPLING] + t[T_SEED]));
-        if (b == Places.CAMP) {
+        if (b == Places.camp(w)) {
             int pop = Math.max(1, w.popCount);
             sb.append(String.format("  the shared store    %,d kcal = %d days for everyone%n", w.food, w.food / RATION / pop));
             sb.append(String.format("  the woodpile        %d loads (target %d)%s%n", w.wood, w.popCount * WOOD_TARGET,
@@ -328,7 +334,7 @@ public final class Browser {
             camp(sb);
         }
         sb.append("\nAnimals around:\n  ").append(wrap(wild.describe(b), 50, "  ")).append('\n');
-        if (b == Places.CAMP) sb.append("Kept and camp animals:\n  ").append(wrap(wild.kept(), 50, "  ")).append('\n');
+        if (b == Places.camp(w)) sb.append("Kept and camp animals:\n  ").append(wrap(wild.kept(), 50, "  ")).append('\n');
         int busy[] = new int[NGOALS], n = 0, kids = 0;
         for (int p = 0; p < w.popHi; p++) {
             if (!w.alive[p] || Places.ofPerson(w, p) != b) continue;
@@ -348,9 +354,11 @@ public final class Browser {
 
     /** The camp's buildings (with sizes), what is going up, the kit, and the tribe's technology. */
     void camp(StringBuilder sb) {
-        sb.append(String.format("%nTechnology: %s, %s%n", Units.year(Research.year(w)), Research.era(w).name()));
-        if (w.nextTech < Techs.N) sb.append("  next to be learned: ").append(Techs.BY_DATE[w.nextTech].name)
-                .append(" (first known ").append(Units.year(Techs.BY_DATE[w.nextTech].year)).append(")\n");
+        sb.append(String.format("%nTechnology: like %s, %s (%d found here, %d learned from neighbours, %d lost)%n",
+                Units.year(Research.year(w)), Research.era(w).name(), w.invented, w.borrowed, w.forgotten));
+        StringBuilder edge = new StringBuilder();
+        for (Techs.Tech t : meatbox.knowledge.Know.frontier(w)) edge.append(edge.length() == 0 ? "" : ", ").append(t.name);
+        if (edge.length() > 0) sb.append("  nobody here can do yet: ").append(wrap(edge.toString(), 50, "  ")).append('\n');
         if (w.fields > 0 || meatbox.land.Farming.herdHead(w) > 0) {
             sb.append(String.format("%nFarming: %d fields; this season %d ha worked of %d wanted; last harvest %d ha, %,d kcal%n",
                     w.fields, meatbox.land.Farming.croppedHa(w), meatbox.land.Farming.wantHa(w), w.lastHarvestHa, w.lastHarvest));
@@ -416,6 +424,17 @@ public final class Browser {
         return rows;
     }
 
+    /** Everyone alive, most respected first (the "Peoples, speech" row). */
+    public List<Row> standingRows() {
+        List<Integer> ps = new ArrayList<>();
+        for (int p = 0; p < w.popHi; p++) if (w.alive[p] && journal.life[p] != null) ps.add(p);
+        int lead = meatbox.society.Status.leader(w);
+        ps.sort((a, c) -> a == lead ? -1 : c == lead ? 1 : w.prestige[c] - w.prestige[a]);
+        List<Row> rows = new ArrayList<>();
+        for (int p : ps) rows.add(new Row(journal.uid[p], personLine(p)));
+        return rows;
+    }
+
     public String personLine(int p) {
         StringBuilder flags = new StringBuilder();
         if (w.bed[p]) flags.append(" bedridden");
@@ -449,12 +468,13 @@ public final class Browser {
     }
 
     public String movedSummary() {
-        StringBuilder sb = new StringBuilder("MOVED AWAY\n\nPeople who married into a neighbouring band. The last "
+        StringBuilder sb = new StringBuilder("MOVED AWAY\n\nPeople who married into a neighbouring band, were driven out, split off or were carried off. The last "
                 + Journal.MAX_DEPARTED + " are kept here with their journals.\n\n");
         sb.append("Married out: ").append(w.marriedOut).append("   married in: ").append(w.marriedIn)
           .append("   families joined: ").append(w.familiesJoined).append("\n\nThe neighbouring bands:\n");
-        for (int b = 0; b < NEIGHBOURS; b++)
+        if (meatbox.society.Society.OFF) for (int b = 0; b < NEIGHBOURS; b++)
             sb.append("  ").append(meatbox.society.Neighbours.bandName(w, b)).append(": about ").append(w.bandPop[b]).append(" people\n");
+        else sb.append(meatbox.society.Report.bands(w));
         sb.append("\nTrade visits: ").append(w.tradeVisits).append(" (").append(w.tradeLoads).append(" loads of stone, fibre, clay and ore)\n");
         return sb.toString();
     }

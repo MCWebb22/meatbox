@@ -113,12 +113,20 @@ public final class Journal {
         this.mind = new MindLog(this);
         w.onDeath = this::died;
         w.onLeave = this::left;
+        w.onNote = this::note;
         for (int p = 0; p < w.popHi; p++)
             if (w.alive[p]) {
                 Life l = start(p, w.day - w.age[p]);
                 l.add(w.day, EVENT, "Begins this journal at " + where(p) + ", aged " + years(p) + ".");
                 remember(l, p);
             }
+    }
+
+    /** A line from society (married, fought, converted, killed ...) for p's journal. */
+    void note(int p, String text) {
+        Life l = life[p];
+        if (l == null || l.goal < 0 && l.entries.isEmpty() || text.isEmpty()) return;
+        l.add(w.day, EVENT, Character.toUpperCase(text.charAt(0)) + text.substring(1) + ".");
     }
 
     public int years(int p) { return Config.years(w.age[p]); }

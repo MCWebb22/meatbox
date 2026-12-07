@@ -24,7 +24,7 @@ import static meatbox.illness.Catalogue.*;
  * =============================================================================
  *  day(), in order:
  *    1 weather        Climate.today: this year's harvest luck, today's temperature
- *    2 land           Trees.tick (forest regrows), Food.growDay (wild food grows)
+ *    2 land           Trees.tick (woods grow), Soil.day (1 Jan), Food.growDay (wild food grows)
  *    3 making         Research.day (tech year), Crafting.day (kit), Settlement.day (buildings)
  *    4 maps           Mind.dayStart: distance maps to food, trees and water
  *    5 fire + stores  Fire.burnToday, Food.openStore (ration, fertility), Water.openStore
@@ -65,6 +65,7 @@ public final class Sim {
         Climate.today(w);
         Food.foldReturn(w);
         Trees.tick(w);
+        meatbox.land.Soil.day(w);        // 1 Jan: the year's rain; soil rests, erodes, gets silt
         Food.growDay(w);
         meatbox.land.Game.day(w);        // monthly: the wild animals breed, wander, and feel the hunting
         meatbox.land.Farming.day(w);     // 1 Jan: plan fields; harvest day; monthly: herds
@@ -72,10 +73,16 @@ public final class Sim {
         Crafting.day(w);                 // kit wears out; what to make next
         Settlement.day(w);               // monthly: decay, plans, homes, jobs; daily: workplace bonuses
         meatbox.society.Neighbours.day(w);   // monthly: marriages, families joining, trade
+        meatbox.society.Society.day(w);      // monthly: couples, ties, leaders, faith, feuds, bands, war
+        meatbox.land.Camp.day(w);        // monthly: move camp if the land around has run out
+        meatbox.lang.Speech.day(w);      // yearly: each group's speech may shift (no random numbers)
         mind.dayStart();                 // distance maps to food, trees and water
         Fire.burnToday(w);
         Food.openStore(w);
         Water.openStore(w);              // what the vessels hold; today's drinking share
+        meatbox.pathogen.Contagion.dayStart(w);   // who shares a home or a place today; strains drift; spillovers
+        meatbox.medicine.Care.day(w);    // carers for the sick, remedies given, yesterday's doses judged
+        if (w.day % 365 == 200) meatbox.body.Genome.yearly(w, w.nBands);   // the bands' gene pools drift
         menOfYesterday();
 
         int hi = w.popHi, oldest = w.lastSerial;   // babies born today start tomorrow,
@@ -115,7 +122,7 @@ public final class Sim {
             w.x[c] = w.x[m];
             w.y[c] = w.y[m];
             w.mother[c] = (char) m;
-            int f = pickFather(m);
+            int f = meatbox.society.Society.OFF ? pickFather(m) : meatbox.society.Bonds.father(w, m);
             w.father[c] = (char) (f < 0 ? NOBODY : f);
             w.momSerial[c] = w.serial[m];
             if (w.home[m] != NOBODY) { w.home[c] = w.home[m]; w.bOcc[w.home[m]]++; }   // born at home
@@ -123,6 +130,7 @@ public final class Sim {
             Genes.inherit(w, c, m, f);
             meatbox.people.Personality.inherit(w, c, m, f);   // own random numbers (w.persRng)
             meatbox.people.Names.give(w, c);                   // named in the family's tradition (no random numbers)
+            meatbox.society.Society.born(w, c, m, f);         // kin, culture, faith (own random numbers)
             w.births++;
             w.log(w.personName(c) + " born to " + w.personName(m));
             h.rollEvent(c, NEWBORN, -1);                       // the baby's risks
@@ -131,7 +139,7 @@ public final class Sim {
         w.pregFlags[m] = 0;
     }
 
-    /** No couples yet: the father is a random living man of 16+ (behaviour code can replace this). */
+    /** With -Dmeatbox.society=off: the father is a random living man of 16+ (society/Bonds.father otherwise). */
     public int pickFather(int m) {
         for (int k = 0; k < 24; k++) {
             int j = rng.below(w.popHi);

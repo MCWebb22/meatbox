@@ -110,6 +110,32 @@ public final class Settlement {
         w.bType[b] = -1; w.bOcc[b] = 0; w.bWorker[b] = NOBODY; w.bBuilt[b] = 0; w.bWork[b] = 0; w.bCond[b] = 0;
     }
 
+    /**
+     * The band has moved its camp (land/Camp): homes and shelters light enough
+     * to carry (PORTABLE_LABOUR) are put up again at the new camp; everything
+     * else is left behind. Returns the number left.
+     */
+    public static int moveCamp(World w) {
+        int left = 0;
+        for (int b = 0; b < w.bHi; b++) {
+            if (w.bType[b] < 0) continue;
+            if (standing(w, b) && meatbox.land.Camp.portable(w, b)) {
+                w.bX[b] = w.bY[b] = (byte) 0xFF;                            // packed up: on no tile while the new site fills
+                continue;
+            }
+            if (standing(w, b)) left++;
+            remove(w, b);
+        }
+        for (int b = 0; b < w.bHi; b++) {
+            if (w.bType[b] < 0) continue;
+            int t = siteTile(w);
+            w.bX[b] = (byte) (t % MAP_W);
+            w.bY[b] = (byte) (t / MAP_W);
+        }
+        w.waterMoved = true;
+        return left;
+    }
+
     /** A dead person leaves their home and workplace. */
     public static void leave(World w, int p) {
         int h = w.home[p];
@@ -118,6 +144,16 @@ public final class Settlement {
         if (j != NOBODY && w.bWorker[j] == p) w.bWorker[j] = NOBODY;
         w.home[p] = NOBODY;
         w.job[p] = NOBODY;
+    }
+
+    /** A newly married person (society/Bonds) moves into their spouse's home, if it has room. Returns true if moved. */
+    public static boolean moveIn(World w, int p, int to) {
+        if (to == NOBODY || !room(w, to, 2)) return false;
+        int h = w.home[p];
+        if (h != NOBODY && w.bOcc[h] > 0) w.bOcc[h]--;
+        w.home[p] = (char) to;
+        w.bOcc[to]++;
+        return true;
     }
 
     /** People without a home of their own: the homeless plus the overflow of crowded homes. */
@@ -241,7 +277,7 @@ public final class Settlement {
             for (int dy = -r; dy <= r; dy++)
                 for (int dx = -r; dx <= r; dx++) {
                     if (Math.max(Math.abs(dx), Math.abs(dy)) != r) continue;
-                    int x = HOME_X + dx, y = HOME_Y + dy;
+                    int x = w.homeX + dx, y = w.homeY + dy;
                     if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) continue;
                     int t = y * MAP_W + x;
                     if (w.map[t] == T_WATER) continue;
@@ -249,7 +285,7 @@ public final class Settlement {
                     for (int b = 0; b < w.bHi; b++) if (w.bType[b] >= 0 && (w.bY[b] & 0xFF) * MAP_W + (w.bX[b] & 0xFF) == t) n++;
                     if (n < SITE_MAX) return t;
                 }
-        return HOME_Y * MAP_W + HOME_X;
+        return w.homeY * MAP_W + w.homeX;
     }
 
     // =====================================================================================

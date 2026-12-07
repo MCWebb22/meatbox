@@ -51,14 +51,43 @@ public final class Neighbours {
     /** People the tech clock counts: us, and a share of the neighbours. */
     public static int contactPop(World w) {
         int n = 0;
-        for (int b = 0; b < NEIGHBOURS; b++) n += w.bandPop[b];
-        return w.popCount + n * CONTACT_PCT / 100;
+        if (Society.OFF) { for (int b = 0; b < NEIGHBOURS; b++) n += w.bandPop[b]; return w.popCount + n * CONTACT_PCT / 100; }
+        int reach = Bands.reachKm(w);
+        for (int b = 0; b < w.nBands; b++) {
+            if (!w.bandAlive[b]) continue;
+            int d = Bands.distKm(w, b, -1);
+            if (d > reach) continue;
+            int pct = w.bandAtt[b] < -3000 ? CONTACT_PCT / 3 : CONTACT_PCT;   // enemies share less
+            n += w.bandPop[b] * pct / 100 * (reach - d / 2) / reach;
+        }
+        return w.popCount + n;
+    }
+
+    /** A band someone of ours marries into (or comes from): near, friendly and big bands most often. -1 if none. */
+    static int partnerBand(World w) {
+        if (Society.OFF) return w.rng.below(NEIGHBOURS);
+        int reach = Bands.reachKm(w);
+        long total = 0;
+        long[] wt = new long[w.nBands];
+        for (int b = 0; b < w.nBands; b++) {
+            if (!w.bandAlive[b] || w.bandPop[b] < BAND_MIN / 2 || w.bandWarSince[b] != 0) continue;
+            int d = Bands.distKm(w, b, -1);
+            if (d > reach) continue;
+            int att = Math.min(w.bandAtt[b], w.usAtt[b]);
+            if (att < -2000) continue;
+            wt[b] = (long) w.bandPop[b] * (reach - d + 5) * (att + 4000) / 1000;
+            total += wt[b];
+        }
+        if (total <= 0) return -1;
+        long pick = (long) (w.socRng.next32() % total);
+        for (int b = 0; b < w.nBands; b++) { pick -= wt[b]; if (pick < 0) return b; }
+        return -1;
     }
 
     /** One day: nothing, except once a month. */
     public static void day(World w) {
         if (w.day % 30 != MONTH_DAY || w.popCount == 0) return;
-        if (w.day % 365 == MONTH_DAY) drift(w);
+        if (w.day % 365 == MONTH_DAY && Society.OFF) drift(w);
         marry(w);
         fuse(w);
         trade(w);
@@ -89,8 +118,8 @@ public final class Neighbours {
     }
 
     static void oneMarriage(World w) {
-        int b = w.rng.below(NEIGHBOURS);
-        if (w.bandPop[b] < BAND_MIN / 2) return;                     // too few there to spare anyone
+        int b = partnerBand(w);
+        if (b < 0 || w.bandPop[b] < BAND_MIN / 2) return;            // too few there to spare anyone
         int women = single(w, SEX_F, -1), men = single(w, SEX_M, -1);
         // who comes in: the scarcer sex (by chance when even). Who goes out: the other
         // sex if we are short, else the same sex, so the head count stays the same.
@@ -99,13 +128,15 @@ public final class Neighbours {
         int pool = outSex == SEX_F ? women : men;
         if (pool > 0) {
             int q = single(w, outSex, w.rng.below(pool));
+            if (!Society.OFF) { w.usAtt[b] = (short) Math.min(10000, w.usAtt[b] + 150); w.bandAtt[b] = (short) Math.min(10000, w.bandAtt[b] + 150); }
             w.log(w.personName(q) + " married into " + bandName(w, b));
             w.marriedOut++;
             w.bandPop[b]++;
             w.leavingTo = b;
             w.leave(q);
         }
-        arrive(w, b, in, "to marry");
+        int p = arrive(w, b, in, "to marry");
+        if (p != NOBODY) Bonds.arranged(w, p);
     }
 
     /** Young, unmarried-looking people of one sex (MARRY_MIN..MARRY_MAX, not pregnant or nursing).
@@ -114,6 +145,7 @@ public final class Neighbours {
         int n = 0;
         for (int p = 0; p < w.popHi; p++) {
             if (!w.alive[p] || w.sex[p] != sex || w.preg[p] != 0) continue;
+            if (!Society.OFF && (Bonds.spouseOf(w, p) != NOBODY || w.station[p] != Society.ST_FREE)) continue;
             int y = years(w.age[p]);
             if (y < MARRY_MIN || y > MARRY_MAX) continue;
             if (n == pick) return p;
@@ -132,12 +164,21 @@ public final class Neighbours {
         int p = w.newPerson(sex);
         if (p == -1) return NOBODY;
         w.age[p] = (char) Math.min(0xFFFF, ageY * 365 + w.rng.below(365));
-        w.x[p] = (byte) HOME_X;
-        w.y[p] = (byte) HOME_Y;
+        w.x[p] = (byte) w.homeX;
+        w.y[p] = (byte) w.homeY;
         w.fat[p] = FAT_START;
         w.origin[p] = (byte) (b + 1);
+        meatbox.body.Genes.immigrant(w, p, b);             // their band's gene pool (own random numbers)
+        meatbox.medicine.Healers.folk(w, p, b + 1);        // their band's folk remedies
         meatbox.people.Names.give(w, p);                   // named in their own band's tradition
         w.bandPop[b] = Math.max(0, w.bandPop[b] - 1);
+        if (!Society.OFF) {
+            Culture.fromBand(w, p, b);
+            w.faith[p] = w.bandFaith[b];
+            w.piety[p] = (byte) (30 + w.socRng.below(50));
+            w.prestige[p] = 1500;
+            Bridge.immigrant(w, p, b);
+        }
         if (why != null) {
             w.marriedIn++;
             w.log(w.personName(p) + " came from " + bandName(w, b) + " " + why);
@@ -151,7 +192,8 @@ public final class Neighbours {
     static void fuse(World w) {
         if (w.popCount >= FUSE_POP || w.rng.below(100) >= FUSE_MONTH_PCT) return;
         int b = 0;
-        for (int i = 1; i < NEIGHBOURS; i++) if (w.bandPop[i] > w.bandPop[b]) b = i;
+        if (Society.OFF) { for (int i = 1; i < NEIGHBOURS; i++) if (w.bandPop[i] > w.bandPop[b]) b = i; }
+        else { b = partnerBand(w); if (b < 0) return; }
         if (w.bandPop[b] < BAND_MIN) return;
         int mum = newcomer(w, b, SEX_F, 18 + w.rng.below(15), null);
         int dad = newcomer(w, b, SEX_M, 20 + w.rng.below(18), null);
@@ -163,7 +205,9 @@ public final class Neighbours {
             w.mother[c] = (char) mum; w.momSerial[c] = w.serial[mum];
             w.father[c] = (char) dad; w.dadSerial[c] = w.serial[dad];
             meatbox.people.Names.give(w, c);               // a second name from their father
+            if (!Society.OFF) Kin.born(w, c, mum, dad);
         }
+        if (!Society.OFF) { Bonds.marry(w, mum, dad); }
         w.familiesJoined++;
         w.log("a family of " + (2 + kids) + " joined us from " + bandName(w, b));
     }
@@ -176,6 +220,7 @@ public final class Neighbours {
     static void trade(World w) {
         if (w.rng.below(100) >= TRADE_MONTH_PCT) return;
         int b = w.rng.below(NEIGHBOURS);
+        if (!Society.OFF) { b = partnerBand(w); if (b < 0) return; }
         int got = 0, paidHide = 0, paidBone = 0, paidGoods = 0;
         long paidFood = 0;
         long foodSpare = w.food - (long) w.popCount * RATION * FOOD_MET_DAYS * 2;
@@ -194,14 +239,28 @@ public final class Neighbours {
         if (got == 0) return;
         w.tradeVisits++;
         w.tradeLoads += got;
+        if (!Society.OFF) { w.usAtt[b] = (short) Math.min(10000, w.usAtt[b] + 100); w.bandAtt[b] = (short) Math.min(10000, w.bandAtt[b] + 100); }
         w.log("traded with " + bandName(w, b) + ": " + got + " loads for " + (paidGoods > 0 ? paidGoods + " loads of dye, oil and herbs, " : "") + paidHide + " hides, "
                 + paidBone + " bone, " + paidFood / 1000 + "k kcal");
+    }
+
+    /** Survivors of a destroyed band come to us as refugees: their people, faith and ways. */
+    static void refugees(World w, int b, int n) {
+        for (int k = 0; k < n; k++) {
+            int sex = w.socRng.below(2);
+            int age = w.socRng.below(50);
+            int p = newcomer(w, b, sex, age, null);
+            if (p == NOBODY) break;
+            w.prestige[p] = 500;
+        }
+        w.marriedIn += 0;
+        Society.history(w, Society.H_BAND, -1, n + " survivors of " + Bands.name(w, b) + " came to live with us");
     }
 
     /** For the place screens: is p one of the incomers? */
     public static String from(World w, int p) {
         int o = w.origin[p];
-        return o == 0 ? "" : "from " + bandName(w, o - 1);
+        return o == 0 ? "" : "from " + (Society.OFF ? bandName(w, o - 1) : Bands.name(w, o - 1));
     }
 
 }

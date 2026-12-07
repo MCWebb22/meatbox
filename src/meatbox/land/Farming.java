@@ -22,9 +22,11 @@ import static meatbox.tech.Materials.*;
  *  domestication date (herds). Then:
  *
  *  FIELDS (T_FIELD tiles, 25 ha each)
- *    1 Jan   plan: enough field for FIELD_HA_PER_PERSON each. The open tile
- *            nearest the camp is cleared into a field; spare fields go back
- *            to grass (fallow).
+ *    1 Jan   plan: enough field for FIELD_HA_PER_PERSON each. The best ground
+ *            within FIELD_RADIUS (soil, less for walking and for trees to
+ *            clear) is opened; woodland is slashed and burnt. Fields worn out
+ *            by cropping (land/Soil) are left to fallow when better ground is
+ *            near; spare fields and fields a camp move left behind go too.
  *    spring to harvest   farm work (goal G_FARM) builds up w.fieldWork: each
  *            WORK_DAYS_HA person-days crops one hectare.
  *    HARVEST_DAY   every cropped hectare gives the kcal of this year's
@@ -55,6 +57,8 @@ import static meatbox.tech.Materials.*;
  *    nobody tends it (farm work outside the growing season goes to herding);
  *    head over the target are slaughtered: meat to the store, hides and bone
  *    to the stocks. After "dairy", milkers give milk.
+ *
+ *  The grain yield is scaled by the fields' soil (land/Soil.harvest).
  *
  *  No random numbers here.
  */
@@ -148,16 +152,26 @@ public final class Farming {
     // =====================================================================================
     static void planFields(World w) {
         int want = (wantHa(w) + (fibreHa100(w) + goodsHa100(w)) / 100 + FIELD_HA - 1) / FIELD_HA;
-        while (w.fields < want) {
-            int t = nearestTile(w, true);
-            if (t < 0) break;
-            w.map[t] = T_FIELD;
-            w.forage[t] = 0;
-            w.fields++;
-            w.treesMoved = true;                                      // maps: one less place to forage
+        // worn fields (Soil) and fields left far behind by a camp move go back to grass,
+        // when there is better ground to open instead
+        for (int i = 0; i < MAP_SIZE; i++) {
+            if (w.map[i] != T_FIELD) continue;
+            boolean far = dist(w, i) > FIELD_RADIUS;
+            boolean worn = w.soil[i] * 100 < w.soilMax[i] * SOIL_REST_PCT;
+            if (!far && !(worn && fieldScore(w, bestNew(w)) > fieldScore(w, i) * 3 / 2)) continue;
+            w.map[i] = T_GRASS;
+            w.fields--;
+            w.fieldsRested++;
+            w.treesMoved = true;
         }
-        while (w.fields > want + 1) {                                 // fallow the farthest
-            int t = nearestTile(w, false);
+        while (w.fields < want) {
+            int t = bestNew(w);
+            if (t < 0) break;
+            open(w, t, T_FIELD);
+            w.fields++;
+        }
+        while (w.fields > want + 1) {                                 // fallow the worst
+            int t = worstField(w);
             if (t < 0) break;
             w.map[t] = T_GRASS;
             w.fields--;
@@ -165,19 +179,61 @@ public final class Farming {
         }
     }
 
-    /** open = true: the open tile nearest the camp (to clear). false: the field farthest from it. */
-    static int nearestTile(World w, boolean open) {
-        int best = -1, bestD = open ? Integer.MAX_VALUE : -1;
+    static int dist(World w, int i) {
+        return Math.max(Math.abs((i & (MAP_W - 1)) - w.homeX), Math.abs((i >>> 6) - w.homeY));
+    }
+
+    /** How good tile i is to crop: its soil, less for every tile of walking, less again under trees to clear. */
+    static int fieldScore(World w, int i) {
+        if (i < 0) return 0;
+        int s = w.soil[i] * (100 - 6 * dist(w, i)) / 100;
+        int t = w.map[i];
+        if (t >= T_SAPLING && t <= T_TREE) s -= SOIL_FULL / 6;               // a winter's felling and burning first
+        return s;
+    }
+
+    /**
+     * The best tile within FIELD_RADIUS of camp to open: open ground or
+     * woodland on dry land that is not a crag. Woodland is slashed and burnt:
+     * some of the wood comes home as fuel, the ash feeds the soil.
+     */
+    static int bestNew(World w) {
+        int best = -1, bs = 0;
         for (int i = 0; i < MAP_SIZE; i++) {
-            int t = w.map[i];
-            boolean fits = open ? (t == T_GRASS || t == T_STUMP || t == T_SEED) : t == T_FIELD;
-            if (!fits) continue;
-            int dx = (i & (MAP_W - 1)) - HOME_X, dy = (i >>> 6) - HOME_Y;
-            if (open && Math.max(Math.abs(dx), Math.abs(dy)) > FIELD_RADIUS) continue;   // a walk to the fields
-            int d = dx * dx + dy * dy;
-            if (open ? d < bestD : d > bestD) { bestD = d; best = i; }
+            int t = w.map[i], g = w.ground[i];
+            if (t == T_WATER || t == T_FIELD || t == T_ORCHARD) continue;
+            if (g <= Terrain.G_MARSH || g == Terrain.G_CRAG) continue;
+            if (i == w.homeY * MAP_W + w.homeX) continue;                    // not on the camp itself
+            if (dist(w, i) > FIELD_RADIUS) continue;
+            int s = fieldScore(w, i);
+            if (s > bs) { bs = s; best = i; }
         }
         return best;
+    }
+
+    static int worstField(World w) {
+        int worst = -1, ws = Integer.MAX_VALUE;
+        for (int i = 0; i < MAP_SIZE; i++) {
+            if (w.map[i] != T_FIELD) continue;
+            int s = fieldScore(w, i);
+            if (s < ws) { ws = s; worst = i; }
+        }
+        return worst;
+    }
+
+    /** Clear tile t for a field or orchard. */
+    static void open(World w, int t, byte as) {
+        if (w.woodStock[t] > 0) {
+            int fuel = Math.min(w.woodStock[t] / 10, 500);                   // what is worth carrying; the rest is burnt where it fell
+            w.wood += fuel;
+            w.soil[t] = (char) Math.min(w.soilMax[t], w.soil[t] + SOIL_FULL * ASH_PCT / 100);
+            if (w.map[t] >= T_SAPLING && w.map[t] <= T_TREE) w.fieldsCleared++;
+        }
+        w.woodStock[t] = 0;
+        w.stools[t] = false;
+        w.map[t] = as;
+        w.forage[t] = 0;
+        w.treesMoved = true;                                          // maps: one less place to forage
     }
 
     static void harvest(World w) {
@@ -195,7 +251,8 @@ public final class Farming {
         w.goodsGrown += goods;
         // the grain
         int ha = (int) (done[1] / 100);
-        long kcal = (long) ha * Crops.kcalHa(Research.year(w)) * techPct(w) / 100 * w.harvestPct / 100;
+        int soilPct = Soil.harvest(w);                                // worn fields give less, and wear further
+        long kcal = (long) ha * Crops.kcalHa(Research.year(w)) * techPct(w) / 100 * w.harvestPct / 100 * soilPct / 100;
         w.food += kcal;
         w.gathered += kcal;
         w.harvested += kcal;
@@ -230,12 +287,10 @@ public final class Farming {
         if (w.orchardWork < ORCHARD_PLANT_DAYS * 10L) return;
         w.orchardWork = 0;
         if (orchardTotal(w) >= w.orchardTiles * FIELD_HA) {            // a new tile for the trees
-            int t = nearestTile(w, true);
+            int t = bestNew(w);
             if (t < 0) return;
-            w.map[t] = T_ORCHARD;
-            w.forage[t] = 0;
+            open(w, t, T_ORCHARD);
             w.orchardTiles++;
-            w.treesMoved = true;
         }
         w.orchardYoung[0]++;
     }

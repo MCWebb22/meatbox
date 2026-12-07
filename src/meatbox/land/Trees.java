@@ -147,7 +147,7 @@ public final class Trees {
             int d = Math.max(Math.abs((i & (MAP_W - 1)) - w.homeX), Math.abs((i >>> 6) - w.homeY));
             if (d <= CAMP_R) near += w.woodStock[i] - (long) w.woodCap[i] * FELL_FLOOR / 100;
         }
-        long yearUse = (long) w.popCount * WOOD_TARGET * 2;                      // ~a year of fuel
+        long yearUse = (long) w.popCount * Climate.woodTarget(w) * 2;                      // ~a year of fuel
         if (near < yearUse * 20) {
             w.woodManaged = true;
             w.treesMoved = true;

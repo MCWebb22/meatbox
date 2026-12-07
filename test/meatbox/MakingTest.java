@@ -73,8 +73,8 @@ public final class MakingTest {
         // ---- 3. water first ---------------------------------------------------
         World w = Main.newWorld(Main.FIXED_SEED);
         Sim sim = new Sim(w);
-        for (int d = 0; d < 365; d++) sim.day();               // a settled camp
-        int[] normal = goals(w, sim, 30, false);
+        for (int d = 0; d < 365 + 150; d++) sim.day();         // a settled camp, in early June: in a glacial January the
+        int[] normal = goals(w, sim, 30, false);                // camp drinks at the river and winter fetching is already high
         int[] dry = goals(w, sim, 3, true);
         // making water vessels while they are too few is a water job (Mind.choose), not shelter work
         boolean vesselCraft = w.craftItem >= 0 && meatbox.tech.Items.ALL.get(w.craftItem).kit == meatbox.tech.Items.K_VESSEL;

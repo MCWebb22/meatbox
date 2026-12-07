@@ -641,6 +641,23 @@ public final class CatalogueGbd {
     public static final Aff ANIMAL = add(new Aff("Animal attack", DISEASE)   // non-venomous: livestock, dogs, wild animals
         .rate(150).men(2).needs(CH_LIVESTOCK).on(L_LEG_M, R_LEG_M, L_ARM_M, R_ARM_M, CORE_M).injury(M_BLOW, 60, 1)
         .hit(1500).bleeds(300).lasts(3, 7).pain(50).infects(40).src("[guess] rate: kicks, gorings, bites"));
+    // accidents of the forager's work (Hazards; Gurven & Kaplan 2007 Table 4, Hill & Hurtado 1996)
+    public static final Aff GORED = add(new Aff("Gored while hunting", NONE)    // given by Game.hunt when the quarry fights back
+        .on(CORE_M, L_LEG_M, R_LEG_M, L_LEG_M).injury(M_BLOW, 80, 1).hit(2000).bleeds(700).lasts(5, 14).pain(70)
+        .infects(40).effects(BEDRIDDEN).src("[src~] aurochs, bison, boar, mammoth: big game is the hunter's worst risk"));
+    public static final Aff HUNT_FALL = add(new Aff("Fall while hunting", HUNT)
+        .rate(150).ages(10, 120).injury(M_FALL, 40, 1).lasts(1, 2).pain(20).effects(QUIET)
+        .src("[guess] per 100,000 hunting days: running over rough ground, cliffs, ice"));
+    public static final Aff HUNT_CUT = add(new Aff("Hunting accident", HUNT)     // own spear, a companion's arrow, a butchering knife
+        .rate(50).ages(10, 120).on(LIMB_MUSCLES).injury(M_CUT, 25, 1).hit(1500).bleeds(800).lasts(3, 7).pain(50)
+        .infects(40).onset("Tetanus", 300).effects(DISABLE).src("[guess] per 100,000 hunting days"));
+    public static final Aff TREE_FALL = add(new Aff("Fall from a tree", FORAGE)  // climbing for honey, fruit, nuts, eggs
+        .rate(3).kids(2).men(1.5).ages(6, 70).injury(M_FALL, 55, 1).lasts(1, 3).pain(30).effects(QUIET)
+        .src("[src~] tree falls are a main accident of Ache, Hadza and Tsimane men (Gurven & Kaplan 2007); rate [guess] per 100,000 foraging days"));
+    public static final Aff MAULED = add(new Aff("Mauled by a predator", DISEASE)
+        .rate(60).men(1.5).ages(2, 120).needs(CH_PREDATORS).on(L_ARM_M, R_ARM_M, L_LEG_M, CORE_M).injury(M_BLOW, 70, 2)
+        .hit(2500).bleeds(1200).lasts(5, 14).pain(70).infects(50).effects(BEDRIDDEN)
+        .src("[guess] rate: wolves, bears, cave lions where they live (Hazards.predators); Ache lost men to jaguars"));
     public static final Aff CHOKING = add(new Aff("Choking", DISEASE)        // aspiration and foreign body in airway
         .rate(2).kids(8).doubles(10, 70).on(AIRWAY).hit(8000).lasts(1, 1).caseFatal(30000).effects(QUIET)
         .src("[src~] toddlers and the very old; fatal when nobody helps"));

@@ -4,6 +4,7 @@ import meatbox.body.Genes;
 import meatbox.body.Health;
 import meatbox.core.Config;
 import meatbox.core.World;
+import meatbox.land.Hazards;
 
 import static meatbox.core.Config.*;
 import static meatbox.body.Body.*;
@@ -38,7 +39,8 @@ public final class Risk {
         CH_LOWBMD = 27, CH_WATER = 28, CH_MOSQUITO = 29, CH_RODENTS = 30, CH_ANIMALS = 31,
         CH_VITD_DEF = 32, CH_IODINE_DEF = 33, CH_SALT = 34, CH_OBESE = 35, CH_FRAIL = 36,
         CH_LOWVISION = 37, CH_SUN = 38, CH_SICKLE_TRAIT = 39, CH_GENO_HD = 40, CH_OPIATES = 41,
-        CH_G6PD = 42, CH_THAL_TRAIT = 43, CH_CROWDING = 44, CH_M_HIV = 45, CH_M_ZIKA = 46, CH_ENV = 64;
+        CH_G6PD = 42, CH_THAL_TRAIT = 43, CH_CROWDING = 44, CH_M_HIV = 45, CH_M_ZIKA = 46,
+        CH_PREDATORS = 47, CH_HEARTH = 48, CH_STEEP = 49, CH_ENV = 64;
     // environment exposures from Config.ENV (0 = absent from this world)
     public static final int CH_AEDES = CH_ENV + E_AEDES, CH_SANDFLY = CH_ENV + E_SANDFLY, CH_TSETSE = CH_ENV + E_TSETSE,
         CH_TRIATOMINE = CH_ENV + E_TRIATOMINE, CH_SNAILS = CH_ENV + E_SNAILS, CH_PIGS = CH_ENV + E_PIGS,
@@ -90,9 +92,9 @@ public final class Risk {
             case CH_LABOUR:     return w.labour[p];
             case CH_SEXACTIVE:  return yrs >= SEX_ACTIVE_MIN && yrs <= SEX_ACTIVE_MAX ? HP_MAX : 0;
             case CH_LOWBMD:     return HP_MAX - w.bmd[p];
-            case CH_WATER:      return WATER_CONTAM;
+            case CH_WATER:      return w.contam;                                 // land/Dirt: crowding, middens, herds, wells
             case CH_MOSQUITO:   return MOSQUITO;
-            case CH_RODENTS:    return RODENTS;
+            case CH_RODENTS:    return Math.max(RODENTS, w.rodents);           // land/Dirt: mice with grain, rats from Roman times
             case CH_ANIMALS:    return ANIMALS;
             case CH_VITD_DEF:   // little sun, or dark skin where the sun is weak (melanin slows vitamin D making) [src~ Jablonski 2010]
                 return Math.max(clamp((HP_MAX - SUNLIGHT) + (long) Genes.skin(w, p) * (HP_MAX - UV) / HP_MAX / 3),
@@ -110,6 +112,13 @@ public final class Risk {
             case CH_M_HIV:      return h.hasAff(mo, CatalogueGbd.HIV.id) || h.hasAff(mo, CatalogueGbd.AIDS.id) ? HP_MAX : 0;
             case CH_M_ZIKA:     return (w.pregFlags[mo] & PF_ZIKA) != 0 ? HP_MAX : 0;
             case CH_CROWDING:   return clamp((w.popCount - 50L) * 50);          // 250 people = 10000 [tune]
+            // accidents where the work is (land/Hazards)
+            case CH_PREDATORS:  return Hazards.predators(w, p);
+            case CH_HEARTH:     return Hazards.hearth(w, p);
+            case CH_STEEP:      return Hazards.steep(w, p);
+            case CH_DEEP_WATER: return Hazards.deepWater(w, p);
+            case CH_SNAKES:     return Hazards.snakes(w, p);
+            case CH_LIVESTOCK:  return Hazards.livestock(w, p);
             default: return ch >= CH_ENV && ch < CH_ENV + NENV ? Config.ENV[ch - CH_ENV] : 0;
         }
     }

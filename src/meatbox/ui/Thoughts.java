@@ -201,7 +201,7 @@ public final class Thoughts {
     }
 
     public String whyChop(int p) {
-        int target = w.popCount * WOOD_TARGET;
+        int target = w.popCount * meatbox.land.Climate.woodTarget(w);
         if (w.warmth[p] < WARM_OK) return j.pick("I'm freezing. We need wood for the fire.", "Cold to the bone. More wood.");
         if (w.wood < target / 4) return j.pick("The woodpile is nearly gone.", "Hardly any wood left. Winter will kill us.");
         return j.pick("We'll need wood before winter.", "The woodpile could be bigger.", "My axe arm is strong today.");
@@ -345,7 +345,7 @@ public final class Thoughts {
         int perPerson = w.wood / Math.max(1, w.popCount);
         long store = w.food / Math.max(1, (long) w.popCount * RATION);
         switch (season) {
-            case 0 -> l.add(d, Journal.THINK, perPerson < WOOD_TARGET / 2 ? j.pick("Winter, and the woodpile is too small.", "Snow coming and not enough wood. I'm afraid.")
+            case 0 -> l.add(d, Journal.THINK, perPerson < meatbox.land.Climate.woodTarget(w) / 2 ? j.pick("Winter, and the woodpile is too small.", "Snow coming and not enough wood. I'm afraid.")
                     : store < 60 ? j.pick("Winter. The store won't last until spring.", "A hungry winter ahead.")
                     : j.pick("Winter. At least the store is full.", "Snow on the ground. We'll sit close by the fire."));
             case 1 -> l.add(d, Journal.THINK, j.pick("Spring! Green shoots everywhere.", "The days are longer. We made it through.", "Birdsong in the mornings again."));

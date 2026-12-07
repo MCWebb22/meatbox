@@ -240,19 +240,19 @@ public final class Farming {
         long[] done = worked(w);
         int year = Research.year(w);
         // the kitchen garden
-        long gk = done[0] * Crops.avgKcalHa(Crops.garden(year)) / 100 * w.harvestPct / 100;
+        long gk = done[0] * Crops.avgKcalHa(Crops.garden(year)) / 100 * w.harvestPct / 100 * w.cropClim / 100;
         w.food += gk; w.gathered += gk; w.gardenKcal += gk; w.lastGardenKcal = gk;
         // fibre and trade crops
-        int fibre = (int) (done[2] * Crops.avgKgHa(Crops.fibre(year)) / 100 * w.harvestPct / 100 / FIBRE_KG_LOAD);
+        int fibre = (int) (done[2] * Crops.avgKgHa(Crops.fibre(year)) / 100 * w.harvestPct / 100 * w.cropClim / 100 / FIBRE_KG_LOAD);
         w.mat[S_FIBRE] = Math.min(Gathering.stockCap(w) + w.needMat[S_FIBRE], w.mat[S_FIBRE] + fibre);
         w.fibreGrown += fibre;
-        int goods = (int) (done[3] * Crops.avgKgHa(Crops.goods(year)) / 100 * w.harvestPct / 100 / GOODS_KG_LOAD);
+        int goods = (int) (done[3] * Crops.avgKgHa(Crops.goods(year)) / 100 * w.harvestPct / 100 * w.cropClim / 100 / GOODS_KG_LOAD);
         w.goods = Math.min(Gathering.stockCap(w), w.goods + goods);
         w.goodsGrown += goods;
         // the grain
         int ha = (int) (done[1] / 100);
         int soilPct = Soil.harvest(w);                                // worn fields give less, and wear further
-        long kcal = (long) ha * Crops.kcalHa(Research.year(w)) * techPct(w) / 100 * w.harvestPct / 100 * soilPct / 100;
+        long kcal = (long) ha * Crops.kcalHa(Research.year(w)) * techPct(w) / 100 * w.harvestPct / 100 * w.cropClim / 100 * soilPct / 100;
         w.food += kcal;
         w.gathered += kcal;
         w.harvested += kcal;
@@ -306,7 +306,7 @@ public final class Farming {
     static void pickOrchards(World w) {
         if (w.orchardHa == 0) return;
         List<Crop> trees = Crops.orchard(Research.year(w));
-        long kcal = (long) w.orchardHa * Crops.avgKcalHa(trees) * w.harvestPct / 100;
+        long kcal = (long) w.orchardHa * Crops.avgKcalHa(trees) * w.harvestPct / 100 * w.cropClim / 100;
         w.food += kcal; w.gathered += kcal; w.orchardKcal += kcal; w.lastOrchardKcal = kcal;
         if (kcal > 0) w.log("orchards: " + w.orchardHa + " ha of " + Crops.names(trees) + ", " + kcal / 1_000_000 + "M kcal");
     }

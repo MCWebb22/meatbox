@@ -50,7 +50,7 @@ public final class Catalogue {
     static { section(C_INJURY); }
     public static final Aff FALL = add(new Aff("Fall", WALK)
         .rate(8000).doubles(18, 30).kids(2)                    // [tune] ~30%/yr at 75 (CDC: 1 in 4 over-65s fall each year) [src~]
-        .risk(CH_FRAIL, 3).risk(CH_LOWVISION, 2).after("Alcohol use disorder", 2.5)
+        .risk(CH_FRAIL, 3).risk(CH_LOWVISION, 2).risk(CH_STEEP, 2).after("Alcohol use disorder", 2.5)
         .injury(M_FALL, 20, 1).lasts(1, 2).pain(10).effects(QUIET));
     public static final Aff TWIST = add(new Aff("Twisted ankle", WALK)       // [tune]
         .rate(215).on(L_ANKLE, R_ANKLE).hit(3000).injury(M_TWIST, 25, 1).lasts(7, 14).pain(30)
@@ -68,7 +68,7 @@ public final class Catalogue {
     public static final Aff STRAIN = add(new Aff("Muscle strain", CHOP)       // [tune] 2% of chop days
         .rate(2000).on(L_ARM_M, R_ARM_M, CORE_M, CORE_M).hit(1500).lasts(3, 10).pain(25).effects(QUIET));
     public static final Aff BURN = add(new Aff("Burn", DISEASE)               // [guess] hearth fires; WHO: 11M severe burns/yr worldwide
-        .rate(100).kids(4).on(SKIN).hit(3000).dot(30).bleeds(150).lasts(14, 28).pain(70).infects(60).effects(FLUID)
+        .rate(200).kids(4).needs(CH_HEARTH).on(SKIN).hit(3000).dot(30).bleeds(150).lasts(14, 28).pain(70).infects(60).effects(FLUID)
         .psy(PSY_SOCIAL, -1000).src("WHO burns fact sheet: children and open fires"));
     public static final Aff FROSTBITE = add(new Aff("Frostbite", DISEASE)
         .rate(20000).needs(CH_COLD).on(L_WRIST, R_WRIST, L_ANKLE, R_ANKLE).hit(2500).lasts(14, 28).pain(40)

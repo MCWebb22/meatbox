@@ -90,20 +90,24 @@ public final class Soil {
             int g = w.ground[i];
             long warm = gddPct(w.tempOff[i]);
             long soil = g <= G_LAKE ? 100 : 50 + 50L * w.soil[i] / SOIL_REF;
-            int wet = w.moist[i] + (w.rain - 100) * (100 - w.moist[i]) / 100;   // the year's water at this spot
+            int rain = w.rain * w.climRain / 100;                               // the Ice Age was dry (Climate)
+            int wet = w.moist[i] + (rain - 100) * (100 - w.moist[i]) / 100;     // the year's water at this spot
             long water = wet >= 40 ? 100 : 60 + wet;
-            if (g == G_MARSH && w.rain > 115) water = 90;
-            w.growQ[i] = (short) Math.max(0, Math.min(400, warm * soil / 100 * water / 100 * w.growNorm / 100));
+            if (g == G_MARSH && rain > 115) water = 90;
+            w.growQ[i] = (short) Math.max(0, Math.min(400, warm * soil / 100 * water / 100 * w.growNorm / 100 * w.climGrow / 100));
         }
     }
 
     /** Once, at the start: set growNorm so an average land tile grows 100 % in a normal year. */
     public static void normalise(World w) {
+        int rain = w.climRain, co2 = w.climGrow;               // normalise to today's climate, not the year's
+        w.climRain = 100; w.climGrow = 100;
         w.growNorm = 100;
         growth(w);
         long s = 0; int n = 0;
         for (int i = 0; i < MAP_SIZE; i++) if (w.ground[i] > G_LAKE) { s += w.growQ[i]; n++; }
         w.growNorm = n == 0 || s == 0 ? 100 : (int) (100L * 100 * n / s);
+        w.climRain = rain; w.climGrow = co2;
         growth(w);
     }
 

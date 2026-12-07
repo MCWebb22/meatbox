@@ -29,7 +29,7 @@ Short sections. Read only the one you need.
 | `illness/` | the condition engine and the 550 conditions | `Afflictions`, `Catalogue`, `CatalogueGbd`, `CatalogueDsm`, `Risk`, `Coverage` |
 | `mind/` | decisions and state of mind | `Mind`, `Psych`, `Needs`, `BaselineBehaviour` |
 | `people/` | names and personalities: naming traditions, families, Myers-Briggs types and variants | `NameLists`, `Cultures`, `Names`, `Types`, `Personality`, `PeopleCatalogue` |
-| `report/` | the `--headless` statistics | `Headless`, `HealthReport`, `BiologyReport` (genes, germs, medicine) |
+| `report/` | the `--headless` statistics, and the check against real forager and farmer data | `Headless`, `HealthReport`, `BiologyReport` (genes, germs, medicine), `Calibration` |
 | `ui/` | the windows and the journals | `Browser`, `HealthText`, `TextMode`, `Journal`, `Thoughts`, `MindLog`, `Screen` |
 | `ui/ascii/` | the Dwarf Fortress style camp map (`--camp`): one tile at 1 m per cell, a glyph and colour for every kind of thing | `Glyphs`, `Cp437`, `CampMap`, `CampGround`, `CampLayers`, `CampView` |
 
@@ -87,6 +87,7 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | change mood, anxiety, suicide | `mind/Psych.java`: `compute()` is the sum, one method per part of it |
 | change what causes a death to be blamed on | `PersonDay.blame()` |
 | change births | `Sim.giveBirth()` and `PersonDay.pregnancy()` |
+| check the sim against real demography, or add a benchmark | `./calibrate.sh` writes `docs/calibration-results.md`; one `new Bench(...)` line in `report/Calibration.java`; sources in `docs/calibration.md` |
 | add a column to the statistics | `report/Headless.java` (`yearRow`, `deaths`, `timeUse`) or `report/HealthReport.java` (one method per section) |
 | change the window | `ui/Browser.java` (default), `ui/HealthText.java` (its Health tab), `ui/Screen.java` (`--map`, side panel = `panelWho`, `panelBlood`...) |
 | give a new kind of thing a character and colour on the camp map | one `add(...)` (or `auto(...)`) line in `ui/ascii/Glyphs.java`; it refuses a clash. Then `java -cp out meatbox.ui.ascii.Glyphs > docs/glyphs.md` (the glyph test fails if you forget) |

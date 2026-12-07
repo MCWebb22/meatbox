@@ -42,7 +42,7 @@ v0.5 adds water, tools, houses, trades and a technology clock that starts in the
 | `illness/` | `Afflictions` (the condition engine), `Catalogue`, `CatalogueGbd`, `CatalogueDsm` (550 conditions), `Risk` (risk channels), `Coverage` |
 | `mind/` | `Mind` (decisions), `Psych` (state of mind), `Needs` (personal needs, the grip), `BaselineBehaviour` (the old v0.2 rules) |
 | `people/` | `NameLists`, `Cultures`, `Names` (naming), `Types`, `Personality` (Myers-Briggs types and variants), `PeopleCatalogue` (writes `docs/names-catalogue.md` and `docs/personality-catalogue.md`) |
-| `report/` | `Headless`, `HealthReport` (the statistics) |
+| `report/` | `Headless`, `HealthReport` (the statistics), `BiologyReport`, `Calibration` (against real data) |
 | `ui/` | `Browser` (default window), `HealthText`, `TextMode` (`--text`), `Journal`, `Thoughts`, `MindLog` (the thought log), `Screen` (`--map`); `ui/ascii/`: the camp map (`--camp`): `Glyphs` (the key), `CampMap` and its layers, `CampView` |
 
 To add an illness, add one `add(new Aff(...))` entry in `illness/Catalogue.java`, in the section for its kind. See the section on health below.
@@ -148,6 +148,8 @@ What goes in is decided by two published lists, not by taste. The **GBD 2021 cau
 **Speed.** 550 conditions run at about 600 ns per person-day, about the same as v0.3's 270 (580 ns). Healing now visits only damaged parts, the condition loop stops after the last condition a person has, and the rare daily chances of each condition share one random draw.
 
 **Speed, later.** With only 100-250 people alive, the map work each morning cost more than the people did: two breadth-first searches over all 1536 tiles to build the distance maps took about 60 % of run time. They are now two straight sweeps over the map (the same numbers), and the tree map is only rebuilt after a tree grows or is felled. A 300-year run takes about half as long as before.
+
+**Calibration against real people.** `./calibrate.sh` compares life expectancy, births per woman, infant deaths, violent deaths and growth with published forager and early-farmer figures and writes `docs/calibration-results.md`; sources and what is off are in `docs/calibration.md`.
 
 **Calibration.** Over 12 seeds x 300 years the suicide rate sits around 7-13 per 100,000 (WHO: about 9). Single runs swing a lot because suicides are rare in a village of 150. Prevalences were checked against published figures; the largest corrections were specific phobia (now about 5 %), agoraphobia, ARFID, Raynaud's and the worms.
 

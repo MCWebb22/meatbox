@@ -38,7 +38,8 @@ public final class Risk {
         CH_LOWBMD = 27, CH_WATER = 28, CH_MOSQUITO = 29, CH_RODENTS = 30, CH_ANIMALS = 31,
         CH_VITD_DEF = 32, CH_IODINE_DEF = 33, CH_SALT = 34, CH_OBESE = 35, CH_FRAIL = 36,
         CH_LOWVISION = 37, CH_SUN = 38, CH_SICKLE_TRAIT = 39, CH_GENO_HD = 40, CH_OPIATES = 41,
-        CH_G6PD = 42, CH_THAL_TRAIT = 43, CH_CROWDING = 44, CH_M_HIV = 45, CH_M_ZIKA = 46, CH_ENV = 64;
+        CH_G6PD = 42, CH_THAL_TRAIT = 43, CH_CROWDING = 44, CH_M_HIV = 45, CH_M_ZIKA = 46,
+        CH_PROT_DEF = 47, CH_VITC_DEF = 48, CH_IRON_DEF = 49, CH_SUGAR = 50, CH_ENV = 64;   // 47-50: diet/Diet
     // environment exposures from Config.ENV (0 = absent from this world)
     public static final int CH_AEDES = CH_ENV + E_AEDES, CH_SANDFLY = CH_ENV + E_SANDFLY, CH_TSETSE = CH_ENV + E_TSETSE,
         CH_TRIATOMINE = CH_ENV + E_TRIATOMINE, CH_SNAILS = CH_ENV + E_SNAILS, CH_PIGS = CH_ENV + E_PIGS,
@@ -71,7 +72,7 @@ public final class Risk {
             case CH_ATHERO:     return HP_MAX - w.hp[p * NPARTS + VESSELS];
             case CH_IMMUNO:     return HP_MAX - Math.min(HP_MAX, w.immun[p]);
             case CH_PAIN:       return w.blood[p * BLOOD_N + B_PAIN];
-            case CH_POSTPARTUM: return w.preg[p] < 0 && POSTPARTUM_DAYS + w.preg[p] < 180 ? HP_MAX : 0;
+            case CH_POSTPARTUM: return w.preg[p] < 0 && w.lastBirth[p] >= 0 && w.day - w.lastBirth[p] < 180 ? HP_MAX : 0;
             case CH_PREGNANT:   return w.preg[p] > 0 ? HP_MAX : 0;
             case CH_EARLYPREG:  return w.preg[p] > GESTATION_DAYS - 140 ? HP_MAX : 0;
             case CH_LATEPREG:   return w.preg[p] > 0 && w.preg[p] < 100 ? HP_MAX : 0;
@@ -94,9 +95,15 @@ public final class Risk {
             case CH_MOSQUITO:   return MOSQUITO;
             case CH_RODENTS:    return RODENTS;
             case CH_ANIMALS:    return ANIMALS;
-            case CH_VITD_DEF:   // little sun, or dark skin where the sun is weak (melanin slows vitamin D making) [src~ Jablonski 2010]
-                return Math.max(clamp((HP_MAX - SUNLIGHT) + (long) Genes.skin(w, p) * (HP_MAX - UV) / HP_MAX / 3),
+            case CH_VITD_DEF:   // little sun, or dark skin where the sun is weak (melanin slows vitamin D making) [src~ Jablonski 2010];
+                                // liver, fat and milk in the diet make up part of it (diet/Diet)
+                return Math.max(clamp(((HP_MAX - SUNLIGHT) + (long) Genes.skin(w, p) * (HP_MAX - UV) / HP_MAX / 3)
+                                      * (HP_MAX - meatbox.diet.Diet.vitdDiet(w, p) / 2) / HP_MAX),
                                 clamp((5000L - Health.nutrition(w, p))));
+            case CH_PROT_DEF:   return meatbox.diet.Diet.protDef(w, p);
+            case CH_VITC_DEF:   return meatbox.diet.Diet.vitcDef(w, p);
+            case CH_IRON_DEF:   return meatbox.diet.Diet.ironDef(w, p);
+            case CH_SUGAR:      return meatbox.diet.Diet.sugar(w, p);
             case CH_IODINE_DEF: return HP_MAX - IODINE;
             case CH_SALT:       return SALT;
             case CH_OBESE:      return OBESITY;

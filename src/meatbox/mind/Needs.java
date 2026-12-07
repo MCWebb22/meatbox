@@ -137,7 +137,7 @@ public final class Needs {
         // company: builds everywhere, met by the camp and by socialising
         social += 1 + e * 3 / 255 + (turb > 60 ? 1 : 0);
         if (goal == G_SOCIAL) social -= 70;
-        else if (camp && (goal == G_BUILD || goal == G_CRAFT || goal == G_TRADE || goal == G_FARM)) social -= 20;   // working alongside others
+        else if (camp && (goal == G_BUILD || goal == G_CRAFT || goal == G_TRADE || goal == G_FARM || goal == G_CAMP)) social -= 20;   // working alongside others
         else if (camp) social -= 12;                                                       // evenings round the fire
         // quiet: builds at the camp for introverts; met away from it
         if (camp || goal == G_SOCIAL) quiet += (255 - e) * 4 / 255 + (goal == G_SOCIAL ? 2 : 0);
@@ -150,7 +150,8 @@ public final class Needs {
         else if (goal == G_HUNT) novel -= 6;
         else if (fresh && (goal == G_BUILD || goal == G_CRAFT || goal == G_TRADE || goal == G_GATHER || goal == G_FARM)) novel -= 8;
         // achievement: builds when nothing gets done; met by work
-        if (!worked && goal != G_SOCIAL) ach += 1 + (j * 2 / 255) + turb / 50;
+        if (goal == G_CAMP) ach -= 3;                                                      // light work about the camp: something done
+        else if (!worked && goal != G_SOCIAL) ach += 1 + (j * 2 / 255) + turb / 50;
         if (worked) ach -= goal == G_BUILD || goal == G_CRAFT || goal == G_TRADE ? 16 : 9;
 
         w.mind[mb + M_SOCIAL] = (byte) clamp(social);

@@ -84,6 +84,11 @@ public final class Calibration {
         {"G12", "Gurven M (2012) Human survival and life history in evolutionary perspective. In Mitani et al. (eds) The Evolution of Primate Societies, U. Chicago Press, ch. 13. Table 13.2: causes of 3,221 deaths in seven forager and forager-horticulturalist groups: illness 72.4%, senescence 9.5%, accidents 5.2%, violence 11.0%."},
         {"B09", "Bowles S (2009) Did warfare among ancestral hunter-gatherers affect the evolution of human social behaviors? Science 324:1293-1298. Table 1: share of deaths from warfare, archaeological mean 0.14 (15 sources), ethnographic mean 0.14 (8 populations, range 0.04-0.30)."},
         {"Go16", "Gomez JM et al. (2016) The phylogenetic roots of human lethal violence. Nature 538:233-237. Predicted share of deaths from interpersonal violence at the origin of humans: 2.0%; prehistoric bands and tribes did not differ from this."},
+        {"HH96", "Hill K, Hurtado AM (1996) Ache Life History. Aldine de Gruyter. Mean interval between live births 37.6 months; with Howell N (1979) Demography of the Dobe !Kung (44 months) and Blurton Jones N (1986) Ethology and Sociobiology 7:91-105 (Hadza ~3.4 yr)."},
+        {"BP83", "Bongaarts J, Potter RG (1983) Fertility, Biology, and Behavior. Academic Press, ch. 2-3: natural-fertility agricultural populations with prolonged breastfeeding have birth intervals of ~2-3 years."},
+        {"Mu11", "Mummert A, Esche E, Robinson J, Armelagos GJ (2011) Stature and robusticity during the agricultural transition: evidence from the bioarchaeological record. Economics and Human Biology 9(3):284-301. Stature fell with farming in most regions studied (a few cm, more in some)."},
+        {"WJ04", "Walker R et al. (2006) Growth rates and life histories in twenty-two small-scale societies. American Journal of Human Biology 18:295-311: adult men in forager groups ~155-168 cm (Hadza ~161, Ache ~161, !Kung ~160), women ~145-156. Formicola V, Giannecchini M (1999) J Hum Evol 36:319-333: Upper Palaeolithic Europe men ~174 cm, women ~160."},
+        {"HOB97", "Hawkes K, O'Connell JF, Blurton Jones NG (1997) Hadza women's time allocation, offspring provisioning, and the evolution of long postmenopausal life spans. Current Anthropology 38(4):551-577: older women forage the longest (~7 h a day) and younger mothers less. With Kaplan H et al. (2000) Evolutionary Anthropology 9:156-185 (men 4-8 h of food getting a day in forager groups) and Kramer KL (2005) Maya Children, Harvard UP (children work ~1-3 h a day at 5-9, more after 10)."},
         {"Z16", "Zahid HJ, Robinson E, Kelly RL (2016) Agriculture, population growth, and statistical analysis of the radiocarbon record. PNAS 113(4):931-935. Long-term growth 0.04%/yr for foragers and early farmers alike (doubling every ~1,700 years); century-scale swings >10x larger."},
     };
 
@@ -102,12 +107,23 @@ public final class Calibration {
         new Bench("sen",   FORAGER, "deaths from old age",               NaN,  9.5,  NaN, "%",  "G12 (reference only)"),
         new Bench("acc",   FORAGER, "deaths from accidents",             NaN,  5.2,  NaN, "%",  "G12 (reference only)"),
         new Bench("r",     FORAGER, "population growth per year",        0.0,  0.04, 0.1, "%",  "Z16: long-run 0.04; band 0..0.1 chosen"),
+        new Bench("ibi",   FORAGER, "months between live births",        34,   41,   48,  "mo", "HH96: Ache 37.6, Hadza ~41, !Kung 44"),
+        new Bench("hm",    FORAGER, "men's height (age 20-49)",          155,  163,  176, "cm", "WJ04: living foragers ~155-168; Upper Palaeolithic ~174"),
+        new Bench("hw",    FORAGER, "women's height (age 20-49)",        145,  152,  163, "cm", "WJ04"),
+        new Bench("hrsM",  FORAGER, "men 15-44: work hours a day",       4,    6.5,  9,   "h",  "HOB97 / Kaplan 2000 [src~; hours per job-day are a guess]"),
+        new Bench("hrsW",  FORAGER, "women 15-44: work hours a day",     3,    5.5,  8,   "h",  "HOB97 [src~]"),
+        new Bench("hrsG",  FORAGER, "women 45-64: work hours a day",     4,    7,    9,   "h",  "HOB97: older Hadza women forage longest [src~]"),
+        new Bench("hrsK",  FORAGER, "children 5-9: work hours a day",    0.5,  2,    4,   "h",  "HOB97 / Kramer 2005 [src~]"),
+        new Bench("idle",  FORAGER, "days aged 5+ with nothing to do",   NaN,  0,    NaN, "%",  "was ~20 % before camp work (reference)"),
         // ---- early farmers
         new Bench("imr",   FARMING, "infant deaths per 100 births",      11.0, 20.6, 30.2,"%",  "VA13 T3: mean +- 2 SD"),
         new Bench("l15",   FARMING, "born alive who reach 15",           43.0, 62.4, 81.8,"%",  "VA13 T3: 100 - CMR, +- 2 SD"),
         new Bench("tfr",   FARMING, "births per woman (TFR)",            4.9,  6.6,  8.3, "",   "BJG93: mean +- 1 SD"),
         new Bench("viol",  FARMING, "deaths that are violent",           2,    11,   15,  "%",  "Go16 .. B09 (no separate farmer figure)"),
-        new Bench("r",     FARMING, "population growth per year",        0.0,  0.04, 0.1, "%",  "Z16: farmers grew no faster long-run")
+        new Bench("r",     FARMING, "population growth per year",        0.0,  0.04, 0.1, "%",  "Z16: farmers grew no faster long-run"),
+        new Bench("ibi",   FARMING, "months between live births",        24,   30,   38,  "mo", "BP83"),
+        new Bench("drop",  FARMING, "men's height minus forager days'",  -10,  -4,   0,   "cm", "Mu11: shorter in most regions [src~ size]"),
+        new Bench("idle",  FARMING, "days aged 5+ with nothing to do",   NaN,  0,    NaN, "%",  "reference")
     );
 
     // =====================================================================================
@@ -125,6 +141,14 @@ public final class Calibration {
         final double[][] moved = new double[NPHASE][4];         // women in, women out, men in, men out
         final double[] logGrowth = new double[NPHASE];          // sum of daily ln(pop/pop yesterday)
         final double[] days = new double[NPHASE];
+        // diet, growth, birth spacing, time use (sampled; see sample())
+        final double[][] hSum = new double[NPHASE][2], hN = new double[NPHASE][2];      // adult height by sex (0 F, 1 M)
+        final double[] ibiSum = new double[NPHASE], ibiN = new double[NPHASE];
+        final double[][] defic = new double[NPHASE][NDEF], deficN = new double[NPHASE][NDEF];
+        final double[][][] goal = new double[NPHASE][NGRP][World.NGOALS];
+        final double[][] src = new double[NPHASE][meatbox.diet.Diet.NSRC];
+        double fostered, wetNursed;
+        final java.util.HashMap<Integer, Integer> lastBirthOf = new java.util.HashMap<>();
         int pop0, pop1, years, farmDay = -1;
 
         void add(Counts o) {
@@ -136,7 +160,13 @@ public final class Calibration {
                 for (int k = 0; k < NKIND; k++) kinds[f][k] += o.kinds[f][k];
                 births[f] += o.births[f]; maternal[f] += o.maternal[f];
                 for (int k = 0; k < 4; k++) moved[f][k] += o.moved[f][k]; logGrowth[f] += o.logGrowth[f]; days[f] += o.days[f];
+                for (int s = 0; s < 2; s++) { hSum[f][s] += o.hSum[f][s]; hN[f][s] += o.hN[f][s]; }
+                ibiSum[f] += o.ibiSum[f]; ibiN[f] += o.ibiN[f];
+                for (int k = 0; k < NDEF; k++) { defic[f][k] += o.defic[f][k]; deficN[f][k] += o.deficN[f][k]; }
+                for (int g = 0; g < NGRP; g++) for (int k = 0; k < World.NGOALS; k++) goal[f][g][k] += o.goal[f][g][k];
+                for (int s = 0; s < src[f].length; s++) src[f][s] += o.src[f][s];
             }
+            fostered += o.fostered; wetNursed += o.wetNursed;
         }
     }
 
@@ -194,17 +224,82 @@ public final class Calibration {
                 if (w.sex[p] == meatbox.core.Config.SEX_F) c.wExpo[f][a]++;
             }
             c.days[f]++;
+            sample(w, c, f, d);
             if (prevPop > 0 && w.popCount > 0) c.logGrowth[f] += Math.log((double) w.popCount / prevPop);
             prevPop = w.popCount;
         }
         c.pop1 = w.popCount;
         c.years = years - warmup;
+        c.fostered = w.fostered; c.wetNursed = w.wetNursed;
         return c;
+    }
+
+    // ---- diet, growth, time use ---------------------------------------------------------
+    static final int DEF_SCURVY = 0, DEF_ANAEMIA = 1, DEF_CARIES = 2, DEF_RICKETS = 3, DEF_KWASH = 4, NDEF = 5;
+    static final String[] DEF_NAME = {"scurvy (all ages)", "iron-deficiency anaemia (all ages)", "tooth decay (3+)", "rickets (under 5)", "kwashiorkor (1-4)"};
+    static final int NGRP = 6;
+    static final String[] GRP = {"children 5-9", "children 10-14", "women 15-44", "men 15-44", "women 45-64", "men 45-64"};
+    /** [guess] hours of work in a day spent at each goal (G_*): the report's only use of them. */
+    static final double[] HOURS = new double[World.NGOALS];
+    static {
+        HOURS[World.G_FORAGE] = 6; HOURS[World.G_HUNT] = 7; HOURS[World.G_FARM] = 7; HOURS[World.G_WATER] = 3;
+        HOURS[World.G_CHOP] = 5; HOURS[World.G_BUILD] = 6; HOURS[World.G_CRAFT] = 5; HOURS[World.G_GATHER] = 5;
+        HOURS[World.G_TRADE] = 7; HOURS[World.G_CAMP] = 3; HOURS[World.G_NURSE] = 4;
+    }
+
+    static int group(World w, int p) {
+        int y = w.age[p] / 365;
+        boolean f = w.sex[p] == meatbox.core.Config.SEX_F;
+        if (y < 5 || y >= 65) return -1;
+        if (y < 10) return 0;
+        if (y < 15) return 1;
+        if (y < 45) return f ? 2 : 3;
+        return f ? 4 : 5;
+    }
+
+    /** After each counted day: everyone's goal; every 30 days heights, illness and the store's make-up. */
+    static void sample(World w, Counts c, int f, int d) {
+        for (int p = 0; p < w.popHi; p++) {
+            if (!w.alive[p]) continue;
+            int g = group(w, p);
+            if (g >= 0) c.goal[f][g][w.mind[p * World.MIND_N + World.M_GOAL] & 0xFF]++;
+        }
+        if (d % 30 != 0) return;
+        meatbox.body.Health h = w.health;
+        for (int s = 0; s < meatbox.diet.Diet.NSRC; s++) c.src[f][s] += w.storeSrc[s];
+        for (int p = 0; p < w.popHi; p++) {
+            if (!w.alive[p]) continue;
+            int y = w.age[p] / 365;
+            if (y >= 20 && y < 50) { int s = w.sex[p] == meatbox.core.Config.SEX_M ? 1 : 0; c.hSum[f][s] += meatbox.body.Genome.heightCm(w, p); c.hN[f][s]++; }
+            c.deficN[f][DEF_SCURVY]++; if (h.hasAff(p, meatbox.illness.Catalogue.SCURVY.id)) c.defic[f][DEF_SCURVY]++;
+            c.deficN[f][DEF_ANAEMIA]++; if (h.hasAff(p, meatbox.illness.Catalogue.IRON.id)) c.defic[f][DEF_ANAEMIA]++;
+            if (y >= 3) { c.deficN[f][DEF_CARIES]++; if (h.hasAff(p, meatbox.illness.Catalogue.CARIES.id)) c.defic[f][DEF_CARIES]++; }
+            if (y < 5) { c.deficN[f][DEF_RICKETS]++; if (h.hasAff(p, meatbox.illness.Catalogue.RICKETS.id)) c.defic[f][DEF_RICKETS]++; }
+            if (y >= 1 && y < 5) { c.deficN[f][DEF_KWASH]++; if (h.hasAff(p, meatbox.illness.Catalogue.KWASH.id)) c.defic[f][DEF_KWASH]++; }
+        }
+    }
+
+    /** Work hours a day; a child under 10's job-day counts half (short trips near camp) [guess]. */
+    static double hours(Counts c, int f, int g) {
+        double n = 0, h = 0;
+        for (int k = 0; k < World.NGOALS; k++) { n += c.goal[f][g][k]; h += c.goal[f][g][k] * HOURS[k]; }
+        return n > 0 ? h / n * (g == 0 ? 0.5 : 1) : NaN;
+    }
+
+    static double idle(Counts c, int f) {
+        double n = 0, i = 0;
+        for (int g = 0; g < NGRP; g++) for (int k = 0; k < World.NGOALS; k++) { n += c.goal[f][g][k]; if (k == World.G_IDLE) i += c.goal[f][g][k]; }
+        return n > 0 ? i * 100 / n : NaN;
     }
 
     /** A live birth: the mother's age, if we can still find her (she may have died giving birth). */
     static void countBirth(World w, Counts c, int f, int child) {
         c.births[f]++;
+        int ms = w.momSerial[child];
+        if (ms != 0) {
+            Integer prev = c.lastBirthOf.put(ms, w.day);
+            if (prev != null && w.day > prev) { c.ibiSum[f] += (w.day - prev) / 30.44; c.ibiN[f]++; }
+        }
         int m = w.mother[child];
         if (m != World.NOBODY && w.serial[m] == w.momSerial[child]) c.birthsBy[f][yr(w.age[m])]++;
         else c.birthsBy[f][25]++;                       // mother unknown: count the birth at a typical age
@@ -217,18 +312,27 @@ public final class Calibration {
     static final class Result {
         double e0, l15, e15, mode, imr, tfr, viol, ill, sen, acc, coldHunger, r, personYears, deaths, births;
         double e0Women, e0Men, nrr, cbr, cdr, migration, meanAgeBirth, mmr;
+        double ibi = NaN, hm = NaN, hw = NaN, drop = NaN, hrsM = NaN, hrsW = NaN, hrsG = NaN, hrsK = NaN, idle = NaN;
         double[] moved = new double[4];
         double get(String key) {
             return switch (key) {
                 case "e0" -> e0; case "l15" -> l15; case "e15" -> e15; case "mode" -> mode; case "imr" -> imr;
                 case "tfr" -> tfr; case "viol" -> viol; case "ill" -> ill; case "sen" -> sen; case "acc" -> acc;
-                case "r" -> r; default -> NaN;
+                case "r" -> r; case "ibi" -> ibi; case "hm" -> hm; case "hw" -> hw; case "drop" -> drop;
+                case "hrsM" -> hrsM; case "hrsW" -> hrsW; case "hrsG" -> hrsG; case "hrsK" -> hrsK; case "idle" -> idle;
+                default -> NaN;
             };
         }
     }
 
     static Result measure(Counts c, int f) {
         Result r = new Result();
+        r.ibi = c.ibiN[f] >= 20 ? c.ibiSum[f] / c.ibiN[f] : NaN;
+        r.hw = c.hN[f][0] >= 50 ? c.hSum[f][0] / c.hN[f][0] : NaN;
+        r.hm = c.hN[f][1] >= 50 ? c.hSum[f][1] / c.hN[f][1] : NaN;
+        if (f == FARMING && c.hN[FORAGER][1] >= 50) r.drop = r.hm - c.hSum[FORAGER][1] / c.hN[FORAGER][1];
+        r.hrsK = hours(c, f, 0); r.hrsW = hours(c, f, 2); r.hrsM = hours(c, f, 3); r.hrsG = hours(c, f, 4);
+        r.idle = idle(c, f);
         double pyears = 0, deaths = 0;
         for (int a = 0; a < MAXAGE; a++) { pyears += c.expo[f][a] / 365.0; deaths += c.dead[f][a]; }
         r.personYears = pyears; r.deaths = deaths; r.births = c.births[f];
@@ -283,6 +387,35 @@ public final class Calibration {
         return r;
     }
 
+    /** Diet make-up, deficiency prevalence and time use for one phase. */
+    static void dietAndTime(StringBuilder sb, Counts c, int f) {
+        double tot = sum(c.src[f]);
+        if (tot > 0) {
+            sb.append("Diet (share of the store's kcal): ");
+            for (int s = 0; s < c.src[f].length; s++)
+                if (c.src[f][s] > 0) sb.append(String.format(Locale.ROOT, "%s %.0f %%, ", meatbox.diet.Diet.SRC_NAME[s], c.src[f][s] * 100 / tot));
+            sb.setLength(sb.length() - 2);
+            sb.append(".\n\n");
+        }
+        sb.append("Share of people with each condition on a given day: ");
+        for (int k = 0; k < NDEF; k++)
+            sb.append(String.format(Locale.ROOT, "%s %.2f %%%s", DEF_NAME[k], c.deficN[f][k] > 0 ? c.defic[f][k] * 100 / c.deficN[f][k] : NaN, k < NDEF - 1 ? ", " : ".\n\n"));
+        sb.append("Time use: share of days by goal, and work hours a day (hours per job-day are a guess, see Calibration.HOURS).\n\n");
+        sb.append("| group | food (forage/hunt/farm) | water, wood, building, craft | camp work | nursing the sick | rest or bed | with carer | leisure (social/explore) | idle | work h/day |\n|---|---|---|---|---|---|---|---|---|---|\n");
+        for (int g = 0; g < NGRP; g++) {
+            double[] v = c.goal[f][g];
+            double n = sum(v);
+            if (n <= 0) continue;
+            double food = v[World.G_FORAGE] + v[World.G_HUNT] + v[World.G_FARM];
+            double other = v[World.G_WATER] + v[World.G_CHOP] + v[World.G_BUILD] + v[World.G_CRAFT] + v[World.G_GATHER] + v[World.G_TRADE];
+            sb.append(String.format(Locale.ROOT, "| %s | %.0f %% | %.0f %% | %.0f %% | %.1f %% | %.0f %% | %.1f %% | %.0f %% | %.1f %% | %.1f |%n", GRP[g],
+                    food * 100 / n, other * 100 / n, v[World.G_CAMP] * 100 / n, v[World.G_NURSE] * 100 / n,
+                    (v[World.G_REST] + v[World.G_BED]) * 100 / n, v[World.G_FOLLOW] * 100 / n,
+                    (v[World.G_SOCIAL] + v[World.G_EXPLORE]) * 100 / n, v[World.G_IDLE] * 100 / n, hours(c, f, g)));
+        }
+        sb.append("\n");
+    }
+
     static double sum(double[] v) { double s = 0; for (double x : v) s += x; return s; }
 
     /** Period life table by single years: {l(x), L(x), d(x)}. a(x) = 0.3 for infants, 0.5 after; the last age is open. */
@@ -313,7 +446,7 @@ public final class Calibration {
 
     static String fmt(double v, String unit) {
         if (Double.isNaN(v)) return "-";
-        if (unit.equals("") ) return String.format(Locale.ROOT, "%.2f", v);
+        if (unit.equals("") || unit.equals("h")) return String.format(Locale.ROOT, "%.2f", v);
         if (Math.abs(v) < 1 && v != 0) return String.format(Locale.ROOT, "%.3f", v);
         return String.format(Locale.ROOT, "%.1f", v);
     }
@@ -373,7 +506,7 @@ public final class Calibration {
                 for (Result e : each[f]) { double x = e.get(b.key); if (!Double.isNaN(x)) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }
                 String v8 = verdict(b, v);
                 if (v8.equals("LOW") || v8.equals("HIGH")) off++;
-                String unit = b.unit.equals("%") ? " %" : b.unit.equals("yr") ? " yr" : "";
+                String unit = b.unit.equals("%") ? " %" : b.unit.isEmpty() ? "" : " " + b.unit;
                 sb.append(String.format(Locale.ROOT, "| %s | %s%s | %s | %s | %s | **%s** | %s |%n", b.label, fmt(v, b.unit), unit,
                         lo > hi ? "-" : fmt(lo, b.unit) + ".." + fmt(hi, b.unit),
                         Double.isNaN(b.lo) ? "-" : fmt(b.lo, b.unit) + ".." + fmt(b.hi, b.unit),
@@ -387,7 +520,9 @@ public final class Calibration {
                     + "Women dying of pregnancy or birth: %.0f per 100,000 births.%n%n",
                     p.e0Women, p.e0Men, p.meanAgeBirth, p.nrr, p.cbr, p.cdr, (p.cbr - p.cdr) / 10, p.migration,
                     p.moved[0], p.moved[1], p.moved[2], p.moved[3], p.mmr));
+            dietAndTime(sb, all, f);
         }
+        sb.append(String.format(Locale.ROOT, "Orphans taken in over all runs: %,.0f (babies given to a nursing woman: %,.0f).%n%n", all.fostered, all.wetNursed));
         sb.append("## Population\n\n| seed | pop at warm-up end | pop at end | growth %/yr | first farming year |\n|---|---|---|---|---|\n");
         for (int s = 0; s < runs.size(); s++) {
             Counts c = runs.get(s);

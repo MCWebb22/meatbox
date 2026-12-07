@@ -68,18 +68,19 @@ public final class Food {
         int take = Math.min(maxKcal, w.forage[tile]);
         w.forage[tile] -= take;
         w.food += take;
+        meatbox.diet.Diet.add(w, meatbox.diet.Diet.SRC_WILD, take);
         w.gathered += take;
         return take;
     }
 
     /**
      * One day of foraging by person p: own tile first, then the 8 around it.
-     * Children (8-13) bring half; one usable arm or one usable leg halves it.
+     * Children bring less the younger they are, and a mother carrying a baby
+     * less again (people/Rearing); one usable arm or one usable leg halves it.
      * Returns kcal brought in.
      */
     public static int forageAct(World w, int p, int years, int cap) {
-        int base = GATHER_ADULT;
-        if (years < 14) base >>= 1;
+        int base = GATHER_ADULT * meatbox.people.Rearing.foragePct(w, p, years) / 100;
         if ((cap & Body.ARMS) != Body.ARMS) base >>= 1;
         if ((cap & Body.LEGS) != Body.LEGS) base >>= 1;
         int amount = (int) ((long) base * w.kitEff[Items.K_DIGGER] * w.kitEff[Items.K_HUNT] / 10000);   // tools and weapons
@@ -157,7 +158,11 @@ public final class Food {
      */
     public static void openStore(World w) {
         int keep = Math.max(STORE_SPOIL, w.fx[Techs.FX_SPOIL]) * (100 + w.wBonus[Structures.W_SPOIL]) / 100;
+        w.campWorkPrev = w.campWork;                           // yesterday's camp work: drying, smoking, pounding,
+        w.campWork = 0;                                        // cooking make food keep longer [guess: up to +50 %]
+        keep += keep * Math.min(CAMP_KEEP_MAX_PCT, w.campWorkPrev * 200 / Math.max(1, w.popCount)) / 100;
         w.food -= w.food / keep;                               // pits, granaries, cans, fridges keep it longer
+        meatbox.diet.Diet.dayStart(w);                         // what today's food is made of
         // Under RATION_DAYS left, everyone tightens their belt to stretch it.
         w.foodQ = w.demandPrev == 0 ? 65536
                 : (int) Math.min(65536, w.food * 65536 / (w.demandPrev * RATION_DAYS));

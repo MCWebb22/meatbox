@@ -155,6 +155,19 @@ public final class World {
     public final char[]  mtHap   = new char[MAX_POP];           // mitochondrial lineage (Genome.hapName)
     public final char[]  yHap    = new char[MAX_POP];           // Y lineage (men), 0 = none
     public final byte[]  stunt   = new byte[MAX_POP];           // mm of adult height lost to hungry childhood months
+
+    // ---- diet quality and rearing (diet/Diet, people/Rearing) ------------------------------
+    public final char[]  nutr    = new char[MAX_POP * meatbox.diet.Diet.NNUT];   // nutrient status 0..10000 (Diet.N_*)
+    public final long[]  storeSrc = new long[meatbox.diet.Diet.NSRC];   // kcal in the store by where it came from
+    public long storeVitC, vitCEaten;                           // mg of vitamin C in the store (it fades in storage); eaten today
+    public final int[]   dens    = new int[meatbox.diet.Diet.NNUT];     // today's store: each nutrient per 1000 kcal
+    public final char[]  foster  = new char[MAX_POP];           // who raises an orphan, NOBODY = no one
+    public final int[]   fosterSer = new int[MAX_POP];          // their serial (real only while it matches)
+    public final char[]  gma     = new char[MAX_POP];           // maternal grandmother, NOBODY = unknown
+    public final int[]   gmaSer  = new int[MAX_POP];
+    public final int[]   lastBirth = new int[MAX_POP];          // day of her last live birth, -1 = none
+    public int campWork, campWorkPrev;                          // camp-work days today / yesterday (Mind G_CAMP)
+    public long fostered, wetNursed;                            // orphans taken in; of them, babies given to a nursing woman
     public final char[]  homeQ   = new char[meatbox.body.Genome.NLOC];              // our founders' allele frequencies /65535
     public final char[]  homeHla = new char[meatbox.body.Genome.NHLA];
     public final char[]  bandQ   = new char[meatbox.body.Genome.MAX_BANDS * meatbox.body.Genome.NLOC];   // each band's frequencies
@@ -460,10 +473,10 @@ public final class World {
                      M_WHY = 12;      // why today's goal was chosen (Needs.WHY_*), for the thought log
     public static final int G_NONE = 0, G_FORAGE = 1, G_CHOP = 2, G_REST = 3, G_IDLE = 4,
                      G_FOLLOW = 5, G_BED = 6, G_WATER = 7, G_BUILD = 8, G_CRAFT = 9, G_GATHER = 10,
-                     G_TRADE = 11, G_HUNT = 12, G_FARM = 13, G_SOCIAL = 14, G_EXPLORE = 15, G_NURSE = 16, NGOALS = 17;
+                     G_TRADE = 11, G_HUNT = 12, G_FARM = 13, G_SOCIAL = 14, G_EXPLORE = 15, G_NURSE = 16, G_CAMP = 17, NGOALS = 18;
     public static final String[] GOAL_NAME =
         {"-", "forage", "chop wood", "rest", "idle", "with mother", "in bed", "fetch water", "build",
-         "craft", "gather materials", "work at trade", "hunt", "farm", "socialise", "explore", "nurse the sick"};
+         "craft", "gather materials", "work at trade", "hunt", "farm", "socialise", "explore", "nurse the sick", "camp work"};
     public final long seed;            // the world's seed (names and personalities hash it)
     public final Rng persRng;          // personalities' own random numbers (so adding them did not move w.rng)
     public int tribeFam;               // the tribe's family of naming traditions (Names.pickTribe)
@@ -590,6 +603,8 @@ public final class World {
         java.util.Arrays.fill(herbBelief, p * meatbox.medicine.Herbs.NKNOW, (p + 1) * meatbox.medicine.Herbs.NKNOW, (byte) 0);
         java.util.Arrays.fill(herbTries, p * meatbox.medicine.Herbs.NKNOW, (p + 1) * meatbox.medicine.Herbs.NKNOW, (byte) 0);
         mother[p] = NOBODY;
+        foster[p] = (char) NOBODY; fosterSer[p] = 0; gma[p] = (char) NOBODY; gmaSer[p] = 0; lastBirth[p] = -1;
+        meatbox.diet.Diet.clear(this, p);                   // well nourished (no random numbers)
         cap[p] = 0xFFFF;
         name[p] = (char) rng.next32();                       // low 16 bits
         given[p] = meatbox.people.Names.NONE; byGiven[p] = meatbox.people.Names.NONE; fam[p] = 0; speaks[p] = (short) usLang;
@@ -633,6 +648,20 @@ public final class World {
         return m != NOBODY && alive[m] && serial[m] == momSerial[p] ? m : NOBODY;
     }
 
+    /** Who looks after child p: the living mother, else a living foster parent, else NOBODY. */
+    public int carerOf(int p) {
+        int m = livingMother(p);
+        if (m != NOBODY) return m;
+        int f = foster[p];
+        return f != NOBODY && alive[f] && serial[f] == fosterSer[p] ? f : NOBODY;
+    }
+
+    /** p's mother's mother if she is alive, else NOBODY. */
+    public int livingGrandmother(int p) {
+        int g = gma[p];
+        return g != NOBODY && alive[g] && serial[g] == gmaSer[p] ? g : NOBODY;
+    }
+
     /** p's father if he is alive (and really is p's father), else NOBODY. */
     public int livingFather(int p) {
         int f = father[p];
@@ -650,6 +679,7 @@ public final class World {
 
     /** Death: statistics, then the number goes back on the free stack. */
     public void kill(int p) {
+        meatbox.people.Rearing.died(this, p, true);  // orphans fostered; a lost baby ends the nursing pause
         meatbox.society.Society.died(this, p);       // widows, killings, revenge, the leader's heir
         if (onDeath != null) onDeath.accept(p);     // the text browser's journal (reads only)
         meatbox.medicine.Care.died(this, p);        // a dose they died on is blamed; carers freed
@@ -683,6 +713,7 @@ public final class World {
     /** Moving away to another band (not a death): out of house and job, the number goes back on the free stack. */
     public void leave(int p) {
         if (onLeave != null) onLeave.accept(p);
+        meatbox.people.Rearing.died(this, p, false);         // children left behind are taken in
         meatbox.society.Society.left(this, p);
         meatbox.pathogen.Contagion.gone(this, p);
         if (leavingTo >= 0) meatbox.body.Genome.emigrant(this, p, leavingTo);   // their genes join that band's pool

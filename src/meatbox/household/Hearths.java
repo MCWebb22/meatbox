@@ -58,7 +58,7 @@ import static meatbox.core.World.NOBODY;
  *  partner in another band (w.giftBand) can be visited for food.
  *
  *  FEASTS: a household with more than a year of food gives the excess away in a feast
- *  and gains standing (feasts()).
+ *  (once a year) and gains standing; beyond two years' food the rest rots (feasts()).
  *
  *  RATIONS: each hearth's ration (w.hhQ) is its own food over its need for
  *  HH_RATION_DAYS, so a rich household eats while a poor one goes short. Inside the
@@ -96,7 +96,7 @@ public final class Hearths {
         w.foster[p] = (char) NOBODY; w.fosterSer[p] = 0;
         w.land[p] = 0; w.herdSh[p] = 0; w.workDays[p] = 0; w.farmDays[p] = 0; w.tier[p] = 1;
         w.repute[p] = 0; w.deeds[p] = 0; w.sanction[p] = 0; w.sanctionDay[p] = 0; w.caught[p] = 0; w.badFor[p] = 0; w.bossy[p] = 0;
-        w.giftP[p] = (char) NOBODY; w.giftSer[p] = 0; w.giftBand[p] = -1; w.giftDay[p] = -9999;
+        w.giftP[p] = (char) NOBODY; w.giftSer[p] = 0; w.giftBand[p] = -1; w.giftDay[p] = -9999; w.feastDay[p] = -9999;
         w.hhLinkN[p] = 0;
     }
 
@@ -298,6 +298,12 @@ public final class Hearths {
             long keep = (long) need(w, k) * FEAST_DAYS;
             long over = w.larder[k] - keep;
             if (over <= (long) RATION * 30) continue;
+            if (w.day - w.feastDay[k] < 365) {                  // one feast a year: beyond twice the need, it rots
+                long rot = w.larder[k] - keep * 2;
+                if (rot > 0) { w.larder[k] -= rot; w.larderSum -= rot; w.food -= rot; w.rotKcal += rot; }
+                continue;
+            }
+            w.feastDay[k] = w.day;
             w.larder[k] -= over;
             w.larderSum -= over;                                // into the pot
             w.feasts++;

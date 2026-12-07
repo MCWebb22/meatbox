@@ -27,6 +27,7 @@ The code is `src/meatbox/report/Calibration.java`. Every benchmark is one `new B
 | Share of deaths that are violent | 2 to 15 %, usual 11 % | same | Go16 (2 %), B09 (14 %), G12 (11 %) |
 | Deaths from illness / old age / accidents | 72.4 / 9.5 / 5.2 % (reference only) | - | G12 Table 13.2 |
 | Population growth | 0 to 0.1 %/yr, usual 0.04 | same | Z16 |
+| Wealth Gini between households | 0.10 to 0.40, mean 0.25 | 0.27 to 0.60, agriculturalists 0.48 | M09 |
 
 Choices that are mine, not the sources': the band of plus or minus 1 SD for TFR, plus or minus 2 SD where Volk & Atkinson give only a mean and SD, the 0 to 0.1 %/yr growth band around Zahid's 0.04, and the 2 to 15 % violence band from the lowest to the highest estimate. The cause-of-death shares come from one pooled sample with no spread, so they are shown but not judged.
 
@@ -38,6 +39,7 @@ Choices that are mine, not the sources': the band of plus or minus 1 SD for TFR,
 - **G12**: Gurven M (2012). Human survival and life history in evolutionary perspective. In Mitani JC et al. (eds), *The Evolution of Primate Societies*, University of Chicago Press, ch. 13. Table 13.2 covers 3,221 deaths in seven forager and forager-horticulturalist groups: illness 72.4 %, senescence 9.5 %, accidents 5.2 %, violence 11.0 % (homicide, warfare, predation).
 - **B09**: Bowles S (2009). Did warfare among ancestral hunter-gatherers affect the evolution of human social behaviors? *Science* 324:1293-1298. Deaths from warfare had a mean of 0.14 in 15 archaeological sources and 0.14 in 8 ethnographic populations (range 0.04 to 0.30).
 - **Go16**: Gomez JM, Verdu M, Gonzalez-Megias A, Mendez M (2016). The phylogenetic roots of human lethal violence. *Nature* 538:233-237. About 2.0 % of deaths were predicted to come from interpersonal violence at the origin of humans, and prehistoric bands and tribes did not differ from that.
+- **M09**: Borgerhoff Mulder M, Bowles S, Hertz T et al. (2009). Intergenerational wealth transmission and the dynamics of inequality in small-scale societies. *Science* 326:682-688. Mean Gini over material, embodied and relational wealth: hunter-gatherers 0.25, horticulturalists 0.27, pastoralists 0.42, agriculturalists 0.48. The sim measures household wealth (larder, land at a year's crop, herd) once a month.
 - **Z16**: Zahid HJ, Robinson E, Kelly RL (2016). Agriculture, population growth, and statistical analysis of the radiocarbon record. *PNAS* 113(4):931-935. Long-term growth was 0.04 % a year through most of the Holocene, the same for farmers and foragers. That is a doubling about every 1,700 years. Swings over a century were more than 10 times larger.
 
 ## Where the sim is off (8 seeds x 300 years, 2026-12-04)

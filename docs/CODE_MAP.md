@@ -19,6 +19,7 @@ Short sections. Read only the one you need.
 | `core/` | state, the daily loop, tuning, randomness | `Config`, `World`, `Sim`, `PersonDay`, `Rng` |
 | `land/` | hills, rivers and lakes, rain, soil, woods, the camp and moving it, seasons, wild food, store, fire, places, wild animals and hunting, fields, gardens, orchards and herds (docs/land.md) | `Terrain`, `Soil`, `Trees`, `Camp`, `Climate`, `Food`, `Fire`, `Places`, `Game`, `Farming`, `Wildlife` (words for the window) |
 | `society/` | couples, kin, ties, leaders, customs and peoples, faiths, the neighbouring bands, feuds, war and realms | `Society`, `Bonds`, `Culture`, `Faith`, `Bands`, `War` |
+| `household/` | households: who eats at which hearth, larders, meat and plant sharing, asking for food, feasts, land and herd ownership, inheritance, bride price, theft, wealth inequality | `Hearths`, `Estate`, `Theft` |
 | `lang/` | made-up languages: sounds, syllable rules, grammar, naming, spelling; descent by sound laws; who speaks what (docs/language.md) | `Speech`, `Language`, `Phon`, `Lexicon` |
 | `tech/` | the encyclopedia, data only: eras, techs, buildings, trades, items, materials, animals, crops | `Units`, `Eras`, `Techs`, `Structures`, `Professions`, `Items`, `Materials`, `Animals`, `Crops`, `TechCatalogue` |
 | `build/` | what people make of it: water, materials, kit, houses and workplaces, and the daily know-how step | `Water`, `Gathering`, `Crafting`, `Settlement`, `Research` |
@@ -67,6 +68,9 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | change courtship, divorce, polygyny, paternity | `society/Bonds.java` |
 | change how customs pass on and what pushes them | `society/Culture.java` (`pressures`, `targets`) |
 | change prophets, conversion, sacrifice | `society/Faith.java` |
+| change what is shared, who asks whom for food, rations by household | `household/Hearths.java` |
+| change land claims, inheritance, bride price, herd luck | `household/Estate.java` |
+| change gossip, shirkers, would-be bosses, sanctions, gift partners | `society/Repute.java` |
 | change feuds, homicide and what the band does to killers | `society/Conflict.java` |
 | change raids, war, massacres, conquest | `society/War.java`, realms in `society/Polity.java` |
 | change when the tribe forgets a skill | `Research.maybeForget` (`FORGET_POP`, `FORGET_PCT`) |

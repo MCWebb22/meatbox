@@ -360,14 +360,15 @@ public final class World {
     public final char[]  giftP     = new char[MAX_POP];     // gift partner in the band (hxaro), NOBODY = none
     public final int[]   giftSer   = new int[MAX_POP];
     public final short[] giftBand  = new short[MAX_POP];    // gift partner in a neighbouring band, -1 = none
-    public final int[]   giftDay   = new int[MAX_POP];      // last day they went to that partner for food
+    public final int[]   giftDay   = new int[MAX_POP];
+    public final int[]   feastDay  = new int[MAX_POP];      // last day keeper p's hearth gave a feast      // last day they went to that partner for food
     public final short[] hhLink    = new short[MAX_POP * 6];   // hearths of a keeper's grown children (Hearths.links)
     public final byte[]  hhLinkN   = new byte[MAX_POP];
     // household statistics
     public long sharedMeat, keptMeat, sharedPlant, potShared, askedKcal, gaveKcal, bandGiftKcal, stolenKcal, bridePriceKcal;
     public int asks, gifts, refusals, bandGifts, thefts, theftsCaught, fines, bridePrices, dowries, inheritances, landClaims,
                criticised, shunned, expelled, bossesStopped, shirkers, feasts;
-    public long feastKcal;
+    public long feastKcal, rotKcal;
     public final long[] tierYears = new long[3];            // person-days lived in each wealth third
     public final int[] tierHunger = new int[3], tierDeaths = new int[3];   // deaths from hunger, and all deaths, by third
     public int giniWealth, giniLand, landlessPct;           // x1000, x1000, % (Estate.yearly)

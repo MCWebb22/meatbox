@@ -291,7 +291,7 @@ public final class Estate {
     }
 
     /** Gini x1000 of the first n values. */
-    static int gini(long[] v, int n) {
+    public static int gini(long[] v, int n) {
         long[] s = java.util.Arrays.copyOf(v, n);
         java.util.Arrays.sort(s);
         double sum = 0, cum = 0;
@@ -377,6 +377,20 @@ public final class Estate {
             else w.larderSum -= w.larder[p];                   // nobody: back into the common pot
             w.larder[p] = 0;
         }
+        if (w.hearth[p] == p) {                                // the rest of today, the household eats at the heir's
+            int to = Bonds.spouseOf(w, p);
+            if (to == NOBODY) for (int q = 0; q < w.popHi; q++)
+                if (w.alive[q] && q != p && w.hearth[q] == p && (to == NOBODY || w.age[q] > w.age[to])) to = q;
+            if (to != NOBODY) {
+                int t = w.hearth[to] != p && w.alive[w.hearth[to]] ? w.hearth[to] : to;   // a husband: his first wife's hearth
+                if (t != to) { w.larder[t] += w.larder[to]; w.larder[to] = 0; }
+                for (int q = 0; q < w.popHi; q++) if (w.alive[q] && q != p && w.hearth[q] == p) w.hearth[q] = (char) t;
+                if (t == to) {
+                    w.hearth[to] = (char) to;
+                    w.hhQ[to] = w.hhQ[p]; w.hhFert[to] = w.hhFert[p]; w.hhSize[to] = w.hhSize[p]; w.hhNeed[to] = w.hhNeed[p];
+                }
+            }
+        }
         if (w.land[p] == 0 && w.herdSh[p] == 0) return;
         int[] h = heirs(w, p, true);
         int n = 0;
@@ -440,7 +454,7 @@ public final class Estate {
         long meat = w.sharedMeat + w.keptMeat;
         sb.append(String.format("sharing: meat %d %% shared beyond the hunter's hearth, %d %% of plant food; common pot shared out %dk person-days%n",
                 meat == 0 ? 0 : w.sharedMeat * 100 / meat, w.gathered == 0 ? 0 : w.sharedPlant * 100 / Math.max(1, w.gathered), w.potShared / RATION / 1000));
-        sb.append(String.format("feasts: %d, giving away %dk person-days of food%n", w.feasts, w.feastKcal / RATION / 1000));
+        sb.append(String.format("feasts: %d, giving away %dk person-days of food; %dk person-days rotted in overfull larders%n", w.feasts, w.feastKcal / RATION / 1000, w.rotKcal / RATION / 1000));
         sb.append(String.format("asking: %d asks, %d answered with food (%dk person-days), %d refused; %d trips to gift partners in other bands (%dk person-days)%n",
                 w.asks, w.gifts, w.gaveKcal / RATION / 1000, w.refusals, w.bandGifts, w.bandGiftKcal / RATION / 1000));
         sb.append(String.format("property: wealth Gini %.2f, land Gini %.2f, %d %% of households without land; %d land claims, %d inheritances, %d bride prices (%dk person-days), %d brides given food by their mothers%n",

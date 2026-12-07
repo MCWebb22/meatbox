@@ -215,7 +215,7 @@ public final class MindLog {
     //  TEXT for the browser
     // =====================================================================================
     static final String[] SHORT = {"-", "forage", "chop", "rest", "idle", "w/mother", "in bed", "water", "build",
-            "craft", "gather", "trade", "hunt", "farm", "socialise", "explore", "nurse"};
+            "craft", "gather", "trade", "hunt", "farm", "socialise", "explore", "nurse", "camp work"};
     static final String[] WHY = {"", "water needed", "food needed", "cold", "the camp's project", "kept at it",
             "exhausted", "tired", "lonely", "restless", "wants to achieve", "wants quiet", "nothing to do", "wood needed"};
 

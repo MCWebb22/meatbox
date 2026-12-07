@@ -85,7 +85,8 @@ public final class Food {
         if ((cap & Body.LEGS) != Body.LEGS) base >>= 1;
         int amount = (int) ((long) base * w.kitEff[Items.K_DIGGER] * w.kitEff[Items.K_HUNT] / 10000);   // tools and weapons
         amount = amount * (100 + w.wBonus[Structures.W_FORAGE]) / 100;
-        w.gatherTry += base;
+        boolean adult = years >= 14;                           // the land's return % is judged by adults' hauls: children forage the picked-over ground by camp
+        if (adult) w.gatherTry += base;
         int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF;
         int carry = Camp.carryPct(w, px, py);
         amount = amount * carry / 100;                         // far from camp, much of the day is the walk home
@@ -96,7 +97,7 @@ public final class Food {
             if (Integer.compareUnsigned(ny, MAP_H) >= 0) continue;
             got += gather(w, ny * MAP_W + nx, amount - got);
         }
-        w.gatherGot += Math.min(got, base);   // return %: did they find what a bare-handed forager would? (tools are not scarcity)
+        if (adult) w.gatherGot += Math.min(got, base);   // return %: did they find what a bare-handed forager would? (tools are not scarcity)
         Gathering.byProduct(w, got * 100 / carry);              // game brings hides and bones (light to carry)
         return got;
     }
@@ -119,6 +120,12 @@ public final class Food {
         w.x[p] = (byte) bx;
         w.y[p] = (byte) by;
         return true;
+    }
+
+    /** Camp work: greens, roots and small things picked on the way, near the camp (fresh food, vitamin C). Returns kcal. */
+    public static int campGather(World w, int p) {
+        int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF;
+        return gather(w, py * MAP_W + px, CAMP_GATHER);
     }
 
     /** Daily need in kcal before cold and refeeding. */

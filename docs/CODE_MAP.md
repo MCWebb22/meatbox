@@ -18,6 +18,7 @@ Short sections. Read only the one you need.
 | `meatbox/` | how a run starts | `Main` |
 | `core/` | state, the daily loop, tuning, randomness | `Config`, `World`, `Sim`, `PersonDay`, `Rng` |
 | `land/` | hills, rivers and lakes, rain, soil, woods, the camp and moving it, seasons, wild food, store, fire, places, wild animals and hunting, fields, gardens, orchards and herds (docs/land.md) | `Terrain`, `Soil`, `Trees`, `Camp`, `Climate`, `Food`, `Fire`, `Places`, `Game`, `Farming`, `Wildlife` (words for the window) |
+| `diet/` | what food is made of (protein, vitamin C, iron, vitamin D, sugar) by source; each person's nutrient status; the risk of scurvy, anaemia, kwashiorkor, caries; stunting (docs/diet.md) | `Diet` |
 | `society/` | couples, kin, ties, leaders, customs and peoples, faiths, the neighbouring bands, feuds, war and realms | `Society`, `Bonds`, `Culture`, `Faith`, `Bands`, `War` |
 | `lang/` | made-up languages: sounds, syllable rules, grammar, naming, spelling; descent by sound laws; who speaks what (docs/language.md) | `Speech`, `Language`, `Phon`, `Lexicon` |
 | `tech/` | the encyclopedia, data only: eras, techs, buildings, trades, items, materials, animals, crops | `Units`, `Eras`, `Techs`, `Structures`, `Professions`, `Items`, `Materials`, `Animals`, `Crops`, `TechCatalogue` |
@@ -27,8 +28,8 @@ Short sections. Read only the one you need.
 | `pathogen/` | catching diseases: who meets whom, strains that mutate, immune memory, new diseases from animals | `Profiles` (route, r0, mutation, immunity per disease), `Strains`, `Contagion`, `Spillover` |
 | `medicine/` | nursing the sick, remedies, what people believe works and how they learn it | `Herbs` (32 remedies, true effects), `Healers` (beliefs, teaching, the healer), `Care` (carers, doses, effects) |
 | `illness/` | the condition engine and the 550 conditions | `Afflictions`, `Catalogue`, `CatalogueGbd`, `CatalogueDsm`, `Risk`, `Coverage` |
-| `mind/` | decisions and state of mind | `Mind`, `Psych`, `Needs`, `BaselineBehaviour` |
-| `people/` | names and personalities: naming traditions, families, Myers-Briggs types and variants | `NameLists`, `Cultures`, `Names`, `Types`, `Personality`, `PeopleCatalogue` |
+| `mind/` | decisions and state of mind (camp work on days with nothing pressing) | `Mind`, `Psych`, `Needs`, `BaselineBehaviour` |
+| `people/` | names and personalities: naming traditions, families, Myers-Briggs types and variants; rearing: birth spacing, children's work, grandmothers, orphans (docs/diet.md) | `NameLists`, `Cultures`, `Names`, `Types`, `Personality`, `PeopleCatalogue`, `Rearing` |
 | `report/` | the `--headless` statistics, and the check against real forager and farmer data | `Headless`, `HealthReport`, `BiologyReport` (genes, germs, medicine), `Calibration` |
 | `ui/` | the windows and the journals | `Browser`, `HealthText`, `TextMode`, `Journal`, `Thoughts`, `MindLog`, `Screen` |
 | `ui/ascii/` | the Dwarf Fortress style camp map (`--camp`): one tile at 1 m per cell, a glyph and colour for every kind of thing | `Glyphs`, `Cp437`, `CampMap`, `CampGround`, `CampLayers`, `CampView` |

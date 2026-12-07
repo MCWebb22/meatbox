@@ -55,3 +55,8 @@ See [calibration-results.md](calibration-results.md) for the numbers. Six of the
 These numbers are fine: forager life expectancy at birth (35, in 21 to 37), the share reaching 15 (63 %), life expectancy at 15 (39), the most common adult age at death (70), and forager infant deaths (21 %). Farming TFR (5.2) is inside its range but low.
 
 The report changes no rules. Fixing these belongs to the threads that own the systems: births and couples, the neighbour bands, the conflict work, and the illness tables.
+
+
+## Diet, growth, birth spacing and time use (added 2026-12)
+
+The report also gives months between live births (HH96, BP83), adult height and the change with farming (WJ04, Mu11), deficiency prevalence, the store's make-up and a time-use table (HOB97). See [diet.md](diet.md) for the model and its known gaps.

@@ -532,8 +532,9 @@ public final class Mind {
             if (there) { Gathering.gather(w, gatherMat, w.func[p * NFN + FN_WORK]); worked = true; }
             else if (gatherMat >= 0 && !Gathering.atRiver(gatherMat)) steps = idleStep(p, c);
         } else if (pick == G_CAMP) {
-            steps = walkHome(p, maxSteps);
-            if (atHome(p)) w.campWork++;                               // processing and mending (Food.openStore: the store keeps longer)
+            steps = idleStep(p, c);                                     // about the camp, drifting back if far (as an idle day moves)
+            w.campWork++;                                               // processing and mending (Food.openStore: the store keeps longer)
+            Food.campGather(w, p);                                      // greens and roots picked on the way
         } else if (pick == G_SOCIAL) {
             steps = idleStep(p, c);                                     // visiting about the camp (not all on one tile: crowds spread disease)
         } else if (pick == G_EXPLORE) {

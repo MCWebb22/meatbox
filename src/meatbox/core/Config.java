@@ -112,8 +112,9 @@ public final class Config {
 
     public static final int GATHER_AGE    = 5;      // [src] Hadza children forage from ~4-5 (Blurton Jones et al. 1989; Crittenden et al. 2013)
     public static final int CAMP_AGE      = 5;      // [src~] children help about camp from ~5 (Kramer 2005)
+    public static final int CAMP_GATHER   = 400;    // [guess] kcal of greens and roots a camp-work day picks near camp
     public static final int CAMP_KEEP_MAX_PCT = 50; // [guess] food processing at camp makes the store keep up to 50 % longer
-    public static final int GATHER_ADULT  = Integer.getInteger("meatbox.gather", 8000);   // [tune] kcal a healthy adult brings in per day
+    public static final int GATHER_ADULT  = 8000;   // [tune] kcal a healthy adult brings in per day
     public static final int STORE_DAYS    = 120;    // gather while the store holds less than this
     public static final int STORE_SPOIL   = 800;    // stores lose 1/800 per day (dried, smoked) [tune]
     public static final int START_STORE_DAYS = 150; // the sim starts on 1 Jan, so give a winter's worth

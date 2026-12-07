@@ -95,6 +95,7 @@ public final class RearingTest {
         }
 
         System.out.println("orphans:");
+        for (int d = 0; d < 5 * 365; d++) s2.day();
         int kid = -1;
         for (int i = 0; i < w2.popHi && kid < 0; i++)
             if (w2.alive[i] && w2.age[i] < 4 * 365 && w2.livingMother(i) != NOBODY) kid = i;

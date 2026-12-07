@@ -220,8 +220,8 @@ public final class Diet {
 
     /** Protein deficiency, 0..10000: none above 70 % status, full at 0. */
     public static int protDef(World w, int p)  { return clamp((7000L - status(w, p, N_PROT)) * 10000 / 7000); }
-    /** Vitamin C: none above half the body pool (scurvy comes when the pool is mostly gone). */
-    public static int vitcDef(World w, int p)  { return clamp((5000L - status(w, p, N_VITC)) * 2); }
+    /** Vitamin C: none above a quarter of the full intake (~10 mg a day prevents scurvy [src Hodges 1971]). */
+    public static int vitcDef(World w, int p)  { return clamp((2500L - status(w, p, N_VITC)) * 4); }
     /** Iron: none above 70 % of stores. */
     public static int ironDef(World w, int p)  { return clamp((7000L - status(w, p, N_IRON)) * 10000 / 7000); }
     /** Dietary vitamin D, 0..10000 = none..enough without sun. */

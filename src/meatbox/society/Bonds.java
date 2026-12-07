@@ -154,6 +154,7 @@ public final class Bonds {
         }
         if (w.faith[a] != w.faith[b]) s -= Faith.otherness(w, a, b);
         s -= strangeness(w, a, b);
+        s -= meatbox.lang.Talk.barrier(w, a, b) * 40;                    // no shared tongue
         return s;
     }
 

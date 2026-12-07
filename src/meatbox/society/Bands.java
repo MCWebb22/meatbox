@@ -344,6 +344,7 @@ public final class Bands {
                 int zeal = Faith.doc(w, f, Faith.D_ZEAL);
                 long chance = (long) Math.max(0, att) * zeal / 2550 + over * zeal * 4;   // per 10,000
                 if (Faith.doc(w, cur, Faith.D_EXCL) > 180) chance /= 3;
+                chance = chance * meatbox.lang.Talk.faithPct(w, b, c) / 100;   // preaching needs a shared tongue
                 if (r.below(10000) >= chance) continue;
                 boolean forced = over == 1 && zeal > 180 && att < 0;
                 w.bandFaith[b] = (char) f;

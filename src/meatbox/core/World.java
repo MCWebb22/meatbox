@@ -476,6 +476,16 @@ public final class World {
     public final short[] ethLang = new short[meatbox.society.Culture.MAX_ETH];   // the speech a people was named in
     public int langChanges;                                  // sound laws, new words, grammar shifts so far
     public final java.util.ArrayList<int[]> langLog = new java.util.ArrayList<>();   // {day, language} our speech's changes
+    // ---- who can talk to whom (meatbox.lang.Talk); set the same whatever names are used ----
+    public final short[] tongue = new short[MAX_POP];        // mother tongue (a language id)
+    public final short[] tongue2 = new short[MAX_POP];       // second language, -1 none
+    public final byte[] fluent2 = new byte[MAX_POP];         // how well they speak it, 0..100
+    public final int[] langContact = new int[MAX_BANDS];     // contact with each band lately (marriages, trade, newcomers)
+    public final java.util.HashMap<Long, Integer> intelCache = new java.util.HashMap<>();
+    public int loansTaken, loansGiven, langShifts;           // loanword batches we took / bands took from us; peoples who changed tongue
+    public int talkMonth = -1;                               // Talk's monthly cache
+    public final byte[] bridgeQ = new byte[MAX_BANDS];       // how well we can talk with each band this month, 0..100
+    public final short[] bridgers = new short[MAX_BANDS];    // our people who can talk with them (go-betweens)
 
     public World(long seed) {
         rng = new Rng(seed);
@@ -593,6 +603,7 @@ public final class World {
         cap[p] = 0xFFFF;
         name[p] = (char) rng.next32();                       // low 16 bits
         given[p] = meatbox.people.Names.NONE; byGiven[p] = meatbox.people.Names.NONE; fam[p] = 0; speaks[p] = (short) usLang;
+        tongue[p] = (short) usLang; tongue2[p] = -1; fluent2[p] = 0;
         konst[p] = (byte) rng.below(17);
         meatbox.society.Society.clear(this, p);   // no spouse, ties, faith yet (no random numbers)
     }

@@ -33,8 +33,10 @@ import static meatbox.core.Config.*;
  *  after his grandfather gets the old name as his speech now says it.
  *
  *  -Dmeatbox.names=real keeps the real-world name catalogue (PR #6) instead.
- *  Either way nothing here draws from the world's random numbers, so the
- *  world runs exactly the same; only what things are called changes.
+ *  Either way nothing here draws from the world's random numbers, and who
+ *  speaks what (Talk) is set the same way, so the world runs exactly the same
+ *  in both modes; only what things are called changes. What language does to
+ *  marriage, trade, trust and faith is in Talk.
  */
 public final class Speech {
     private Speech() {}
@@ -120,17 +122,16 @@ public final class Speech {
             }
             if (g < 0) w.langLog.add(new int[] {w.day, nl.id});
         }
+        Talk.yearly(w);                  // learning, loanwords, language shift
     }
 
     private static void set(World w, int g, int id) {
-        if (g < 0) w.usLang = (short) id; else w.bandLang[g] = (short) id;
+        if (g < 0) { int old = w.usLang; w.usLang = (short) id; Talk.remap(w, old, id); }
+        else w.bandLang[g] = (short) id;
     }
 
-    static int km(World w, int g, int h) {
-        int gx = g < 0 ? 0 : w.bandX[g], gy = g < 0 ? 0 : w.bandY[g];
-        int hx = h < 0 ? 0 : w.bandX[h], hy = h < 0 ? 0 : w.bandY[h];
-        return (int) Math.sqrt((double) (gx - hx) * (gx - hx) + (double) (gy - hy) * (gy - hy));
-    }
+    /** Distance between two groups: Bands.distKm, so speech spreads over the land as people travel. */
+    static int km(World w, int g, int h) { return meatbox.society.Bands.distKm(w, g, h); }
 
     // =====================================================================================
     //  NAMES
@@ -185,6 +186,7 @@ public final class Speech {
             StringBuilder s = who.get(l);
             s.append(s.length() > 0 ? ", " : "").append(meatbox.society.Bands.name(w, b));
         }
+        sb.append(Talk.report(w));
         int same = 0;
         for (int b = 0; b < w.nBands; b++) if (w.bandAlive[b] && group(w, b) == us) same++;
         if (same > 0) sb.append(String.format("  %d neighbouring band%s still speak%s just as we do%n", same, same == 1 ? "" : "s", same == 1 ? "s" : ""));

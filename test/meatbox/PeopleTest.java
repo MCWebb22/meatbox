@@ -93,21 +93,30 @@ public final class PeopleTest {
             }
         }
         double sxy = 0, sxx = 0, syy = 0, mx = 0, my = 0; int pairs = 0;
-        double[][] pts = new double[Config.MAX_POP * NAX][];
-        for (int c = 0; c < w.popHi; c++) {
-            int m = w.mother[c], fa = w.father[c];
-            if (!w.alive[c] || m == NOBODY || fa == NOBODY || !w.alive[m] || !w.alive[fa] || w.age[m] <= w.age[c] || w.age[fa] <= w.age[c]) continue;
-            for (int ax = 0; ax < NAX - 1; ax++) {        // the four letter scales (Identity also has genes and age in it)
-                double x = ((w.pers[m * NAX + ax] & 0xFF) + (w.pers[fa * NAX + ax] & 0xFF)) / 2.0, y = w.pers[c * NAX + ax] & 0xFF;
-                pts[pairs++] = new double[] {x, y};
-            }
+        // one camp has only ~25 families, too few for a steady slope: pool three worlds
+        double[][] pts = new double[3 * Config.MAX_POP * NAX][];
+        World[] worlds = {w, null, null};
+        long[] extra = {1, 0x3039};
+        for (int k = 1; k < 3; k++) {
+            worlds[k] = Main.newWorld(extra[k - 1]);
+            Sim s2 = new Sim(worlds[k]);
+            for (int d = 0; d < 60 * 365; d++) s2.day();
         }
+        for (World v : worlds)
+            for (int c = 0; c < v.popHi; c++) {
+                int m = v.mother[c], fa = v.father[c];
+                if (!v.alive[c] || m == NOBODY || fa == NOBODY || !v.alive[m] || !v.alive[fa] || v.age[m] <= v.age[c] || v.age[fa] <= v.age[c]) continue;
+                for (int ax = 0; ax < NAX - 1; ax++) {        // the four letter scales (Identity also has genes and age in it)
+                    double x = ((v.pers[m * NAX + ax] & 0xFF) + (v.pers[fa * NAX + ax] & 0xFF)) / 2.0, y = v.pers[c * NAX + ax] & 0xFF;
+                    pts[pairs++] = new double[] {x, y};
+                }
+            }
         for (int i = 0; i < pairs; i++) { mx += pts[i][0]; my += pts[i][1]; }
         mx /= Math.max(1, pairs); my /= Math.max(1, pairs);
         for (int i = 0; i < pairs; i++) { double dx = pts[i][0] - mx, dy = pts[i][1] - my; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; }
         double slope = sxx == 0 ? 0 : sxy / sxx;
-        System.out.printf("heritability: child on mid-parent slope %.2f over %d scale pairs (drawn at 0.45)%n", slope, pairs);
-        if (pairs < 40 || slope < 0.15 || slope > 0.8) { System.out.println("  FAIL: children should resemble their parents, not copy them"); fails++; }
+        System.out.printf("heritability: child on mid-parent slope %.2f over %d scale pairs in 3 worlds (drawn at 0.45)%n", slope, pairs);
+        if (pairs < 120 || slope < 0.15 || slope > 0.8) { System.out.println("  FAIL: children should resemble their parents, not copy them"); fails++; }
 
         int unnamed = 0, clash = 0, sibs = 0;
         Set<String> seen = new HashSet<>();

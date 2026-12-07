@@ -63,7 +63,7 @@ public final class Neighbours {
         return w.popCount + n;
     }
 
-    /** A band someone of ours marries into (or comes from): near, friendly and big bands most often. -1 if none. */
+    /** A band someone of ours marries into (or comes from): near, friendly, big bands we can talk to most often. -1 if none. */
     static int partnerBand(World w) {
         if (Society.OFF) return w.rng.below(NEIGHBOURS);
         int reach = Bands.reachKm(w);
@@ -76,6 +76,7 @@ public final class Neighbours {
             int att = Math.min(w.bandAtt[b], w.usAtt[b]);
             if (att < -2000) continue;
             wt[b] = (long) w.bandPop[b] * (reach - d + 5) * (att + 4000) / 1000;
+            wt[b] = wt[b] * meatbox.lang.Talk.partnerPct(w, b) / 100;   // a band we can talk to (lang.Talk)
             total += wt[b];
         }
         if (total <= 0) return -1;
@@ -131,6 +132,7 @@ public final class Neighbours {
             if (!Society.OFF) { w.usAtt[b] = (short) Math.min(10000, w.usAtt[b] + 150); w.bandAtt[b] = (short) Math.min(10000, w.bandAtt[b] + 150); }
             w.log(w.personName(q) + " married into " + bandName(w, b));
             w.marriedOut++;
+            meatbox.lang.Talk.contact(w, b, 2);
             w.bandPop[b]++;
             w.leavingTo = b;
             w.leave(q);
@@ -172,6 +174,7 @@ public final class Neighbours {
         meatbox.medicine.Healers.folk(w, p, b + 1);        // their band's folk remedies
         meatbox.people.Names.give(w, p);                   // named in their own band's tradition
         w.bandPop[b] = Math.max(0, w.bandPop[b] - 1);
+        meatbox.lang.Talk.contact(w, b, 2);
         if (!Society.OFF) {
             Culture.fromBand(w, p, b);
             w.faith[p] = w.bandFaith[b];
@@ -226,6 +229,7 @@ public final class Neighbours {
         long foodSpare = w.food - (long) w.popCount * RATION * FOOD_MET_DAYS * 2;
         for (int m : WANTED) {
             int want = Math.min(TRADE_LOADS, w.needMat[m] - w.mat[m]);
+            if (want > 1 && !Society.OFF) want = Math.max(1, want * meatbox.lang.Talk.tradePct(w, b) / 100);   // hard bargaining without words
             for (int k = 0; k < want; k++) {
                 if (w.goods > 0) { w.goods--; paidGoods++; }                     // dyes, oil and herbs from the trade plot
                 else if (w.mat[S_HIDE] > w.needMat[S_HIDE]) { w.mat[S_HIDE]--; paidHide++; }
@@ -239,8 +243,10 @@ public final class Neighbours {
         if (got == 0) return;
         w.tradeVisits++;
         w.tradeLoads += got;
+        meatbox.lang.Talk.contact(w, b, 1);
+        String how = Society.OFF ? "" : meatbox.lang.Talk.brokered(w, b);
         if (!Society.OFF) { w.usAtt[b] = (short) Math.min(10000, w.usAtt[b] + 100); w.bandAtt[b] = (short) Math.min(10000, w.bandAtt[b] + 100); }
-        w.log("traded with " + bandName(w, b) + ": " + got + " loads for " + (paidGoods > 0 ? paidGoods + " loads of dye, oil and herbs, " : "") + paidHide + " hides, "
+        w.log("traded with " + bandName(w, b) + how + ": " + got + " loads for " + (paidGoods > 0 ? paidGoods + " loads of dye, oil and herbs, " : "") + paidHide + " hides, "
                 + paidBone + " bone, " + paidFood / 1000 + "k kcal");
     }
 

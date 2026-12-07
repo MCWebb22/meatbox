@@ -199,7 +199,8 @@ public final class War {
         int eg = g < 0 ? w.usEth : w.bandEth[g], eh = h < 0 ? w.usEth : w.bandEth[h];
         if (eg == eh) target += 2000;
         int xeno = Culture.group(w, g, Culture.C_XENO);
-        int foreign = Culture.distance(w, g, h) * 30 + Bridge.groupLookDistance(w, g, h) / 3;
+        int foreign = Culture.distance(w, g, h) * 30 + Bridge.groupLookDistance(w, g, h) / 3
+                + meatbox.lang.Talk.foreign(w, g, h);              // a tongue we cannot follow
         target -= foreign * xeno / 255;
         int fh = Faith.hostility(w, faith(w, g), faith(w, h));
         target -= fh * (g < 0 ? 60 : 50) / 100;
@@ -345,7 +346,7 @@ public final class War {
         int mercy = Culture.group(w, g, Culture.C_MERCY);
         int hate = -att(w, g, h);
         int fh = Faith.hostility(w, faith(w, g), faith(w, h));
-        int foreign = Culture.distance(w, g, h) * 30 + Bridge.groupLookDistance(w, g, h) / 2;
+        int foreign = Culture.distance(w, g, h) * 30 + Bridge.groupLookDistance(w, g, h) / 2 + meatbox.lang.Talk.foreign(w, g, h);
         // share of the non-fighters killed, in %: no mercy x hatred x how alien they seem
         int killPct = Math.max(0, (180 - mercy)) * Math.max(0, hate - 2000) / 8000 * (100 + foreign / 50 + fh / 100) / 300;
         killPct = Math.min(80, killPct);

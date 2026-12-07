@@ -125,7 +125,7 @@ public final class Farming {
         if (d == 0) { planFields(w); ageOrchards(w); }
         if (d == HARVEST_DAY) harvest(w);
         if (d == ORCHARD_DAY) pickOrchards(w);
-        if (w.day % 30 == 20) herds(w);
+        if (w.day % 30 == 20) { long h0 = w.herdKcal; herds(w); meatbox.household.Estate.herds(w, w.herdKcal - h0); }
     }
 
     /** One person-day of farm work (work = work capacity 0..10000). */
@@ -242,6 +242,7 @@ public final class Farming {
         // the kitchen garden
         long gk = done[0] * Crops.avgKcalHa(Crops.garden(year)) / 100 * w.harvestPct / 100;
         w.food += gk; w.gathered += gk; w.gardenKcal += gk; w.lastGardenKcal = gk;
+        meatbox.household.Estate.garden(w, gk);                     // each hearth's own garden
         // fibre and trade crops
         int fibre = (int) (done[2] * Crops.avgKgHa(Crops.fibre(year)) / 100 * w.harvestPct / 100 / FIBRE_KG_LOAD);
         w.mat[S_FIBRE] = Math.min(Gathering.stockCap(w) + w.needMat[S_FIBRE], w.mat[S_FIBRE] + fibre);
@@ -256,6 +257,7 @@ public final class Farming {
         w.food += kcal;
         w.gathered += kcal;
         w.harvested += kcal;
+        meatbox.household.Estate.harvest(w, kcal);                  // to the landowners, and the workers' share
         w.wood += ha * STRAW_LOADS_HA;                              // straw, chaff and dung cakes burn too
         w.lastHarvestHa = ha;
         w.lastHarvest = kcal;
@@ -308,6 +310,7 @@ public final class Farming {
         List<Crop> trees = Crops.orchard(Research.year(w));
         long kcal = (long) w.orchardHa * Crops.avgKcalHa(trees) * w.harvestPct / 100;
         w.food += kcal; w.gathered += kcal; w.orchardKcal += kcal; w.lastOrchardKcal = kcal;
+        meatbox.household.Estate.harvest(w, kcal);
         if (kcal > 0) w.log("orchards: " + w.orchardHa + " ha of " + Crops.names(trees) + ", " + kcal / 1_000_000 + "M kcal");
     }
 

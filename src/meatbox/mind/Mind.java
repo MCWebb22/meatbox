@@ -332,10 +332,16 @@ public final class Mind {
     int foodUrge(int p) {
         long perDay = Math.max(1, (long) w.popCount * RATION);
         long storeDays = w.food / perDay;
-        if (storeDays >= STORE_DAYS) return 0;
-        int tribe = (40 + (int) ((STORE_DAYS - storeDays) * 200 / STORE_DAYS)) * altruism / 100;
+        int tribe = storeDays >= STORE_DAYS ? 0 : (40 + (int) ((STORE_DAYS - storeDays) * 200 / STORE_DAYS)) * altruism / 100;
+        int home = 0;
+        if (!meatbox.household.Hearths.OFF) {                          // their own hearth's larder (household/Hearths)
+            long hd = meatbox.household.Hearths.days(w, p);
+            if (hd < STORE_DAYS) home = 40 + (int) ((STORE_DAYS - hd) * 200 / STORE_DAYS);
+            if (home > 0 && w.sanction[p] != 0) home += 40;            // criticised for idling: they try harder
+        }
+        if (tribe == 0 && home == 0) return 0;
         int own = FAT_OK - w.fat[p];
-        return clamp(tribe + (own > 0 ? own / 32 : 0));
+        return clamp(Math.max(tribe, home) + (own > 0 ? own / 32 : 0));
     }
 
     /** 3rd tier: building, crafting, gathering, a trade. Sets uBuild, uCraft, uGather, uTrade. */
@@ -528,6 +534,10 @@ public final class Mind {
         } else steps = idleStep(p, c);
         if (steps > 0) rollWalk(p, years);
 
+        if (worked) {                                                  // for shirkers (society/Repute) and the labourer's share (household/Estate)
+            if (w.workDays[p] < 999) w.workDays[p]++;
+            if (pick == G_FARM && w.farmDays[p] < 30000) w.farmDays[p]++;
+        }
         int energy = w.psy[p * NPSY + PSY_ENERGY];
         tired += TIRED_DAY - SLEEP_RECOVER + steps * TIRED_STEP + (worked ? TIRED_WORK : 0);
         if (pick == G_SOCIAL && !Personality.OFF) tired += (128 - Personality.eff(w, p, Personality.AX_E)) / 12;   // company tires introverts, lifts extraverts

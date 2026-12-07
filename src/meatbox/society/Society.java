@@ -89,6 +89,7 @@ public final class Society {
         Bonds.monthly(w);
         Faith.monthly(w);
         Conflict.monthly(w);
+        Repute.monthly(w);
         Bands.monthly(w);
         War.monthly(w);
         if (year) {

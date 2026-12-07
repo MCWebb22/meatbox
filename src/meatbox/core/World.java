@@ -330,6 +330,48 @@ public final class World {
     public int marriages, polygynous, divorces, conversions, prophets, sacrifices, homicides, assaults, feuds,
                executions, exiles, warDead, raids, battles, wars, massacres, massacred, captivesTaken, carriedOff,
                forcedMarriages, genocides, rebellions, splits, incidents;
+    // ---- households (meatbox.household): hearths, larders, land, herds, inheritance ------
+    //  Food lives in household larders; w.food stays the band's TOTAL (larders + the
+    //  common pot), so every older reader of w.food still sees all the food there is.
+    public final char[]  hearth    = new char[MAX_POP];     // the keeper of the hearth p eats at (household.Hearths)
+    public final long[]  larder    = new long[MAX_POP];     // kcal in keeper p's larder (a non-keeper's pours into theirs next morning)
+    public long larderSum;                                  // sum of larder[]; w.food - larderSum = the common pot
+    public final short[] hhSize    = new short[MAX_POP];    // eaters at keeper p's hearth today
+    public final int[]   hhNeed    = new int[MAX_POP];      // kcal a day keeper p's hearth needs (yesterday's demand, or a guess)
+    public final int[]   hhDemand  = new int[MAX_POP];      // kcal wanted there today (PersonDay.eat adds)
+    public final int[]   hhQ       = new int[MAX_POP];      // today's ration at keeper p's hearth, out of 65536
+    public final int[]   hhFert    = new int[MAX_POP];      // conception multiplier from the hearth's food security, out of 65536
+    public final char[]  foster    = new char[MAX_POP];     // who took in an orphan (NOBODY = nobody yet)
+    public final int[]   fosterSer = new int[MAX_POP];
+    public final int[]   land      = new int[MAX_POP];      // hundredths of a hectare of field p owns (household.Estate)
+    public final long[]  herdSh    = new long[MAX_POP];     // p's herd, thousandths of a sheep-sized head
+    public final short[] workDays  = new short[MAX_POP];    // days p worked this month (Mind), for shirkers
+    public final short[] farmDays  = new short[MAX_POP];    // days p worked the fields or herds this year (a labourer's share)
+    public final byte[]  tier      = new byte[MAX_POP];     // 0 poor, 1 middling, 2 rich: their household's wealth third (yearly)
+    public meatbox.core.Rng hhRng;                          // households' and reputation's own random numbers
+    // reputation and its sanctions (society/Repute)
+    public final short[] repute    = new short[MAX_POP];    // what the band says of them: -10000 a cheat .. +10000 open-handed
+    public final int[]   deeds     = new int[MAX_POP];      // what they did that the band has not yet talked over
+    public final byte[]  sanction  = new byte[MAX_POP];     // Repute.S_*: none, criticised, shunned
+    public final int[]   sanctionDay = new int[MAX_POP];
+    public final byte[]  caught    = new byte[MAX_POP];     // thefts they were caught at
+    public final byte[]  badFor    = new byte[MAX_POP];     // Repute.K_*: what the band last held against them
+    public final short[] bossy     = new short[MAX_POP];    // times they tried to order others about (Repute)
+    public final char[]  giftP     = new char[MAX_POP];     // gift partner in the band (hxaro), NOBODY = none
+    public final int[]   giftSer   = new int[MAX_POP];
+    public final short[] giftBand  = new short[MAX_POP];    // gift partner in a neighbouring band, -1 = none
+    public final int[]   giftDay   = new int[MAX_POP];      // last day they went to that partner for food
+    public final short[] hhLink    = new short[MAX_POP * 6];   // hearths of a keeper's grown children (Hearths.links)
+    public final byte[]  hhLinkN   = new byte[MAX_POP];
+    // household statistics
+    public long sharedMeat, keptMeat, sharedPlant, potShared, askedKcal, gaveKcal, bandGiftKcal, stolenKcal, bridePriceKcal;
+    public int asks, gifts, refusals, bandGifts, thefts, theftsCaught, fines, bridePrices, dowries, inheritances, landClaims,
+               criticised, shunned, expelled, bossesStopped, shirkers, feasts;
+    public long feastKcal;
+    public final long[] tierYears = new long[3];            // person-days lived in each wealth third
+    public final int[] tierHunger = new int[3], tierDeaths = new int[3];   // deaths from hunger, and all deaths, by third
+    public int giniWealth, giniLand, landlessPct;           // x1000, x1000, % (Estate.yearly)
+
     // ---- know-how held by people (meatbox.knowledge; build/Research drives it) ----------
     public final byte[]  skill = new byte[MAX_POP * Techs.N];   // skill[p*Techs.N + t]: 0 = never learned .. 100 = master
     public final int[]   knowSerial = new int[MAX_POP];   // serial[] of the person skill[] belongs to (0 = nobody yet)
@@ -484,6 +526,7 @@ public final class World {
         socRng = new Rng(seed ^ 0x50C1E7FL);
         landRng = new Rng(seed ^ 0x1A2D5CA9EL);
         geneRng = new Rng(seed ^ 0x6E6E6F6D65L);
+        hhRng = new Rng(seed ^ 0x4E4A27411L);
         java.util.Arrays.fill(stOrigin, (short) -1);
         java.util.Arrays.fill(bType, (short) -1);
         java.util.Arrays.fill(bWorker, (char) NOBODY);
@@ -595,6 +638,7 @@ public final class World {
         given[p] = meatbox.people.Names.NONE; byGiven[p] = meatbox.people.Names.NONE; fam[p] = 0; speaks[p] = (short) usLang;
         konst[p] = (byte) rng.below(17);
         meatbox.society.Society.clear(this, p);   // no spouse, ties, faith yet (no random numbers)
+        meatbox.household.Hearths.clear(this, p); // no larder, land, herd or name yet (no random numbers)
     }
 
     /** Every part whole (the other sex's parts absent), no conditions, a fresh mind and skeleton. */
@@ -650,6 +694,7 @@ public final class World {
 
     /** Death: statistics, then the number goes back on the free stack. */
     public void kill(int p) {
+        meatbox.household.Estate.died(this, p);      // larder, land and herd to the heirs (before the widow is unmarried)
         meatbox.society.Society.died(this, p);       // widows, killings, revenge, the leader's heir
         if (onDeath != null) onDeath.accept(p);     // the text browser's journal (reads only)
         meatbox.medicine.Care.died(this, p);        // a dose they died on is blamed; carers freed
@@ -683,6 +728,7 @@ public final class World {
     /** Moving away to another band (not a death): out of house and job, the number goes back on the free stack. */
     public void leave(int p) {
         if (onLeave != null) onLeave.accept(p);
+        meatbox.household.Estate.left(this, p);      // what they leave behind goes to their kin
         meatbox.society.Society.left(this, p);
         meatbox.pathogen.Contagion.gone(this, p);
         if (leavingTo >= 0) meatbox.body.Genome.emigrant(this, p, leavingTo);   // their genes join that band's pool

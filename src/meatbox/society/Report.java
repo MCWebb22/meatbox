@@ -110,6 +110,8 @@ public final class Report {
         sb.append("Friends: ").append(friends.length() == 0 ? "-" : friends).append('\n');
         if (foes.length() > 0) sb.append("Enemies: ").append(foes).append('\n');
         if (w.slain[p] > 0) sb.append("Has killed ").append(w.slain[p]).append(w.slain[p] == 1 ? " person\n" : " people\n");
+        String hh = Repute.person(w, p);
+        if (!hh.isEmpty()) sb.append(Character.toUpperCase(hh.charAt(0))).append(hh.substring(1).replace("\nname: ", "\nName: "));
         sb.append("Holds: ");
         boolean any = false;
         for (int t = 0; t < Culture.C_MARK0; t++) {

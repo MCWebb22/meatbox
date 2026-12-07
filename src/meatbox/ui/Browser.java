@@ -301,7 +301,7 @@ public final class Browser {
         int trees = 0;
         for (byte t : w.map) if (t == T_TREE) trees++;
         return String.format("  %s  Year %d day %d  %s %.0f C   pop %d  born %d  died %d   store %d days%s   wood %d loads%s   trees %d",
-                Units.year(Research.year(w)), w.day / 365, w.day % 365, Climate.SEASON[Climate.season(w.day % 365)], w.outT / 100.0,
+                Units.year(Research.calendar(w)), w.day / 365, w.day % 365, Climate.SEASON[Climate.season(w.day % 365)], w.outT / 100.0,
                 w.popCount, w.births, w.deaths, w.food / RATION / pop, w.foodQ < 65536 ? " (RATIONED)" : "",
                 w.wood, w.fireQ < 65536 ? " (fire short)" : "", trees);
     }
@@ -354,9 +354,11 @@ public final class Browser {
 
     /** The camp's buildings (with sizes), what is going up, the kit, and the tribe's technology. */
     void camp(StringBuilder sb) {
-        sb.append(String.format("%nTechnology: %s, %s%n", Units.year(Research.year(w)), Research.era(w).name()));
-        if (w.nextTech < Techs.N) sb.append("  next to be learned: ").append(Techs.BY_DATE[w.nextTech].name)
-                .append(" (first known ").append(Units.year(Techs.BY_DATE[w.nextTech].year)).append(")\n");
+        sb.append(String.format("%nTechnology: like %s, %s (%d found here, %d learned from neighbours, %d lost)%n",
+                Units.year(Research.year(w)), Research.era(w).name(), w.invented, w.borrowed, w.forgotten));
+        StringBuilder edge = new StringBuilder();
+        for (Techs.Tech t : meatbox.knowledge.Know.frontier(w)) edge.append(edge.length() == 0 ? "" : ", ").append(t.name);
+        if (edge.length() > 0) sb.append("  nobody here can do yet: ").append(wrap(edge.toString(), 50, "  ")).append('\n');
         if (w.fields > 0 || meatbox.land.Farming.herdHead(w) > 0) {
             sb.append(String.format("%nFarming: %d fields; this season %d ha worked of %d wanted; last harvest %d ha, %,d kcal%n",
                     w.fields, meatbox.land.Farming.croppedHa(w), meatbox.land.Farming.wantHa(w), w.lastHarvestHa, w.lastHarvest));

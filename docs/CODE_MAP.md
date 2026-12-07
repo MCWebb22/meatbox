@@ -8,7 +8,7 @@ Short sections. Read only the one you need.
 - **One day** is `Sim.day()` (`core/Sim.java`). It does the land, then runs `PersonDay.run(p)` for every living person.
 - **One person's day** is 9 short steps in `core/PersonDay.java`, in order.
 - **Every tuning number** is in `core/Config.java`.
-- **What can exist** (eras, techs, buildings, trades, items, materials, animals, crops) is data in `tech/`. **What does happen** with it (water, kit, houses, the tech clock) is in `build/`.
+- **What can exist** (eras, techs, buildings, trades, items, materials, animals, crops) is data in `tech/`. **What does happen** with it (water, kit, houses) is in `build/`; who knows what is in `knowledge/`.
 - **The windows only look.** Nothing in `ui/` changes what happens.
 
 ## Folders
@@ -21,7 +21,8 @@ Short sections. Read only the one you need.
 | `society/` | couples, kin, ties, leaders, customs and peoples, faiths, the neighbouring bands, feuds, war and realms | `Society`, `Bonds`, `Culture`, `Faith`, `Bands`, `War` |
 | `lang/` | made-up languages: sounds, syllable rules, grammar, naming, spelling; descent by sound laws; who speaks what (docs/language.md) | `Speech`, `Language`, `Phon`, `Lexicon` |
 | `tech/` | the encyclopedia, data only: eras, techs, buildings, trades, items, materials, animals, crops | `Units`, `Eras`, `Techs`, `Structures`, `Professions`, `Items`, `Materials`, `Animals`, `Crops`, `TechCatalogue` |
-| `build/` | what people make of it: water, materials, kit, houses and workplaces, the tech clock | `Water`, `Gathering`, `Crafting`, `Settlement`, `Research` |
+| `build/` | what people make of it: water, materials, kit, houses and workplaces, and the daily know-how step | `Water`, `Gathering`, `Crafting`, `Settlement`, `Research` |
+| `knowledge/` | know-how held by people: who can do what, invention, teaching, loss | `Know`, `Invent`, `Teach` |
 | `body/` | organs, bones, blood, abilities, genes, a person's illnesses | `Body`, `Bones`, `Skeleton`, `Health`, `BodyChemistry`, `Abilities`, `Genes` |
 | `illness/` | the condition engine and the 550 conditions | `Afflictions`, `Catalogue`, `CatalogueGbd`, `CatalogueDsm`, `Risk`, `Coverage` |
 | `mind/` | decisions and state of mind | `Mind`, `Psych`, `Needs`, `BaselineBehaviour` |
@@ -94,7 +95,7 @@ Each folder has a `package-info.java` with a one-line description of every file 
 5. `Food.growDay` : wild food grows and rots on every tile
 6. `Game.day` : monthly: wild animals breed and wander
 7. `Farming.day` : 1 January: plan the fields, age the orchards; harvest day (fields, garden, flax, trade plot); orchard day; monthly: the herds
-8. `Research.day` : the tech year moves on; techs whose date has come are learned (once a year: maybe forget one)
+8. `Research.day` : the dead take their know-how with them, incomers bring theirs (`Know.sweep`); people learn from each other and from neighbours (`Teach.day`); someone may find something new (`Invent.day`); `w.known`/`w.fx` updated
 9. `Crafting.day` : tools and clothes wear; what to make next
 10. `Settlement.day` : monthly: decay, homes, plans, who works where; daily: workplace bonuses
 11. `Neighbours.day` : monthly: marriages across band lines, families joining, trade
@@ -130,7 +131,9 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | `char[]` for numbers | an unsigned 16-bit number (0..65535). Never a letter |
 | `& 0xFF` after reading a `byte[]` | read it as 0..255 |
 | `NOBODY` | no such person (no mother, unknown father), or no building (`w.home[p]`, `w.job[p]`) |
-| `w.techTicks` | the tech year times 10,000 (`Research.year(w)` reads it) |
+| `w.skill[p * Techs.N + t]` | person p's skill in tech t, 0..100; `KNOW_MIN` or more = can do it (`Know.knows`) |
+| `w.known[t]`, `w.holders[t]` | someone alive here can do t / how many can |
+| `Research.year(w)`, `Research.calendar(w)` | first-known date of the newest thing the band can do / the world's real date |
 | `kitWear`, `WHOLE` = 1,000,000 | an item's wear in millionths |
 | `w.livingMother(p)`, `w.isChildOf(i, parent)`, `w.sameMother(i, j)` | family links. Numbers are reused after a death, so don't read `mother[]` / `father[]` alone: these check `serial[]` too |
 | `w.day` | days since the start; `w.day % 365` = day of year (0 = 1 January) |

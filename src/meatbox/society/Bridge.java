@@ -31,6 +31,8 @@ public final class Bridge {
     }
 
     public static void immigrant(World w, int p, int b) {}
-    public static void bandFounded(World w, int newB, int parentB) {}
+    public static void bandFounded(World w, int newB, int parentB) {
+        meatbox.knowledge.Know.bandFounded(w, newB, parentB);
+    }
     public static void bandMerged(World w, int into, int from, int share10000) {}
 }

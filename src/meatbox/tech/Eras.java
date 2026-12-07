@@ -9,11 +9,9 @@ package meatbox.tech;
  *  Real regions entered each era at very different times: Britain's Neolithic
  *  starts ~4000 BCE, 5,000 years after the Levant's.
  *
- *  PACE: history-years that pass per sim-year for a tribe of Research.REF_POP
- *  people. Early eras are compressed hard (nothing happened for millennia) and
- *  the industrial ones run at 1:1, so a run passes through every era in a
- *  watchable time. Bigger populations go faster (more minds: Kremer 1993,
- *  Henrich 2004). All [tune].
+ *  PACE: history-years per sim-year that the old tech clock ran at in each era.
+ *  The sim no longer uses it (know-how is found and taught by people, see
+ *  meatbox.knowledge); it stays in the catalogue for reference. All [tune].
  */
 public final class Eras {
     private Eras() {}

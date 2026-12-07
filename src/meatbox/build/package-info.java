@@ -10,7 +10,7 @@
  *   <li>{@code Gathering}  one day of gathering wood-free materials (stone, fibre, clay, ore), and hides and bones from foraging</li>
  *   <li>{@code Crafting}   the kit (axes, vessels, diggers, hunting gear, clothes): wear, what to make next, making it</li>
  *   <li>{@code Settlement} buildings: projects, building work, decay, who lives and works where, warmth of a home</li>
- *   <li>{@code Research}   the tribe's technology year moving forward, learning techs in date order</li>
+ *   <li>{@code Research}   the daily know-how step: who can do what (see meatbox.knowledge)</li>
  * </ul>
  */
 package meatbox.build;

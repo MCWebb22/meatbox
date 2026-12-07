@@ -143,8 +143,8 @@ public final class Headless {
 
     /** Technology, buildings standing, the kit, the stocks. */
     static void making(StringBuilder sb, World w) {
-        sb.append(String.format("%ntechnology: %s (%s), %d techs learned during the run, %d forgotten; next: %s%n", Units.year(Research.year(w)),
-                Research.era(w).name(), w.learned, w.forgotten, w.nextTech < Techs.N ? Techs.BY_DATE[w.nextTech].name : "-"));
+        sb.append(String.format("%ntechnology: like %s (%s) in %s; %d techs new to the band (%d found here, %d from neighbours), %d lost%n",
+                Units.year(Research.year(w)), Research.era(w).name(), Units.year(Research.calendar(w)), w.learned, w.invented, w.borrowed, w.forgotten));
         int[] count = new int[Structures.N];
         for (int b = 0; b < w.bHi; b++) if (Settlement.standing(w, b)) count[w.bType[b]]++;
         sb.append(String.format("buildings: %d houses and %d workplaces built during the run, %d fell down; standing:%n",

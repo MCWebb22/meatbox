@@ -643,7 +643,7 @@ public final class CatalogueGbd {
         .hit(1500).bleeds(300).lasts(3, 7).pain(50).infects(40).src("[guess] rate: kicks, gorings, bites"));
     // accidents of the forager's work (Hazards; Gurven & Kaplan 2007 Table 4, Hill & Hurtado 1996)
     public static final Aff GORED = add(new Aff("Gored while hunting", NONE)    // given by Game.hunt when the quarry fights back
-        .on(CORE_M, L_LEG_M, R_LEG_M, L_LEG_M).injury(M_BLOW, 80, 1).hit(2000).bleeds(700).lasts(5, 14).pain(70)
+        .on(CORE_M, L_LEG_M, R_LEG_M, L_LEG_M).injury(M_BLOW, 75, 1).hit(1800).bleeds(550).lasts(5, 14).pain(70)
         .infects(40).effects(BEDRIDDEN).src("[src~] aurochs, bison, boar, mammoth: big game is the hunter's worst risk"));
     public static final Aff HUNT_FALL = add(new Aff("Fall while hunting", HUNT)
         .rate(150).ages(10, 120).injury(M_FALL, 40, 1).lasts(1, 2).pain(20).effects(QUIET)

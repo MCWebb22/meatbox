@@ -442,6 +442,7 @@ public final class World {
     public int  climRain = 100;       // % of today's rain (glacial Europe was dry)
     public int  climGrow = 100;       // % plant growth from CO2
     public int  volcNow, volcPrev, volcCool;    // this year's and last year's eruption, this summer's cooling (hundredths C)
+    public long scrapBurned;          // hundredths of a load of brush, bone and dung burned when the pile was out (Fire)
     public int  fuelPct = 100;        // % of today's winter firewood a winter now takes (Mind's woodpile target)
     public int  cropClim = 100;       // % of a normal crop from the summer's warmth (Farming)
     public int  eruptions, coldSummers;          // statistics

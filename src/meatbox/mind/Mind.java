@@ -352,10 +352,14 @@ public final class Mind {
     }
 
     /** The woodpile under its target makes felling urgent, more so for someone cold. 0..255. */
+    static final int AUTUMN_FROM = 200, AUTUMN_TO = 330;          // [guess] mid-July .. late November
+
     int woodUrge(int p) {
         int target = w.popCount * meatbox.land.Climate.woodTarget(w) + w.needMat[Materials.S_WOOD];   // fuel plus timber for projects
         int shortBy = target - w.wood;
         int stock = shortBy > 0 ? shortBy * 160 / Math.max(1, target) : 0;
+        int doy = w.day % 365;
+        if (doy >= AUTUMN_FROM && doy < AUTUMN_TO) stock *= 2;          // late summer and autumn: lay in wood before winter
         int cold = WARM_OK - w.warmth[p];                          // cold makes fuel urgent
         return clamp(Math.max(stock, shortBy > 0 && cold > 0 ? cold / 16 + 80 : 0));
     }

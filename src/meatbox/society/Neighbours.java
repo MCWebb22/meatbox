@@ -84,6 +84,16 @@ public final class Neighbours {
         return -1;
     }
 
+    /** The biggest living band within reach that is not at war with us, feelings aside; -1 if none. */
+    static int biggestAtPeace(World w) {
+        int reach = Bands.reachKm(w), best = -1;
+        for (int b = 0; b < w.nBands; b++) {
+            if (!w.bandAlive[b] || w.bandWarSince[b] != 0 || Bands.distKm(w, b, -1) > reach) continue;
+            if (best < 0 || w.bandPop[b] > w.bandPop[best]) best = b;
+        }
+        return best;
+    }
+
     /** One day: nothing, except once a month. */
     public static void day(World w) {
         if (w.day % 30 != MONTH_DAY || w.popCount == 0) return;
@@ -193,7 +203,11 @@ public final class Neighbours {
         if (w.popCount >= FUSE_POP || w.rng.below(100) >= FUSE_MONTH_PCT) return;
         int b = 0;
         if (Society.OFF) { for (int i = 1; i < NEIGHBOURS; i++) if (w.bandPop[i] > w.bandPop[b]) b = i; }
-        else { b = partnerBand(w); if (b < 0) return; }
+        else {
+            b = partnerBand(w);
+            if (b < 0) b = biggestAtPeace(w);   // a dying band takes in anyone who will come
+            if (b < 0) return;
+        }
         if (w.bandPop[b] < BAND_MIN) return;
         int mum = newcomer(w, b, SEX_F, 18 + w.rng.below(15), null);
         int dad = newcomer(w, b, SEX_M, 20 + w.rng.below(18), null);

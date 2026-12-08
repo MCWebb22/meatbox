@@ -47,6 +47,9 @@ public final class Items {
             return this;
         }
         public int year() { return Techs.get(tech).year; }
+        private int techId = -1;
+        /** Techs.get(tech).id, looked up once (hot: Crafting.best runs for every plan). */
+        public int techId() { int t = techId; if (t < 0) techId = t = Techs.get(tech).id; return t; }
     }
 
     public static final List<Item> ALL = new ArrayList<>();

@@ -80,8 +80,8 @@ public final class Needs {
         int c = col(goal);
         if (c < 0 || Personality.OFF) return 100;
         int pct = t.goal()[c];
-        Types.Variant v = Personality.variant(w, p);
-        if (goal == G_SOCIAL) pct += v.social(); else if (goal == G_EXPLORE) pct += v.explore();
+        if (goal == G_SOCIAL) pct += Personality.variant(w, p).social();          // the variant only matters for these two
+        else if (goal == G_EXPLORE) pct += Personality.variant(w, p).explore();
         int mb = p * MIND_N;
         if (goal == G_HUNT || goal == G_EXPLORE) pct += lean(w, p, AX_A) / 8;              // bolder when Assertive
         int quiet = w.mind[mb + M_QUIET] & 0xFF;

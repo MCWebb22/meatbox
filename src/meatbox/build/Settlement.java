@@ -174,7 +174,7 @@ public final class Settlement {
     //  PLANNING
     // =====================================================================================
     static boolean available(World w, Structure s) {
-        return w.known[Techs.get(s.tech).id] && Research.year(w) < s.until;
+        return w.known[s.techId()] && Research.year(w) < s.until;
     }
 
     /** The warmest dwelling the tribe knows and still builds (newest on a tie). */

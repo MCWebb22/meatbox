@@ -77,6 +77,11 @@ public final class Camp {
                     wood += (long) Math.max(0, w.woodStock[t] - w.woodCap[t] * FELL_FLOOR / 100) * wc / 100;
                 }
             }
+        return combine(w, i, food, wood);
+    }
+
+    /** A site's score from its carried-home food and wood (score() and best() share it). */
+    static long combine(World w, int i, long food, long wood) {
         long need = Math.max(1, (long) Math.max(20, w.popCount) * Climate.woodTarget(w) * 2 * WOOD_YEARS);
         long woodPct = Math.min(100, 30 + wood * 70 / need);                  // no wood near: 30 % (dung, bones, brush)
         long cold = 100 + w.tempOff[i] / 20;                                  // 5 % less a degree colder
@@ -87,13 +92,69 @@ public final class Camp {
 
     /** The best site on the map, or -1. */
     static int best(World w) {
+        // Same numbers as score() for every site, without re-walking 21 x 21 tiles per site:
+        // carry% depends only on the ring (distance) a tile is in, so for each carry% the
+        // per-tile carried amounts go into a summed-area table and each ring band is
+        // two box lookups. Each tile is still rounded down on its own, as in score().
+        final int W1 = MAP_W + 1;
+        long[] f = new long[MAP_SIZE], wv = new long[MAP_SIZE];
+        for (int t = 0; t < MAP_SIZE; t++) {
+            long grows = (long) FORAGE_YIELD[w.map[t]] * w.growQ[t] / 100;
+            f[t] = w.forage[t] + grows / 4;
+            if (Trees.cuttable(w, t)) wv[t] = Math.max(0, w.woodStock[t] - w.woodCap[t] * FELL_FLOOR / 100);
+        }
+        // ring bands [lo, hi] with one carry% each: food, then wood
+        int[][] bands = new int[2 * (CAMP_R + 1)][];
+        int nb = 0;
+        for (int kind = 0; kind < 2; kind++)
+            for (int d = 0; d <= CAMP_R; ) {
+                int c = carryAt(kind, d), hi = d;
+                while (hi + 1 <= CAMP_R && carryAt(kind, hi + 1) == c) hi++;
+                bands[nb++] = new int[] {kind, d, hi, c};
+                d = hi + 1;
+            }
+        long[][] sat = new long[nb][];
+        for (int k = 0; k < nb; k++) {
+            long[] v = bands[k][0] == 0 ? f : wv;
+            int c = bands[k][3];
+            long[] a = new long[W1 * (MAP_H + 1)];
+            for (int y = 0; y < MAP_H; y++) {
+                long row = 0;
+                for (int x = 0; x < MAP_W; x++) {
+                    row += v[y * MAP_W + x] * c / 100;
+                    a[(y + 1) * W1 + x + 1] = a[y * W1 + x + 1] + row;
+                }
+            }
+            sat[k] = a;
+        }
         int best = -1; long bs = -1;
         for (int i = 0; i < MAP_SIZE; i++) {
             if (!campable(w, i)) continue;
-            long s = score(w, i);
+            int cx = i & (MAP_W - 1), cy = i >>> 6;
+            long food = 0, wood = 0;
+            for (int k = 0; k < nb; k++) {
+                int lo = bands[k][1], hi = bands[k][2];
+                long sum = box(sat[k], cx, cy, hi) - (lo == 0 ? 0 : box(sat[k], cx, cy, lo - 1));
+                if (bands[k][0] == 0) food += sum; else wood += sum;
+            }
+            long s = combine(w, i, food, wood);
             if (s > bs) { bs = s; best = i; }
         }
         return best;
+    }
+
+    /** Carry % at ring distance d: kind 0 food, 1 wood (as in score()). */
+    static int carryAt(int kind, int d) {
+        return kind == 0 ? (d <= CARRY_FREE ? 100 : Math.max(CARRY_MIN, 100 - (d - CARRY_FREE) * CARRY_FALL))
+                         : (d <= WOOD_CARRY_FREE ? 100 : Math.max(WOOD_CARRY_MIN, 100 - (d - WOOD_CARRY_FREE) * WOOD_CARRY_FALL));
+    }
+
+    /** Sum of the square of radius r around (cx, cy), clipped to the map, from a summed-area table. */
+    static long box(long[] a, int cx, int cy, int r) {
+        final int W1 = MAP_W + 1;
+        int x0 = Math.max(0, cx - r), y0 = Math.max(0, cy - r);
+        int x1 = Math.min(MAP_W - 1, cx + r) + 1, y1 = Math.min(MAP_H - 1, cy + r) + 1;
+        return a[y1 * W1 + x1] - a[y0 * W1 + x1] - a[y1 * W1 + x0] + a[y0 * W1 + x0];
     }
 
     /** World start: camp at the best site (the centre if none qualifies). */

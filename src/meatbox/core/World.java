@@ -68,6 +68,7 @@ public final class World {
     public final boolean[] stools = new boolean[MAP_SIZE]; // cut stumps alive: regrows as coppice (changes)
     public final Rng landRng;                              // the land's own random numbers: terrain, rain
     public int homeX, homeY;                               // the camp's tile (Camp moves it)
+    public meatbox.land.Region region;                     // the wider land, 320 km across, where the bands live (land/Region)
     public int rain = 100;                                 // this year's rain, % of normal (Soil.year)
     public int growNorm = 100;                             // scales growQ so the average land grows what FORAGE_YIELD says (Soil)
     public boolean woodManaged;                            // coppice rotation: cut young poles, keep the stools (Trees)
@@ -509,6 +510,7 @@ public final class World {
     public void worldInit() {
         meatbox.land.Terrain.generate(this);              // own random numbers (landRng)
         meatbox.land.Camp.chooseFirst(this);
+        region = meatbox.land.Region.generate(this);      // own random numbers (from the seed)
         meatbox.land.Terrain.climate(this);               // heights now count from the first camp
         meatbox.land.Soil.normalise(this);
         for (int i = 0; i < MAP_SIZE; i++)                  // start half-full

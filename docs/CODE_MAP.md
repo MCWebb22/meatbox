@@ -17,7 +17,7 @@ Short sections. Read only the one you need.
 |---|---|---|
 | `meatbox/` | how a run starts | `Main` |
 | `core/` | state, the daily loop, tuning, randomness | `Config`, `World`, `Sim`, `PersonDay`, `Rng` |
-| `land/` | hills, rivers and lakes, rain, soil, woods, the camp and moving it, seasons, wild food, store, fire, places, wild animals and hunting, fields, gardens, orchards and herds (docs/land.md) | `Terrain`, `Soil`, `Trees`, `Camp`, `Climate`, `Food`, `Fire`, `Places`, `Game`, `Farming`, `Wildlife` (words for the window) |
+| `land/` | hills, rivers and lakes, rain, soil, woods, the camp and moving it, the 320 km region around it (bands live there; the farming frontier), seasons, wild food, store, fire, places, wild animals and hunting, fields, gardens, orchards and herds (docs/land.md) | `Terrain`, `Soil`, `Trees`, `Camp`, `Region`, `Climate`, `Food`, `Fire`, `Places`, `Game`, `Farming`, `Wildlife` (words for the window) |
 | `society/` | couples, kin, ties, leaders, customs and peoples, faiths, the neighbouring bands, feuds, war and realms | `Society`, `Bonds`, `Culture`, `Faith`, `Bands`, `War` |
 | `lang/` | made-up languages: sounds, syllable rules, grammar, naming, spelling; descent by sound laws; who speaks what (docs/language.md) | `Speech`, `Language`, `Phon`, `Lexicon` |
 | `tech/` | the encyclopedia, data only: eras, techs, buildings, trades, items, materials, animals, crops | `Units`, `Eras`, `Techs`, `Structures`, `Professions`, `Items`, `Materials`, `Animals`, `Crops`, `TechCatalogue` |
@@ -30,7 +30,7 @@ Short sections. Read only the one you need.
 | `mind/` | decisions and state of mind | `Mind`, `Psych`, `Needs`, `BaselineBehaviour` |
 | `people/` | names and personalities: naming traditions, families, Myers-Briggs types and variants | `NameLists`, `Cultures`, `Names`, `Types`, `Personality`, `PeopleCatalogue` |
 | `report/` | the `--headless` statistics, and the check against real forager and farmer data | `Headless`, `HealthReport`, `BiologyReport` (genes, germs, medicine), `Calibration` |
-| `ui/` | the windows and the journals | `Browser`, `HealthText`, `TextMode`, `Journal`, `Thoughts`, `MindLog`, `Screen` |
+| `ui/` | the windows and the journals | `Browser`, `HealthText`, `TextMode`, `Journal`, `Thoughts`, `MindLog`, `Screen`, `RegionView` (the regional map, `--region`) |
 | `ui/ascii/` | the Dwarf Fortress style camp map (`--camp`): one tile at 1 m per cell, a glyph and colour for every kind of thing | `Glyphs`, `Cp437`, `CampMap`, `CampGround`, `CampLayers`, `CampView` |
 
 Each folder has a `package-info.java` with a one-line description of every file in it. Each file starts with a summary box (`=====`) saying what it does and who calls it.
@@ -54,6 +54,7 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | change soil, rain or shifting fields | `land/Soil.java` (`year`, `growth`, `harvest`) and `Farming.planFields` |
 | change how woods grow, are cut or coppiced | `land/Trees.java` (`grow`, `fell`, `manage`) |
 | change carrying costs or when the band moves camp | `land/Camp.java` (`carryPct`, `score`, `gainPct`, `day`) |
+| change the regional map, where bands live, walking distances or the farming frontier | `land/Region.java` (`generate`, `carry`, `travelKm`, `yearly`); bands' use of it in `society/Bands.java` (`site`, `score`, `move`) |
 | draw the land at any scale (camp map) | `Terrain.cell`, `Terrain.elevAt`, `Terrain.riverWidth` (docs/land.md, *For maps*) |
 | add a technology | one `t(...)` line in `tech/Techs.java`, in date order. `.fx(FX_..., n)` gives it an effect in the sim |
 | add a building or a trade's workplace | one `s(...)` line in `tech/Structures.java` (`.home(people, warmth)` or `.work(trade, W_..., pct, minPop)`), and the trade in `tech/Professions.java` |

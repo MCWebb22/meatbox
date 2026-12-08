@@ -60,6 +60,9 @@ public final class Structures {
         }
         Structure until(int year) { this.until = year; return this; }
         public String size() { return Units.size(l, w, h); }
+        private int techId = -1;
+        /** Techs.get(tech).id, looked up once (hot: Settlement.available). */
+        public int techId() { int t = techId; if (t < 0) techId = t = Techs.get(tech).id; return t; }
         public int year() { return Techs.get(tech).year; }
         /** "Hide tent, 4 x 4 x 3 m (13 x 13 x 10 ft)" */
         public String label() { return name + ", " + size(); }

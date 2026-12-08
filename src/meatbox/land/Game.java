@@ -79,15 +79,19 @@ public final class Game {
 
     /** What place b can carry of species s (head), given how many people are there. */
     public static double capacity(World w, int b, int s, int people) {
+        return capacity(w, s, people, Places.tiles(w, b), Places.forage(w, b));
+    }
+
+    /** capacity() with the place's tile counts and standing food already counted (month() counts once per place). */
+    static double capacity(World w, int s, int people, int[] t, long forage) {
         Animal a = SPECIES[s];
         if (!a.presentIn(Research.calendar(w))) return 0;   // the wild lives by the date, not by know-how
-        int[] t = Places.tiles(w, b);
         double forest = t[T_TREE] + 0.5 * t[T_YOUNG] + 0.5 * t[T_ORCHARD];
         double open = t[T_GRASS] + t[T_STUMP] + t[T_SEED] + 0.5 * t[T_SAPLING] + 0.5 * t[T_YOUNG] + 0.5 * t[T_ORCHARD];
         double water = t[T_WATER];
         double k = (a.forest * forest + a.open * open + a.water * water) * KM2_PER_TILE;
         long full = (long) Places.BW * Places.BH * FORAGE_YIELD[T_TREE];
-        double food = full == 0 ? 1 : Math.min(1.5, 0.5 + Places.forage(w, b) / (double) full);
+        double food = full == 0 ? 1 : Math.min(1.5, 0.5 + forage / (double) full);
         k *= food;
         if (a.shy > 0) k = Math.max(0, k - people * a.shy * 0.2);
         return k;
@@ -107,9 +111,11 @@ public final class Game {
         double[] kTot = new double[NS];
         for (int b = 0; b < Places.N; b++) {
             int[] nb = Places.neighbours(b);
+            int[] tiles = Places.tiles(w, b);
+            long forage = Places.forage(w, b);
             for (int s = 0; s < NS; s++) {
                 int i = b * NS + s;
-                double k = capacity(w, b, s, people[b]) * H;
+                double k = capacity(w, s, people[b], tiles, forage) * H;
                 kTot[s] += k / H;
                 if (w.gameWild[s] == 0) k = 0;                              // hunted out of the region
                 double v = w.game[i], r = SPECIES[s].r / 12;

@@ -328,13 +328,10 @@ public final class Hearths {
             w.hhQ[k] = (int) Math.min(65536, w.larder[k] * 65536 / (need * HH_RATION_DAYS));
             long secure = (long) w.hhSize[k] * RATION * STORE_DAYS * STORE_FERTILE_PCT / 100;
             int fq = (int) Math.min(65536, w.larder[k] * 65536 / Math.max(1, secure));
-            int r = w.larder[k] >= (long) w.hhSize[k] * RATION * STORE_DAYS ? 100 : rpct;
-            int rq = r >= RETURN_FERTILE_HI ? 65536 : r <= RETURN_FERTILE_LO ? 0
-                   : (r - RETURN_FERTILE_LO) * 65536 / (RETURN_FERTILE_HI - RETURN_FERTILE_LO);
             // a forager band's meat flows daily, so a hearth's own store says less than the band's: blend them
             int band = w.fertQ;
             int share = Culture.us(w, Culture.C_SHARE);
-            int own = Math.min(fq, rq);
+            int own = fq;
             w.hhFert[k] = (int) (((long) own * (255 - share) + (long) band * share) / 255);
         }
     }

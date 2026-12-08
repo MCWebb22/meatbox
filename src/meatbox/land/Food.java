@@ -178,9 +178,10 @@ public final class Food {
         int fq = secure == 0 ? 65536 : (int) Math.min(65536, w.food * 65536 / secure);
         int rpct = w.returnQ * 100 / 65536;
         if (w.food >= (long) w.popCount * RATION * STORE_DAYS) rpct = 100;   // a full store (a harvest): the land's return doesn't matter
-        int rq = rpct >= RETURN_FERTILE_HI ? 65536 : rpct <= RETURN_FERTILE_LO ? 0
-               : (rpct - RETURN_FERTILE_LO) * 65536 / (RETURN_FERTILE_HI - RETURN_FERTILE_LO);
-        w.fertQ = Math.min(fq, rq);
+        int rq = rpct >= RETURN_LEAN_HI ? 65536 : rpct <= RETURN_LEAN_LO ? 0
+               : (rpct - RETURN_LEAN_LO) * 65536 / (RETURN_LEAN_HI - RETURN_LEAN_LO);
+        w.fertQ = fq;                                          // conception: the store only (and her own fat, PersonDay)
+        w.leanQ = rq;                                          // lean times weaken small children instead (BodyChemistry.immunity)
         w.demandPrev = w.demand;
         w.demand = 0;
     }

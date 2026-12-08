@@ -370,11 +370,32 @@ public final class PersonDay {
             // fertility: her conditions and organs, times the average man's (male infertility)
             long fert = (long) h.fertPct * Math.min(w.hp[hb + GONADS], w.hp[hb + UTERUS]) / HP_MAX * w.menFertPrev / 100;
             fert = fert * meatbox.society.Bonds.conceivePct(w, p) / 100;   // married women; the unmarried less often
+            fert = years >= sterileAge(w.serial[p]) ? 0 : fert * fecundPct(years) / 100;   // falls with age; then sterile
             if (sim.rng.next32() < conceiveP32(fat) * fert / 100) {
                 w.preg[p] = GESTATION_DAYS;
                 w.pregFlags[p] = 0;
             }
         }
+    }
+
+    /** A woman's chance to conceive by age, % of her early twenties' (natural-fertility schedule:
+     *  Coale & Trussell 1974 / Henry 1961, relative marital fertility 20-24 = 100; under 20 lowered
+     *  for adolescent subfecundity [src~ Ellison 1996]). */
+    static int fecundPct(int years) {
+        return years < 18 ? 50 : years < 20 ? 75 : years < 30 ? 100 : years < 35 ? 95 : years < 40 ? 85 : 70;
+    }
+
+    /** Women sterile by age (%), 20..50 in steps of 5: Trussell & Wilson 1985 (Population Studies 39:269),
+     *  from natural-fertility populations. Age at last birth then comes out near 40, as among foragers. */
+    static final int[] STERILE_PCT = {3, 6, 10, 16, 31, 69, 100};
+
+    /** The age a woman becomes sterile, from her serial (fixed for life; draws no random number). */
+    static int sterileAge(int serial) {
+        int u = (int) ((((serial * 0x9E3779B97F4A7C15L) >>> 32) & 0xFFFF) * 100 / 65536);   // 0..99
+        if (u < STERILE_PCT[0]) return 20 * u / STERILE_PCT[0];
+        for (int k = 1; k < STERILE_PCT.length; k++)
+            if (u < STERILE_PCT[k]) return 20 + 5 * (k - 1) + 5 * (u - STERILE_PCT[k - 1]) / (STERILE_PCT[k] - STERILE_PCT[k - 1]);
+        return 50;
     }
 
     /** Hungry women conceive less: full chance above FAT_FERTILE_HI, none at FAT_FERTILE_LO;

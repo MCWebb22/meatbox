@@ -59,7 +59,7 @@ public final class Config {
     // --- reproduction --------------------------------------------------------------
     public static final int  FERTILE_MIN     = 16;
     public static final int  FERTILE_MAX     = 44;
-    public static final long CONCEIVE_P32    = 4294967296L / 600;  // daily chance
+    public static final long CONCEIVE_P32    = 4294967296L / 250;  // daily chance: ~6 months to conceive once fertile [src~ fecundability ~0.15/cycle, Wood 1994]
     public static final int  GESTATION_DAYS  = 270;
     public static final int  POSTPARTUM_DAYS = 730;                // breastfeeding pause
 
@@ -145,9 +145,14 @@ public final class Config {
     public static final int FAT_HEAL    = 3000;     // under 30 %: healing slows (to 25 % at zero)
     public static final int FAT_FERTILE_HI = 5000, FAT_FERTILE_LO = 2000;  // [src~] famine amenorrhoea
     public static final int STORE_FERTILE_PCT = 50; // [tune] store under 50 % of target: fewer conceptions
-    public static final int RETURN_FERTILE_HI = 90, RETURN_FERTILE_LO = 65;  // [tune] foraging return %:
-        // full fertility when gatherers find 90 %+ of what they look for, none at 65 %.
-        // Stands in for harder work, thinner mothers and longer breastfeeding [src~ Hadza/!Kung].
+    public static final int RETURN_LEAN_HI = 90, RETURN_LEAN_LO = 65;  // [tune] foraging return %:
+        // lean times start when gatherers find under 90 % of what they look for, and are at their worst at 65 %.
+        // They no longer hold back conception (that made births ~7 years apart; real foragers' are 3-4):
+        // they weaken children under LEAN_CHILD_YEARS, whose immune strength falls by up to LEAN_CHILD_IMMUNE_PCT.
+        // Stands in for the mild underfeeding of weanlings that makes common infections deadly:
+        // most child deaths that malnutrition adds come from mild-to-moderate cases [src~ Pelletier 1995, Bull WHO 73:443].
+    public static final int LEAN_CHILD_YEARS = 10;       // [tune] weanlings and young children; Pelletier's data are under 5, older children share in it
+    public static final int LEAN_CHILD_IMMUNE_PCT = 70;  // [tune] chosen so bands hold steady with ~3.5-year birth spacing
     public static final int FAT_WASTING = 1000;     // under 10 %: the body eats its own organs
     public static final int FAT_BED     = 500;      // under 5 %: too weak to get up
     public static final int FAT_MILK    = 2000;     // mother under 20 %: milk dries up in proportion

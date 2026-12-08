@@ -254,6 +254,10 @@ The single camp store is gone: each household keeps its own larder, and what is 
 
 `-Dmeatbox.households=off` restores the single store and reproduces the previous world exactly. A person's page in the window shows their household, larder, land, stock, wealth third, name and gift partners.
 
+## Births, child deaths and hungry times
+
+Births come about 3 years apart among foragers (real 34-48 months) and a little closer among farmers. Hunger no longer stops women conceiving unless the store itself runs low or she is thin; instead, when foraging stops paying (the land near camp is stripped), children under 10 fight off infections less well and more of them die, as malnourished children do [Pelletier 1995]. If it gets worse, families leave one by one to live with friendly bands. Fertility falls with age and women become sterile at ages drawn from natural-fertility data. Details and the calibration numbers are in [docs/diet.md](docs/diet.md).
+
 ## Languages (lang/)
 
 Every band speaks a made-up language: not meaningful, but built from randomly drawn conventions (sounds picked by world frequency, syllable rules, word order and the orders that go with it, affixes, spelling, naming customs), so words and names in one language sound like each other. A band that splits off keeps its mother's speech, then drifts: about once in 60 years a regular sound law (k before i becomes ch, final vowels drop...), a few new words or a grammar shift, which nearby groups on the same speech usually pick up too. So daughter villages speak dialects of ours, and far-off ones drift into languages of their own. People, bands, peoples, prophets and realms are named in their own language; `-Dmeatbox.names=real` brings back the real-world names. The world runs identically either way. Villages now split at ~150-300 people (more under chiefs) before any of this.

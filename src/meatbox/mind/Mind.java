@@ -217,8 +217,8 @@ public final class Mind {
             return;
         }
 
-        // ---- small children go where their mother goes -----------------------------------
-        int m = w.livingMother(p);
+        // ---- small children go where their mother (or whoever took them in) goes ----------
+        int m = w.carerOf(p);
         if (years < FOLLOW_AGE && m != NOBODY) {
             w.x[p] = w.x[m];
             w.y[p] = w.y[m];
@@ -271,6 +271,8 @@ public final class Mind {
 
     /** Today's urges for the person being decided (0..255, before the STICKY bonus is clamped). */
     int uFood, uWork, uRest, uWater, uBuild, uCraft, uGather, uTrade, uHunt, uFarm, uSocial, uExplore;
+    boolean campable;      // today's person can do camp work (age, pain, an arm)
+    boolean young;         // a child under 10: forages near the camp
     int altruism = 100;    // today's person: % weight of the tribe's store in the food urge (Types)
     int gatherMat = -1;    // what a gatherer goes for today
 
@@ -281,7 +283,9 @@ public final class Mind {
                 && (c & (1 << EYES)) != 0 && (c & ARMS) != 0;
         boolean canForage = years >= GATHER_AGE
                 && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK && (c & ARMS) != 0;
-        int uFood = canForage && distFood[tile(p)] != FAR ? foodUrge(p) : 0;
+        campable = years >= CAMP_AGE && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK && (c & ARMS) != 0;
+        young = years < 10;
+        int uFood = canForage && distFood[tile(p)] != FAR ? foodUrge(p) * meatbox.people.Rearing.grannyPct(w, p, years) / 100 : 0;
         int uWork = canChop && distTree[tile(p)] != FAR ? woodUrge(p) : 0;
         int restAt = SEEK_REST + t.restAt() + (Personality.turbulence(w, p) - 50) / 5;   // the driven push on
         int uRest = tired >= Math.min(EXHAUSTED - 10, restAt) ? tired : 0;
@@ -439,6 +443,11 @@ public final class Mind {
             if (uSocial >= PASTIME_MIN && uSocial >= uExplore) pick = G_SOCIAL;
             else if (uExplore >= PASTIME_MIN) pick = G_EXPLORE;
         }
+        // CAMP WORK: a day with nothing pressing is not a day of nothing. Foragers
+        // spend hours a day cracking nuts, pounding and cooking, drying meat,
+        // mending, minding children [src~ Hawkes 1997; Kramer 2005; Marlowe 2010].
+        // Children under 10 play on half of those days [src~ Hadza and !Kung children play most of the day: Konner 2005].
+        if (pick == G_IDLE && campable) pick = young && ((p + w.day) & 1) == 0 ? G_SOCIAL : G_CAMP;
         w.mind[mb + M_WHY] = (byte) (why(p, t, pick, goal, shelter, freezing) | grip);
         return pick;
     }
@@ -458,6 +467,7 @@ public final class Mind {
             case G_SOCIAL -> Needs.WHY_LONELY;
             case G_EXPLORE -> Needs.WHY_RESTLESS;
             case G_REST -> Needs.WHY_TIRED;
+            case G_CAMP -> Needs.WHY_IDLE;
             default -> (w.mind[mb + M_QUIET] & 0xFF) > 150 ? Needs.WHY_QUIET : Needs.WHY_IDLE;
         };
         return r | leanFlag;
@@ -484,7 +494,7 @@ public final class Mind {
         int steps;
         boolean worked = false;
         if (pick == G_FORAGE) {
-            steps = walkDown(p, distFood, 0, maxSteps);
+            steps = walkDown(p, distFood, 0, young ? Math.min(maxSteps, WALK_STEPS / 4) : maxSteps);   // children stay near camp [src~ Hawkes 1995]
             if (steps <= WALK_STEPS / 2) {                             // a short walk leaves time to gather
                 Food.forageAct(w, p, years, c);
                 worked = true;
@@ -527,6 +537,10 @@ public final class Mind {
                           : w.map[tile(p)] != T_WATER);            // fibre: nettle, grass, lime and willow bast, in wood or open
             if (there) { Gathering.gather(w, gatherMat, w.func[p * NFN + FN_WORK]); worked = true; }
             else if (gatherMat >= 0 && !Gathering.atRiver(gatherMat)) steps = idleStep(p, c);
+        } else if (pick == G_CAMP) {
+            steps = idleStep(p, c);                                     // about the camp, drifting back if far (as an idle day moves)
+            w.campWork++;                                               // processing and mending (Food.openStore: the store keeps longer)
+            Food.campGather(w, p);                                      // greens and roots picked on the way
         } else if (pick == G_SOCIAL) {
             steps = idleStep(p, c);                                     // visiting about the camp (not all on one tile: crowds spread disease)
         } else if (pick == G_EXPLORE) {

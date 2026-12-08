@@ -131,11 +131,11 @@ public final class Invent {
     static boolean atWork(World w, int p, int cat) {
         int g = w.mind[p * World.MIND_N + World.M_GOAL] & 0xFF;
         return switch (cat) {
-            case Know.C_FOOD -> g == World.G_FORAGE || g == World.G_HUNT || g == World.G_FARM || g == World.G_GATHER;
+            case Know.C_FOOD -> g == World.G_FORAGE || g == World.G_HUNT || g == World.G_FARM || g == World.G_GATHER || g == World.G_CAMP;
             case Know.C_WATER -> g == World.G_WATER;
             case Know.C_WARM -> g == World.G_CHOP || g == World.G_CRAFT || g == World.G_BUILD;
             case Know.C_BUILD -> g == World.G_BUILD || g == World.G_CRAFT || g == World.G_GATHER;
-            default -> g == World.G_EXPLORE || g == World.G_IDLE || g == World.G_CRAFT;
+            default -> g == World.G_EXPLORE || g == World.G_IDLE || g == World.G_CAMP || g == World.G_CRAFT;
         };
     }
 

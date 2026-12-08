@@ -126,6 +126,7 @@ public final class PersonDay {
             need -= need * NEED_THRIFT_PCT * (FAT_IMMUNE - fat) / (100 * FAT_IMMUNE);
         int want = fat < HP_MAX ? need + need * REFEED_PCT / 100 : need;
         int ate = eat(want);
+        meatbox.diet.Diet.daily(w, p, years, ate, want, milkFrom);   // protein, vitamins, iron (diet/Diet)
         int bal = ate - need, resDays = Food.reserveDays(years) * (24 + w.konst[p]) / 32;
         if (bal >= 0) fat += bal * REFEED_EFF * (HP_MAX / 100) / (need * resDays);
         else fat += bal * HP_MAX / (need * resDays);
@@ -144,10 +145,14 @@ public final class PersonDay {
         coldDrop = drop;
     }
 
-    /** Today's meal: babies drink their mother's milk, everyone else eats from the store. Returns kcal. */
+    int milkFrom;          // who breastfed the person today (NOBODY = ate from the store)
+
+    /** Today's meal: babies drink their mother's (or a wet nurse's) milk, everyone else eats from the store. Returns kcal. */
     int eat(int want) {
-        int mom = w.livingMother(p);
-        if (years < 1 && mom != NOBODY) {     // breastfed: mother eats for both
+        int mom = years < 1 ? w.carerOf(p) : NOBODY;
+        if (mom != NOBODY && mom != w.livingMother(p) && !(w.sex[mom] == SEX_F && w.preg[mom] < 0)) mom = NOBODY;   // a foster parent who is not nursing has no milk
+        milkFrom = mom;
+        if (mom != NOBODY) {                  // breastfed: mother eats for both
             int milkQ = meatbox.household.Hearths.OFF ? w.foodQ : meatbox.household.Hearths.milkQ(w, mom);
             if (w.fat[mom] < FAT_MILK) milkQ = milkQ * w.fat[mom] / FAT_MILK;
             return (int) (((long) want * milkQ) >>> 16);
@@ -156,8 +161,8 @@ public final class PersonDay {
         int ate;
         if (!meatbox.household.Hearths.OFF) ate = meatbox.household.Hearths.eat(w, p, want);   // from their own hearth's larder
         else {
-            int q = w.foodQ;                                   // short rations aren't shared equally
-            if (q < 65536) q = Math.max(0, Math.min(65536, 2 * q - ((w.rank[p] & 0xFF) << 8)));
+            int q = w.foodQ;                                   // short rations aren't shared equally (orphans first, grandmothers' grandchildren last)
+            if (q < 65536) q = Math.max(0, Math.min(65536, 2 * q - (meatbox.people.Rearing.rationRank(w, p, years) << 8)));
             ate = (int) Math.min(w.food, ((long) want * q) >>> 16);
             w.food -= ate;
         }
@@ -357,7 +362,7 @@ public final class PersonDay {
             w.preg[p] = (short) --pr;
             if (pr == 0) sim.giveBirth(p);
         } else if (pr < 0) {
-            w.preg[p] = (short) (pr + 1);                       // breastfeeding pause
+            w.preg[p] = (short) Math.min(0, pr + meatbox.people.Rearing.pauseStep(w, fat));   // nursing pause (people/Rearing)
         } else if (w.sex[p] == SEX_M) {
             if (years >= FERTILE_MIN) w.menFertSum += (long) h.fertPct * w.hp[hb + GONADS] / HP_MAX;
         } else if (w.sex[p] == SEX_F && years >= FERTILE_MIN && years <= FERTILE_MAX

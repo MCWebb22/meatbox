@@ -241,7 +241,7 @@ public final class Farming {
         int year = Research.year(w);
         // the kitchen garden
         long gk = done[0] * Crops.avgKcalHa(Crops.garden(year)) / 100 * w.harvestPct / 100;
-        w.food += gk; w.gathered += gk; w.gardenKcal += gk; w.lastGardenKcal = gk;
+        w.food += gk; meatbox.diet.Diet.add(w, meatbox.diet.Diet.SRC_GARDEN, gk); w.gathered += gk; w.gardenKcal += gk; w.lastGardenKcal = gk;
         meatbox.household.Estate.garden(w, gk);                     // each hearth's own garden
         // fibre and trade crops
         int fibre = (int) (done[2] * Crops.avgKgHa(Crops.fibre(year)) / 100 * w.harvestPct / 100 / FIBRE_KG_LOAD);
@@ -255,6 +255,7 @@ public final class Farming {
         int soilPct = Soil.harvest(w);                                // worn fields give less, and wear further
         long kcal = (long) ha * Crops.kcalHa(Research.year(w)) * techPct(w) / 100 * w.harvestPct / 100 * soilPct / 100;
         w.food += kcal;
+        meatbox.diet.Diet.add(w, meatbox.diet.Diet.SRC_GRAIN, kcal);
         w.gathered += kcal;
         w.harvested += kcal;
         meatbox.household.Estate.harvest(w, kcal);                  // to the landowners, and the workers' share
@@ -309,7 +310,7 @@ public final class Farming {
         if (w.orchardHa == 0) return;
         List<Crop> trees = Crops.orchard(Research.year(w));
         long kcal = (long) w.orchardHa * Crops.avgKcalHa(trees) * w.harvestPct / 100;
-        w.food += kcal; w.gathered += kcal; w.orchardKcal += kcal; w.lastOrchardKcal = kcal;
+        w.food += kcal; meatbox.diet.Diet.add(w, meatbox.diet.Diet.SRC_FRUIT, kcal); w.gathered += kcal; w.orchardKcal += kcal; w.lastOrchardKcal = kcal;
         meatbox.household.Estate.harvest(w, kcal);
         if (kcal > 0) w.log("orchards: " + w.orchardHa + " ha of " + Crops.names(trees) + ", " + kcal / 1_000_000 + "M kcal");
     }
@@ -349,13 +350,13 @@ public final class Farming {
             w.herd[i] = Math.max(0, n);
             if (slaughter > 0) {
                 long kcal = (long) (a.kg * slaughter * MEAT_PCT / 100 * KCAL_PER_KG);
-                w.food += kcal; w.gathered += kcal; w.herdKcal += kcal;
+                w.food += kcal; meatbox.diet.Diet.add(w, meatbox.diet.Diet.SRC_HERD, kcal); w.gathered += kcal; w.herdKcal += kcal;
                 if (a.kg >= HIDE_MIN_KG) w.mat[S_HIDE] = Math.min(Gathering.stockCap(w) + w.needMat[S_HIDE], w.mat[S_HIDE] + slaughter);
                 w.mat[S_BONE] = Math.min(Gathering.stockCap(w) + w.needMat[S_BONE], w.mat[S_BONE] + (int) (a.kg * slaughter / BONE_KG));
             }
             if (dairy && a.milk > 0) {                                   // half are milking females
                 long milk = (long) (w.herd[i] / 200 * a.milk * 30 * care / 100);
-                w.food += milk; w.gathered += milk; w.herdKcal += milk;
+                w.food += milk; meatbox.diet.Diet.add(w, meatbox.diet.Diet.SRC_MILK, milk); w.gathered += milk; w.herdKcal += milk;
             }
         }
     }

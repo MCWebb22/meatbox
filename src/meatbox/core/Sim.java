@@ -109,9 +109,11 @@ public final class Sim {
     //  BIRTH
     // =====================================================================================
     public void giveBirth(int m) {
-        w.preg[m] = -POSTPARTUM_DAYS;
+        w.lastBirth[m] = w.day;
+        w.preg[m] = (short) -meatbox.people.Rearing.lamDays(w, m);   // nursing pause (people/Rearing)
         h.rollEvent(m, BIRTH, -1);                             // the mother's risks, stillbirth first
         if (h.hasAff(m, STILLBIRTH.id)) {
+            meatbox.people.Rearing.stillborn(w, m);           // no baby to nurse: a short pause
             w.stillbirths++;
             w.pregFlags[m] = 0;
             w.log(w.personName(m) + ": stillbirth");
@@ -128,6 +130,8 @@ public final class Sim {
             w.momSerial[c] = w.serial[m];
             if (w.home[m] != NOBODY) { w.home[c] = w.home[m]; w.bOcc[w.home[m]]++; }   // born at home
             w.dadSerial[c] = f < 0 ? 0 : w.serial[f];
+            meatbox.people.Rearing.born(w, c, m);              // grandmother, the mother's nursing pause
+            meatbox.diet.Diet.born(w, c, m);                   // the mother's stores
             Genes.inherit(w, c, m, f);
             meatbox.people.Personality.inherit(w, c, m, f);   // own random numbers (w.persRng)
             meatbox.people.Names.give(w, c);                   // named in the family's tradition (no random numbers)

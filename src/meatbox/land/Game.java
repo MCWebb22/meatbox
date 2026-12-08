@@ -142,6 +142,7 @@ public final class Game {
         w.game[b * NS + s] -= heads * H;
         int kcal = (int) (a.kg * heads * MEAT_PCT / 100 * KCAL_PER_KG);
         w.food += kcal;
+        meatbox.diet.Diet.add(w, meatbox.diet.Diet.SRC_GAME, kcal);
         w.gathered += kcal;
         meatbox.household.Hearths.meat(w, p, kcal);           // shared out to the band's hearths
         w.hunted++;

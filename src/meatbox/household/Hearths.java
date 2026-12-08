@@ -348,7 +348,7 @@ public final class Hearths {
         if (!w.alive[k]) k = p;
         w.hhDemand[k] += want;
         int q = w.hhQ[k];
-        if (q < 65536) q = Math.max(0, Math.min(65536, q + (int) ((long) q * (128 - (w.rank[p] & 0xFF)) / 256)));   // who eats first, gently
+        if (q < 65536) q = Math.max(0, Math.min(65536, q + (int) ((long) q * (128 - meatbox.people.Rearing.rationRank(w, p, w.age[p] / 365)) / 256)));   // who eats first, gently
         int ate = (int) Math.min(w.larder[k], ((long) want * q) >>> 16);
         w.larder[k] -= ate;
         w.larderSum -= ate;

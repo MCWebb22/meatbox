@@ -344,17 +344,17 @@ public final class Coverage {
         {"C.1.1.4", "Motor vehicle road injuries", "Road injury", ""},
         {"C.1.1.5", "Other road injuries", "Road injury", ""},
         {"C.1.2", "Other transport injuries", "", "hook: riding, carts and boats need a transport system; give Fall or Drowning"},
-        {"C.2.1", "Falls", "Fall", ""},
+        {"C.2.1", "Falls", "Fall; Fall from a tree; Fall while hunting", ""},
         {"C.2.2", "Drowning", "Drowning", ""},
         {"C.2.3", "Fire, heat, and hot substances", "Burn", ""},
         {"C.2.4.1", "Poisoning by carbon monoxide", "Carbon monoxide poisoning", ""},
         {"C.2.4.2", "Poisoning by other means", "Plant or mushroom poisoning", ""},
         {"C.2.5.1", "Unintentional firearm injuries", "Gunshot wound", "needs firearms (E_FIREARMS)"},
         {"C.2.5.2", "Other exposure to mechanical forces",
-            "Crushed by tree; Struck by branch; Axe cut; Splinter or thorn wound; Twisted ankle; Dislocated shoulder; Muscle strain", ""},
+            "Crushed by tree; Struck by branch; Axe cut; Hunting accident; Splinter or thorn wound; Twisted ankle; Dislocated shoulder; Muscle strain", ""},
         {"C.2.6", "Adverse effects of medical treatment", "Harm from medical treatment", "needs medicine (E_MEDICINE)"},
         {"C.2.7.1", "Venomous animal contact", "Snakebite", ""},
-        {"C.2.7.2", "Non-venomous animal contact", "Animal attack", ""},
+        {"C.2.7.2", "Non-venomous animal contact", "Animal attack; Gored while hunting; Mauled by a predator", ""},
         {"C.2.8.1", "Pulmonary aspiration and foreign body in airway", "Choking", ""},
         {"C.2.8.2", "Foreign body in eyes", "Something in the eye", ""},
         {"C.2.8.3", "Foreign body in other body part", "Splinter or thorn wound", ""},
@@ -573,7 +573,6 @@ public final class Coverage {
             else if (c == CH_TOBACCO) { v = Config.TOBACCO; what = "tobacco (Config.TOBACCO)"; }
             else if (c == CH_OBESE) { v = Config.OBESITY; what = "obesity (Config.OBESITY)"; }
             else if (c == CH_MOSQUITO) { v = Config.MOSQUITO; what = "malaria mosquitoes (Config.MOSQUITO)"; }
-            else if (c == CH_RODENTS) { v = Config.RODENTS; what = "plague rats (Config.RODENTS)"; }
             else continue;
             if (v == 0) return "off: needs " + what;
         }

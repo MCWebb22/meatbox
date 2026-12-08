@@ -56,7 +56,7 @@ public final class Calibration {
         if (n.equals("old age")) return K_SENESCENCE;
         if (n.equals("starvation") || n.equals("hypothermia") || n.equals("frostbite") || n.equals("dehydration")) return K_COLD_HUNGER;
         if (VIOLENT.matcher(n).find()) return K_VIOLENCE;
-        if (n.equals("fall") || n.startsWith("crushed") || n.startsWith("struck by") || n.equals("burn")
+        if (n.equals("fall") || n.startsWith("fall from") || n.startsWith("fall while") || n.startsWith("mauled") || n.startsWith("crushed") || n.startsWith("struck by") || n.equals("burn")
                 || n.equals("drowning") || n.equals("snakebite") || n.equals("animal attack") || n.startsWith("splinter")
                 || n.equals("lightning strike") || n.equals("road injury") || n.contains("gored") || n.contains("hunting"))
             return K_ACCIDENT;

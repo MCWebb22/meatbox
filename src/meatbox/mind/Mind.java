@@ -362,10 +362,14 @@ public final class Mind {
     }
 
     /** The woodpile under its target makes felling urgent, more so for someone cold. 0..255. */
+    static final int AUTUMN_FROM = 200, AUTUMN_TO = 330;          // [guess] mid-July .. late November
+
     int woodUrge(int p) {
-        int target = w.popCount * WOOD_TARGET + w.needMat[Materials.S_WOOD];   // fuel plus timber for projects
+        int target = w.popCount * meatbox.land.Climate.woodTarget(w) + w.needMat[Materials.S_WOOD];   // fuel plus timber for projects
         int shortBy = target - w.wood;
         int stock = shortBy > 0 ? shortBy * 160 / Math.max(1, target) : 0;
+        int doy = w.day % 365;
+        if (doy >= AUTUMN_FROM && doy < AUTUMN_TO) stock *= 2;          // late summer and autumn: lay in wood before winter
         int cold = WARM_OK - w.warmth[p];                          // cold makes fuel urgent
         return clamp(Math.max(stock, shortBy > 0 && cold > 0 ? cold / 16 + 80 : 0));
     }
@@ -497,6 +501,7 @@ public final class Mind {
             steps = walkDown(p, distFood, 0, young ? Math.min(maxSteps, WALK_STEPS / 4) : maxSteps);   // children stay near camp [src~ Hawkes 1995]
             if (steps <= WALK_STEPS / 2) {                             // a short walk leaves time to gather
                 Food.forageAct(w, p, years, c);
+                w.health.rollTrigger(p, Afflictions.FORAGE, false, years);   // climbing for honey and fruit
                 worked = true;
             }
         } else if (pick == G_FARM) {
@@ -504,14 +509,18 @@ public final class Mind {
             if (atHome(p)) { Farming.work(w, w.func[p * NFN + FN_WORK]); worked = true; }
         } else if (pick == G_HUNT) {
             steps = walkDown(p, distFood, 0, maxSteps);                // game feeds where wild food grows
-            if (steps <= WALK_STEPS / 2) { Game.hunt(w, p, years); worked = true; }
+            if (steps <= WALK_STEPS / 2) {
+                Game.hunt(w, p, years);
+                w.health.rollTrigger(p, Afflictions.HUNT, false, years);     // falls and wounds of the chase
+                worked = true;
+            }
         } else if (pick == G_CHOP) {
             steps = walkDown(p, distTree, 1, maxSteps);
             if (distTree[tile(p)] <= 1) {
                 worked = true;
                 if (rng.next32() < CHOP_P32
                         && ((c & ARMS) == ARMS || (rng.next32() & 1) == 0)) chop(p, years);
-                if (w.wood >= w.popCount * WOOD_TARGET) {               // done: idle from tomorrow
+                if (w.wood >= w.popCount * meatbox.land.Climate.woodTarget(w)) {               // done: idle from tomorrow
                     w.mind[mb + M_GOAL] = (byte) G_IDLE;                // (today already counted as chopping)
                     w.mind[mb + M_GDAYS] = 0;
                 }
@@ -535,7 +544,11 @@ public final class Mind {
             else steps = 0;
             boolean there = gatherMat >= 0 && (Gathering.atRiver(gatherMat) ? distWater[tile(p)] <= 1
                           : w.map[tile(p)] != T_WATER);            // fibre: nettle, grass, lime and willow bast, in wood or open
-            if (there) { Gathering.gather(w, gatherMat, w.func[p * NFN + FN_WORK]); worked = true; }
+            if (there) {
+                Gathering.gather(w, gatherMat, w.func[p * NFN + FN_WORK]);
+                w.health.rollTrigger(p, Afflictions.FORAGE, false, years);
+                worked = true;
+            }
             else if (gatherMat >= 0 && !Gathering.atRiver(gatherMat)) steps = idleStep(p, c);
         } else if (pick == G_CAMP) {
             steps = idleStep(p, c);                                     // about the camp, drifting back if far (as an idle day moves)

@@ -104,7 +104,7 @@ public final class Contagion {
         int s = w.affStrain[p * NSLOTS + slot];
         if (s == 0) { s = w.resStrain[f.idx]; w.affStrain[p * NSLOTS + slot] = (char) s; if (s != 0) w.stLive[s]++; }
         long beta = f.beta32 * (s == 0 ? 1000 : w.stTrans[s]) / 1000;
-        if (f.route == Profiles.FECAL) beta = beta * (5000 + Config.WATER_CONTAM / 2) / 10000;          // clean water halves it
+        if (f.route == Profiles.FECAL) beta = beta * (5000 + w.contam / 2) / 10000;          // clean water halves it
         if (f.route == Profiles.VECTOR) beta = beta * Risk.channel(w, h, p, vectorChannel(a)) / HP_MAX;
         if (beta <= 0) return;
         boolean inBed = w.bed[p];

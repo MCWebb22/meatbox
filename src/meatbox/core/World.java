@@ -398,6 +398,13 @@ public final class World {
     public Rng knowRng;                   // know-how's own random numbers (set by Research.start)
 
     // ---- wild animals and hunting (land/Game) ---------------------------------------------
+    public int contam = WATER_CONTAM;   // how fouled the camp's water is, 0..10000 (land/Dirt, monthly)
+    public int rodents;                 // house mice and rats at the camp, 0..10000 (land/Dirt)
+    public final int[] gameWild = new int[meatbox.land.Game.NS];     // each species in the wider region, 0..10000 of what it could be (Game)
+    public final int[] gameKills = new int[meatbox.land.Game.NS];    // head killed this month (Game)
+    public final int[] gameGoneYear = new int[meatbox.land.Game.NS]; // calendar year hunting ended it in the region (0 = not)
+    public int gameExtinct;                                            // species hunted out of the region (statistics)
+    public final int[] predators = new int[meatbox.land.Places.N];   // each place's danger from wolves, bears, big cats, 0..10000 (Hazards)
     public final int[] game = new int[meatbox.land.Places.N * meatbox.land.Game.NS];   // head x100 per place and species
     public int gameMonth;
     public final short[] lastKill = new short[MAX_POP];     // species (Game.SPECIES) of their last kill, -1 none
@@ -481,6 +488,19 @@ public final class World {
     public int  outT;                 // today's outdoor temperature (hundredths C)
     public int  anomaly;              // weather: today's departure from the seasonal mean
     public int  harvestPct = 100;     // this year's luck for wild food
+    // ---- the long climate (land/Climate.year, each 1 January) --------------------------------
+    public final Rng climRng;         // the climate's own random numbers (volcanoes), so they move no other draw
+    public int  climYear = Integer.MIN_VALUE;   // the calendar year the numbers below are for
+    public int  climAnom;             // the region's mean temperature against today, hundredths C
+    public int  co2 = 280;            // ppm
+    public int  seaLevelM;            // metres against today (for the regional map)
+    public int  climRain = 100;       // % of today's rain (glacial Europe was dry)
+    public int  climGrow = 100;       // % plant growth from CO2
+    public int  volcNow, volcPrev, volcCool;    // this year's and last year's eruption, this summer's cooling (hundredths C)
+    public long scrapBurned;          // hundredths of a load of brush, bone and dung burned when the pile was out (Fire)
+    public int  fuelPct = 100;        // % of today's winter firewood a winter now takes (Mind's woodpile target)
+    public int  cropClim = 100;       // % of a normal crop from the summer's warmth (Farming)
+    public int  eruptions, coldSummers;          // statistics
     public long food;                 // the shared store, kcal
     public long demand, demandPrev;   // kcal everyone wanted today / yesterday
     public int  foodQ = 65536;        // today's ration: share of need eaten, out of 65536
@@ -550,6 +570,7 @@ public final class World {
         landRng = new Rng(seed ^ 0x1A2D5CA9EL);
         geneRng = new Rng(seed ^ 0x6E6E6F6D65L);
         hhRng = new Rng(seed ^ 0x4E4A27411L);
+        climRng = new Rng(seed ^ 0xC11A7E5L);
         java.util.Arrays.fill(stOrigin, (short) -1);
         java.util.Arrays.fill(bType, (short) -1);
         java.util.Arrays.fill(bWorker, (char) NOBODY);

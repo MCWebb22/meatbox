@@ -75,7 +75,9 @@ public final class Afflictions {
     public static final int NEWBORN = 5;  // per 100,000 births (rolled on the baby)
     public static final int BEREAVE = 6;  // per 100,000 bereavements (close relative died)
     public static final int TRAUMA  = 7;  // per 100,000 serious injuries / near-death events
-    public static final int NTRIG   = 8;
+    public static final int HUNT    = 8;  // per 100,000 hunting days (Game.hunt)
+    public static final int FORAGE  = 9;  // per 100,000 foraging or gathering days
+    public static final int NTRIG   = 10;
     /** Event triggers roll every condition independently (a baby can have two). */
     public static boolean isEvent(int t) { return t == BIRTH || t == NEWBORN || t == BEREAVE || t == TRAUMA; }
 

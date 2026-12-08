@@ -274,6 +274,18 @@ The land is no longer one flat forest with a river drawn past the camp. Full det
 
 Columns added to the headless table: `wood%` (standing wood vs old forest everywhere), `soil%` (the fields' soil vs good lowland), `rain%` and `moves`; a `land:` block at the end gives the ground, the camp, its moves, the woods and the fields.
 
+## Ice Age, accidents, dirt and overhunting (v0.8)
+
+**Climate over millennia** (`land/Climate.java`). The world starts in 20,000 BCE, at the Last Glacial Maximum, and the climate now follows the calendar: the region's mean temperature against today (shape from the deglacial stack of Shakun et al. 2012, about twice the global swing for mid-latitude Europe), with Heinrich Stadial 1, the Bolling warming (~12,700 BCE), the Younger Dryas (10,950-9,750 BCE), the 8.2 ka event, the Holocene warm spell, the Little Ice Age and modern warming. Glacial cold is mostly winter cold (winters take 1.5x, summers 0.5x). Glacial years are drier (about -3.5 % rain per degree) and CO2 is low (190 ppm at the LGM, EPICA), which slows plant growth by about a fifth. Sea level follows Lambeck et al. 2014 (-134 m at the LGM); the map has no coast, so it is reported and kept in `w.seaLevelM` for the regional map. Volcanoes: the dated big eruptions (Laacher See, Okmok, 536, Samalas, Tambora...) and, before 500 BCE, random ones, dim the next summers by up to 2 C and cut crops (Sigl et al. 2015). The woodpile target grows with the winters (`Climate.woodTarget`), people lay in wood harder from mid-July to November, and a camp whose pile runs out burns brush, bone and dung at hand (`Fire.SCRAP_FUEL`) instead of all freezing in one night, which wiped out some glacial runs.
+
+Central Europe's full glacial cold (-8 C) is more than the band's kit survives (it was nearly empty of people then), so the map is taken to be a southern refuge with 65 % of it (about -5 C at the LGM): `-Dmeatbox.icePct=100` for the full cold, `-Dmeatbox.iceage=off` for today's climate in every year.
+
+**Accidents where the work is** (`land/Hazards.java`, read by `illness/Risk`). Drowning happens at rivers and lakes (most when fetching water, more on winter ice), snakebite in warm weather out in the grass, burns by the hearth (more in the cold), kicks and gorings from herd animals per person, worse falls on slopes. New: "Gored while hunting" (when the quarry fights back), "Fall while hunting" and "Hunting accident" (per hunting day), "Fall from a tree" (per foraging day: honey and fruit), "Mauled by a predator" (wolves, bears, cave lions where they live). After Gurven & Kaplan 2007 and Hill & Hurtado 1996; rates are guesses. The calibration report counts all of them as accidents.
+
+**Dirt** (`land/Dirt.java`). How fouled the camp's water is now rises with the camp's size, the years it has stood in one place, herd animals and rodents, and falls with a standing well, drains (sewers) and piped water. It drives the water-borne conditions and the faecal route of contagion (Bocquet-Appel 2011). House mice come with stored grain, black rats (plague fleas) from Roman times, both only in a camp that stays put.
+
+**Overhunting** (`land/Game.java`, `region`). Each big species also has a regional stock. The neighbours are taken to hunt as hard as this band, so the region loses each month the share of its herds that this map's hunters took, and regrows at the species' r. Slow breeders (mammoth, woolly rhino) can be hunted out: below 3 % they shrink (Allee effect), below 0.5 % they are gone for good (Sandom et al. 2014). The headless report lists what is left.
+
 ## Genes, germs and medicine (v0.7)
 
 Full design and sources: [docs/biology.md](docs/biology.md).

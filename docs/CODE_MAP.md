@@ -17,7 +17,7 @@ Short sections. Read only the one you need.
 |---|---|---|
 | `meatbox/` | how a run starts | `Main` |
 | `core/` | state, the daily loop, tuning, randomness | `Config`, `World`, `Sim`, `PersonDay`, `Rng` |
-| `land/` | hills, rivers and lakes, rain, soil, woods, the camp and moving it, the 320 km region around it (bands live there; the farming frontier), seasons, wild food, store, fire, places, wild animals and hunting, fields, gardens, orchards and herds (docs/land.md) | `Terrain`, `Soil`, `Trees`, `Camp`, `Region`, `Climate`, `Food`, `Fire`, `Places`, `Game`, `Farming`, `Wildlife` (words for the window) |
+| `land/` | hills, rivers and lakes, rain, soil, woods, the camp and moving it, the 320 km region around it (bands live there; the farming frontier), seasons, wild food, store, fire, places, wild animals and hunting, fields, gardens, orchards and herds (docs/land.md) | `Terrain`, `Soil`, `Trees`, `Camp`, `Region`, `Climate` (seasons and the Ice Age), `Hazards` (accidents where the work is), `Dirt` (fouled water, rodents), `Food`, `Fire`, `Places`, `Game`, `Farming`, `Wildlife` (words for the window) |
 | `diet/` | what food is made of (protein, vitamin C, iron, vitamin D, sugar) by source; each person's nutrient status; the risk of scurvy, anaemia, kwashiorkor, caries; stunting (docs/diet.md) | `Diet` |
 | `society/` | couples, kin, ties, leaders, customs and peoples, faiths, the neighbouring bands, feuds, war and realms | `Society`, `Bonds`, `Culture`, `Faith`, `Bands`, `War` |
 | `household/` | households: who eats at which hearth, larders, meat and plant sharing, asking for food, feasts, land and herd ownership, inheritance, bride price, theft, wealth inequality | `Hearths`, `Estate`, `Theft` |
@@ -55,6 +55,10 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | change the hills, rivers, lakes or ground kinds | `land/Terrain.java` (`generate`); numbers under LAND in Config |
 | change soil, rain or shifting fields | `land/Soil.java` (`year`, `growth`, `harvest`) and `Farming.planFields` |
 | change how woods grow, are cut or coppiced | `land/Trees.java` (`grow`, `fell`, `manage`) |
+| change the Ice Age, sea level, CO2 or volcanic years | `land/Climate.java` (`ANOM`, `CO2`, `SEA`, `ERUPTIONS`; `-Dmeatbox.iceage=off`, `-Dmeatbox.icePct=65`) |
+| change where accidents happen (rivers, snakes, predators, hearths, herds, slopes) | `land/Hazards.java`, read by `illness/Risk.channel`; the conditions are in `CatalogueGbd` (injuries) |
+| change how dirty the water gets with crowding, herds and wells | `land/Dirt.java` |
+| change how game can be hunted out | `land/Game.java` (`region`, `REGION_FULL`, `ALLEE`, `GONE`) |
 | change carrying costs or when the band moves camp | `land/Camp.java` (`carryPct`, `score`, `gainPct`, `day`) |
 | change the regional map, where bands live, walking distances or the farming frontier | `land/Region.java` (`generate`, `carry`, `travelKm`, `yearly`); bands' use of it in `society/Bands.java` (`site`, `score`, `move`) |
 | draw the land at any scale (camp map) | `Terrain.cell`, `Terrain.elevAt`, `Terrain.riverWidth` (docs/land.md, *For maps*) |

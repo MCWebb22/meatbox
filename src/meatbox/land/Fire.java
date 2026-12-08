@@ -15,11 +15,18 @@ import static meatbox.core.Config.*;
  *  w.fireQ = the share of that it got today (65536 = all of it). PersonDay
  *  uses fireQ to work out how cold each person gets.
  *
+ *  When the woodpile is empty the camp burns what is at hand: deadwood, brush,
+ *  bone and dung, SCRAP_FUEL per person a day. It covers cooking and some of
+ *  the cold, so a glacial camp whose pile runs out suffers but does not all
+ *  freeze in one night (on the steppe, bone was a main fuel: Mezhyrich).
+ *
  *  Wood is counted in loads (w.wood); w.burnAcc keeps the hundredths of a load
  *  left over, so small daily amounts are not lost to rounding.
  */
 public final class Fire {
     private Fire() {}
+
+    public static final int SCRAP_FUEL = 12;   // [guess] hundredths of a load per person a day
 
     public static void burnToday(World w) {
         long defSum = 0;                                                          // hundredths C, summed over people
@@ -27,6 +34,11 @@ public final class Fire {
             if (w.alive[p]) defSum += Math.max(0, COLD_COMFORT - (w.outT + Settlement.warmth(w, p)));
         long burn = ((long) w.popCount * BURN_COOK * 100 + BURN_HEAT * defSum) / 100;
         long have = (long) w.wood * 100 + w.burnAcc;
+        if (have < burn) {                                     // the woodpile is out: burn what is at hand
+            long scrap = (long) w.popCount * SCRAP_FUEL;
+            have += scrap;
+            w.scrapBurned += scrap;
+        }
         if (have >= burn) { have -= burn; w.fireQ = 65536; }
         else { w.fireQ = burn == 0 ? 65536 : (int) (have * 65536 / burn); have = 0; }
         w.wood = (int) (have / 100);

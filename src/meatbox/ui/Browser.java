@@ -324,7 +324,7 @@ public final class Browser {
         if (b == Places.camp(w)) {
             int pop = Math.max(1, w.popCount);
             sb.append(String.format("  the shared store    %,d kcal = %d days for everyone%n", w.food, w.food / RATION / pop));
-            sb.append(String.format("  the woodpile        %d loads (target %d)%s%n", w.wood, w.popCount * WOOD_TARGET,
+            sb.append(String.format("  the woodpile        %d loads (target %d)%s%n", w.wood, w.popCount * meatbox.land.Climate.woodTarget(w),
                     w.fireQ < 65536 ? "  - not enough to keep the fire going" : ""));
             sb.append(String.format("  water in camp       %,d L of %,d L (%d days)%s%n", w.water / 1000, w.waterCap / 1000, Water.storeDays(w),
                     Water.piped(w) ? "  - piped to every house" : ""));

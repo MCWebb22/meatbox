@@ -70,13 +70,14 @@ public final class Report {
 
     /** One line per living band. */
     public static String bands(World w) {
-        StringBuilder sb = new StringBuilder("bands:   name                         people   km  feel(us->them / them->us)  people of / faith / status\n");
+        StringBuilder sb = new StringBuilder("bands:   map name                         people   km  land                    feel(us->them / them->us)  people of / faith / status\n");
         for (int b = 0; b < w.nBands; b++) {
             if (!w.bandAlive[b]) continue;
             String status = w.bandWarSince[b] != 0 ? "AT WAR with us" : w.bandOver[b] == -2 ? "pays us tribute"
                     : w.bandOver[b] >= 0 ? "pays tribute to " + Bands.name(w, w.bandOver[b]) : w.usOver == b ? "we pay them tribute" : "";
             String realm = Polity.realm(w, b);
-            sb.append(String.format("  %-34s %5d %4d  %6d / %6d   %s / %s%s%s%n", Bands.name(w, b), w.bandPop[b], Bands.distKm(w, b, -1),
+            sb.append(String.format("  %c  %-34s %5d %4d  %-22s %6d / %6d   %s / %s%s%s%n", meatbox.land.Region.bandChar(b), Bands.name(w, b),
+                    w.bandPop[b], Bands.distKm(w, b, -1), meatbox.land.Region.groundAt(w, w.bandX[b], w.bandY[b]),
                     w.usAtt[b], w.bandAtt[b], Culture.peopleName(w, w.bandEth[b]), Faith.name(w, w.bandFaith[b]),
                     status.isEmpty() ? "" : " / " + status, realm == null ? "" : " / " + realm));
         }
@@ -110,6 +111,8 @@ public final class Report {
         sb.append("Friends: ").append(friends.length() == 0 ? "-" : friends).append('\n');
         if (foes.length() > 0) sb.append("Enemies: ").append(foes).append('\n');
         if (w.slain[p] > 0) sb.append("Has killed ").append(w.slain[p]).append(w.slain[p] == 1 ? " person\n" : " people\n");
+        String hh = Repute.person(w, p);
+        if (!hh.isEmpty()) sb.append(Character.toUpperCase(hh.charAt(0))).append(hh.substring(1).replace("\nname: ", "\nName: "));
         sb.append("Holds: ");
         boolean any = false;
         for (int t = 0; t < Culture.C_MARK0; t++) {

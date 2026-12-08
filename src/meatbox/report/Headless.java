@@ -108,6 +108,7 @@ public final class Headless {
                 meatbox.land.Trees.woodlandPct(w), w.woodCut, w.woodManaged ? "coppiced on rotation" : "not managed"));
         sb.append(String.format("fields: %d now, soil %d %% of good lowland; %d worn fields left to fallow, %d cut out of woodland%n",
                 w.fields, meatbox.land.Soil.fieldSoilPct(w), w.fieldsRested, w.fieldsCleared));
+        sb.append(meatbox.land.Region.summary(w)).append('\n');
     }
 
     /** Deaths by age and season, infant deaths, mean age at death, and every cause of death. */
@@ -163,6 +164,9 @@ public final class Headless {
         for (int b = 0; b < meatbox.core.Config.NEIGHBOURS; b++) sb.append(' ').append(w.bandPop[b]);
         sb.append('\n');
         sb.append(String.format("hunting: %d hunter-days, %d kills, %,d kg, %d hunters hurt%n", w.hunts, w.hunted, w.huntedKg, w.huntInjuries));
+        sb.append(meatbox.land.Game.regionLine(w)).append('\n');
+        sb.append(String.format("climate: %+.1f C against today, CO2 %d ppm, sea %d m below today's, %d eruptions, %d cold summers; water fouled %d %%, rodents %d %%%n",
+                w.climAnom / 100.0, w.co2, -w.seaLevelM, w.eruptions, w.coldSummers, w.contam / 100, w.rodents / 100));
         sb.append(String.format("farming: %d fields, last harvest %d ha = %,d kcal; all harvests %,d kcal; herds gave %,d kcal; herds now:",
                 w.fields, w.lastHarvestHa, w.lastHarvest, w.harvested, w.herdKcal));
         for (meatbox.tech.Animals.Animal a : meatbox.tech.Animals.ALL) if (w.herd[a.id] >= 100) sb.append(' ').append(w.herd[a.id] / 100).append(' ').append(a.many);
@@ -170,6 +174,7 @@ public final class Headless {
         sb.append(String.format("gardens gave %,d kcal; orchards %d ha bearing (%d planted), gave %,d kcal; fibre grown %d loads; trade goods grown %d loads%n",
                 w.gardenKcal, w.orchardHa, meatbox.land.Farming.orchardTotal(w), w.orchardKcal, w.fibreGrown, w.goodsGrown));
         if (!meatbox.society.Society.OFF) sb.append(meatbox.society.Report.text(w, Integer.getInteger("history", 40)));
+        sb.append(meatbox.household.Estate.report(w));
         sb.append(meatbox.lang.Speech.report(w));
     }
 

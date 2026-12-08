@@ -52,9 +52,13 @@ import static meatbox.lang.Phon.*;
  *  Campbell 2013, Historical Linguistics: regularity of sound change; Swadesh
  *  1955 / Pagel 2007: basic words are replaced at ~10-20 % per 1,000 years].
  *
+ *  LOANS. A daughter can also take a few words from another language
+ *  (borrow), fitted to her own sounds; a loan counts as cognate with its
+ *  source.
+ *
  *  No random numbers from the world: every choice comes from a hash of the
- *  language's seed, so languages never change what happens, only what it is
- *  called.
+ *  language's seed, so a language never moves the world's dice. What being
+ *  understood (or not) changes in the world is decided in Talk.
  */
 public final class Language {
 
@@ -108,6 +112,8 @@ public final class Language {
     final List<int[]> changes = new ArrayList<>();   // own sound laws: {type, a, b}
     final BitSet replaced = new BitSet();
     final int[][] affOwn = new int[NAFF][];
+    /** Words taken over from another language (loanwords), by meaning; null = none. */
+    Language[] loanFrom;
 
     private final int[][] lex = new int[Lexicon.N][];
     private final int[][] aff = new int[NAFF][];
@@ -228,16 +234,18 @@ public final class Language {
     // =====================================================================================
     //  A DAUGHTER LANGUAGE
     // =====================================================================================
-    public static final int F_SOUND = 0, F_WORDS = 1, F_GRAMMAR = 2;
+    public static final int F_SOUND = 0, F_WORDS = 1, F_GRAMMAR = 2, F_LOAN = 3;
 
-    private Language(int id, Language mum, long seed, int day, Mix r, int kind) {
+    private Language(int id, Language mum, long seed, int day, Mix r, int kind) { this(id, mum, seed, day, r, kind, null); }
+
+    private Language(int id, Language mum, long seed, int day, Mix r, int kind, Language donor) {
         this.id = id; this.parent = mum; this.seed = seed; this.born = day; this.depth = mum.depth + 1;
         order = mum.order; morph = mum.morph; nameStyle = mum.nameStyle; byname = mum.byname;
         post = mum.post; genFirst = mum.genFirst; adjFirst = mum.adjFirst; prefix = mum.prefix; acc = mum.acc;
         plural = mum.plural; past = mum.past; femEnd = mum.femEnd; longDouble = mum.longDouble; article = mum.article;
         System.arraycopy(mum.rom, 0, rom, 0, N_ALL);
         linkC = mum.linkC; epenV = mum.epenV;
-        String what = kind == F_SOUND ? soundLaw(r) : kind == F_WORDS ? newWords(r) : grammarShift(r);
+        String what = kind == F_LOAN ? loans(r, donor) : kind == F_SOUND ? soundLaw(r) : kind == F_WORDS ? newWords(r) : grammarShift(r);
         if (what == null) what = newWords(r);
         this.change = what;
         int[] lc = applyOwn(new int[] {linkC}, true);
@@ -250,6 +258,83 @@ public final class Language {
     /** A daughter of this language that differs in one way (kind F_*). */
     public Language fork(int newId, long forkSeed, int day, int kind) {
         return new Language(newId, this, forkSeed, day, new Mix(forkSeed), kind);
+    }
+
+    /**
+     * A daughter that has taken a few words over from donor (loanwords), fitted to her
+     * own sounds. Words for new things, power and trade go first, basic words seldom
+     * [src~ Haspelmath & Tadmor 2009, Loanwords in the World's Languages: nouns for
+     * culture and religion are borrowed most, body parts, kin and basic verbs least;
+     * Thomason & Kaufman 1988 on borrowing scales].
+     */
+    public Language borrow(int newId, long forkSeed, int day, Language donor) {
+        return new Language(newId, this, forkSeed, day, new Mix(forkSeed), F_LOAN, donor);
+    }
+
+    /** How readily a meaning's word is borrowed (Haspelmath & Tadmor 2009, roughly). */
+    static int borrowable(int c) {
+        String g = " " + Lexicon.GLOSS[c] + " ";
+        if (c == Lexicon.PEOPLE) return 0;
+        if (" chief spirit god ancestor grain field house horse dog bow shield spear knife boar path hearth enemy friend hunter ".contains(g)) return 10;
+        if (" person man woman child son daughter mother father eye hand blood heart water fire sun moon star see eat die sleep come go give ".contains(g)) return 1;
+        return Lexicon.POS[c] == Lexicon.VERB ? 2 : Lexicon.POS[c] == Lexicon.ADJ ? 3 : 4;
+    }
+
+    private String loans(Mix r, Language donor) {
+        if (donor == null) return null;
+        loanFrom = new Language[Lexicon.N];
+        int[] wt = new int[Lexicon.N];
+        for (int c = 0; c < Lexicon.N; c++) {
+            boolean same = java.util.Arrays.equals(parent.word(c), donor.word(c));
+            wt[c] = same || parent.cognateWith(c, donor) ? 0 : borrowable(c);
+        }
+        int n = 1 + r.below(3);
+        StringBuilder sb = new StringBuilder();
+        for (int k = 0; k < n; k++) {
+            int c = r.pick(wt);
+            if (wt[c] == 0) break;
+            wt[c] = 0;
+            replaced.set(c);
+            loanFrom[c] = donor;
+            sb.append(sb.length() > 0 ? ", " : "").append('"').append(Lexicon.GLOSS[c]).append("\" (").append(donor.w(c)).append(')');
+        }
+        if (sb.length() == 0) { loanFrom = null; return null; }
+        return "borrowed words from " + donor.name + ": " + sb;
+    }
+
+    /** A donor's word said with this language's sounds and syllables. */
+    int[] adapt(int[] word) {
+        boolean[] has = new boolean[N_ALL];
+        for (int c = 0; c < Lexicon.N; c++) if (loanFrom == null || loanFrom[c] == null) for (int s : word(c)) has[s] = true;
+        Language rt = root();
+        int[] o = new int[word.length * 2 + 2];
+        int n = 0;
+        for (int i = 0; i < word.length; i++) {
+            int s = nearest(word[i], has);
+            boolean prevC = n > 0 && !vowel(o[n - 1]);
+            if (!vowel(s) && prevC && rt.clusterPct == 0) o[n++] = epenV;        // no clusters: break it up
+            o[n++] = s;
+        }
+        if (n > 0 && !vowel(o[n - 1]) && (rt.finalCodaPct == 0 || !rt.codaOk[o[n - 1]])) o[n++] = epenV;   // no such final consonant
+        return java.util.Arrays.copyOf(o, n);
+    }
+
+    /** The closest sound this language has to s. */
+    static int nearest(int s, boolean[] has) {
+        if (has[s]) return s;
+        int best = -1, bestD = Integer.MAX_VALUE;
+        for (int t = 0; t < N_ALL; t++) {
+            if (!has[t] || vowel(t) != vowel(s)) continue;
+            int d;
+            if (vowel(s)) {
+                int a = shortOf(s) - A, b = shortOf(t) - A;
+                d = Math.abs(HEIGHT[a] - HEIGHT[b]) * 3 + Math.abs(FRONT[a] - FRONT[b]) * 3 + (ROUND[a] != ROUND[b] ? 2 : 0) + (longV(s) != longV(t) ? 1 : 0);
+            } else {
+                d = (MANNER[s] != MANNER[t] ? 6 : 0) + Math.abs(PLACE[s] - PLACE[t]) * 2 + (VOICED[s] != VOICED[t] ? 1 : 0);
+            }
+            if (d < bestD) { bestD = d; best = t; }
+        }
+        return best < 0 ? s : best;
     }
 
     public Language root() { Language l = this; while (l.parent != null) l = l.parent; return l; }
@@ -373,6 +458,7 @@ public final class Language {
         if (lex[c] != null) return lex[c];
         int[] f;
         if (parent == null) f = gen(new Mix(mix(seed ^ 0x5EED, c)), Lexicon.POS[c] == Lexicon.VERB ? 1 : 0, false);
+        else if (loanFrom != null && loanFrom[c] != null) f = adapt(loanFrom[c].word(c));
         else if (replaced.get(c)) f = applyOwn(parent.fresh(mix(seed, c), false), false);
         else f = applyOwn(parent.word(c), false);
         return lex[c] = f;
@@ -877,7 +963,28 @@ public final class Language {
 
     private static Language coiner(Language l, int c) {
         while (l.parent != null && !l.replaced.get(c)) l = l.parent;
+        if (l.loanFrom != null && l.loanFrom[c] != null) return coiner(l.loanFrom[c], c);   // a loanword comes down from the donor's word
         return l;
+    }
+
+    boolean cognateWith(int c, Language o) { return cognate(c, o); }
+
+    /** Has donor any word this language could take over (one not already cognate)? */
+    public boolean canBorrow(Language donor) {
+        if (donor == this) return false;
+        for (int c = 0; c < Lexicon.N; c++) if (borrowable(c) > 0 && !cognate(c, donor)) return true;
+        return false;
+    }
+
+    /** How many of this language's basic words are loans (its own or its ancestors'). */
+    public int loanCount() {
+        int n = 0;
+        for (int c = 0; c < Lexicon.N; c++) {
+            Language l = this;
+            while (l.parent != null && !l.replaced.get(c)) l = l.parent;
+            if (l.loanFrom != null && l.loanFrom[c] != null) n++;
+        }
+        return n;
     }
 
     /** The nearest common ancestor, or null if unrelated. */

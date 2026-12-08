@@ -56,6 +56,7 @@ public final class HealthText {
         if (w.origin[p] != 0) sb.append(", ").append(meatbox.society.Neighbours.from(w, p));
         sb.append('\n');
         sb.append("Name: ").append(meatbox.people.Names.origin(w, p)).append('\n');
+        if (!w.langs.isEmpty()) sb.append("Speaks: ").append(meatbox.lang.Talk.describe(w, p)).append('\n');
         if (!meatbox.people.Personality.OFF) sb.append("Personality: ").append(meatbox.people.Personality.code(w, p)).append(' ')
                 .append(meatbox.people.Personality.type(w, p).nick()).append(" (see the Mind tab)\n");
         sb.append(meatbox.society.Report.person(w, p));

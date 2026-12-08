@@ -126,6 +126,7 @@ public final class PersonDay {
             need -= need * NEED_THRIFT_PCT * (FAT_IMMUNE - fat) / (100 * FAT_IMMUNE);
         int want = fat < HP_MAX ? need + need * REFEED_PCT / 100 : need;
         int ate = eat(want);
+        meatbox.diet.Diet.daily(w, p, years, ate, want, milkFrom);   // protein, vitamins, iron (diet/Diet)
         int bal = ate - need, resDays = Food.reserveDays(years) * (24 + w.konst[p]) / 32;
         if (bal >= 0) fat += bal * REFEED_EFF * (HP_MAX / 100) / (need * resDays);
         else fat += bal * HP_MAX / (need * resDays);
@@ -144,19 +145,27 @@ public final class PersonDay {
         coldDrop = drop;
     }
 
-    /** Today's meal: babies drink their mother's milk, everyone else eats from the store. Returns kcal. */
+    int milkFrom;          // who breastfed the person today (NOBODY = ate from the store)
+
+    /** Today's meal: babies drink their mother's (or a wet nurse's) milk, everyone else eats from the store. Returns kcal. */
     int eat(int want) {
-        int mom = w.livingMother(p);
-        if (years < 1 && mom != NOBODY) {     // breastfed: mother eats for both
-            int milkQ = w.foodQ;
+        int mom = years < 1 ? w.carerOf(p) : NOBODY;
+        if (mom != NOBODY && mom != w.livingMother(p) && !(w.sex[mom] == SEX_F && w.preg[mom] < 0)) mom = NOBODY;   // a foster parent who is not nursing has no milk
+        milkFrom = mom;
+        if (mom != NOBODY) {                  // breastfed: mother eats for both
+            int milkQ = meatbox.household.Hearths.OFF ? w.foodQ : meatbox.household.Hearths.milkQ(w, mom);
             if (w.fat[mom] < FAT_MILK) milkQ = milkQ * w.fat[mom] / FAT_MILK;
             return (int) (((long) want * milkQ) >>> 16);
         }
         w.demand += want;
-        int q = w.foodQ;                                       // short rations aren't shared equally
-        if (q < 65536) q = Math.max(0, Math.min(65536, 2 * q - ((w.rank[p] & 0xFF) << 8)));
-        int ate = (int) Math.min(w.food, ((long) want * q) >>> 16);
-        w.food -= ate;
+        int ate;
+        if (!meatbox.household.Hearths.OFF) ate = meatbox.household.Hearths.eat(w, p, want);   // from their own hearth's larder
+        else {
+            int q = w.foodQ;                                   // short rations aren't shared equally (orphans first, grandmothers' grandchildren last)
+            if (q < 65536) q = Math.max(0, Math.min(65536, 2 * q - (meatbox.people.Rearing.rationRank(w, p, years) << 8)));
+            ate = (int) Math.min(w.food, ((long) want * q) >>> 16);
+            w.food -= ate;
+        }
         w.eaten += ate;
         if (years >= 5 && w.milkPct > 0 && !meatbox.body.Genome.lactase(w, p))    // [src~] fresh milk without lactase: bloating,
             ate -= ate * w.milkPct * 30 / 10000;                                  // diarrhoea; cheese and yoghurt keep the rest
@@ -353,7 +362,7 @@ public final class PersonDay {
             w.preg[p] = (short) --pr;
             if (pr == 0) sim.giveBirth(p);
         } else if (pr < 0) {
-            w.preg[p] = (short) (pr + 1);                       // breastfeeding pause
+            w.preg[p] = (short) Math.min(0, pr + meatbox.people.Rearing.pauseStep(w, fat));   // nursing pause (people/Rearing)
         } else if (w.sex[p] == SEX_M) {
             if (years >= FERTILE_MIN) w.menFertSum += (long) h.fertPct * w.hp[hb + GONADS] / HP_MAX;
         } else if (w.sex[p] == SEX_F && years >= FERTILE_MIN && years <= FERTILE_MAX
@@ -361,6 +370,7 @@ public final class PersonDay {
             // fertility: her conditions and organs, times the average man's (male infertility)
             long fert = (long) h.fertPct * Math.min(w.hp[hb + GONADS], w.hp[hb + UTERUS]) / HP_MAX * w.menFertPrev / 100;
             fert = fert * meatbox.society.Bonds.conceivePct(w, p) / 100;   // married women; the unmarried less often
+            fert = years >= sterileAge(w.serial[p]) ? 0 : fert * fecundPct(years) / 100;   // falls with age; then sterile
             if (sim.rng.next32() < conceiveP32(fat) * fert / 100) {
                 w.preg[p] = GESTATION_DAYS;
                 w.pregFlags[p] = 0;
@@ -368,10 +378,30 @@ public final class PersonDay {
         }
     }
 
+    /** A woman's chance to conceive by age, % of her early twenties' (natural-fertility schedule:
+     *  Coale & Trussell 1974 / Henry 1961, relative marital fertility 20-24 = 100; under 20 lowered
+     *  for adolescent subfecundity [src~ Ellison 1996]). */
+    static int fecundPct(int years) {
+        return years < 18 ? 50 : years < 20 ? 75 : years < 30 ? 100 : years < 35 ? 95 : years < 40 ? 85 : 70;
+    }
+
+    /** Women sterile by age (%), 20..50 in steps of 5: Trussell & Wilson 1985 (Population Studies 39:269),
+     *  from natural-fertility populations. Age at last birth then comes out near 40, as among foragers. */
+    static final int[] STERILE_PCT = {3, 6, 10, 16, 31, 69, 100};
+
+    /** The age a woman becomes sterile, from her serial (fixed for life; draws no random number). */
+    static int sterileAge(int serial) {
+        int u = (int) ((((serial * 0x9E3779B97F4A7C15L) >>> 32) & 0xFFFF) * 100 / 65536);   // 0..99
+        if (u < STERILE_PCT[0]) return 20 * u / STERILE_PCT[0];
+        for (int k = 1; k < STERILE_PCT.length; k++)
+            if (u < STERILE_PCT[k]) return 20 + 5 * (k - 1) + 5 * (u - STERILE_PCT[k - 1]) / (STERILE_PCT[k] - STERILE_PCT[k - 1]);
+        return 50;
+    }
+
     /** Hungry women conceive less: full chance above FAT_FERTILE_HI, none at FAT_FERTILE_LO;
      *  and fewer when the store is low (w.fertQ). */
     long conceiveP32(int fat) {
-        long c = (CONCEIVE_P32 * w.fertQ) >>> 16;
+        long c = (CONCEIVE_P32 * (meatbox.household.Hearths.OFF ? w.fertQ : meatbox.household.Hearths.fertQ(w, p))) >>> 16;   // her own hearth's food security
         if (fat >= FAT_FERTILE_HI) return c;
         return c * (fat - FAT_FERTILE_LO) / (FAT_FERTILE_HI - FAT_FERTILE_LO);
     }

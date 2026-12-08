@@ -187,6 +187,7 @@ public final class Names {
         else if (dad != NOBODY && (w.fam[dad] & 0xFF) != w.tribeFam && ((h >>> 2) & 3) == 0) fam = w.fam[dad] & 0xFF;
         else fam = w.tribeFam;
         w.fam[p] = (byte) fam;
+        meatbox.lang.Talk.firstTongue(w, p, mum, dad);   // what they speak (the same in either naming mode)
         if (meatbox.lang.Speech.ON && !w.langs.isEmpty()) { giveMadeUp(w, p, h, mum, dad, female); return; }
         Family F = Cultures.ALL.get(fam);
         // 2. after a grandparent?

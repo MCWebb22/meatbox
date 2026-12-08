@@ -217,8 +217,8 @@ public final class Mind {
             return;
         }
 
-        // ---- small children go where their mother goes -----------------------------------
-        int m = w.livingMother(p);
+        // ---- small children go where their mother (or whoever took them in) goes ----------
+        int m = w.carerOf(p);
         if (years < FOLLOW_AGE && m != NOBODY) {
             w.x[p] = w.x[m];
             w.y[p] = w.y[m];
@@ -271,6 +271,8 @@ public final class Mind {
 
     /** Today's urges for the person being decided (0..255, before the STICKY bonus is clamped). */
     int uFood, uWork, uRest, uWater, uBuild, uCraft, uGather, uTrade, uHunt, uFarm, uSocial, uExplore;
+    boolean campable;      // today's person can do camp work (age, pain, an arm)
+    boolean young;         // a child under 10: forages near the camp
     int altruism = 100;    // today's person: % weight of the tribe's store in the food urge (Types)
     int gatherMat = -1;    // what a gatherer goes for today
 
@@ -281,7 +283,9 @@ public final class Mind {
                 && (c & (1 << EYES)) != 0 && (c & ARMS) != 0;
         boolean canForage = years >= GATHER_AGE
                 && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK && (c & ARMS) != 0;
-        int uFood = canForage && distFood[tile(p)] != FAR ? foodUrge(p) : 0;
+        campable = years >= CAMP_AGE && w.blood[p * BLOOD_N + B_PAIN] < PAIN_WORK && (c & ARMS) != 0;
+        young = years < 10;
+        int uFood = canForage && distFood[tile(p)] != FAR ? foodUrge(p) * meatbox.people.Rearing.grannyPct(w, p, years) / 100 : 0;
         int uWork = canChop && distTree[tile(p)] != FAR ? woodUrge(p) : 0;
         int restAt = SEEK_REST + t.restAt() + (Personality.turbulence(w, p) - 50) / 5;   // the driven push on
         int uRest = tired >= Math.min(EXHAUSTED - 10, restAt) ? tired : 0;
@@ -332,10 +336,16 @@ public final class Mind {
     int foodUrge(int p) {
         long perDay = Math.max(1, (long) w.popCount * RATION);
         long storeDays = w.food / perDay;
-        if (storeDays >= STORE_DAYS) return 0;
-        int tribe = (40 + (int) ((STORE_DAYS - storeDays) * 200 / STORE_DAYS)) * altruism / 100;
+        int tribe = storeDays >= STORE_DAYS ? 0 : (40 + (int) ((STORE_DAYS - storeDays) * 200 / STORE_DAYS)) * altruism / 100;
+        int home = 0;
+        if (!meatbox.household.Hearths.OFF) {                          // their own hearth's larder (household/Hearths)
+            long hd = meatbox.household.Hearths.days(w, p);
+            if (hd < STORE_DAYS) home = 40 + (int) ((STORE_DAYS - hd) * 200 / STORE_DAYS);
+            if (home > 0 && w.sanction[p] != 0) home += 40;            // criticised for idling: they try harder
+        }
+        if (tribe == 0 && home == 0) return 0;
         int own = FAT_OK - w.fat[p];
-        return clamp(tribe + (own > 0 ? own / 32 : 0));
+        return clamp(Math.max(tribe, home) + (own > 0 ? own / 32 : 0));
     }
 
     /** 3rd tier: building, crafting, gathering, a trade. Sets uBuild, uCraft, uGather, uTrade. */
@@ -352,10 +362,14 @@ public final class Mind {
     }
 
     /** The woodpile under its target makes felling urgent, more so for someone cold. 0..255. */
+    static final int AUTUMN_FROM = 200, AUTUMN_TO = 330;          // [guess] mid-July .. late November
+
     int woodUrge(int p) {
-        int target = w.popCount * WOOD_TARGET + w.needMat[Materials.S_WOOD];   // fuel plus timber for projects
+        int target = w.popCount * meatbox.land.Climate.woodTarget(w) + w.needMat[Materials.S_WOOD];   // fuel plus timber for projects
         int shortBy = target - w.wood;
         int stock = shortBy > 0 ? shortBy * 160 / Math.max(1, target) : 0;
+        int doy = w.day % 365;
+        if (doy >= AUTUMN_FROM && doy < AUTUMN_TO) stock *= 2;          // late summer and autumn: lay in wood before winter
         int cold = WARM_OK - w.warmth[p];                          // cold makes fuel urgent
         return clamp(Math.max(stock, shortBy > 0 && cold > 0 ? cold / 16 + 80 : 0));
     }
@@ -433,6 +447,11 @@ public final class Mind {
             if (uSocial >= PASTIME_MIN && uSocial >= uExplore) pick = G_SOCIAL;
             else if (uExplore >= PASTIME_MIN) pick = G_EXPLORE;
         }
+        // CAMP WORK: a day with nothing pressing is not a day of nothing. Foragers
+        // spend hours a day cracking nuts, pounding and cooking, drying meat,
+        // mending, minding children [src~ Hawkes 1997; Kramer 2005; Marlowe 2010].
+        // Children under 10 play on half of those days [src~ Hadza and !Kung children play most of the day: Konner 2005].
+        if (pick == G_IDLE && campable) pick = young && ((p + w.day) & 1) == 0 ? G_SOCIAL : G_CAMP;
         w.mind[mb + M_WHY] = (byte) (why(p, t, pick, goal, shelter, freezing) | grip);
         return pick;
     }
@@ -452,6 +471,7 @@ public final class Mind {
             case G_SOCIAL -> Needs.WHY_LONELY;
             case G_EXPLORE -> Needs.WHY_RESTLESS;
             case G_REST -> Needs.WHY_TIRED;
+            case G_CAMP -> Needs.WHY_IDLE;
             default -> (w.mind[mb + M_QUIET] & 0xFF) > 150 ? Needs.WHY_QUIET : Needs.WHY_IDLE;
         };
         return r | leanFlag;
@@ -478,9 +498,10 @@ public final class Mind {
         int steps;
         boolean worked = false;
         if (pick == G_FORAGE) {
-            steps = walkDown(p, distFood, 0, maxSteps);
+            steps = walkDown(p, distFood, 0, young ? Math.min(maxSteps, WALK_STEPS / 4) : maxSteps);   // children stay near camp [src~ Hawkes 1995]
             if (steps <= WALK_STEPS / 2) {                             // a short walk leaves time to gather
                 Food.forageAct(w, p, years, c);
+                w.health.rollTrigger(p, Afflictions.FORAGE, false, years);   // climbing for honey and fruit
                 worked = true;
             }
         } else if (pick == G_FARM) {
@@ -488,14 +509,18 @@ public final class Mind {
             if (atHome(p)) { Farming.work(w, w.func[p * NFN + FN_WORK]); worked = true; }
         } else if (pick == G_HUNT) {
             steps = walkDown(p, distFood, 0, maxSteps);                // game feeds where wild food grows
-            if (steps <= WALK_STEPS / 2) { Game.hunt(w, p, years); worked = true; }
+            if (steps <= WALK_STEPS / 2) {
+                Game.hunt(w, p, years);
+                w.health.rollTrigger(p, Afflictions.HUNT, false, years);     // falls and wounds of the chase
+                worked = true;
+            }
         } else if (pick == G_CHOP) {
             steps = walkDown(p, distTree, 1, maxSteps);
             if (distTree[tile(p)] <= 1) {
                 worked = true;
                 if (rng.next32() < CHOP_P32
                         && ((c & ARMS) == ARMS || (rng.next32() & 1) == 0)) chop(p, years);
-                if (w.wood >= w.popCount * WOOD_TARGET) {               // done: idle from tomorrow
+                if (w.wood >= w.popCount * meatbox.land.Climate.woodTarget(w)) {               // done: idle from tomorrow
                     w.mind[mb + M_GOAL] = (byte) G_IDLE;                // (today already counted as chopping)
                     w.mind[mb + M_GDAYS] = 0;
                 }
@@ -519,8 +544,16 @@ public final class Mind {
             else steps = 0;
             boolean there = gatherMat >= 0 && (Gathering.atRiver(gatherMat) ? distWater[tile(p)] <= 1
                           : w.map[tile(p)] != T_WATER);            // fibre: nettle, grass, lime and willow bast, in wood or open
-            if (there) { Gathering.gather(w, gatherMat, w.func[p * NFN + FN_WORK]); worked = true; }
+            if (there) {
+                Gathering.gather(w, gatherMat, w.func[p * NFN + FN_WORK]);
+                w.health.rollTrigger(p, Afflictions.FORAGE, false, years);
+                worked = true;
+            }
             else if (gatherMat >= 0 && !Gathering.atRiver(gatherMat)) steps = idleStep(p, c);
+        } else if (pick == G_CAMP) {
+            steps = idleStep(p, c);                                     // about the camp, drifting back if far (as an idle day moves)
+            w.campWork++;                                               // processing and mending (Food.openStore: the store keeps longer)
+            Food.campGather(w, p);                                      // greens and roots picked on the way
         } else if (pick == G_SOCIAL) {
             steps = idleStep(p, c);                                     // visiting about the camp (not all on one tile: crowds spread disease)
         } else if (pick == G_EXPLORE) {
@@ -528,6 +561,10 @@ public final class Mind {
         } else steps = idleStep(p, c);
         if (steps > 0) rollWalk(p, years);
 
+        if (worked) {                                                  // for shirkers (society/Repute) and the labourer's share (household/Estate)
+            if (w.workDays[p] < 999) w.workDays[p]++;
+            if (pick == G_FARM && w.farmDays[p] < 30000) w.farmDays[p]++;
+        }
         int energy = w.psy[p * NPSY + PSY_ENERGY];
         tired += TIRED_DAY - SLEEP_RECOVER + steps * TIRED_STEP + (worked ? TIRED_WORK : 0);
         if (pick == G_SOCIAL && !Personality.OFF) tired += (128 - Personality.eff(w, p, Personality.AX_E)) / 12;   // company tires introverts, lifts extraverts

@@ -341,7 +341,7 @@ final class CampLayers {
                 case G_BUILD:
                     if (build != null) return beside(build, h);
                     break;
-                case G_SOCIAL, G_IDLE: {
+                case G_SOCIAL, G_IDLE, G_CAMP: {
                     double a = unit(h) * Math.PI * 2, d = 2 + unit(h >>> 9) * 5;
                     return new int[]{CX + (int) Math.round(Math.cos(a) * d), CY + (int) Math.round(Math.sin(a) * d)};
                 }

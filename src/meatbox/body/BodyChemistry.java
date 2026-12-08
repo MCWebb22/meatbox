@@ -91,6 +91,8 @@ public final class BodyChemistry {
         int glu = w.blood2[p * BLOOD2_N + B2_GLU];
         if (glu > 1000) im = im * 8 / 10;                              // [src~] hyperglycaemia impairs neutrophils
         im = im * (HP_MAX - w.stress[p] / 5) / HP_MAX;                // chronic stress (cortisol)
+        if (years < LEAN_CHILD_YEARS && w.leanQ < 65536)               // lean times: small children are the first to go short
+            im = im * (65536L * 100 - (65536L - w.leanQ) * LEAN_CHILD_IMMUNE_PCT) / (65536L * 100);   // [src~ Pelletier 1995]
         w.immun[p] = (char) Math.max(0, Math.min(HP_MAX, im));
         return (int) im;
     }

@@ -462,11 +462,13 @@ public final class Genome {
              : m < 7500 ? "brown" : m < 8800 ? "dark brown" : "very dark";
     }
 
-    /** Monthly in childhood: a hungry month takes growth that is never made up [tune]. */
+    /** Monthly in childhood: a hungry or sick month, or one short of protein, takes growth that is never made up [tune]. */
     public static void monthly(World w, int p, int years) {
         if (years >= 18) return;
         int fat = w.fat[p];
-        if (fat < 6000 && (w.stunt[p] & 0xFF) < 250) w.stunt[p] = (byte) Math.min(250, (w.stunt[p] & 0xFF) + (6000 - fat) / 1200 + 1);
+        int mm = meatbox.diet.Diet.stuntMm(w, p, years);           // short of protein, often sick (diet/Diet)
+        if (fat < 6000) mm += (6000 - fat) / 1200 + 1;
+        if (mm > 0) w.stunt[p] = (byte) Math.min(250, (w.stunt[p] & 0xFF) + mm);
     }
 
     /** Can this adult digest milk? Everyone can as a baby. */

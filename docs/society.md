@@ -41,6 +41,6 @@ Numbers marked `[tune]` in the code were set by running 800-year runs on several
 ## Known limits
 
 - Bands are head counts, not people: their wars with each other are counted, not fought body by body.
-- One region of ~300 km across; no rivers, coasts or terrain yet, so borders are distances.
+- One region of 320 km across (land/Region): bands live on its terrain, and distances between groups are walks over it, so mountains and water keep peoples apart.
 - Weapons: knives and spears until firearms exist (`Config.ENV[E_FIREARMS]`); no armour or cavalry yet.
 - Women rarely lead (prestige counts two thirds for leadership), a historical average rather than a rule.

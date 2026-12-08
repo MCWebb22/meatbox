@@ -35,6 +35,17 @@ import static meatbox.tech.Materials.*;
  *  bone into the stocks. Dangerous and deadly animals can hurt the hunter
  *  ("Animal attack").
  *
+ *  OVERHUNTING (Sandom et al. 2014, Proc R Soc B 281: 20133254: megafauna loss
+ *  follows the arrival of hunters more than the climate). w.gameWild[s] is the
+ *  species in the wider region, 0..10000. The neighbouring bands are taken to
+ *  hunt as hard as this one, so each month the region loses the same share
+ *  of its herds as this map's hunters took of its carrying capacity, and
+ *  regrows at the species' r. A slow breeder (mammoth r 0.04 a year) cannot
+ *  stand a take of more than a few % a year. Below ALLEE (3 %) the herds are
+ *  too scattered to find mates and shrink; below GONE (0.5 %) the species is
+ *  gone from the region for good, and newcomers stop drifting in. The
+ *  catalogue years (no mammoths after 12,000 BCE) stay the latest it can live.
+ *
  *  No random numbers in month(); hunt() draws from w.rng (it changes the world).
  *  ui/Wildlife only shows these numbers.
  */
@@ -59,9 +70,11 @@ public final class Game {
     // =====================================================================================
     /** At the start: 80 % of what each place can carry. */
     public static void start(World w) {
+        java.util.Arrays.fill(w.gameWild, REGION_FULL);
         for (int b = 0; b < Places.N; b++)
             for (int s = 0; s < NS; s++) w.game[b * NS + s] = (int) (capacity(w, b, s, 0) * H * 0.8);
         w.gameMonth = w.day / 30;
+        Hazards.countPredators(w);
     }
 
     /** What place b can carry of species s (head), given how many people are there. */
@@ -91,13 +104,16 @@ public final class Game {
         int[] people = new int[Places.N];
         for (int p = 0; p < w.popHi; p++) if (w.alive[p]) people[Places.ofPerson(w, p)]++;
         int[] move = new int[w.game.length];
+        double[] kTot = new double[NS];
         for (int b = 0; b < Places.N; b++) {
             int[] nb = Places.neighbours(b);
             for (int s = 0; s < NS; s++) {
                 int i = b * NS + s;
                 double k = capacity(w, b, s, people[b]) * H;
+                kTot[s] += k / H;
+                if (w.gameWild[s] == 0) k = 0;                              // hunted out of the region
                 double v = w.game[i], r = SPECIES[s].r / 12;
-                if (k >= H && v < 20) v += 10;                              // a newcomer drifts in from outside
+                if (k >= H && v < 20) v += 10.0 * w.gameWild[s] / REGION_FULL;   // a newcomer drifts in from outside
                 v += k <= 0 ? -v * 0.3 : r * v * (1 - v / k);
                 int out = (int) (v * (k > 0 && v > k ? 0.15 : 0.03));       // wander off, more when crowded
                 v -= out;
@@ -106,6 +122,30 @@ public final class Game {
             }
         }
         for (int i = 0; i < move.length; i++) w.game[i] += move[i];
+        region(w, kTot);
+        Hazards.countPredators(w);
+    }
+
+    public static final int REGION_FULL = 10000, ALLEE = 300, GONE = 50;   // [src~ Allee effect; guess thresholds]
+
+    /** The wider region's herds: this month's share taken, regrowth, the Allee effect, extinction. */
+    static void region(World w, double[] kTot) {
+        int year = Research.calendar(w);
+        for (int s = 0; s < NS; s++) {
+            int v = w.gameWild[s], kills = w.gameKills[s];
+            w.gameKills[s] = 0;
+            if (v == 0 || !SPECIES[s].presentIn(year)) continue;
+            double take = kTot[s] > 0 ? Math.min(1, kills / kTot[s]) : 0;
+            double r = SPECIES[s].r / 12;
+            double grow = r * v * (1 - (double) v / REGION_FULL) * Math.min(1, (v - ALLEE) / 1000.0);   // negative below ALLEE
+            double nv = v + grow - take * v;
+            if (nv < GONE) {
+                w.gameWild[s] = 0;
+                w.gameGoneYear[s] = year;
+                w.gameExtinct++;
+                w.log("the last " + SPECIES[s].many + " are gone from the region: hunted out");
+            } else w.gameWild[s] = (int) Math.min(REGION_FULL, Math.round(nv));
+        }
     }
 
     // =====================================================================================
@@ -140,9 +180,12 @@ public final class Game {
         Animal a = SPECIES[s];
         int heads = (int) Math.max(1, Math.min(w.game[b * NS + s] / H, Math.round(HUNT_SMALL_KG / a.kg)));
         w.game[b * NS + s] -= heads * H;
+        w.gameKills[s] += heads;
         int kcal = (int) (a.kg * heads * MEAT_PCT / 100 * KCAL_PER_KG);
         w.food += kcal;
+        meatbox.diet.Diet.add(w, meatbox.diet.Diet.SRC_GAME, kcal);
         w.gathered += kcal;
+        meatbox.household.Hearths.meat(w, p, kcal);           // shared out to the band's hearths
         w.hunted++;
         w.huntedKg += (long) (a.kg * heads);
         if (a.kg >= HIDE_MIN_KG) w.mat[S_HIDE] = Math.min(Gathering.stockCap(w) + w.needMat[S_HIDE], w.mat[S_HIDE] + heads);
@@ -152,12 +195,25 @@ public final class Game {
         // the danger of the kill
         int hurtPct = a.danger == Animals.DEADLY ? HURT_DEADLY_PCT : a.danger == Animals.DANGEROUS ? HURT_DANGEROUS_PCT : 0;
         if (hurtPct > 0 && w.rng.below(1000) < hurtPct * 10) {
-            if (w.health.giveAff(p, CatalogueGbd.ANIMAL.id, Afflictions.SAME, -1)) {
+            if (w.health.giveAff(p, CatalogueGbd.GORED.id, Afflictions.SAME, -1)) {
                 w.huntInjuries++;
                 w.log(w.personName(p) + " was hurt by a " + a.one);
             }
         }
         return kcal;
+    }
+
+    /** One line for the report: big game left in the region, and what hunting ended. */
+    public static String regionLine(World w) {
+        StringBuilder sb = new StringBuilder("big game in the region (% of full):");
+        int year = Research.calendar(w);
+        for (int s = 0; s < NS; s++) {
+            if (!quarry(s) || SPECIES[s].kg < 100) continue;
+            if (w.gameGoneYear[s] != 0) sb.append(' ').append(SPECIES[s].many).append(" hunted out ").append(meatbox.tech.Units.year(w.gameGoneYear[s])).append(',');
+            else if (SPECIES[s].presentIn(year)) sb.append(' ').append(SPECIES[s].many).append(' ').append(w.gameWild[s] / 100).append(',');
+        }
+        sb.setLength(sb.length() - 1);
+        return sb.toString();
     }
 
     /** Head of species s in place b (whole animals). */

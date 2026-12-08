@@ -2,6 +2,8 @@ package meatbox.society;
 
 import meatbox.core.Rng;
 import meatbox.core.World;
+import meatbox.knowledge.Know;
+import meatbox.land.Region;
 import meatbox.tech.Techs;
 
 import static meatbox.core.Config.*;
@@ -31,6 +33,15 @@ import static meatbox.core.World.*;
  *
  *  ENDING: a band under 6 people joins a friendly neighbour or scatters; war can
  *  end one sooner (War).
+ *
+ *  THE LAND (land/Region): every band lives somewhere on the 320 km regional
+ *  map. What its range feeds depends on the ground there (rivers, coasts and
+ *  floodplain feed most; uplands and mountains little) and on how the band
+ *  itself gets food: a band that farms (its own know-how, not ours) gets more
+ *  from ground that takes crops. Bands settle, split and move toward land that
+ *  feeds more and is less crowded, never into the sea or a lake. Distances
+ *  between groups are walking distances: mountains, marsh and water lie
+ *  between some neighbours, so they meet, marry and fight less.
  */
 public final class Bands {
     private Bands() {}
@@ -43,11 +54,35 @@ public final class Bands {
     static final int MIN_FACTION = 15;           // a faction smaller than this stays
     static final int EPIDEMIC_PCT = 3;           // [tune] a band's yearly chance of a deadly epidemic
 
-    /** km between groups (g or h = -1 is us, at 0,0). */
+    /** km on foot between groups (g or h = -1 is us, at 0,0): longer over hills, marsh, water and mountains (Region.travelKm). */
     public static int distKm(World w, int g, int h) {
         int gx = g < 0 ? 0 : w.bandX[g], gy = g < 0 ? 0 : w.bandY[g];
         int hx = h < 0 ? 0 : w.bandX[h], hy = h < 0 ? 0 : w.bandY[h];
-        return (int) Math.sqrt((double) (gx - hx) * (gx - hx) + (double) (gy - hy) * (gy - hy));
+        return Region.travelKm(w, gx, gy, hx, hy);
+    }
+
+    /** km between groups as the crow flies (for how much land they share). */
+    public static int crowKm(World w, int g, int h) {
+        int gx = g < 0 ? 0 : w.bandX[g], gy = g < 0 ? 0 : w.bandY[g];
+        int hx = h < 0 ? 0 : w.bandX[h], hy = h < 0 ? 0 : w.bandY[h];
+        return (int) Math.hypot(gx - hx, gy - hy);
+    }
+
+    static final int FARMING = Techs.BY_KEY.get("farming").id;
+
+    /** Band b learns tech t and whatever it builds on (from newcomers who already do it). */
+    static void takeUp(World w, int b, int t) {
+        if (t < 0 || w.bandKnow[b * Know.N + t]) return;
+        for (int n : Techs.ALL.get(t).needIds) takeUp(w, b, n);
+        w.bandKnow[b * Know.N + t] = true;
+    }
+
+    /** How band b gets food: the best Techs.FX_FORAGE it knows (100 = foraging; farming 150 and up). */
+    public static int foodFx(World w, int b) {
+        int fx = 100;
+        for (Techs.Tech t : Techs.ALL)
+            if (t.fx[Techs.FX_FORAGE] > fx && w.bandKnow[b * Know.N + t.id]) fx = t.fx[Techs.FX_FORAGE];
+        return fx;
     }
 
     /** How far people travel to meet, fight or trade: farther with horses, boats, roads. */
@@ -78,10 +113,9 @@ public final class Bands {
         for (int b = 0; b < NEIGHBOURS; b++) {
             w.bandAlive[b] = true;
             w.bandParent[b] = -1;
-            double a = r.below(360) * Math.PI / 180;
-            int km = 15 + r.below(30);
-            w.bandX[b] = (short) (Math.cos(a) * km);
-            w.bandY[b] = (short) (Math.sin(a) * km);
+            int[] at = site(w, b, 0, 0, 15, 45, 100, r, 8);              // the best of a few spots 15-45 km off
+            w.bandX[b] = (short) at[0];
+            w.bandY[b] = (short) at[1];
             w.bandOver[b] = -1;
             w.bandFoodQ[b] = 100;
             w.bandAtt[b] = (short) (1500 + r.below(2000));
@@ -97,9 +131,12 @@ public final class Bands {
     // =====================================================================================
     static void monthly(World w) {
         Rng r = w.socRng;
+        int[] fx = new int[w.nBands];
+        for (int b = 0; b < w.nBands; b++) if (w.bandAlive[b]) fx[b] = foodFx(w, b);
+        Region.monthly(w, fx, w.fx[Techs.FX_FORAGE]);
         for (int b = 0; b < w.nBands; b++) {
             if (!w.bandAlive[b]) continue;
-            int k = carry(w, b), n = w.bandPop[b];
+            int k = carry(w, b, fx[b]), n = w.bandPop[b];
             w.bandFoodQ[b] = n == 0 ? 100 : Math.min(130, k * 100 / n);
             // a month of births and deaths: ~+0.3 %/month with room, shrinking when short
             int pctx100 = (w.bandFoodQ[b] - 100) * 2 + 4;                // hundredths of a percent a month
@@ -112,17 +149,45 @@ public final class Bands {
         }
     }
 
-    /** What band b's land feeds now. */
-    static int carry(World w, int b) {
-        int fx = Math.max(100, w.fx[Techs.FX_FORAGE]);
-        int k = CARRY * fx / 100;                                     // farming feeds more per km2 [tune]
+    /** What band b's land feeds now, living as fx says (foodFx). */
+    static int carry(World w, int b, int fx) {
+        return score(w, b, w.bandX[b], w.bandY[b], fx);
+    }
+
+    /**
+     * What a band (self) would be fed at (x, y): its range's food (Region.carry),
+     * less for every group whose range overlaps it (within 30 km as the crow flies).
+     */
+    static int score(World w, int self, int x, int y, int fx) {
+        int k = Region.carry(w, x, y, fx);
         int crowd = 0;
         for (int c = -1; c < w.nBands; c++) {
-            if (c == b || (c >= 0 && !w.bandAlive[c])) continue;
-            int d = distKm(w, b, c);
+            if (c == self || (c >= 0 && !w.bandAlive[c])) continue;
+            int cx = c < 0 ? 0 : w.bandX[c], cy = c < 0 ? 0 : w.bandY[c];
+            int d = (int) Math.hypot(cx - x, cy - y);
             if (d < 30) crowd += (30 - d) * Math.max(1, War.pop(w, c) / 60);
         }
         return Math.max(10, k * 40 / (40 + crowd));
+    }
+
+    /**
+     * Where a band (self) settles: the best of a few spots lo..hi km from (x, y),
+     * on land and inside the region, by what it would be fed there (score).
+     * Falls back to (x, y) itself if no spot tried is land.
+     */
+    static int[] site(World w, int self, int x, int y, int lo, int hi, int fx, Rng r, int tries) {
+        int bx = clampKm(x), by = clampKm(y), best = Integer.MIN_VALUE;
+        boolean found = false;
+        for (int k = 0; k < tries; k++) {
+            double a = r.below(360) * Math.PI / 180;
+            int km = lo + r.below(hi - lo + 1);
+            int nx = clampKm(x + (int) Math.round(Math.cos(a) * km)), ny = clampKm(y + (int) Math.round(Math.sin(a) * km));
+            if (!Region.landAt(w, nx, ny)) continue;
+            int s = score(w, self, nx, ny, fx);
+            if (s > best) { best = s; bx = nx; by = ny; found = true; }
+        }
+        if (!found && !Region.landAt(w, bx, by)) { bx = 0; by = 0; }   // nowhere dry: by our camp
+        return new int[] {bx, by};
     }
 
     // =====================================================================================
@@ -130,6 +195,7 @@ public final class Bands {
     // =====================================================================================
     static void yearly(World w) {
         Rng r = w.socRng;
+        Region.yearly(w);
         for (int b = 0; b < w.nBands; b++) {
             if (!w.bandAlive[b]) continue;
             if (r.below(100) < EPIDEMIC_PCT) {
@@ -137,8 +203,15 @@ public final class Bands {
                 w.bandPop[b] -= lost;
                 if (lost >= 10 && lost * 8 >= w.bandPop[b]) Society.history(w, Society.H_BAND, -1, "sickness swept " + name(w, b) + ": about " + lost + " died");
             }
-            if (w.bandFoodQ[b] < 80 && r.below(3) == 0) move(w, b, r);
-            int split = splitSize(w, SPLIT_BAND, Culture.band(w, b, Culture.C_HIER));
+            int fx = foodFx(w, b);
+            if (fx < Region.FARM_FX && Region.farmShareAt(w, w.bandX[b], w.bandY[b]) >= 0.5) {   // the farmers' frontier reached them
+                takeUp(w, b, FARMING);
+                fx = foodFx(w, b);
+                Society.history(w, Society.H_BAND, -1, "farmers had come to the land of " + name(w, b) + "; they took up farming");
+            }
+            if (w.bandFoodQ[b] < 80 && r.below(3) == 0) move(w, b, fx, 110);
+            else if (fx < Region.FARM_FX && r.below(8) == 0) move(w, b, fx, 125);   // foragers drift to richer land
+            int split = splitSize(w, SPLIT_BAND, Culture.band(w, b, Culture.C_HIER), fx);
             if (w.bandPop[b] > split && r.below(100) < 30) splitBand(w, b, r);
             w.bandLoss[b] = 0;
             if (r.below(20) == 0) { w.bandName[b] = (char) r.next32(); w.bandLeaderSince[b] = w.day; }
@@ -147,20 +220,22 @@ public final class Bands {
         w.usLoss = 0;
     }
 
-    static void move(World w, int b, Rng r) {
-        // away from the crowd: toward the emptiest direction of 8
-        int bx = w.bandX[b], by = w.bandY[b], bestX = bx, bestY = by, bestC = Integer.MAX_VALUE;
-        for (int d = 0; d < 8; d++) {
-            int nx = bx + DIR_DX[d] * 10, ny = by + DIR_DY[d] * 10, c = 0;
-            for (int o = -1; o < w.nBands; o++) {
-                if (o == b || (o >= 0 && !w.bandAlive[o])) continue;
-                int ox = o < 0 ? 0 : w.bandX[o], oy = o < 0 ? 0 : w.bandY[o];
-                int dist = (int) Math.hypot(nx - ox, ny - oy);
-                if (dist < 30) c += 30 - dist;
+    /**
+     * Band b moves 10 or 20 km in one of 8 directions to the land that would feed
+     * it best (score), if that beats staying by more than gainPct %. Never onto
+     * sea or a lake.
+     */
+    static void move(World w, int b, int fx, int gainPct) {
+        int bx = w.bandX[b], by = w.bandY[b], bestX = bx, bestY = by;
+        long here = score(w, b, bx, by, fx), best = here * gainPct / 100;
+        for (int step = 10; step <= 20; step += 10)
+            for (int d = 0; d < 8; d++) {
+                int nx = clampKm(bx + DIR_DX[d] * step), ny = clampKm(by + DIR_DY[d] * step);
+                if (!Region.landAt(w, nx, ny)) continue;
+                int s = score(w, b, nx, ny, fx);
+                if (s > best) { best = s; bestX = nx; bestY = ny; }
             }
-            if (c < bestC) { bestC = c; bestX = nx; bestY = ny; }
-        }
-        w.bandX[b] = (short) clampKm(bestX); w.bandY[b] = (short) clampKm(bestY);
+        w.bandX[b] = (short) bestX; w.bandY[b] = (short) bestY;
     }
 
     /** A new band slot, or -1 if the table is full. */
@@ -182,13 +257,15 @@ public final class Bands {
     }
 
     static void splitBand(World w, int b, Rng r) {
-        double a = r.below(360) * Math.PI / 180;
-        int km = 12 + r.below(20);
+        int fx = foodFx(w, b);
+        int[] at = fx >= Region.FARM_FX ? site(w, -3, w.bandX[b], w.bandY[b], 5, 15, fx, r, 6)   // a daughter village on the next good land
+                                        : site(w, -3, w.bandX[b], w.bandY[b], 12, 32, fx, r, 6);
+        int km = (int) Math.hypot(at[0] - w.bandX[b], at[1] - w.bandY[b]);
         int moving = w.bandPop[b] * (30 + r.below(20)) / 100;
         w.bandFam[Math.min(MAX_BANDS - 1, w.nBands)] = w.bandFam[b];
         int seed = r.below(65536);
         String label = "the band of " + Society.nameOf(w, b, seed, false);
-        int nb = newBand(w, b, w.bandX[b] + (int) (Math.cos(a) * km), w.bandY[b] + (int) (Math.sin(a) * km), moving, label);
+        int nb = newBand(w, b, at[0], at[1], moving, label);
         if (nb < 0) return;
         w.bandPop[b] -= moving;
         for (int t = 0; t < Culture.N; t++) w.bandCult[nb * Culture.N + t] = (byte) Culture.clamp(Culture.band(w, b, t) + r.below(9) - 4);
@@ -216,8 +293,11 @@ public final class Bands {
      * settle more quarrels, so ranked villages and chiefs' towns hold
      * 400-1,000 [src~ Johnson 1982 scalar stress; Carneiro 1967].
      */
-    public static int splitSize(World w, int base, int hier) {
-        double food = Math.sqrt(Math.max(100, w.fx[Techs.FX_FORAGE]) / 100.0);
+    public static int splitSize(World w, int base, int hier) { return splitSize(w, base, hier, w.fx[Techs.FX_FORAGE]); }
+
+    /** The same for a group that gets its food as fx says (a band's own foodFx). */
+    public static int splitSize(World w, int base, int hier, int fx) {
+        double food = Math.sqrt(Math.max(100, fx) / 100.0);
         double rank = 1 + Math.max(0, hier - SPLIT_HIER_FROM) / (double) SPLIT_HIER_PER;
         return (int) (base * food * rank);
     }
@@ -241,13 +321,14 @@ public final class Bands {
         boolean[] go = new boolean[w.popHi];
         int n = gather(w, head, go, w.popCount / 2, lead);
         if (n < MIN_FACTION) return;
-        double a = r.below(360) * Math.PI / 180;
-        boolean farmers = w.fx[Techs.FX_FORAGE] >= 150;              // a daughter village on the next good land
-        int km = farmers ? 5 + r.below(10) : 12 + r.below(18);
+        int fx = w.fx[Techs.FX_FORAGE];
+        boolean farmers = fx >= Region.FARM_FX;                       // a daughter village on the next good land
+        int[] at = farmers ? site(w, -3, 0, 0, 5, 15, fx, r, 6) : site(w, -3, 0, 0, 12, 30, fx, r, 6);
+        int km = (int) Math.hypot(at[0], at[1]);
         String label = "the band of " + meatbox.people.Names.given(w, head);
         if (w.nBands >= MAX_BANDS) return;
         w.bandFam[w.nBands] = (byte) w.tribeFam;
-        int nb = newBand(w, -2, (int) (Math.cos(a) * km), (int) (Math.sin(a) * km), 0, label);
+        int nb = newBand(w, -2, at[0], at[1], 0, label);
         // their culture and faith: the mean of those who go
         long[] sum = new long[Culture.N];
         int[] fc = new int[Faith.MAX_FAITH];
@@ -344,6 +425,7 @@ public final class Bands {
                 int zeal = Faith.doc(w, f, Faith.D_ZEAL);
                 long chance = (long) Math.max(0, att) * zeal / 2550 + over * zeal * 4;   // per 10,000
                 if (Faith.doc(w, cur, Faith.D_EXCL) > 180) chance /= 3;
+                chance = chance * meatbox.lang.Talk.faithPct(w, b, c) / 100;   // preaching needs a shared tongue
                 if (r.below(10000) >= chance) continue;
                 boolean forced = over == 1 && zeal > 180 && att < 0;
                 w.bandFaith[b] = (char) f;

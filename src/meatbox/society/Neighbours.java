@@ -63,7 +63,7 @@ public final class Neighbours {
         return w.popCount + n;
     }
 
-    /** A band someone of ours marries into (or comes from): near, friendly and big bands most often. -1 if none. */
+    /** A band someone of ours marries into (or comes from): near, friendly, big bands we can talk to most often. -1 if none. */
     static int partnerBand(World w) {
         if (Society.OFF) return w.rng.below(NEIGHBOURS);
         int reach = Bands.reachKm(w);
@@ -76,12 +76,23 @@ public final class Neighbours {
             int att = Math.min(w.bandAtt[b], w.usAtt[b]);
             if (att < -2000) continue;
             wt[b] = (long) w.bandPop[b] * (reach - d + 5) * (att + 4000) / 1000;
+            wt[b] = wt[b] * meatbox.lang.Talk.partnerPct(w, b) / 100;   // a band we can talk to (lang.Talk)
             total += wt[b];
         }
         if (total <= 0) return -1;
         long pick = (long) (w.socRng.next32() % total);
         for (int b = 0; b < w.nBands; b++) { pick -= wt[b]; if (pick < 0) return b; }
         return -1;
+    }
+
+    /** The biggest living band within reach that is not at war with us, feelings aside; -1 if none. */
+    static int biggestAtPeace(World w) {
+        int reach = Bands.reachKm(w), best = -1;
+        for (int b = 0; b < w.nBands; b++) {
+            if (!w.bandAlive[b] || w.bandWarSince[b] != 0 || Bands.distKm(w, b, -1) > reach) continue;
+            if (best < 0 || w.bandPop[b] > w.bandPop[best]) best = b;
+        }
+        return best;
     }
 
     /** One day: nothing, except once a month. */
@@ -91,6 +102,46 @@ public final class Neighbours {
         marry(w);
         fuse(w);
         trade(w);
+        disperse(w);
+    }
+
+    // =====================================================================================
+    //  HUNGRY TIMES: FAMILIES GO TO KIN ELSEWHERE
+    // =====================================================================================
+    static final int DISPERSE_DAYS = 45;      // [tune] under 45 days of food a head while foraging is at its leanest...
+    static final int DISPERSE_MIN_POP = 25;   // [tune] ...a family leaves each month, while the band keeps this many
+
+    /**
+     * When the land near camp has been stripped (w.leanQ at 0) and the store runs low,
+     * forager families scatter to kin and partners in other bands rather than all
+     * starve together: the !Kung, Hadza and Inuit all did so in bad years
+     * [src~ Lee 1979; Wiessner 1982 (hxaro); Kelly 1995 ch. 4]. Monthly: one
+     * mother with her husband and young children goes to a friendly band in reach.
+     */
+    static void disperse(World w) {
+        if (Society.OFF || w.leanQ > 0 || w.popCount <= DISPERSE_MIN_POP) return;
+        if (w.food >= (long) w.popCount * RATION * DISPERSE_DAYS) return;
+        int b = partnerBand(w);
+        if (b < 0) return;
+        int mom = NOBODY;
+        for (int tries = 0; tries < 40 && mom == NOBODY; tries++) {
+            int q = w.socRng.below(w.popHi);
+            if (w.alive[q] && !w.doomed[q] && w.sex[q] == SEX_F && years(w.age[q]) >= 16 && Status.leader(w) != q) mom = q;
+        }
+        if (mom == NOBODY) return;
+        int dad = Bonds.spouseOf(w, mom);
+        String name = Society.who(w, mom);
+        int n = 0;
+        w.leavingTo = b;
+        for (int c = 0; c < w.popHi; c++) {
+            if (!w.alive[c] || c == mom || years(w.age[c]) >= 15 || w.livingMother(c) != mom) continue;
+            w.bandPop[b]++; w.leave(c); n++;
+        }
+        if (dad != NOBODY && w.alive[dad] && Status.leader(w) != dad) { w.bandPop[b]++; w.leave(dad); n++; }
+        w.bandPop[b]++; w.leave(mom); n++;
+        w.leavingTo = -1;
+        w.dispersed += n;
+        Society.history(w, Society.H_BAND, -1, name + "'s family (" + n + ") went to live with " + Bands.name(w, b) + " in a hungry time");
     }
 
     // =====================================================================================
@@ -131,6 +182,7 @@ public final class Neighbours {
             if (!Society.OFF) { w.usAtt[b] = (short) Math.min(10000, w.usAtt[b] + 150); w.bandAtt[b] = (short) Math.min(10000, w.bandAtt[b] + 150); }
             w.log(w.personName(q) + " married into " + bandName(w, b));
             w.marriedOut++;
+            meatbox.lang.Talk.contact(w, b, 2);
             w.bandPop[b]++;
             w.leavingTo = b;
             w.leave(q);
@@ -172,6 +224,7 @@ public final class Neighbours {
         meatbox.medicine.Healers.folk(w, p, b + 1);        // their band's folk remedies
         meatbox.people.Names.give(w, p);                   // named in their own band's tradition
         w.bandPop[b] = Math.max(0, w.bandPop[b] - 1);
+        meatbox.lang.Talk.contact(w, b, 2);
         if (!Society.OFF) {
             Culture.fromBand(w, p, b);
             w.faith[p] = w.bandFaith[b];
@@ -193,7 +246,11 @@ public final class Neighbours {
         if (w.popCount >= FUSE_POP || w.rng.below(100) >= FUSE_MONTH_PCT) return;
         int b = 0;
         if (Society.OFF) { for (int i = 1; i < NEIGHBOURS; i++) if (w.bandPop[i] > w.bandPop[b]) b = i; }
-        else { b = partnerBand(w); if (b < 0) return; }
+        else {
+            b = partnerBand(w);
+            if (b < 0) b = biggestAtPeace(w);   // a dying band takes in anyone who will come
+            if (b < 0) return;
+        }
         if (w.bandPop[b] < BAND_MIN) return;
         int mum = newcomer(w, b, SEX_F, 18 + w.rng.below(15), null);
         int dad = newcomer(w, b, SEX_M, 20 + w.rng.below(18), null);
@@ -226,6 +283,7 @@ public final class Neighbours {
         long foodSpare = w.food - (long) w.popCount * RATION * FOOD_MET_DAYS * 2;
         for (int m : WANTED) {
             int want = Math.min(TRADE_LOADS, w.needMat[m] - w.mat[m]);
+            if (want > 1 && !Society.OFF) want = Math.max(1, want * meatbox.lang.Talk.tradePct(w, b) / 100);   // hard bargaining without words
             for (int k = 0; k < want; k++) {
                 if (w.goods > 0) { w.goods--; paidGoods++; }                     // dyes, oil and herbs from the trade plot
                 else if (w.mat[S_HIDE] > w.needMat[S_HIDE]) { w.mat[S_HIDE]--; paidHide++; }
@@ -239,8 +297,10 @@ public final class Neighbours {
         if (got == 0) return;
         w.tradeVisits++;
         w.tradeLoads += got;
+        meatbox.lang.Talk.contact(w, b, 1);
+        String how = Society.OFF ? "" : meatbox.lang.Talk.brokered(w, b);
         if (!Society.OFF) { w.usAtt[b] = (short) Math.min(10000, w.usAtt[b] + 100); w.bandAtt[b] = (short) Math.min(10000, w.bandAtt[b] + 100); }
-        w.log("traded with " + bandName(w, b) + ": " + got + " loads for " + (paidGoods > 0 ? paidGoods + " loads of dye, oil and herbs, " : "") + paidHide + " hides, "
+        w.log("traded with " + bandName(w, b) + how + ": " + got + " loads for " + (paidGoods > 0 ? paidGoods + " loads of dye, oil and herbs, " : "") + paidHide + " hides, "
                 + paidBone + " bone, " + paidFood / 1000 + "k kcal");
     }
 

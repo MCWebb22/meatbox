@@ -68,23 +68,25 @@ public final class Food {
         int take = Math.min(maxKcal, w.forage[tile]);
         w.forage[tile] -= take;
         w.food += take;
+        meatbox.diet.Diet.add(w, meatbox.diet.Diet.SRC_WILD, take);
         w.gathered += take;
         return take;
     }
 
     /**
      * One day of foraging by person p: own tile first, then the 8 around it.
-     * Children (8-13) bring half; one usable arm or one usable leg halves it.
+     * Children bring less the younger they are, and a mother carrying a baby
+     * less again (people/Rearing); one usable arm or one usable leg halves it.
      * Returns kcal brought in.
      */
     public static int forageAct(World w, int p, int years, int cap) {
-        int base = GATHER_ADULT;
-        if (years < 14) base >>= 1;
+        int base = GATHER_ADULT * meatbox.people.Rearing.foragePct(w, p, years) / 100;
         if ((cap & Body.ARMS) != Body.ARMS) base >>= 1;
         if ((cap & Body.LEGS) != Body.LEGS) base >>= 1;
         int amount = (int) ((long) base * w.kitEff[Items.K_DIGGER] * w.kitEff[Items.K_HUNT] / 10000);   // tools and weapons
         amount = amount * (100 + w.wBonus[Structures.W_FORAGE]) / 100;
-        w.gatherTry += base;
+        boolean adult = years >= 14;                           // the land's return % is judged by adults' hauls: children forage the picked-over ground by camp
+        if (adult) w.gatherTry += base;
         int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF;
         int carry = Camp.carryPct(w, px, py);
         amount = amount * carry / 100;                         // far from camp, much of the day is the walk home
@@ -95,7 +97,8 @@ public final class Food {
             if (Integer.compareUnsigned(ny, MAP_H) >= 0) continue;
             got += gather(w, ny * MAP_W + nx, amount - got);
         }
-        w.gatherGot += Math.min(got, base);   // return %: did they find what a bare-handed forager would? (tools are not scarcity)
+        meatbox.household.Hearths.plants(w, p, got);            // into the family's larder, mostly
+        if (adult) w.gatherGot += Math.min(got, base);   // return %: did they find what a bare-handed forager would? (tools are not scarcity)
         Gathering.byProduct(w, got * 100 / carry);              // game brings hides and bones (light to carry)
         return got;
     }
@@ -118,6 +121,12 @@ public final class Food {
         w.x[p] = (byte) bx;
         w.y[p] = (byte) by;
         return true;
+    }
+
+    /** Camp work: greens, roots and small things picked on the way, near the camp (fresh food, vitamin C). Returns kcal. */
+    public static int campGather(World w, int p) {
+        int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF;
+        return gather(w, py * MAP_W + px, CAMP_GATHER);
     }
 
     /** Daily need in kcal before cold and refeeding. */
@@ -157,7 +166,11 @@ public final class Food {
      */
     public static void openStore(World w) {
         int keep = Math.max(STORE_SPOIL, w.fx[Techs.FX_SPOIL]) * (100 + w.wBonus[Structures.W_SPOIL]) / 100;
+        w.campWorkPrev = w.campWork;                           // yesterday's camp work: drying, smoking, pounding,
+        w.campWork = 0;                                        // cooking make food keep longer [guess: up to +50 %]
+        keep += keep * Math.min(CAMP_KEEP_MAX_PCT, w.campWorkPrev * 200 / Math.max(1, w.popCount)) / 100;
         w.food -= w.food / keep;                               // pits, granaries, cans, fridges keep it longer
+        meatbox.diet.Diet.dayStart(w);                         // what today's food is made of
         // Under RATION_DAYS left, everyone tightens their belt to stretch it.
         w.foodQ = w.demandPrev == 0 ? 65536
                 : (int) Math.min(65536, w.food * 65536 / (w.demandPrev * RATION_DAYS));
@@ -165,9 +178,10 @@ public final class Food {
         int fq = secure == 0 ? 65536 : (int) Math.min(65536, w.food * 65536 / secure);
         int rpct = w.returnQ * 100 / 65536;
         if (w.food >= (long) w.popCount * RATION * STORE_DAYS) rpct = 100;   // a full store (a harvest): the land's return doesn't matter
-        int rq = rpct >= RETURN_FERTILE_HI ? 65536 : rpct <= RETURN_FERTILE_LO ? 0
-               : (rpct - RETURN_FERTILE_LO) * 65536 / (RETURN_FERTILE_HI - RETURN_FERTILE_LO);
-        w.fertQ = Math.min(fq, rq);
+        int rq = rpct >= RETURN_LEAN_HI ? 65536 : rpct <= RETURN_LEAN_LO ? 0
+               : (rpct - RETURN_LEAN_LO) * 65536 / (RETURN_LEAN_HI - RETURN_LEAN_LO);
+        w.fertQ = fq;                                          // conception: the store only (and her own fat, PersonDay)
+        w.leanQ = rq;                                          // lean times weaken small children instead (BodyChemistry.immunity)
         w.demandPrev = w.demand;
         w.demand = 0;
     }

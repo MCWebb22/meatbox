@@ -77,7 +77,7 @@ public final class Camp {
                     wood += (long) Math.max(0, w.woodStock[t] - w.woodCap[t] * FELL_FLOOR / 100) * wc / 100;
                 }
             }
-        long need = Math.max(1, (long) Math.max(20, w.popCount) * WOOD_TARGET * 2 * WOOD_YEARS);
+        long need = Math.max(1, (long) Math.max(20, w.popCount) * Climate.woodTarget(w) * 2 * WOOD_YEARS);
         long woodPct = Math.min(100, 30 + wood * 70 / need);                  // no wood near: 30 % (dung, bones, brush)
         long cold = 100 + w.tempOff[i] / 20;                                  // 5 % less a degree colder
         return food * woodPct / 100 * Math.max(50, cold) / 100;

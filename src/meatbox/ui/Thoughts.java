@@ -110,6 +110,8 @@ public final class Thoughts {
             }
             case G_REST -> l.add(d, Journal.ACT, "Stopped to rest at " + here + ".");
             case G_IDLE -> { if (yrs >= FOLLOW_AGE) l.add(d, Journal.ACT, "Spent the day around " + here + "."); }
+            case G_CAMP -> l.add(d, Journal.ACT, yrs < 12 ? j.pick("Helped about the camp.", "Minded the little ones.", "Fetched and carried at the camp.")
+                    : j.pick("Pounded and cooked food at the camp.", "Dried and smoked meat at the camp.", "Mended things at the camp.", "Minded the children at the camp."));
             case G_FOLLOW -> { if (l.goal != G_NONE) l.add(d, Journal.ACT, "Stayed close to " + (l.motherName.isEmpty() ? "mother" : l.motherName) + "."); }
             case G_BED -> l.add(d, Journal.ACT, "Took to bed at " + here + ".");
             case G_WATER -> l.add(d, Journal.ACT, (back ? "Back to carrying water" : "Went to fetch water") + " from " + waterName() + ".");
@@ -182,7 +184,7 @@ public final class Thoughts {
         StringBuilder sb = new StringBuilder("The past month: ");
         String[] what = {"", "gathering", "felling trees", "resting", "around camp", "with mother", "in bed",
                          "carrying water", "building", "making things", "gathering materials", "at their trade", "hunting", "farming",
-                         "with the others", "exploring", "nursing the sick"};
+                         "with the others", "exploring", "nursing the sick", "working about camp"};
         int n = 0;
         for (int g = 1; g < NGOALS; g++) {
             if (l.goalDays[g] == 0) continue;
@@ -201,7 +203,7 @@ public final class Thoughts {
     }
 
     public String whyChop(int p) {
-        int target = w.popCount * WOOD_TARGET;
+        int target = w.popCount * meatbox.land.Climate.woodTarget(w);
         if (w.warmth[p] < WARM_OK) return j.pick("I'm freezing. We need wood for the fire.", "Cold to the bone. More wood.");
         if (w.wood < target / 4) return j.pick("The woodpile is nearly gone.", "Hardly any wood left. Winter will kill us.");
         return j.pick("We'll need wood before winter.", "The woodpile could be bigger.", "My axe arm is strong today.");
@@ -345,7 +347,7 @@ public final class Thoughts {
         int perPerson = w.wood / Math.max(1, w.popCount);
         long store = w.food / Math.max(1, (long) w.popCount * RATION);
         switch (season) {
-            case 0 -> l.add(d, Journal.THINK, perPerson < WOOD_TARGET / 2 ? j.pick("Winter, and the woodpile is too small.", "Snow coming and not enough wood. I'm afraid.")
+            case 0 -> l.add(d, Journal.THINK, perPerson < meatbox.land.Climate.woodTarget(w) / 2 ? j.pick("Winter, and the woodpile is too small.", "Snow coming and not enough wood. I'm afraid.")
                     : store < 60 ? j.pick("Winter. The store won't last until spring.", "A hungry winter ahead.")
                     : j.pick("Winter. At least the store is full.", "Snow on the ground. We'll sit close by the fire."));
             case 1 -> l.add(d, Journal.THINK, j.pick("Spring! Green shoots everywhere.", "The days are longer. We made it through.", "Birdsong in the mornings again."));

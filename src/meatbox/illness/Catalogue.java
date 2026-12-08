@@ -50,7 +50,7 @@ public final class Catalogue {
     static { section(C_INJURY); }
     public static final Aff FALL = add(new Aff("Fall", WALK)
         .rate(8000).doubles(18, 30).kids(2)                    // [tune] ~30%/yr at 75 (CDC: 1 in 4 over-65s fall each year) [src~]
-        .risk(CH_FRAIL, 3).risk(CH_LOWVISION, 2).after("Alcohol use disorder", 2.5)
+        .risk(CH_FRAIL, 3).risk(CH_LOWVISION, 2).risk(CH_STEEP, 2).after("Alcohol use disorder", 2.5)
         .injury(M_FALL, 20, 1).lasts(1, 2).pain(10).effects(QUIET));
     public static final Aff TWIST = add(new Aff("Twisted ankle", WALK)       // [tune]
         .rate(215).on(L_ANKLE, R_ANKLE).hit(3000).injury(M_TWIST, 25, 1).lasts(7, 14).pain(30)
@@ -68,7 +68,7 @@ public final class Catalogue {
     public static final Aff STRAIN = add(new Aff("Muscle strain", CHOP)       // [tune] 2% of chop days
         .rate(2000).on(L_ARM_M, R_ARM_M, CORE_M, CORE_M).hit(1500).lasts(3, 10).pain(25).effects(QUIET));
     public static final Aff BURN = add(new Aff("Burn", DISEASE)               // [guess] hearth fires; WHO: 11M severe burns/yr worldwide
-        .rate(100).kids(4).on(SKIN).hit(3000).dot(30).bleeds(150).lasts(14, 28).pain(70).infects(60).effects(FLUID)
+        .rate(200).kids(4).needs(CH_HEARTH).on(SKIN).hit(3000).dot(30).bleeds(150).lasts(14, 28).pain(70).infects(60).effects(FLUID)
         .psy(PSY_SOCIAL, -1000).src("WHO burns fact sheet: children and open fires"));
     public static final Aff FROSTBITE = add(new Aff("Frostbite", DISEASE)
         .rate(20000).needs(CH_COLD).on(L_WRIST, R_WRIST, L_ANKLE, R_ANKLE).hit(2500).lasts(14, 28).pain(40)
@@ -250,7 +250,7 @@ public final class Catalogue {
     public static final Aff OTITIS_C = add(new Aff("Chronic ear infection", NONE)
         .on(L_EAR, R_EAR).dot(3).chronic().remits(10000));
     public static final Aff CARIES = add(new Aff("Tooth decay", DISEASE)      // [src] GBD: most common condition on Earth
-        .rate(8000).ages(3, 120).on(MOUTH).dot(2).lasts(365, 730).pain(5).leads("Tooth abscess", 3000).effects(QUIET));
+        .rate(1500).risk(CH_SUGAR, 9).ages(3, 120).on(MOUTH).dot(2).lasts(365, 730).pain(5).leads("Tooth abscess", 3000).effects(QUIET));
     public static final Aff ABSCESS = add(new Aff("Tooth abscess", NONE)
         .on(MOUTH).hit(1000).dot(100).sepsis(60).lasts(7, 14).pain(60));
 
@@ -428,7 +428,7 @@ public final class Catalogue {
     // =================================================================================
     static { section(C_BLOOD); }
     public static final Aff IRON = add(new Aff("Iron-deficiency anaemia", DISEASE)  // [src] WHO: ~1/3 of women anaemic
-        .rate(2000).women(3).kids(2).risk(CH_MALNUT, 4).after("Hookworm disease", 6).after("Whipworm infection", 2).risk(CH_PREGNANT, 3)
+        .rate(1000).women(3).kids(2).risk(CH_IRON_DEF, 12).risk(CH_MALNUT, 2).after("Hookworm disease", 6).after("Whipworm infection", 2).risk(CH_PREGNANT, 3)
         .on(MARROW).chronic().remits(30000).blood(B2_HB, -3000).effects(QUIET));
     public static final Aff SICKLE = add(new Aff("Sickle cell disease", NONE) // genotype HbSS (Genes)
         .on(SPLEEN).dot(5).chronic().blood(B2_HB, -3500).immuno(30).leads("Sickle cell crisis", 100000)
@@ -716,14 +716,14 @@ public final class Catalogue {
         .rate(500).womenOnly().ages(25, 55).on(UTERUS).chronic().bleeds(10).pain(10).fert(70).effects(QUIET));
 
     // =================================================================================
-    //  NUTRITIONAL  (one malnutrition channel for now: the food model has no vitamins yet)
+    //  NUTRITIONAL  (protein and vitamin C from diet/Diet; the others still on the one malnutrition channel)
     // =================================================================================
     static { section(C_NUTRI); }
     public static final Aff KWASH = add(new Aff("Kwashiorkor", DISEASE)       // protein deficiency in toddlers
-        .rate(8000).ages(1, 5).needs(CH_MALNUT).on(LIVER).dot(10).lasts(60, 120).immuno(40)
+        .rate(8000).ages(1, 5).needs(CH_PROT_DEF, 2).risk(CH_MALNUT, 2).on(LIVER).dot(10).lasts(60, 120).immuno(40)
         .psy(PSY_ENERGY, -3000).psy(PSY_MOOD, -2000));
-    public static final Aff SCURVY = add(new Aff("Scurvy", DISEASE)           // vitamin C
-        .rate(2000).needs(CH_MALNUT).on(MOUTH).dot(10).alsoHit(SKIN).bleeds(20).lasts(60, 120)
+    public static final Aff SCURVY = add(new Aff("Scurvy", DISEASE)           // vitamin C: weeks after the body's pool runs out
+        .rate(2000).needs(CH_VITC_DEF, 200).on(MOUTH).dot(10).alsoHit(SKIN).bleeds(20).lasts(60, 120)
         .psy(PSY_ENERGY, -3000).psy(PSY_MOOD, -2000));
     public static final Aff PELLAGRA = add(new Aff("Pellagra", DISEASE)       // niacin: dermatitis, diarrhoea, dementia [src]
         .rate(500).needs(CH_MALNUT).on(SKIN).dot(5).alsoHit(SMALL_INT).bleeds(50).lasts(60, 120).effects(FLUID)

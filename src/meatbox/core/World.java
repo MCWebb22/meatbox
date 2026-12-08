@@ -68,6 +68,7 @@ public final class World {
     public final boolean[] stools = new boolean[MAP_SIZE]; // cut stumps alive: regrows as coppice (changes)
     public final Rng landRng;                              // the land's own random numbers: terrain, rain
     public int homeX, homeY;                               // the camp's tile (Camp moves it)
+    public meatbox.land.Region region;                     // the wider land, 320 km across, where the bands live (land/Region)
     public int rain = 100;                                 // this year's rain, % of normal (Soil.year)
     public int growNorm = 100;                             // scales growQ so the average land grows what FORAGE_YIELD says (Soil)
     public boolean woodManaged;                            // coppice rotation: cut young poles, keep the stools (Trees)
@@ -155,6 +156,19 @@ public final class World {
     public final char[]  mtHap   = new char[MAX_POP];           // mitochondrial lineage (Genome.hapName)
     public final char[]  yHap    = new char[MAX_POP];           // Y lineage (men), 0 = none
     public final byte[]  stunt   = new byte[MAX_POP];           // mm of adult height lost to hungry childhood months
+
+    // ---- diet quality and rearing (diet/Diet, people/Rearing) ------------------------------
+    public final char[]  nutr    = new char[MAX_POP * meatbox.diet.Diet.NNUT];   // nutrient status 0..10000 (Diet.N_*)
+    public final long[]  storeSrc = new long[meatbox.diet.Diet.NSRC];   // kcal in the store by where it came from
+    public long storeVitC, vitCEaten;                           // mg of vitamin C in the store (it fades in storage); eaten today
+    public final int[]   dens    = new int[meatbox.diet.Diet.NNUT];     // today's store: each nutrient per 1000 kcal
+    public final char[]  foster  = new char[MAX_POP];           // who raises an orphan, NOBODY = no one
+    public final int[]   fosterSer = new int[MAX_POP];          // their serial (real only while it matches)
+    public final char[]  gma     = new char[MAX_POP];           // maternal grandmother, NOBODY = unknown
+    public final int[]   gmaSer  = new int[MAX_POP];
+    public final int[]   lastBirth = new int[MAX_POP];          // day of her last live birth, -1 = none
+    public int campWork, campWorkPrev;                          // camp-work days today / yesterday (Mind G_CAMP)
+    public long fostered, wetNursed;                            // orphans taken in; of them, babies given to a nursing woman
     public final char[]  homeQ   = new char[meatbox.body.Genome.NLOC];              // our founders' allele frequencies /65535
     public final char[]  homeHla = new char[meatbox.body.Genome.NHLA];
     public final char[]  bandQ   = new char[meatbox.body.Genome.MAX_BANDS * meatbox.body.Genome.NLOC];   // each band's frequencies
@@ -330,6 +344,47 @@ public final class World {
     public int marriages, polygynous, divorces, conversions, prophets, sacrifices, homicides, assaults, feuds,
                executions, exiles, warDead, raids, battles, wars, massacres, massacred, captivesTaken, carriedOff,
                forcedMarriages, genocides, rebellions, splits, incidents;
+    // ---- households (meatbox.household): hearths, larders, land, herds, inheritance ------
+    //  Food lives in household larders; w.food stays the band's TOTAL (larders + the
+    //  common pot), so every older reader of w.food still sees all the food there is.
+    public final char[]  hearth    = new char[MAX_POP];     // the keeper of the hearth p eats at (household.Hearths)
+    public final long[]  larder    = new long[MAX_POP];     // kcal in keeper p's larder (a non-keeper's pours into theirs next morning)
+    public long larderSum;                                  // sum of larder[]; w.food - larderSum = the common pot
+    public final short[] hhSize    = new short[MAX_POP];    // eaters at keeper p's hearth today
+    public final int[]   hhNeed    = new int[MAX_POP];      // kcal a day keeper p's hearth needs (yesterday's demand, or a guess)
+    public final int[]   hhDemand  = new int[MAX_POP];      // kcal wanted there today (PersonDay.eat adds)
+    public final int[]   hhQ       = new int[MAX_POP];      // today's ration at keeper p's hearth, out of 65536
+    public final int[]   hhFert    = new int[MAX_POP];      // conception multiplier from the hearth's food security, out of 65536
+    public final int[]   land      = new int[MAX_POP];      // hundredths of a hectare of field p owns (household.Estate)
+    public final long[]  herdSh    = new long[MAX_POP];     // p's herd, thousandths of a sheep-sized head
+    public final short[] workDays  = new short[MAX_POP];    // days p worked this month (Mind), for shirkers
+    public final short[] farmDays  = new short[MAX_POP];    // days p worked the fields or herds this year (a labourer's share)
+    public final byte[]  tier      = new byte[MAX_POP];     // 0 poor, 1 middling, 2 rich: their household's wealth third (yearly)
+    public meatbox.core.Rng hhRng;                          // households' and reputation's own random numbers
+    // reputation and its sanctions (society/Repute)
+    public final short[] repute    = new short[MAX_POP];    // what the band says of them: -10000 a cheat .. +10000 open-handed
+    public final int[]   deeds     = new int[MAX_POP];      // what they did that the band has not yet talked over
+    public final byte[]  sanction  = new byte[MAX_POP];     // Repute.S_*: none, criticised, shunned
+    public final int[]   sanctionDay = new int[MAX_POP];
+    public final byte[]  caught    = new byte[MAX_POP];     // thefts they were caught at
+    public final byte[]  badFor    = new byte[MAX_POP];     // Repute.K_*: what the band last held against them
+    public final short[] bossy     = new short[MAX_POP];    // times they tried to order others about (Repute)
+    public final char[]  giftP     = new char[MAX_POP];     // gift partner in the band (hxaro), NOBODY = none
+    public final int[]   giftSer   = new int[MAX_POP];
+    public final short[] giftBand  = new short[MAX_POP];    // gift partner in a neighbouring band, -1 = none
+    public final int[]   giftDay   = new int[MAX_POP];
+    public final int[]   feastDay  = new int[MAX_POP];      // last day keeper p's hearth gave a feast      // last day they went to that partner for food
+    public final short[] hhLink    = new short[MAX_POP * 6];   // hearths of a keeper's grown children (Hearths.links)
+    public final byte[]  hhLinkN   = new byte[MAX_POP];
+    // household statistics
+    public long sharedMeat, keptMeat, sharedPlant, potShared, askedKcal, gaveKcal, bandGiftKcal, stolenKcal, bridePriceKcal;
+    public int asks, gifts, refusals, bandGifts, thefts, theftsCaught, fines, bridePrices, dowries, inheritances, landClaims,
+               criticised, shunned, expelled, bossesStopped, shirkers, feasts;
+    public long feastKcal, rotKcal;
+    public final long[] tierYears = new long[3];            // person-days lived in each wealth third
+    public final int[] tierHunger = new int[3], tierDeaths = new int[3];   // deaths from hunger, and all deaths, by third
+    public int giniWealth, giniLand, landlessPct;           // x1000, x1000, % (Estate.yearly)
+
     // ---- know-how held by people (meatbox.knowledge; build/Research drives it) ----------
     public final byte[]  skill = new byte[MAX_POP * Techs.N];   // skill[p*Techs.N + t]: 0 = never learned .. 100 = master
     public final int[]   knowSerial = new int[MAX_POP];   // serial[] of the person skill[] belongs to (0 = nobody yet)
@@ -343,6 +398,13 @@ public final class World {
     public Rng knowRng;                   // know-how's own random numbers (set by Research.start)
 
     // ---- wild animals and hunting (land/Game) ---------------------------------------------
+    public int contam = WATER_CONTAM;   // how fouled the camp's water is, 0..10000 (land/Dirt, monthly)
+    public int rodents;                 // house mice and rats at the camp, 0..10000 (land/Dirt)
+    public final int[] gameWild = new int[meatbox.land.Game.NS];     // each species in the wider region, 0..10000 of what it could be (Game)
+    public final int[] gameKills = new int[meatbox.land.Game.NS];    // head killed this month (Game)
+    public final int[] gameGoneYear = new int[meatbox.land.Game.NS]; // calendar year hunting ended it in the region (0 = not)
+    public int gameExtinct;                                            // species hunted out of the region (statistics)
+    public final int[] predators = new int[meatbox.land.Places.N];   // each place's danger from wolves, bears, big cats, 0..10000 (Hazards)
     public final int[] game = new int[meatbox.land.Places.N * meatbox.land.Game.NS];   // head x100 per place and species
     public int gameMonth;
     public final short[] lastKill = new short[MAX_POP];     // species (Game.SPECIES) of their last kill, -1 none
@@ -426,10 +488,25 @@ public final class World {
     public int  outT;                 // today's outdoor temperature (hundredths C)
     public int  anomaly;              // weather: today's departure from the seasonal mean
     public int  harvestPct = 100;     // this year's luck for wild food
+    // ---- the long climate (land/Climate.year, each 1 January) --------------------------------
+    public final Rng climRng;         // the climate's own random numbers (volcanoes), so they move no other draw
+    public int  climYear = Integer.MIN_VALUE;   // the calendar year the numbers below are for
+    public int  climAnom;             // the region's mean temperature against today, hundredths C
+    public int  co2 = 280;            // ppm
+    public int  seaLevelM;            // metres against today (for the regional map)
+    public int  climRain = 100;       // % of today's rain (glacial Europe was dry)
+    public int  climGrow = 100;       // % plant growth from CO2
+    public int  volcNow, volcPrev, volcCool;    // this year's and last year's eruption, this summer's cooling (hundredths C)
+    public long scrapBurned;          // hundredths of a load of brush, bone and dung burned when the pile was out (Fire)
+    public int  fuelPct = 100;        // % of today's winter firewood a winter now takes (Mind's woodpile target)
+    public int  cropClim = 100;       // % of a normal crop from the summer's warmth (Farming)
+    public int  eruptions, coldSummers;          // statistics
     public long food;                 // the shared store, kcal
     public long demand, demandPrev;   // kcal everyone wanted today / yesterday
     public int  foodQ = 65536;        // today's ration: share of need eaten, out of 65536
     public int  fertQ = 65536;        // today's conception multiplier from food security, out of 65536
+    public long dispersed;            // people who left for other bands in hungry times (Neighbours.disperse)
+    public int  leanQ = 65536;        // how well foraging pays (65536 = fully, 0 = lean times): under-5s' immunity (Food.openStore)
     public int  fireQ = 65536;        // today's fire: share of heating demand met, out of 65536
     public long gathered, eaten;      // kcal totals (statistics)
     public long gatherTry, gatherGot; // today's foraging: kcal sought vs found
@@ -460,10 +537,10 @@ public final class World {
                      M_WHY = 12;      // why today's goal was chosen (Needs.WHY_*), for the thought log
     public static final int G_NONE = 0, G_FORAGE = 1, G_CHOP = 2, G_REST = 3, G_IDLE = 4,
                      G_FOLLOW = 5, G_BED = 6, G_WATER = 7, G_BUILD = 8, G_CRAFT = 9, G_GATHER = 10,
-                     G_TRADE = 11, G_HUNT = 12, G_FARM = 13, G_SOCIAL = 14, G_EXPLORE = 15, G_NURSE = 16, NGOALS = 17;
+                     G_TRADE = 11, G_HUNT = 12, G_FARM = 13, G_SOCIAL = 14, G_EXPLORE = 15, G_NURSE = 16, G_CAMP = 17, NGOALS = 18;
     public static final String[] GOAL_NAME =
         {"-", "forage", "chop wood", "rest", "idle", "with mother", "in bed", "fetch water", "build",
-         "craft", "gather materials", "work at trade", "hunt", "farm", "socialise", "explore", "nurse the sick"};
+         "craft", "gather materials", "work at trade", "hunt", "farm", "socialise", "explore", "nurse the sick", "camp work"};
     public final long seed;            // the world's seed (names and personalities hash it)
     public final Rng persRng;          // personalities' own random numbers (so adding them did not move w.rng)
     public int tribeFam;               // the tribe's family of naming traditions (Names.pickTribe)
@@ -476,6 +553,16 @@ public final class World {
     public final short[] ethLang = new short[meatbox.society.Culture.MAX_ETH];   // the speech a people was named in
     public int langChanges;                                  // sound laws, new words, grammar shifts so far
     public final java.util.ArrayList<int[]> langLog = new java.util.ArrayList<>();   // {day, language} our speech's changes
+    // ---- who can talk to whom (meatbox.lang.Talk); set the same whatever names are used ----
+    public final short[] tongue = new short[MAX_POP];        // mother tongue (a language id)
+    public final short[] tongue2 = new short[MAX_POP];       // second language, -1 none
+    public final byte[] fluent2 = new byte[MAX_POP];         // how well they speak it, 0..100
+    public final int[] langContact = new int[MAX_BANDS];     // contact with each band lately (marriages, trade, newcomers)
+    public final java.util.HashMap<Long, Integer> intelCache = new java.util.HashMap<>();
+    public int loansTaken, loansGiven, langShifts;           // loanword batches we took / bands took from us; peoples who changed tongue
+    public int talkMonth = -1;                               // Talk's monthly cache
+    public final byte[] bridgeQ = new byte[MAX_BANDS];       // how well we can talk with each band this month, 0..100
+    public final short[] bridgers = new short[MAX_BANDS];    // our people who can talk with them (go-betweens)
 
     public World(long seed) {
         rng = new Rng(seed);
@@ -484,6 +571,8 @@ public final class World {
         socRng = new Rng(seed ^ 0x50C1E7FL);
         landRng = new Rng(seed ^ 0x1A2D5CA9EL);
         geneRng = new Rng(seed ^ 0x6E6E6F6D65L);
+        hhRng = new Rng(seed ^ 0x4E4A27411L);
+        climRng = new Rng(seed ^ 0xC11A7E5L);
         java.util.Arrays.fill(stOrigin, (short) -1);
         java.util.Arrays.fill(bType, (short) -1);
         java.util.Arrays.fill(bWorker, (char) NOBODY);
@@ -499,6 +588,7 @@ public final class World {
     public void worldInit() {
         meatbox.land.Terrain.generate(this);              // own random numbers (landRng)
         meatbox.land.Camp.chooseFirst(this);
+        region = meatbox.land.Region.generate(this);      // own random numbers (from the seed)
         meatbox.land.Terrain.climate(this);               // heights now count from the first camp
         meatbox.land.Soil.normalise(this);
         for (int i = 0; i < MAP_SIZE; i++)                  // start half-full
@@ -590,11 +680,15 @@ public final class World {
         java.util.Arrays.fill(herbBelief, p * meatbox.medicine.Herbs.NKNOW, (p + 1) * meatbox.medicine.Herbs.NKNOW, (byte) 0);
         java.util.Arrays.fill(herbTries, p * meatbox.medicine.Herbs.NKNOW, (p + 1) * meatbox.medicine.Herbs.NKNOW, (byte) 0);
         mother[p] = NOBODY;
+        foster[p] = (char) NOBODY; fosterSer[p] = 0; gma[p] = (char) NOBODY; gmaSer[p] = 0; lastBirth[p] = -1;
+        meatbox.diet.Diet.clear(this, p);                   // well nourished (no random numbers)
         cap[p] = 0xFFFF;
         name[p] = (char) rng.next32();                       // low 16 bits
         given[p] = meatbox.people.Names.NONE; byGiven[p] = meatbox.people.Names.NONE; fam[p] = 0; speaks[p] = (short) usLang;
+        tongue[p] = (short) usLang; tongue2[p] = -1; fluent2[p] = 0;
         konst[p] = (byte) rng.below(17);
         meatbox.society.Society.clear(this, p);   // no spouse, ties, faith yet (no random numbers)
+        meatbox.household.Hearths.clear(this, p); // no larder, land, herd or name yet (no random numbers)
     }
 
     /** Every part whole (the other sex's parts absent), no conditions, a fresh mind and skeleton. */
@@ -633,6 +727,20 @@ public final class World {
         return m != NOBODY && alive[m] && serial[m] == momSerial[p] ? m : NOBODY;
     }
 
+    /** Who looks after child p: the living mother, else a living foster parent, else NOBODY. */
+    public int carerOf(int p) {
+        int m = livingMother(p);
+        if (m != NOBODY) return m;
+        int f = foster[p];
+        return f != NOBODY && alive[f] && serial[f] == fosterSer[p] ? f : NOBODY;
+    }
+
+    /** p's mother's mother if she is alive, else NOBODY. */
+    public int livingGrandmother(int p) {
+        int g = gma[p];
+        return g != NOBODY && alive[g] && serial[g] == gmaSer[p] ? g : NOBODY;
+    }
+
     /** p's father if he is alive (and really is p's father), else NOBODY. */
     public int livingFather(int p) {
         int f = father[p];
@@ -650,6 +758,8 @@ public final class World {
 
     /** Death: statistics, then the number goes back on the free stack. */
     public void kill(int p) {
+        meatbox.household.Estate.died(this, p);      // larder, land and herd to the heirs (before the widow is unmarried)
+        meatbox.people.Rearing.died(this, p, true);  // orphans fostered; a lost baby ends the nursing pause
         meatbox.society.Society.died(this, p);       // widows, killings, revenge, the leader's heir
         if (onDeath != null) onDeath.accept(p);     // the text browser's journal (reads only)
         meatbox.medicine.Care.died(this, p);        // a dose they died on is blamed; carers freed
@@ -683,6 +793,8 @@ public final class World {
     /** Moving away to another band (not a death): out of house and job, the number goes back on the free stack. */
     public void leave(int p) {
         if (onLeave != null) onLeave.accept(p);
+        meatbox.household.Estate.left(this, p);      // what they leave behind goes to their kin
+        meatbox.people.Rearing.died(this, p, false);         // children left behind are taken in
         meatbox.society.Society.left(this, p);
         meatbox.pathogen.Contagion.gone(this, p);
         if (leavingTo >= 0) meatbox.body.Genome.emigrant(this, p, leavingTo);   // their genes join that band's pool

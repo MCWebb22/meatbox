@@ -3,6 +3,7 @@
  *
  * <pre>
  *   Climate    the yearly temperature curve and today's weather
+ *   Region     the 320 km regional map (4 km cells) where the neighbouring bands live; the farming frontier
  *   Trees      the forest regrowing (seed, sapling, young, tree; stumps resprout)
  *   Food       wild food on tiles, gathering, the shared store, daily need
  *   Fire       firewood burnt for cooking and heat

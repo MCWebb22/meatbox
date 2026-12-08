@@ -144,6 +144,7 @@ public final class Ties {
         d += kin / 1000;
         if (w.faith[a] != w.faith[b]) d -= Faith.otherness(w, a, b) / 400;
         d -= Bonds.strangeness(w, a, b) / 80;
+        d -= meatbox.lang.Talk.barrier(w, a, b);                                // hard to be friends without a shared tongue
         if (w.station[b] != Society.ST_FREE && w.station[a] == Society.ST_FREE) d -= Culture.of(w, a, Culture.C_HIER) / 60;
         int angry = w.psy[a * meatbox.core.World.NPSY + meatbox.core.World.PSY_AGGRESSION];
         if (angry > 3000 && r.below(10000) < angry) d -= 8;                    // a quarrel

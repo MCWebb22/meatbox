@@ -148,15 +148,19 @@ public final class PersonDay {
     int eat(int want) {
         int mom = w.livingMother(p);
         if (years < 1 && mom != NOBODY) {     // breastfed: mother eats for both
-            int milkQ = w.foodQ;
+            int milkQ = meatbox.household.Hearths.OFF ? w.foodQ : meatbox.household.Hearths.milkQ(w, mom);
             if (w.fat[mom] < FAT_MILK) milkQ = milkQ * w.fat[mom] / FAT_MILK;
             return (int) (((long) want * milkQ) >>> 16);
         }
         w.demand += want;
-        int q = w.foodQ;                                       // short rations aren't shared equally
-        if (q < 65536) q = Math.max(0, Math.min(65536, 2 * q - ((w.rank[p] & 0xFF) << 8)));
-        int ate = (int) Math.min(w.food, ((long) want * q) >>> 16);
-        w.food -= ate;
+        int ate;
+        if (!meatbox.household.Hearths.OFF) ate = meatbox.household.Hearths.eat(w, p, want);   // from their own hearth's larder
+        else {
+            int q = w.foodQ;                                   // short rations aren't shared equally
+            if (q < 65536) q = Math.max(0, Math.min(65536, 2 * q - ((w.rank[p] & 0xFF) << 8)));
+            ate = (int) Math.min(w.food, ((long) want * q) >>> 16);
+            w.food -= ate;
+        }
         w.eaten += ate;
         if (years >= 5 && w.milkPct > 0 && !meatbox.body.Genome.lactase(w, p))    // [src~] fresh milk without lactase: bloating,
             ate -= ate * w.milkPct * 30 / 10000;                                  // diarrhoea; cheese and yoghurt keep the rest
@@ -371,7 +375,7 @@ public final class PersonDay {
     /** Hungry women conceive less: full chance above FAT_FERTILE_HI, none at FAT_FERTILE_LO;
      *  and fewer when the store is low (w.fertQ). */
     long conceiveP32(int fat) {
-        long c = (CONCEIVE_P32 * w.fertQ) >>> 16;
+        long c = (CONCEIVE_P32 * (meatbox.household.Hearths.OFF ? w.fertQ : meatbox.household.Hearths.fertQ(w, p))) >>> 16;   // her own hearth's food security
         if (fat >= FAT_FERTILE_HI) return c;
         return c * (fat - FAT_FERTILE_LO) / (FAT_FERTILE_HI - FAT_FERTILE_LO);
     }

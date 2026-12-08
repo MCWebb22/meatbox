@@ -143,6 +143,7 @@ public final class Game {
         int kcal = (int) (a.kg * heads * MEAT_PCT / 100 * KCAL_PER_KG);
         w.food += kcal;
         w.gathered += kcal;
+        meatbox.household.Hearths.meat(w, p, kcal);           // shared out to the band's hearths
         w.hunted++;
         w.huntedKg += (long) (a.kg * heads);
         if (a.kg >= HIDE_MIN_KG) w.mat[S_HIDE] = Math.min(Gathering.stockCap(w) + w.needMat[S_HIDE], w.mat[S_HIDE] + heads);

@@ -34,7 +34,8 @@ v0.5 adds water, tools, houses, trades and a technology clock that starts in the
 | `src/meatbox/Main.java` | how a run starts (window, `--map`, `--camp`, `--text`, `--headless`) |
 | `core/` | `Config` (every tuning number), `World` (all state), `Sim` (one day), `PersonDay` (one person's day, 9 steps), `Rng` |
 | `land/` | `Terrain` (hills, rivers, lakes), `Soil` (rain, fertility), `Trees` (woods), `Camp` (carrying home, moving camp), `Climate`, `Food`, `Fire`, `Places`, `Game` (wild animals, hunting), `Farming` (fields, herds), `Wildlife` (words for the window) |
-| `society/` | `Society` (start here), `Ties`, `Kin`, `Bonds` (couples), `Status` (leaders), `Culture` (customs, peoples), `Faith`, `Bands`, `Neighbours`, `Conflict` (feuds, law), `War`, `Polity` (realms), `Report` |
+| `society/` | `Society` (start here), `Ties`, `Kin`, `Bonds` (couples), `Status` (leaders), `Repute` (good and bad names, gossip, sanctions, gift partners), `Culture` (customs, peoples), `Faith`, `Bands`, `Neighbours`, `Conflict` (feuds, law), `War`, `Polity` (realms), `Report` |
+| `household/` | `Hearths` (start here: who eats where, larders, sharing meat and plants, asking for food, feasts, rations), `Estate` (land, herds, yields, inheritance, bride price, wealth thirds, Gini), `Theft` |
 | `lang/` | `Speech` (start here: who speaks what, drift), `Talk` (who understands whom and what it changes), `Language` (one made-up language), `Phon` (sounds), `Lexicon` (meanings) |
 | `tech/` | the encyclopedia, data only: `Eras`, `Techs`, `Structures` (buildings), `Professions`, `Items`, `Materials`, `Animals`, `TechCatalogue` (writes `docs/tech-catalogue.md`) |
 | `build/` | what people make of it: `Water`, `Gathering`, `Crafting`, `Settlement` (houses and workplaces), `Research` (drives `knowledge/`: who knows what) |
@@ -238,6 +239,20 @@ Nothing here is scripted: every marriage, feud, faith, people, war and realm com
 - **War**: groups' feelings drift with kinship, foreignness, faith, crowding and remembered wrongs; raids, war, open battle, captives, massacres, tribute, rebellion, and the destruction of whole peoples, all written into the history as plain fact.
 
 `-Dmeatbox.society=off` turns it all off and reproduces the previous world exactly. In the window, the **Peoples, speech** row shows it all.
+
+## Households, property and good names (household/, society/Repute)
+
+The single camp store is gone: each household keeps its own larder, and what is shared follows real rules. See the class comments in [`household/Hearths.java`](src/meatbox/household/Hearths.java), [`Estate.java`](src/meatbox/household/Estate.java) and [`society/Repute.java`](src/meatbox/society/Repute.java).
+
+- **Hearths**: every married woman keeps a hearth (co-wives each their own); husbands, children and the unmarried eat at theirs; orphans with their closest kin; captives at the chief's. `w.food` stays the band's total, so trade, plunder and tribute still work: they land in or come out of a common pot that is shared out each morning by household size (the chief's hearth takes more where rank is custom).
+- **Foragers share by kind** [Gurven 2004]: a hunter's hearth keeps 10-60 % of the meat (less where sharing is custom), the rest goes to every hearth, weighted to his kin, in-laws, friends and gift partner and away from people with a bad name. Plant food mostly stays in the gatherer's family.
+- **Asking** [Peterson 1993; Wiessner 2002]: a hearth under 10 days of food asks kin, friends, its gift partner, then the best-stocked others; givers hand over spare food as freely as closeness, custom, temperament and the asker's name allow. Refusing with plenty is talked about. In a band-wide famine, a gift partner in another band can be visited for food. A household with over a year's food gives a feast once a year (standing and a good name); beyond two years' food it rots.
+- **Farmers own things** [Borgerhoff Mulder 2009; Kohler 2017]: each year household heads claim field until none is free (the neediest first where everyone is equal, the high-standing first and the chief extra where rank is custom), so later households can be landless. Grain goes to landowners, with 40 % to whoever worked the fields; herd meat and milk to herd owners, whose herds each have their own luck. Inheritance follows custom: sons (or all children), the eldest son taking the land where rank is custom; otherwise spouse, then siblings. Where wives join husbands, the groom's family pays a bride price in stock or grain, more for a young bride; a son marrying gets a share of his father's land.
+- **Rations by household**: each household eats by its own stock and conceives by its own food security, so famines hit the poor first. The report gives death rates and hunger deaths by wealth third, and the wealth Gini (forager runs come out ~0.25-0.35, matching Mulder's 0.25; calibrate.sh now checks it).
+- **Theft**: hungry, impulsive people (and anyone with kleptomania) steal from the fullest larder they can reach; caught thieves give it back, lose their name, and where a chief rules are fined or, for repeat thieves, driven out.
+- **Good names and sanctions** [Boehm 1999; Wiessner 2005]: sharing raises a person's name, stinginess, theft, shirking (fit adults who worked under 6 days in a month while food is not plentiful) and bossing others (where everyone is equal) lower it. Private deeds spread by gossip, fast in a small band. Sanctions escalate: criticism and mockery (they then work harder), shunning (little meat or help reaches them), and driving out; a would-be tyrant who has killed is put to death by common consent, and a bossy leader loses the band. Every adult keeps a gift partner in the band and one in a neighbouring band [hxaro].
+
+`-Dmeatbox.households=off` restores the single store and reproduces the previous world exactly. A person's page in the window shows their household, larder, land, stock, wealth third, name and gift partners.
 
 ## Languages (lang/)
 

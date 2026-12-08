@@ -84,6 +84,7 @@ public final class Calibration {
         {"G12", "Gurven M (2012) Human survival and life history in evolutionary perspective. In Mitani et al. (eds) The Evolution of Primate Societies, U. Chicago Press, ch. 13. Table 13.2: causes of 3,221 deaths in seven forager and forager-horticulturalist groups: illness 72.4%, senescence 9.5%, accidents 5.2%, violence 11.0%."},
         {"B09", "Bowles S (2009) Did warfare among ancestral hunter-gatherers affect the evolution of human social behaviors? Science 324:1293-1298. Table 1: share of deaths from warfare, archaeological mean 0.14 (15 sources), ethnographic mean 0.14 (8 populations, range 0.04-0.30)."},
         {"Go16", "Gomez JM et al. (2016) The phylogenetic roots of human lethal violence. Nature 538:233-237. Predicted share of deaths from interpersonal violence at the origin of humans: 2.0%; prehistoric bands and tribes did not differ from this."},
+        {"M09", "Borgerhoff Mulder M et al. (2009) Intergenerational wealth transmission and the dynamics of inequality in small-scale societies. Science 326:682-688. Mean wealth Gini (all wealth types): hunter-gatherers 0.25, horticulturalists 0.27, pastoralists 0.42, agriculturalists 0.48; material wealth alone is more unequal (agriculturalists ~0.57)."},
         {"Z16", "Zahid HJ, Robinson E, Kelly RL (2016) Agriculture, population growth, and statistical analysis of the radiocarbon record. PNAS 113(4):931-935. Long-term growth 0.04%/yr for foragers and early farmers alike (doubling every ~1,700 years); century-scale swings >10x larger."},
     };
 
@@ -102,12 +103,14 @@ public final class Calibration {
         new Bench("sen",   FORAGER, "deaths from old age",               NaN,  9.5,  NaN, "%",  "G12 (reference only)"),
         new Bench("acc",   FORAGER, "deaths from accidents",             NaN,  5.2,  NaN, "%",  "G12 (reference only)"),
         new Bench("r",     FORAGER, "population growth per year",        0.0,  0.04, 0.1, "%",  "Z16: long-run 0.04; band 0..0.1 chosen"),
+        new Bench("gini",  FORAGER, "wealth Gini between households",    0.10, 0.25, 0.40,"",   "M09: forager mean 0.25; band +-0.15 chosen"),
         // ---- early farmers
         new Bench("imr",   FARMING, "infant deaths per 100 births",      11.0, 20.6, 30.2,"%",  "VA13 T3: mean +- 2 SD"),
         new Bench("l15",   FARMING, "born alive who reach 15",           43.0, 62.4, 81.8,"%",  "VA13 T3: 100 - CMR, +- 2 SD"),
         new Bench("tfr",   FARMING, "births per woman (TFR)",            4.9,  6.6,  8.3, "",   "BJG93: mean +- 1 SD"),
         new Bench("viol",  FARMING, "deaths that are violent",           2,    11,   15,  "%",  "Go16 .. B09 (no separate farmer figure)"),
-        new Bench("r",     FARMING, "population growth per year",        0.0,  0.04, 0.1, "%",  "Z16: farmers grew no faster long-run")
+        new Bench("r",     FARMING, "population growth per year",        0.0,  0.04, 0.1, "%",  "Z16: farmers grew no faster long-run"),
+        new Bench("gini",  FARMING, "wealth Gini between households",    0.27, 0.48, 0.60,"",   "M09: horticulturalists 0.27 .. agriculturalists 0.48, material wealth ~0.57")
     );
 
     // =====================================================================================
@@ -125,6 +128,7 @@ public final class Calibration {
         final double[][] moved = new double[NPHASE][4];         // women in, women out, men in, men out
         final double[] logGrowth = new double[NPHASE];          // sum of daily ln(pop/pop yesterday)
         final double[] days = new double[NPHASE];
+        final double[] gini = new double[NPHASE], giniN = new double[NPHASE];   // monthly samples of w.giniWealth (x1000)
         int pop0, pop1, years, farmDay = -1;
 
         void add(Counts o) {
@@ -136,6 +140,7 @@ public final class Calibration {
                 for (int k = 0; k < NKIND; k++) kinds[f][k] += o.kinds[f][k];
                 births[f] += o.births[f]; maternal[f] += o.maternal[f];
                 for (int k = 0; k < 4; k++) moved[f][k] += o.moved[f][k]; logGrowth[f] += o.logGrowth[f]; days[f] += o.days[f];
+                gini[f] += o.gini[f]; giniN[f] += o.giniN[f];
             }
         }
     }
@@ -194,6 +199,7 @@ public final class Calibration {
                 if (w.sex[p] == meatbox.core.Config.SEX_F) c.wExpo[f][a]++;
             }
             c.days[f]++;
+            if (w.day % 30 == 3 && !meatbox.household.Hearths.OFF) { c.gini[f] += w.giniWealth; c.giniN[f]++; }
             if (prevPop > 0 && w.popCount > 0) c.logGrowth[f] += Math.log((double) w.popCount / prevPop);
             prevPop = w.popCount;
         }
@@ -215,14 +221,14 @@ public final class Calibration {
     // =====================================================================================
     /** Everything measured for one phase. NaN = not enough exposure. */
     static final class Result {
-        double e0, l15, e15, mode, imr, tfr, viol, ill, sen, acc, coldHunger, r, personYears, deaths, births;
+        double e0, l15, e15, mode, imr, tfr, viol, ill, sen, acc, coldHunger, r, personYears, deaths, births, gini = NaN;
         double e0Women, e0Men, nrr, cbr, cdr, migration, meanAgeBirth, mmr;
         double[] moved = new double[4];
         double get(String key) {
             return switch (key) {
                 case "e0" -> e0; case "l15" -> l15; case "e15" -> e15; case "mode" -> mode; case "imr" -> imr;
                 case "tfr" -> tfr; case "viol" -> viol; case "ill" -> ill; case "sen" -> sen; case "acc" -> acc;
-                case "r" -> r; default -> NaN;
+                case "r" -> r; case "gini" -> gini; default -> NaN;
             };
         }
     }
@@ -232,6 +238,7 @@ public final class Calibration {
         double pyears = 0, deaths = 0;
         for (int a = 0; a < MAXAGE; a++) { pyears += c.expo[f][a] / 365.0; deaths += c.dead[f][a]; }
         r.personYears = pyears; r.deaths = deaths; r.births = c.births[f];
+        if (c.giniN[f] > 0) r.gini = c.gini[f] / c.giniN[f] / 1000;
         if (pyears < 500 || deaths < 50) {
             r.e0 = r.l15 = r.e15 = r.mode = r.imr = r.tfr = r.viol = r.ill = r.sen = r.acc = r.coldHunger = r.r = NaN;
             return r;

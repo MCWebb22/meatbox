@@ -95,6 +95,7 @@ public final class Food {
             if (Integer.compareUnsigned(ny, MAP_H) >= 0) continue;
             got += gather(w, ny * MAP_W + nx, amount - got);
         }
+        meatbox.household.Hearths.plants(w, p, got);            // into the family's larder, mostly
         w.gatherGot += Math.min(got, base);   // return %: did they find what a bare-handed forager would? (tools are not scarcity)
         Gathering.byProduct(w, got * 100 / carry);              // game brings hides and bones (light to carry)
         return got;

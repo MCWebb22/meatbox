@@ -79,6 +79,7 @@ public final class Sim {
         mind.dayStart();                 // distance maps to food, trees and water
         Fire.burnToday(w);
         Food.openStore(w);
+        meatbox.household.Hearths.morning(w);   // who eats where; larders spoil; the pot shared out; asking, theft; rations
         Water.openStore(w);              // what the vessels hold; today's drinking share
         meatbox.pathogen.Contagion.dayStart(w);   // who shares a home or a place today; strains drift; spillovers
         meatbox.medicine.Care.day(w);    // carers for the sick, remedies given, yesterday's doses judged

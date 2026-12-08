@@ -186,6 +186,7 @@ public final class Bonds {
                 + (second ? " (his " + ordinal(w.wives[man]) + " wife)" : "");
         Society.note(w, woman, text);
         Society.note(w, man, text);
+        meatbox.household.Estate.married(w, woman, man);    // her mother's gift of food; bride price; his share of land
     }
 
     static String ordinal(int n) { return n == 2 ? "second" : n == 3 ? "third" : n + "th"; }

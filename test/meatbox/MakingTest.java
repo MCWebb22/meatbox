@@ -174,8 +174,15 @@ public final class MakingTest {
         int[] n = new int[NGOALS];
         for (int d = 0; d < days; d++) {
             if (empty) { w.water = 0; w.food = 0; }
+            boolean vessel = vessel(w);
             sim.day();
-            for (int p = 0; p < w.popHi; p++) if (w.alive[p]) n[w.mind[p * MIND_N + M_GOAL] & 0xFF]++;
+            vessel |= vessel(w);                                   // vessels were the job at some point today: crafting them is water work
+            for (int p = 0; p < w.popHi; p++) {
+                if (!w.alive[p]) continue;
+                int g = w.mind[p * MIND_N + M_GOAL] & 0xFF;
+                if (g == G_CRAFT && vessel && empty) g = G_WATER;
+                n[g]++;
+            }
         }
         return n;
     }
@@ -186,6 +193,8 @@ public final class MakingTest {
         meatbox.build.Research.start(w, -8_000);
         return w;
     }
+
+    static boolean vessel(World w) { return w.craftItem >= 0 && meatbox.tech.Items.ALL.get(w.craftItem).kit == meatbox.tech.Items.K_VESSEL; }
 
     static int sum(int[] a) { int s = 0; for (int x : a) s += x; return s; }
 }

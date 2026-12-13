@@ -19,11 +19,16 @@ import java.util.List;
 public final class Professions {
     private Professions() {}
 
+    /**
+     * A trade: name, the tech it needs, the year it stops being common (0 = never), its workplace, what it does.
+     */
     public record Profession(String name, String tech, int until, String building, String does) {
+        /** First year its tech is known. */
         public int year() { return Techs.get(tech).year; }
     }
 
     public static final List<Profession> ALL = new ArrayList<>();
+    /** Adds a trade to the catalogue. */
     static void p(String name, String tech, int until, String building, String does) {
         ALL.add(new Profession(name, tech, until, building, does));
     }

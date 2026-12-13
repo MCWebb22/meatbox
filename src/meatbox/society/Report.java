@@ -19,6 +19,10 @@ import static meatbox.core.World.NOBODY;
 public final class Report {
     private Report() {}
 
+    /**
+     * The society report: who is married, slaves and captives, leaders, customs, faiths, feuds, wars and the
+     * last historyLines lines of the history.
+     */
     public static String text(World w, int historyLines) {
         StringBuilder sb = new StringBuilder();
         double py = Math.max(1, w.personDays / 365.0);

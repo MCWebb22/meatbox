@@ -28,12 +28,16 @@ import static meatbox.core.World.NOBODY;
 public final class BiologyReport {
     private BiologyReport() {}
 
+    /** Appends the genes, germs and medicine sections to the headless report. */
     public static void append(StringBuilder sb, World w) {
         genes(sb, w);
         germs(sb, w);
         medicine(sb, w);
     }
 
+    /**
+     * Genes: skin, height, eye and hair colours, trait allele counts, lineages and HLA variety among the living.
+     */
     static void genes(StringBuilder sb, World w) {
         int n = 0;
         long skin = 0, height = 0, adults = 0;
@@ -77,6 +81,7 @@ public final class BiologyReport {
         sb.append(String.format("%n  mean genetic distance between band members %d (founders' generation ~%d)%n", pairs == 0 ? 0 : d / pairs, 3750));
     }
 
+    /** Germs: contacts, mutations, strains and spillovers, and the strains in circulation. */
     static void germs(StringBuilder sb, World w) {
         sb.append(String.format("%ngerms: %,d contacts passed a disease on, %,d exposures stopped by immunity, %,d mutations, %,d strains, %d new diseases from animals%n",
                 w.transmissions, w.blocked, w.mutations, w.strainsMade, w.spillovers));
@@ -102,8 +107,12 @@ public final class BiologyReport {
         }
     }
 
+    /** How much the band trusts a remedy: belief, discounted when few have tried it. */
     static int trust(World w, int i) { int n = w.herbTries[i] & 0x7F; return w.herbBelief[i] * n / (n + 2); }
 
+    /**
+     * Medicine: the healer, nursing days and doses, remedy deaths, and which remedies people believe work.
+     */
     static void medicine(StringBuilder sb, World w) {
         int h = Healers.healer(w);
         sb.append(String.format("%nmedicine: healer %s (%d healers in the run); %,d nursing days, %,d doses, %d deaths from remedies; useful remedies found %d, lost %d%n",

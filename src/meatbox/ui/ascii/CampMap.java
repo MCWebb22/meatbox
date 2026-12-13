@@ -42,6 +42,7 @@ public final class CampMap {
 
     /** One step of drawing. Layers run in order of their order number. */
     public interface Layer { void draw(CampMap m); }
+    /** A drawing layer, with its order (lower first) and name. */
     record Entry(int order, String name, Layer layer) {}
 
     static final List<Entry> LAYERS = new ArrayList<>();
@@ -50,6 +51,7 @@ public final class CampMap {
         LAYERS.add(new Entry(order, name, layer));
         LAYERS.sort((a, b) -> Integer.compare(a.order, b.order));
     }
+    /** The layers' names, in drawing order. */
     public static List<String> layerNames() { return LAYERS.stream().map(Entry::name).toList(); }
     public final World w;
     public int tx, ty;                              // the world tile shown (starts at the camp)
@@ -66,6 +68,7 @@ public final class CampMap {
     int placedTile = -1;
     final CampGround ground = new CampGround();
 
+    /** A camp map of world w, starting at the camp's tile. */
     public CampMap(World w) {
         this.w = w;
         tx = w.homeX;
@@ -73,7 +76,9 @@ public final class CampMap {
         Arrays.fill(who, -1);
     }
 
+    /** Is the camp's own tile shown? */
     public boolean isHome() { return tx == w.homeX && ty == w.homeY; }
+    /** Shows world tile (tileX, tileY), kept on the map. */
     public void show(int tileX, int tileY) { tx = Math.max(0, Math.min(MAP_W - 1, tileX)); ty = Math.max(0, Math.min(MAP_H - 1, tileY)); }
 
     /** Rebuild every cell for today. */
@@ -92,7 +97,9 @@ public final class CampMap {
     //  HELPERS FOR LAYERS
     // =====================================================================================
     public static boolean in(int x, int y) { return x >= 0 && y >= 0 && x < SIZE && y < SIZE; }
+    /** The glyph kind at cell (x, y). */
     public int at(int x, int y) { return kind[y * SIZE + x]; }
+    /** Sets the glyph kind at cell (x, y) if it is on the map. */
     public void set(int x, int y, int k) { if (in(x, y)) kind[y * SIZE + x] = (short) k; }
 
     /** Can a person or animal stand here? (not in a wall, water, a tree or on someone else) */
@@ -154,6 +161,7 @@ public final class CampMap {
         }
         return null;
     }
+    /** Is the bw x bh lot at (x, y) inside the map, away from its edge, and not taken? */
     boolean lotFree(int x, int y, int bw, int bh) {
         if (x < 1 || y < 1 || x + bw >= SIZE - 1 || y + bh >= SIZE - 1) return false;
         for (int j = y; j < y + bh; j++)
@@ -165,9 +173,11 @@ public final class CampMap {
             }
         return true;
     }
+    /** Marks a lot as taken by key. */
     void claim(int x, int y, int bw, int bh, int key) {
         for (int j = y; j < y + bh; j++) for (int i = x; i < x + bw; i++) lot[j * SIZE + i] = key;
     }
+    /** Frees the cells of lot r {x, y, w, h} that key holds. */
     void release(int key, int[] r) {
         for (int j = r[1]; j < r[1] + r[3]; j++)
             for (int i = r[0]; i < r[0] + r[2]; i++) if (lot[j * SIZE + i] == key) lot[j * SIZE + i] = 0;
@@ -182,6 +192,7 @@ public final class CampMap {
         z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
         return z ^ (z >>> 31);
     }
+    /** Hash of three numbers. */
     public static long hash(long a, long b, long c) { return hash(hash(a, b), c); }
     /** 0 <= v < n from a hash. */
     public static int below(long h, int n) { return (int) Math.floorMod(h, (long) n); }

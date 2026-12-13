@@ -82,11 +82,13 @@ public final class Mind {
     public final short[] distTree = new short[MAP_SIZE];   // steps to a mature tree
     public final short[] distWater = new short[MAP_SIZE];  // steps to the river or a well
     public static final short FAR = Short.MAX_VALUE;
+    private static final int WELL = Structures.get("well").id;   // looked up once, not by name each time
 
     /** Counts of how today's choices went, for the statistics. */
     public final long[] goalDays = new long[NGOALS];
     public long stepsWalked;
 
+    /** The decision maker for world w (one per world; shares its RNG). */
     public Mind(World w) { this.w = w; this.rng = w.rng; }
 
     /** -Dmeatbox.mind=off : the no-planning baseline, for comparison runs. */
@@ -113,7 +115,7 @@ public final class Mind {
         }
         if (w.waterMoved || w.day % 30 == 1) {           // the river, plus any well (checked monthly)
             for (int i = 0; i < MAP_SIZE; i++) distWater[i] = w.map[i] == T_WATER ? 0 : FAR;
-            int well = Structures.get("well").id;
+            int well = WELL;
             for (int b = 0; b < w.bHi; b++)
                 if (w.bType[b] == well && w.bBuilt[b] > 0) distWater[(w.bY[b] & 0xFF) * MAP_W + (w.bX[b] & 0xFF)] = 0;
             flood(distWater);
@@ -124,12 +126,13 @@ public final class Mind {
     /** Tiles from the camp to the nearest water. */
     public int homeToWater() { return distWater[w.homeY * MAP_W + w.homeX]; }
 
+    public final int[] rowSum = new int[MAP_SIZE];   // sum3x3's first pass (rows of 3), reused
+
     /**
      * out[i] = the tile plus its 8 neighbours (edges count only what is on the map).
      * Done in two passes (rows of 3, then columns of 3): 6 adds a tile instead of 9
      * bounds-checked reads. Returns the largest sum.
      */
-    public final int[] rowSum = new int[MAP_SIZE];
     public int sum3x3(int[] in, int[] out) {
         for (int y = 0; y < MAP_H; y++) {
             int r = y * MAP_W;
@@ -267,6 +270,9 @@ public final class Mind {
         if (Integer.bitCount(w.cap[p] & LEGS) < 2) uExplore = 0;
     }
 
+    /**
+     * The urge u for a job, scaled by p's personality weight for that goal (Needs.weight); 0 and below stay put.
+     */
     int lean(int p, Types.Type t, int goal, int u) { return u <= 0 ? u : Math.min(255 + STICKY, u * Needs.weight(w, p, t, goal) / 100); }
 
     /** Today's urges for the person being decided (0..255, before the STICKY bonus is clamped). */
@@ -364,6 +370,10 @@ public final class Mind {
     /** The woodpile under its target makes felling urgent, more so for someone cold. 0..255. */
     static final int AUTUMN_FROM = 200, AUTUMN_TO = 330;          // [guess] mid-July .. late November
 
+    /**
+     * The urge to fetch wood: how far the woodpile is short of fuel for everyone plus timber for projects, doubled
+     * in late summer and autumn, and urgent when p is cold while the pile is short.
+     */
     int woodUrge(int p) {
         int target = w.popCount * meatbox.land.Climate.woodTarget(w) + w.needMat[Materials.S_WOOD];   // fuel plus timber for projects
         int shortBy = target - w.wood;
@@ -481,6 +491,10 @@ public final class Mind {
     final int[] cand = new int[NGOALS], urgeOf = new int[NGOALS];
     final long[] weight = new long[NGOALS];
     int n;
+    /**
+     * Adds a goal to today's lottery: weight urge squared x tier (water and food tiers outweigh the rest).
+     * Urges below URGE_MIN are not offered.
+     */
     void offer(int goal, int urge, int tier) {
         if (urge < URGE_MIN) return;
         cand[n] = goal; urgeOf[n] = urge; weight[n] = (long) urge * urge * tier;
@@ -574,6 +588,9 @@ public final class Mind {
         stepsWalked += steps;
     }
 
+    /**
+     * Sets p's goal and counts days on the same goal (for stickiness and boredom); tallies the day for the stats.
+     */
     public void setGoal(int p, int g, int old) {
         int mb = p * MIND_N;
         if (g != old) { w.mind[mb + M_GOAL] = (byte) g; w.mind[mb + M_GDAYS] = 0; }
@@ -581,7 +598,9 @@ public final class Mind {
         goalDays[g]++;
     }
 
+    /** The map tile p stands on. */
     public int tile(int p) { return (w.y[p] & 0xFF) * MAP_W + (w.x[p] & 0xFF); }
+    /** Clamps v to an urge's 0..255. */
     public static int clamp(int v) { return Math.max(0, Math.min(255, v)); }
 
     /** Tiles a day with a purpose: two legs WALK_STEPS, one leg a third, none = crawl. */
@@ -646,6 +665,7 @@ public final class Mind {
         return k;
     }
 
+    /** Is p at the camp (within one tile of it)? */
     public boolean atHome(int p) {
         return Math.max(Math.abs((w.x[p] & 0xFF) - w.homeX), Math.abs((w.y[p] & 0xFF) - w.homeY)) <= 1;
     }

@@ -228,8 +228,12 @@ public final class Afflictions {
     // ---- the registry -------------------------------------------------------------
     public static final List<Aff> LIST = new ArrayList<>();
     public static int curCat = C_OTHER;
+    /**
+     * Sets the category (C_ index) given to the conditions added after it; the catalogues call it per section.
+     */
     public static void section(int cat) { curCat = cat; }
 
+    /** Registers condition a: gives it the next id and the current section's category. */
     public static Aff add(Aff a) {
         a.id = LIST.size();
         a.cat = curCat;
@@ -248,8 +252,13 @@ public final class Afflictions {
     public static int[][] EVENT_IDS;    // [trig] for event triggers
     public static int IMM_COUNT;
 
+    /** A rate per 100,000 a year as a 32-bit daily chance. */
     public static long perYear32(long per100kYr) { return per100kYr * 4294967296L / 36500000L; }
 
+    /**
+     * How the condition's rate scales at this age: doubling with age (dblYears), a bell around peakAge, and
+     * the children's factor under 10. 0 outside its age range.
+     */
     public static double ageMult(Aff a, double age) {
         if (age < a.minAge || age > a.maxAge) return 0;
         double m = 1;
@@ -369,12 +378,14 @@ public final class Afflictions {
         return s / 5;
     }
 
+    /** The id of condition n, named in a link from condition `from`; fails loudly on a typo. */
     public static int idOf(Aff from, String n) {
         Aff x = BY_NAME.get(n);
         if (x == null) throw new IllegalStateException(from.name + " links to unknown condition '" + n + "'");
         return x.id;
     }
 
+    /** The condition named n; fails loudly if there is none. */
     public static Aff get(String n) {
         Aff x = BY_NAME.get(n);
         if (x == null) throw new IllegalStateException("unknown condition '" + n + "'");

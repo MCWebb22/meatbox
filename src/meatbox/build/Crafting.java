@@ -40,6 +40,7 @@ public final class Crafting {
         for (int p = 0; p < w.popHi; p++) if (w.alive[p] && w.age[p] >= 14 * 365) adults++;
         return need(w, k, adults);
     }
+    /** How many items of kit class k the band wants for its adults and people. */
     static int need(World w, int k, int adults) {
         return switch (k) {
             case K_AXE -> adults / 3 + 1;            // [guess] an axe for every three adults
@@ -75,6 +76,7 @@ public final class Crafting {
     /** Wear is counted in millionths of an item. */
     public static final int WHOLE = 1_000_000;
 
+    /** Daily: kit wears out; each item lasts its life in days on average. */
     static void wear(World w) {
         for (Item i : Items.ALL) {
             if (i.kit < 0 || w.kitN[i.id] == 0) continue;
@@ -161,16 +163,19 @@ public final class Crafting {
     // ---- materials: wood is the woodpile, the rest are w.mat ------------------------
     public static int stock(World w, int m) { return m == S_WOOD ? w.wood : w.mat[m]; }
 
+    /** Are all materials of a recipe in stock? */
     public static boolean hasAll(World w, int[] recipe) {
         for (int m = 0; m < NSIM; m++) if (stock(w, m) < recipe[m]) return false;
         return true;
     }
 
+    /** Takes a recipe's materials from the stock. */
     public static void take(World w, int[] recipe) {
         w.wood -= recipe[S_WOOD];
         for (int m = 1; m < NSIM; m++) w.mat[m] -= recipe[m];
     }
 
+    /** Adds a recipe's materials to what the band is short of (so people go and gather them). */
     public static void addNeed(World w, int[] recipe) {
         for (int m = 0; m < NSIM; m++) w.needMat[m] += recipe[m];
     }

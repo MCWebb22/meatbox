@@ -72,7 +72,7 @@ public final class Farming {
         if (farmingId < 0) farmingId = Techs.get("farming").id;
         return w.known[farmingId] && Crops.kcalHa(Research.year(w)) > 0;
     }
-    static int farmingId = -1;
+    static int farmingId = -1, dairyId = -1;   // tech ids, resolved on first use (the catalogue is fixed)
 
     /** What the fields grow this year. */
     public static List<Crop> rotation(World w) { return Crops.rotation(Research.year(w)); }
@@ -97,7 +97,13 @@ public final class Farming {
 
     /** Hundredths of a hectare of kitchen garden, fibre and trade plots wanted (0 when nothing to grow). */
     public static int gardenHa100(World w) { return farms(w) && !Crops.garden(Research.year(w)).isEmpty() ? w.popCount * GARDEN_HA100 : 0; }
+    /**
+     * Hundredths of a hectare of fibre crops (flax, hemp) wanted: 0 before farming or when none grows yet.
+     */
     public static int fibreHa100(World w) { return farms(w) && !Crops.fibre(Research.year(w)).isEmpty() ? w.popCount * FIBRE_HA100 : 0; }
+    /**
+     * Hundredths of a hectare of trade crops (dyes, drugs) wanted: 0 before farming or when none grows yet.
+     */
     public static int goodsHa100(World w) { return farms(w) && !Crops.goods(Research.year(w)).isEmpty() ? w.popCount * GOODS_HA100 : 0; }
 
     /** Tenths of person-days the season's ground needs: garden, then grain, fibre and trade plots. */
@@ -184,6 +190,7 @@ public final class Farming {
         }
     }
 
+    /** Tiles from the camp to tile i (chessboard distance: diagonal steps count as one). */
     static int dist(World w, int i) {
         return Math.max(Math.abs((i & (MAP_W - 1)) - w.homeX), Math.abs((i >>> 6) - w.homeY));
     }
@@ -216,6 +223,7 @@ public final class Farming {
         return best;
     }
 
+    /** The field tile with the worst soil, or -1 if there are no fields (the first to go back to grass). */
     static int worstField(World w) {
         int worst = -1, ws = Integer.MAX_VALUE;
         for (int i = 0; i < MAP_SIZE; i++) {
@@ -241,6 +249,10 @@ public final class Farming {
         w.treesMoved = true;                                          // maps: one less place to forage
     }
 
+    /**
+     * End of the growing season: turns the season's work (worked()) into food, garden first, then grain, fibre and
+     * trade crops, scaled by harvest luck and the climate; adds it to the store, the diet sources and each hearth.
+     */
     static void harvest(World w) {
         long[] done = worked(w);
         int year = Research.year(w);
@@ -311,6 +323,7 @@ public final class Farming {
         w.orchardYoung[0] = 0;
     }
 
+    /** Autumn: picks the grown orchards (young trees bear nothing yet) into the store and the hearths. */
     static void pickOrchards(World w) {
         if (w.orchardHa == 0) return;
         List<Crop> trees = Crops.orchard(Research.year(w));
@@ -335,18 +348,25 @@ public final class Farming {
         return w.herdNeedCache = herdNeedNow(w);
     }
 
+    /** Herding work a month needs, tenths of person-days: every kept animal counted in sheep of 50 kg. */
     static long herdNeedNow(World w) {
         double sheep = 0;
         for (Animal a : Animals.ALL) if (w.herd[a.id] > 0) sheep += w.herd[a.id] / 100.0 * a.kg / 50;
         return (long) (sheep * 10 * 30 / HEAD_PER_HERDER);
     }
 
+    /**
+     * Monthly: herds grow by how well they were tended (herdWork against herdNeed) and lose head when neglected;
+     * animals above the target per person are slaughtered for meat, hides and bone, and milk comes in once
+     * dairying is known. The first few head of a newly kept kind arrive by capture or trade.
+     */
     static void herds(World w) {
         int year = Research.year(w);
         long need = herdNeed(w);
         int care = need == 0 ? 100 : (int) Math.min(100, w.herdWork * 100 / need);   // % tended this month
         w.herdWork = 0;
-        boolean dairy = w.known[Techs.get("dairy").id];
+        if (dairyId < 0) dairyId = Techs.get("dairy").id;
+        boolean dairy = w.known[dairyId];
         for (Animal a : Animals.ALL) {
             if (!a.keptIn(year) || a.perPerson <= 0 || a.diet == Animals.CARNIVORE) continue;   // dogs and cats are not eaten
             int i = a.id, n = w.herd[i];                                // hundredths of a head

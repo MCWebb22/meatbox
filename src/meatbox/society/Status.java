@@ -42,6 +42,9 @@ public final class Status {
         return l != NOBODY && w.alive[l] && w.serial[l] == w.leaderSer ? l : NOBODY;
     }
 
+    /**
+     * Monthly: prestige from children, ties and deeds; the leader is chosen (or inherits, by custom); food order.
+     */
     public static void monthly(World w) {
         int hi = w.popHi;
         int[] kids = new int[hi], support = new int[hi];
@@ -87,16 +90,21 @@ public final class Status {
         foodOrder(w, hier);
     }
 
+    /** A candidate's score: prestige plus support from ties. */
     static int score(World w, int p, int[] support) {
         return w.prestige[p] + Math.max(0, support[p]) * 20;
     }
 
+    /** Can p lead: free, old enough, clear-headed (good cognition, no psychosis)? */
     static boolean candidate(World w, int p) {
         if (!w.alive[p] || w.station[p] != Society.ST_FREE || years(w.age[p]) < LEADER_MIN_AGE) return false;
         if (w.func[p * NFN + FN_COGNITION] < 5000 || w.psy[p * NPSY + PSY_REALITY] > 6000) return false;
         return true;
     }
 
+    /**
+     * Picks the leader: by score (women count two thirds); in a hierarchical band the dead ruler's heir first.
+     */
     static void chooseLeader(World w, int[] support, int hier) {
         int lead = leader(w);
         int best = NOBODY, bestS = -1;
@@ -130,6 +138,7 @@ public final class Status {
         }
     }
 
+    /** Makes p the leader. */
     static void setLeader(World w, int p) {
         w.leader = p; w.leaderSer = w.serial[p]; w.leaderSince = w.day; w.leaderName = who(w, p);
         w.leaders++;
@@ -153,6 +162,9 @@ public final class Status {
         return son != NOBODY ? son : child != NOBODY ? child : sib;
     }
 
+    /**
+     * Sets everyone's food rank: unfree people last, children by their mother, the rest by prestige and custom.
+     */
     static void foodOrder(World w, int hier) {
         for (int p = 0; p < w.popHi; p++) {
             if (!w.alive[p]) continue;
@@ -178,5 +190,6 @@ public final class Status {
         }
     }
 
+    /** Society.who: name and short description of p. */
     static String who(World w, int p) { return Society.who(w, p); }
 }

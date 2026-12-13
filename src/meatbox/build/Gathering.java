@@ -32,10 +32,13 @@ public final class Gathering {
     public static int stockCap(World w) { return Math.max(200, w.popCount * STOCK_PER_PERSON); }
     public static final int STOCK_PER_PERSON = 10;   // [guess]
 
+    /** Materials people gather by hand, in the order mostNeeded() breaks ties. */
+    private static final int[] GATHERED = {S_STONE, S_FIBRE, S_CLAY, S_ORE};
+
     /** The gatherable material most short today (stone, fibre, clay, ore), or -1. */
     public static int mostNeeded(World w) {
         int best = -1, most = 0;
-        for (int m : new int[] {S_STONE, S_FIBRE, S_CLAY, S_ORE}) {
+        for (int m : GATHERED) {
             int short_ = w.needMat[m] - w.mat[m];
             if (short_ > most) { most = short_; best = m; }
         }

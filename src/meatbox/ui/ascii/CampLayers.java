@@ -38,6 +38,7 @@ import static meatbox.ui.ascii.Glyphs.*;
 final class CampLayers {
     private CampLayers() {}
 
+    /** Registers the built-in drawing layers in order (ground, buildings, pens, stores, people...). */
     static void registerAll() {
         CampMap.addLayer(10, "ground", CampLayers::ground);
         CampMap.addLayer(20, "buildings", CampLayers::buildings);
@@ -94,6 +95,7 @@ final class CampLayers {
         }
     }
 
+    /** Is building b on the tile being shown? */
     static boolean onTile(CampMap m, int b) { return (m.w.bX[b] & 0xFF) == m.tx && (m.w.bY[b] & 0xFF) == m.ty; }
 
     /** The material a building's walls show: the biggest share of its recipe (ore never: it is nails and fittings). */
@@ -104,6 +106,10 @@ final class CampLayers {
         return best;
     }
 
+    /**
+     * Draws building b of type s in lot r: walls of its main material, door, floor, a fire if lit; half built
+     * or ruined as it is.
+     */
     static void drawBuilding(CampMap m, int b, Structure s, int[] r, boolean lit) {
         World w = m.w;
         int x0 = r[0], y0 = r[1], bw = r[2], bh = r[3];
@@ -178,6 +184,7 @@ final class CampLayers {
         }
     }
 
+    /** A fence around the bw x bh lot at (x0, y0). */
     static void fence(CampMap m, int x0, int y0, int bw, int bh) {
         for (int x = x0; x < x0 + bw; x++) { m.set(x, y0, K_FENCE); m.set(x, y0 + bh - 1, K_FENCE); }
         for (int y = y0 + 1; y < y0 + bh - 1; y++) { m.set(x0, y, K_FENCE_V); m.set(x0 + bw - 1, y, K_FENCE_V); }
@@ -241,6 +248,7 @@ final class CampLayers {
     static final double SHOWN_KG = 0.3;                // smaller creatures are left off the map
     static final int MAX_EACH = 25;
 
+    /** The wild animals of the shown place, placed by hash (they move every 3 days). */
     static void wildlife(CampMap m) {
         World w = m.w;
         int place = Places.of(m.tx, m.ty);
@@ -353,10 +361,12 @@ final class CampLayers {
         return new int[]{below(h, SIZE), below(h >>> 24, SIZE)};
     }
 
+    /** A cell inside lot r (away from its walls), from a hash. */
     static int[] inside(int[] r, long h) {
         int iw = Math.max(1, r[2] - 2), ih = Math.max(1, r[3] - 2);
         return new int[]{r[0] + 1 + below(h, iw), r[1] + 1 + below(h >>> 20, ih)};
     }
+    /** A cell just outside one side of lot r, from a hash. */
     static int[] beside(int[] r, long h) {
         int side = below(h, 4), along = below(h >>> 8, Math.max(1, side % 2 == 0 ? r[2] : r[3]));
         return switch (side) {

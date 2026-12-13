@@ -45,6 +45,10 @@ public final class Trees {
     public static final int DAY_OF_MONTH = 5;           // growth runs on day 5 of each 30
     static int polishedAxe = -1;
 
+    /**
+     * Daily: TREE_TICKS random tiles step on. Grass may sprout a tree (wind-blown seed or one from a
+     * neighbouring tree), saplings grow up, and mature trees thicken toward the tile's wood capacity.
+     */
     public static void tick(World w) {
         final Rng rng = w.rng;
         final byte[] map = w.map;
@@ -74,6 +78,7 @@ public final class Trees {
         if (w.day % 30 == DAY_OF_MONTH) grow(w);
     }
 
+    /** A seedling on tile i, with a little standing wood. */
     static void sprout(World w, int i) {
         w.map[i] = T_SEED;
         w.woodStock[i] = Math.max(w.woodStock[i], w.woodCap[i] / 100);

@@ -28,6 +28,16 @@ and the calibration report are byte-identical before and after.
 - **GPU**: the work is branchy integer logic per person (illness, decisions, kin), not large uniform arithmetic, and there are tens to hundreds of people, not millions. Copying state to a GPU each day would cost more than the day itself. There is no GPU on the build machine either.
 - What is left is spread thin: no single method is above ~6 % of the time (illness, decisions, abilities, diet, the mind). Cost per person-day stays flat as bands grow (checked up to ~160 people), so nothing scales badly.
 
+## Audit, 2026-12-13
+
+Same world again: the 300-year baseline, the fingerprints and the calibration report are byte-identical.
+
+- **Allocations.** A 300-year run used to make ~1,900 sampled allocations (JFR); now ~220, and it runs only 6 garbage collections in all. What went: `Camp.best` built ~1 MB of summed-area tables every month (now kept per thread and refilled; its ring bands are worked out once at class load); `Psych.compute` made a new state-of-mind object for every person every day (now one per thread, every field set before use); `Contagion.dayStart` made two counter arrays a day; `Places.neighbours` and `Gathering.mostNeeded` made small arrays per call (now fixed tables). Scratch kept per thread (`ThreadLocal`) is safe for worlds running side by side.
+- **Lookups by name.** The well's id in `Mind.dayStart` and the dairy tech id in `Farming.herds` are looked up once.
+- **CPU.** The time per person-day did not move (1,300-1,360 ns, run to run noise): allocation was cheap, and the profile is still flat (illness ~11 %, abilities ~12 %, decisions ~27 % in many small methods). Nothing left is worth a cache that could drift from the real numbers.
+- **Memory.** A headless world's live data is ~20 MB: `--headless 300` runs at full speed with `-Xmx24m`. The scripts keep larger caps because the windows need more.
+- **Documentation.** Every method in `src/` that had no comment (about 600, mostly short helpers) now has a doc comment saying what it does in the simulation; the builder chains in `Afflictions.Aff` are explained in that file's header.
+
 ## How to measure
 
     ./build.sh && java -XX:+UseSerialGC -Xmx256m -jar meatbox.jar --headless 300 | tail -2   # prints ns per person-day

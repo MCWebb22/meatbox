@@ -42,11 +42,14 @@ import static meatbox.illness.Risk.*;
 public final class Health {
     public final World w;
     public final Rng rng;
+    /** The illness engine for world w: shares w's RNG and registers itself as w.health. */
     public Health(World w) { this.w = w; this.rng = w.rng; w.health = this; }
 
     // ---- hooks ----------------------------------------------------------------------------
     public static int nutrition(World w, int p) { return w.fat[p]; }
+    /** How warm p is kept today (World.warmth), for illness risk. */
     public static int exposure(World w, int p)  { return w.warmth[p]; }
+    /** Adds to (or takes from) p's stress, kept within 0..HP_MAX. */
     public static void addStress(World w, int p, int amount) {
         w.stress[p] = (char) Math.max(0, Math.min(HP_MAX, w.stress[p] + amount));
     }
@@ -66,6 +69,7 @@ public final class Health {
     public int stressAdd, immunoPct, fertPct, bleedxPct, bmdMonth;
     public boolean newbornCtx;
 
+    /** Clears today's accumulators before a person's conditions are run. */
     public void begin() {
         dis = 0; disReg = 0; bedAff = false; painSum = 0; drv = 0; sev = 0;
         for (int i = 0; i < NPSY; i++) psyAcc[i] = 0;
@@ -216,6 +220,9 @@ public final class Health {
         w.affSev[i] = (char) (sv | (dormant ? 0x8000 : 0));
     }
 
+    /**
+     * Empties condition slot s of p, releasing its strain (if catching) so the strain's live count stays right.
+     */
     public void clearSlot(int p, int s) {
         int i = p * NSLOTS + s;
         int st = w.affStrain[i];
@@ -299,6 +306,11 @@ public final class Health {
     int nextStrain;
     static final boolean HLA_OFF = "off".equals(System.getProperty("meatbox.hla"));
 
+    /**
+     * Gives p condition `id`: finds a free slot (or one it may replace), picks the body site (override, or by the
+     * condition's rules), sets its length and severity (sevOverride >= 0 forces it), and applies the first hit.
+     * False when there is no room for it.
+     */
     public boolean giveAff(int p, int id, int override, int sevOverride) {
         Aff a = TABLE[id];
         int years = Config.years(w.age[p]);
@@ -438,6 +450,10 @@ public final class Health {
         newbornCtx = false;
     }
 
+    /**
+     * Does p actually get condition a after a trigger roll? Outside its ages, never. Otherwise with chance
+     * (p's own risk multiplier / the worst case the roll assumed), so rolls can use one table for everyone.
+     */
     public boolean accept(int p, Aff a, int years) {
         if (years < a.minAge || years > a.maxAge) return false;
         double m = mult(p, a);

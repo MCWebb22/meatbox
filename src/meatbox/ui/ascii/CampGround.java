@@ -31,6 +31,9 @@ final class CampGround {
     static final int WOBBLE = 70;                     // how far (m) a neighbour's land can spill in
     static final int CROP_RIPE_DAYS = 30;             // crops look ripe this many days before harvest
 
+    /**
+     * Lays out the ground of world tile (tx, ty): grass, trees, water, fields in season, paths to the camp.
+     */
     void build(World w, int tx, int ty) {
         int d = w.day % 365;
         int crop = d < SOW_DAY || d >= HARVEST_DAY ? 0 : d >= HARVEST_DAY - CROP_RIPE_DAYS ? 2 : 1;
@@ -80,6 +83,7 @@ final class CampGround {
                 }
     }
 
+    /** The world tile type at (x, y), clamped to the map. */
     static byte tileType(World w, int x, int y) {
         x = Math.max(0, Math.min(MAP_W - 1, x));
         y = Math.max(0, Math.min(MAP_H - 1, y));
@@ -128,5 +132,6 @@ final class CampGround {
         double c = corner(seed, gx, gy + 1), d = corner(seed, gx + 1, gy + 1);
         return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy;
     }
+    /** Value noise at grid corner (gx, gy), 0..1. */
     static double corner(long seed, int gx, int gy) { return CampMap.unit(CampMap.hash(seed, gx, gy)); }
 }

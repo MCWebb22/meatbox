@@ -46,6 +46,10 @@ public final class Body {
     public static final int EYES = 2, SPINE = 3, LARM = 10, RARM = 11, LLEG = 12, RLEG = 13;
     public static final int ARMS = (1 << LARM) | (1 << RARM), LEGS = (1 << LLEG) | (1 << RLEG);
 
+    /**
+     * One body part: name, 4-letter code, healing per day, flags (VITAL...), share of oxygen it needs,
+     * pain it gives when hurt, and the age (years) its wear starts.
+     */
     public record Part(String name, String abbr, int regen, int flags, int o2, int pain, int age) {}
 
     public static final Part[] PARTS = {
@@ -160,5 +164,6 @@ public final class Body {
         built = true;
     }
 
+    /** The full name of body part `part`. */
     public static String name(int part) { return PARTS[part].name(); }
 }

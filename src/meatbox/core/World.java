@@ -565,6 +565,11 @@ public final class World {
     public final byte[] bridgeQ = new byte[MAX_BANDS];       // how well we can talk with each band this month, 0..100
     public final short[] bridgers = new short[MAX_BANDS];    // our people who can talk with them (go-betweens)
 
+    /**
+     * An empty world for `seed`: every array allocated, and the separate random streams (main,
+     * personality, society, land, genes, households, climate) seeded from it, so one part drawing
+     * more numbers never shifts another. worldInit() and the founders fill it in.
+     */
     public World(long seed) {
         rng = new Rng(seed);
         this.seed = seed;
@@ -812,6 +817,9 @@ public final class World {
     public static final int LOG_N = 4, LOG_MAX = 79;
     public final String[] logLines = {"", "", "", ""};
 
+    /**
+     * Adds a line, stamped with the year, to the event log the windows show (oldest line drops off; long lines are cut).
+     */
     public void log(String text) {
         String line = "Y" + (day / 365) + " " + text;
         if (line.length() > LOG_MAX) line = line.substring(0, LOG_MAX);
@@ -822,6 +830,9 @@ public final class World {
     /** 16 two-letter syllables. A name = 2 or 3 of them, chosen by bits of the seed. */
     public static final String SYLLABLES = "karitominasuhakoraniyutakemosaji";
 
+    /**
+     * A short made-up name built from two-letter syllables picked by the bits of s (used where no language is set up yet).
+     */
     public static String nameFromSeed(int s) {
         StringBuilder sb = new StringBuilder(6);
         int a = (s & 15) * 2;
@@ -838,5 +849,6 @@ public final class World {
     /** Their given name (people.Names; the old syllable name only if they have none). */
     public String personName(int p) { return meatbox.people.Names.given(this, p); }
 
+    /** Whole years in `days` days (Config.years), for callers that only hold the world. */
     public int years(int days) { return Config.years(days); }
 }

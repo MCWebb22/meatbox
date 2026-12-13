@@ -426,6 +426,7 @@ public final class Config {
         env(E_YAWS, 0, "yaws bacterium (humid tropics)");
         env(E_MEDICINE, 0, "medical treatment (none yet: its side effects need it to exist)");
     }
+    /** Sets environmental risk i (an E_ index read by Hazards/Risk) to v and names it for reports. */
     private static void env(int i, int v, String name) { ENV[i] = v; ENV_NAME[i] = name; }
     public static final int SEX_ACTIVE_MIN = 16, SEX_ACTIVE_MAX = 50;
     public static final int SICKLE_Q_PERMILLE = 0;  // [hook] HbS allele frequency; ~100+ where malaria is endemic

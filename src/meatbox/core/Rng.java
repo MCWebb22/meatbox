@@ -15,6 +15,7 @@ package meatbox.core;
 public final class Rng {
     private long state;
 
+    /** A generator started from `seed` (0 is replaced by 1: xorshift never leaves the all-zero state). */
     public Rng(long seed) {
         state = (seed == 0) ? 1 : seed;     // xorshift must never be 0
     }

@@ -52,6 +52,7 @@ public final class Bonds {
         return s != NOBODY && w.alive[s] && w.serial[s] == w.spouseSer[p] ? s : NOBODY;
     }
 
+    /** Are a and b married (either one's spouse link names the other, checked by serial)? */
     public static boolean married(World w, int a, int b) {
         return (w.spouse[a] == b && w.spouseSer[a] == w.serial[b]) || (w.spouse[b] == a && w.spouseSer[b] == w.serial[a]);
     }
@@ -61,6 +62,7 @@ public final class Bonds {
         for (int round = 0; round < 6; round++) court(w, 100);
     }
 
+    /** Monthly: recount wives, courtship and marriages, divorces. */
     static void monthly(World w) {
         recount(w);
         court(w, COURT_PCT);
@@ -168,6 +170,7 @@ public final class Bonds {
         return (d + c * 3) * (xeno - 100) / 80;
     }
 
+    /** Marries woman to man (as a second wife if he has one already); notes it and the ties it makes. */
     static void marry(World w, int woman, int man) {
         boolean second = spouseOf(w, man) != NOBODY;
         w.spouse[woman] = (char) man; w.spouseSer[woman] = w.serial[man];
@@ -189,6 +192,7 @@ public final class Bonds {
         meatbox.household.Estate.married(w, woman, man);    // her mother's gift of food; bride price; his share of land
     }
 
+    /** "second", "third", "4th"... for wives. */
     static String ordinal(int n) { return n == 2 ? "second" : n == 3 ? "third" : n + "th"; }
 
     /** Someone of band b just arrived to marry: they marry the best single of the other sex here. */
@@ -235,6 +239,7 @@ public final class Bonds {
         }
     }
 
+    /** Divorce between q and h, for `why`: both links cleared, ties hurt, written into the history. */
     static void divorce(World w, int q, int h, String why) {
         w.spouse[q] = (char) NOBODY; w.spouseSer[q] = 0;
         if (w.spouse[h] == q && w.serial[q] == w.spouseSer[h]) { w.spouse[h] = (char) NOBODY; w.spouseSer[h] = 0; }
@@ -246,6 +251,7 @@ public final class Bonds {
         Society.note(w, h, text);
     }
 
+    /** p died: the spouse (and other wives) are widowed. */
     static void died(World w, int p) {
         int s = spouseOf(w, p);
         if (s != NOBODY) {
@@ -256,6 +262,7 @@ public final class Bonds {
             if (w.alive[q] && q != s && w.spouse[q] == p && w.spouseSer[q] == w.serial[p]) w.widowDay[q] = w.day;
     }
 
+    /** p left the band: the spouse is free again. */
     static void left(World w, int p) {
         int s = spouseOf(w, p);
         if (s != NOBODY && w.spouse[s] == p) { w.spouse[s] = (char) NOBODY; w.spouseSer[s] = 0; }

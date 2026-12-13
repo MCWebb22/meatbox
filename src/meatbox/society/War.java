@@ -57,9 +57,13 @@ public final class War {
     //  GROUP HELPERS (g = -1 is us)
     // =====================================================================================
     static boolean alive(World w, int g) { return g < 0 ? w.popCount > 0 : w.bandAlive[g]; }
+    /** People in group g (-1 = us, else band g). */
     static int pop(World w, int g) { return g < 0 ? w.popCount : w.bandPop[g]; }
+    /** Group g's name in a sentence ("us" for our band). */
     static String name(World w, int g) { return g < 0 ? "us" : Bands.name(w, g); }
+    /** Group g's name at the start of a sentence ("we" for our band). */
     static String Name(World w, int g) { return g < 0 ? "we" : Bands.name(w, g); }
+    /** Group g's faith (for us, the majority faith). */
     static int faith(World w, int g) { return g < 0 ? Math.max(0, w.faithMajor) : w.bandFaith[g]; }
 
     /** How g feels about h. */
@@ -68,6 +72,7 @@ public final class War {
         if (h < 0) return w.bandAtt[g];
         return w.bandRel[g * MAX_BANDS + h];
     }
+    /** Sets how g feels about h, -10000..10000. */
     static void setAtt(World w, int g, int h, int v) {
         v = Math.max(-10000, Math.min(10000, v));
         if (g < 0) w.usAtt[h] = (short) v;
@@ -80,13 +85,16 @@ public final class War {
         int i = (g + 1) * (MAX_BANDS + 1) + (h + 1);
         w.grief[i] = Math.min(20000, w.grief[i] + d);
     }
+    /** Group g's grudge against h for past killings (fades over decades). */
     static int grief(World w, int g, int h) { return w.grief[(g + 1) * (MAX_BANDS + 1) + (h + 1)]; }
 
+    /** The day war between g and h began, 0 if at peace. */
     static int warDay(World w, int g, int h) {
         if (g < 0) return w.bandWarSince[h];
         if (h < 0) return w.bandWarSince[g];
         return w.bandWarB[Math.min(g, h) * MAX_BANDS + Math.max(g, h)];
     }
+    /** Starts (day > 0) or ends (0) war between g and h. */
     static void setWar(World w, int g, int h, int day) {
         if (g < 0) w.bandWarSince[h] = day;
         else if (h < 0) w.bandWarSince[g] = day;
@@ -107,6 +115,7 @@ public final class War {
         for (int p = 0; p < w.popHi; p++) if (canFight(w, p)) n++;
         return n;
     }
+    /** Can p fight: a free, healthy man of 15 to 50, up and able to work. */
     static boolean canFight(World w, int p) {
         if (!w.alive[p] || w.bed[p] || w.station[p] != Society.ST_FREE) return false;
         int y = years(w.age[p]);
@@ -185,6 +194,7 @@ public final class War {
         }
     }
 
+    /** A random man of ours fit to fight (up to 40 tries), or NOBODY. */
     static int anyMan(World w, Rng r) {
         for (int k = 0; k < 40; k++) {
             int p = r.below(Math.max(1, w.popHi));
@@ -221,6 +231,10 @@ public final class War {
         setAtt(w, g, h, cur + step);
     }
 
+    /**
+     * Monthly for each pair: g may raid h when it feels badly enough or they are at war, unless one pays the
+     * other tribute or g's faith forbids it; the raid's chance and the fight follow.
+     */
     static void maybeRaid(World w, int g, int h) {
         Rng r = w.socRng;
         if (tributary(w, g, h) || tributary(w, h, g)) return;             // overlord and tributary: rebellion is Polity's business
@@ -303,6 +317,7 @@ public final class War {
         return (n == 0 ? "none" : String.valueOf(n)) + " of " + whose + " killed";
     }
 
+    /** Rounds x up or down at random so the expected value stays x (2.3 gives 3 three times in ten). */
     static int roll(Rng r, double x) {
         int n = (int) x;
         if (r.below(1000) < (int) ((x - n) * 1000)) n++;
@@ -464,6 +479,7 @@ public final class War {
         }
     }
 
+    /** Why g and h fight, for the log: faith, people, or nothing said. */
     static String why(World w, int g, int h) {
         int fh = Faith.hostility(w, faith(w, g), faith(w, h));
         if (fh > 6000) return " (" + Faith.name(w, faith(w, g)) + " against " + Faith.name(w, faith(w, h)) + ")";
@@ -508,6 +524,9 @@ public final class War {
         Polity.yearly(w);
     }
 
+    /**
+     * During a war: by strength and losses, the weaker side may sue for peace, submit and pay tribute, or fight on.
+     */
     static void endOrGoOn(World w, int g, int h, Rng r) {
         int sg = strength(w, g), sh = strength(w, h);
         int lossG = g < 0 ? w.usLoss : w.bandLoss[g], lossH = w.bandLoss[h];
@@ -539,11 +558,13 @@ public final class War {
                     + (g < 0 ? "" : " made peace") + " after " + years(w.day - began, "year") + " of war");
         }
     }
+    /** "3 years" style text for a number of days, at least 1. */
     static String years(int days, String unit) {
         int y = Math.max(1, days / 365);
         return y + " " + unit + (y == 1 ? "" : "s");
     }
 
+    /** weak becomes strong's tributary: the war ends, and it is written into the history. */
     static void submit(World w, int weak, int strong) {
         setWar(w, weak, strong, 0);
         if (weak < 0) w.usOver = strong;
@@ -583,5 +604,6 @@ public final class War {
         harden(w, strong, 1);
     }
 
+    /** Whole years in d days. */
     static int years(int d) { return meatbox.core.Config.years(d); }
 }

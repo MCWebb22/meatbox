@@ -21,6 +21,10 @@ import java.util.Set;
 public final class PeopleCatalogue {
     private PeopleCatalogue() {}
 
+    /**
+     * Writes the people catalogue (naming traditions, families, personality types) as Markdown to stdout, in UTF-8;
+     * exits 1 if the checks fail.
+     */
     public static void main(String[] args) {
         List<String> bad = check();
         if (!bad.isEmpty()) { for (String b : bad) System.err.println(b); System.exit(1); }
@@ -129,6 +133,7 @@ public final class PeopleCatalogue {
         }
     }
 
+    /** A year as "300 BCE" or "1200 CE". */
     static String year(int y) { return y < 0 ? (-y) + " BCE" : y + " CE"; }
 
     // =====================================================================================
@@ -230,6 +235,7 @@ public final class PeopleCatalogue {
         o.println("no need to rest), so they never take a day from the work the tribe lives on.");
     }
 
+    /** A variant's effects in words ("anger +2, socialise -10 %..."). */
     static String effects(Types.Variant v) {
         List<String> e = new ArrayList<>();
         if (v.anger() != 0) e.add("anger " + sign(v.anger()));
@@ -241,5 +247,6 @@ public final class PeopleCatalogue {
         return e.isEmpty() ? "" : " *In the sim: " + String.join(", ", e) + ".*";
     }
 
+    /** A number with its sign ("+3", "-2"). */
     static String sign(int v) { return v > 0 ? "+" + v : String.valueOf(v); }
 }

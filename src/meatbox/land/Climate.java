@@ -156,6 +156,9 @@ public final class Climate {
     /** Loads of firewood per person to keep: WOOD_TARGET, more in a glacial winter (people know their winters). */
     public static int woodTarget(World w) { return WOOD_TARGET * w.fuelPct / 100; }
 
+    /**
+     * Straight-line interpolation in a table of {year, value} rows sorted by year, held flat beyond either end.
+     */
     static int interp(int[][] t, int year) {
         if (year <= t[0][0]) return t[0][1];
         for (int i = 1; i < t.length; i++)

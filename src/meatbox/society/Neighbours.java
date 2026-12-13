@@ -168,6 +168,10 @@ public final class Neighbours {
         for (int k = 0; k < n; k++) oneMarriage(w);
     }
 
+    /**
+     * One marriage exchange with a partner band: the scarcer sex here comes in, the other sex goes out if we
+     * have singles to spare.
+     */
     static void oneMarriage(World w) {
         int b = partnerBand(w);
         if (b < 0 || w.bandPop[b] < BAND_MIN / 2) return;            // too few there to spare anyone
@@ -212,6 +216,10 @@ public final class Neighbours {
         return newcomer(w, b, sex, ageY, why);
     }
 
+    /**
+     * Makes a newcomer from band b (sex, age in years, why they came): a new person at the camp, with
+     * genes, culture, language and know-how from that band. NOBODY if there is no room.
+     */
     static int newcomer(World w, int b, int sex, int ageY, String why) {
         int p = w.newPerson(sex);
         if (p == -1) return NOBODY;
@@ -274,6 +282,10 @@ public final class Neighbours {
     // =====================================================================================
     static final int[] WANTED = {S_STONE, S_FIBRE, S_CLAY, S_ORE};
 
+    /**
+     * Monthly chance of trade with a partner band: spare food, hides, bone and goods for the materials and
+     * kit we are short of.
+     */
     static void trade(World w) {
         if (w.rng.below(100) >= TRADE_MONTH_PCT) return;
         int b = w.rng.below(NEIGHBOURS);

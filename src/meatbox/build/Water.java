@@ -31,6 +31,7 @@ import static meatbox.core.World.*;
 public final class Water {
     private Water() {}
 
+    /** Is there piped water (an aqueduct or pipes staffed and standing)? */
     public static boolean piped(World w) { return w.wBonus[Structures.W_PIPED] > 0; }
 
     /** Morning: what the vessels can hold, and today's drinking share from the store. */
@@ -45,6 +46,7 @@ public final class Water {
         w.waterDemand = 0;
     }
 
+    /** How many standing buildings of the type with this key there are. */
     public static int countStanding(World w, String key) {
         int id = Structures.get(key).id, n = 0;
         for (int b = 0; b < w.bHi; b++) if (w.bType[b] == id && w.bBuilt[b] > 0) n++;

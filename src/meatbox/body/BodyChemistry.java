@@ -24,6 +24,7 @@ import static meatbox.core.World.*;
 public final class BodyChemistry {
     final World w;
     final Health h;
+    /** The blood-chemistry engine for h's world (one per world). */
     public BodyChemistry(Health h) { this.h = h; this.w = h.w; }
 
     /** Immune clearing per day: babies 50%, toddlers 75%, adults 100%, -2%/yr after 60. */
@@ -102,6 +103,10 @@ public final class BodyChemistry {
     // =====================================================================================
     /** Per-part chronic wear for today, written into wear[]. Returns true if any. */
     public final int[] wear = new int[NPARTS];
+    /**
+     * Long-term wear from high blood sugar and high blood pressure on vessels, kidneys, eyes, heart and nerves.
+     * Fills wear[] for today; false when there is none (the usual case).
+     */
     public boolean wear(int p) {
         int glu = w.blood2[p * BLOOD2_N + B2_GLU], bp = w.blood2[p * BLOOD2_N + B2_BP];
         boolean any = false;

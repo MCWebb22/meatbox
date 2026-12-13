@@ -104,6 +104,7 @@ public final class Personality {
         return s * sd / 577;
     }
 
+    /** A stored scale value, kept in 1..255. */
     static byte scale(int v) { return (byte) Math.max(1, Math.min(255, v)); }
 
     // =====================================================================================
@@ -124,14 +125,18 @@ public final class Personality {
     /** -128..127: how far to the high side (E, N, T, J, A) a scale sits today. */
     public static int lean(World w, int p, int ax) { return eff(w, p, ax) - 128; }
 
+    /** Does p sit on the high side (E, N, T, J or A) of scale ax today? */
     public static boolean high(World w, int p, int ax) { return eff(w, p, ax) >= 128; }
 
+    /** p's Myers-Briggs type as an index into Types.ALL. */
     public static int typeIndex(World w, int p) {
         return Types.index(high(w, p, AX_E), high(w, p, AX_N), high(w, p, AX_T), high(w, p, AX_J));
     }
 
+    /** p's type today (NEUTRAL when personality is turned off). */
     public static Types.Type type(World w, int p) { return OFF ? Types.NEUTRAL : Types.ALL[typeIndex(w, p)]; }
 
+    /** Is p Assertive (rather than Turbulent) today? */
     public static boolean assertive(World w, int p) { return high(w, p, AX_A); }
 
     /** Their variant (type plus Assertive or Turbulent) and its extra leans. */

@@ -29,6 +29,11 @@ public final class Spillover {
     static final double PER_HEAD_YEAR = 3e-5;     // [tune] chance per kept animal per year
     static final double PER_KILL = 1e-4;          // [tune] chance per animal killed and butchered
 
+    /**
+     * Monthly: the chance of a new disease jumping from animals grows with head of livestock and animals
+     * butchered. On a jump, a new strain of a new respiratory, bowel or pox fever is made, named for the
+     * animal, with log-normal virulence and spread, and someone who handles animals catches it.
+     */
     public static void monthly(World w) {
         Rng r = w.rng;
         long heads = 0;
@@ -57,6 +62,7 @@ public final class Spillover {
         }
     }
 
+    /** The species of a recent kill: tries up to 30 random people for one who has made one; -1 if none. */
     static int lastKillSpecies(World w, Rng r) {
         for (int k = 0; k < 30; k++) {
             int p = r.below(Math.max(1, w.popHi));

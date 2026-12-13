@@ -56,6 +56,10 @@ Both versions use the same seed, the same random generator and the same order of
 
 Once you change any rule, the numbers will stop matching. That is expected: the reference only proves the port. From then on, the Java is the master copy.
 
+## Speed
+
+A 300-year headless run takes ~13 s on one core; `./test.sh` runs its 17 test classes side by side on all cores (~2 minutes on 4). See [docs/performance.md](docs/performance.md) for measurements, what was sped up and why there is no GPU or per-person threading.
+
 ## Regression test
 
 `test.bat` (or `./test.sh` on Linux/macOS) runs the 300-year fixed-seed headless simulation and compares it line by line with `test/baseline.txt`, ignoring the timing lines. The whole `test.sh` takes about 3 minutes (the shortage test uses every core; farming villages grow past 1,000 people) and exits with 1 on any difference, printing the lines that moved. GitHub runs it on every push. While tidying, `./test.sh --quick` (about 10 seconds) runs only the fingerprint, coverage, journal, making and people tests.

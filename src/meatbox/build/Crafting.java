@@ -52,7 +52,7 @@ public final class Crafting {
     /** The best version of class k the tribe knows how to make, or null. */
     public static Item best(World w, int k) {
         Item best = null;
-        for (Item i : Items.ALL) if (i.kit == k && w.known[Techs.get(i.tech).id] && (best == null || i.effect > best.effect)) best = i;
+        for (Item i : Items.ALL) if (i.kit == k && w.known[i.techId()] && (best == null || i.effect > best.effect)) best = i;
         return best;
     }
 

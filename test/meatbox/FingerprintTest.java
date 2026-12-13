@@ -74,13 +74,13 @@ public final class FingerprintTest {
         return String.format("seed %016x  years %d  pop %d  hash %016x", seed, YEARS, w.popCount, hash(w));
     }
 
-    /** Every non-static array and number field of World, in name order. */
+    /** Every non-static, non-transient array and number field of World, in name order. */
     static long hash(World w) throws IllegalAccessException {
         Field[] fs = World.class.getDeclaredFields();
         Arrays.sort(fs, Comparator.comparing(Field::getName));
         long h = 1;
         for (Field f : fs) {
-            if (Modifier.isStatic(f.getModifiers())) continue;
+            if (Modifier.isStatic(f.getModifiers()) || Modifier.isTransient(f.getModifiers())) continue;   // transient = a cache, not state
             Object v = f.get(w);
             long fh;
             if (v == null) fh = 0;

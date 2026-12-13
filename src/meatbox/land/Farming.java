@@ -68,7 +68,11 @@ public final class Farming {
     public static final int FIELD_HA = 25;             // one tile is 0.25 km2
 
     /** Farming known, and something to sow (a crop that exists and ripens here). */
-    public static boolean farms(World w) { return w.known[Techs.get("farming").id] && Crops.kcalHa(Research.year(w)) > 0; }
+    public static boolean farms(World w) {
+        if (farmingId < 0) farmingId = Techs.get("farming").id;
+        return w.known[farmingId] && Crops.kcalHa(Research.year(w)) > 0;
+    }
+    static int farmingId = -1;
 
     /** What the fields grow this year. */
     public static List<Crop> rotation(World w) { return Crops.rotation(Research.year(w)); }
@@ -141,6 +145,7 @@ public final class Farming {
     /** The farm urge (0..255): field work in season while there is ground to crop; herding otherwise. */
     public static int urge(World w) {
         int herd = w.herdWork < herdNeed(w) * ((w.day - 20) % 30 + 1) / 30 ? 90 : 0;
+        if (!farms(w)) return herd;                                     // no fields or orchards wanted: the rest is 0
         if (!season(w)) return orchardWanted(w) > 0 ? Math.max(herd, 60) : herd;   // winter: plant trees
         long want = workWanted(w);
         if (want == 0 || w.fieldWork >= want) return herd;
@@ -326,6 +331,11 @@ public final class Farming {
 
     /** Tenths of person-days of herding a month: one herder per HEAD_PER_HERDER sheep-sized (50 kg) animals. */
     public static long herdNeed(World w) {
+        if (w.herdNeedCache >= 0) return w.herdNeedCache;     // herds change only in herds(), monthly
+        return w.herdNeedCache = herdNeedNow(w);
+    }
+
+    static long herdNeedNow(World w) {
         double sheep = 0;
         for (Animal a : Animals.ALL) if (w.herd[a.id] > 0) sheep += w.herd[a.id] / 100.0 * a.kg / 50;
         return (long) (sheep * 10 * 30 / HEAD_PER_HERDER);
@@ -340,7 +350,7 @@ public final class Farming {
         for (Animal a : Animals.ALL) {
             if (!a.keptIn(year) || a.perPerson <= 0 || a.diet == Animals.CARNIVORE) continue;   // dogs and cats are not eaten
             int i = a.id, n = w.herd[i];                                // hundredths of a head
-            if (n == 0) { w.herd[i] = HERD_START * 100; continue; }    // the first few, caught or traded
+            if (n == 0) { w.herd[i] = HERD_START * 100; w.herdNeedCache = -1; continue; }    // the first few, caught or traded
             int target = (int) (a.perPerson * w.popCount) * 100;
             double born = n * a.r / 12 * care / 100;
             double lost = n * (100 - care) / 100.0 * HERD_LOSS_PCT / 100;
@@ -348,6 +358,7 @@ public final class Farming {
             int slaughter = Math.max(0, n - Math.max(HERD_START * 100, target)) / 100;   // whole animals
             n -= slaughter * 100;
             w.herd[i] = Math.max(0, n);
+            w.herdNeedCache = -1;
             if (slaughter > 0) {
                 long kcal = (long) (a.kg * slaughter * MEAT_PCT / 100 * KCAL_PER_KG);
                 w.food += kcal; meatbox.diet.Diet.add(w, meatbox.diet.Diet.SRC_HERD, kcal); w.gathered += kcal; w.herdKcal += kcal;

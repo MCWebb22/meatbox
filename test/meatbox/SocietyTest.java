@@ -112,13 +112,16 @@ public final class SocietyTest {
     // ---- 3 -----------------------------------------------------------------------------
     static void variety() {
         int raids = 0, splits = 0, faiths = 0, leaders = 0;
-        for (long seed = 1; seed <= 3; seed++) {
+        // the three worlds share nothing, so they run side by side; sums are taken in seed order
+        int[][] r = java.util.stream.LongStream.rangeClosed(1, 3).parallel().mapToObj(seed -> {
             World w = Main.newWorld(seed);
             Sim sim = new Sim(w);
             for (int d = 0; d < 400 * 365 && w.popCount > 0; d++) sim.day();
-            raids += w.raids; leaders += w.leaders; faiths += w.nFaith;
-            for (int b = 0; b < w.nBands; b++) if (w.bandBorn[b] > 0) splits++;
-        }
+            int sp = 0;
+            for (int b = 0; b < w.nBands; b++) if (w.bandBorn[b] > 0) sp++;
+            return new int[] {(int) w.raids, (int) w.leaders, w.nFaith, sp};
+        }).toArray(int[][]::new);
+        for (int[] x : r) { raids += x[0]; leaders += x[1]; faiths += x[2]; splits += x[3]; }
         check(leaders >= 3, "leaders chosen: " + leaders);
         check(raids + splits > 0, "raids " + raids + ", bands split off " + splits);
         check(faiths >= 3 * 3, "faiths: " + faiths);

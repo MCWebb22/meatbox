@@ -9,7 +9,7 @@ rm -rf out-cal
 find src -name '*.java' > sources-cal.txt
 javac --release 17 -d out-cal @sources-cal.txt
 rm sources-cal.txt
-java -cp out-cal meatbox.report.Calibration "$@" > docs/calibration-results.md.tmp && status=0 || status=$?
+java -XX:+UseSerialGC -Xmx1g -cp out-cal meatbox.report.Calibration "$@" > docs/calibration-results.md.tmp && status=0 || status=$?
 mv docs/calibration-results.md.tmp docs/calibration-results.md
 cat docs/calibration-results.md
 exit $status

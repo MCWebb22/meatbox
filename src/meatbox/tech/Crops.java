@@ -746,11 +746,16 @@ public final class Crops {
     /** What grows in one year, worked out once (the sim asks many times a day). */
     record Year(int y, List<Crop> rotation, long kcalHa, List<Crop> garden, List<Crop> herbs, List<Crop> orchard,
                 List<Crop> fibre, List<Crop> goods) {}
+    // one entry per calendar year asked for: worlds running side by side (tests, calibration)
+    // are in different years, and a single shared slot made each of them rebuild it every call
+    private static final java.util.concurrent.ConcurrentHashMap<Integer, Year> CACHE = new java.util.concurrent.ConcurrentHashMap<>();
     private static volatile Year cached;
     static Year at(int y) {
         Year c = cached;
-        if (c == null || c.y != y) cached = c = new Year(y, List.copyOf(rotationOf(y)), kcalHaOf(y), List.copyOf(gardenOf(y)),
-                List.copyOf(herbsOf(y)), List.copyOf(orchardOf(y)), List.copyOf(fibreOf(y)), List.copyOf(goodsOf(y)));
+        if (c != null && c.y == y) return c;
+        c = CACHE.computeIfAbsent(y, k -> new Year(k, List.copyOf(rotationOf(k)), kcalHaOf(k), List.copyOf(gardenOf(k)),
+                List.copyOf(herbsOf(k)), List.copyOf(orchardOf(k)), List.copyOf(fibreOf(k)), List.copyOf(goodsOf(k))));
+        cached = c;
         return c;
     }
     public static List<Crop> rotation(int y) { return at(y).rotation; }

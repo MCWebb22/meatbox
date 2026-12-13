@@ -96,8 +96,13 @@ public final class Places {
         return s;
     }
 
-    /** The up-to-8 places that touch this one. */
-    public static int[] neighbours(int b) {
+    /** The up-to-8 places that touch this one. Shared, read-only table: callers must not write to it. */
+    public static int[] neighbours(int b) { return NEIGHBOURS[b]; }
+    private static final int[][] NEIGHBOURS = new int[N][];
+    static { for (int b = 0; b < N; b++) NEIGHBOURS[b] = neighboursOf(b); }
+
+    /** Works out neighbours(b) once, at class load. */
+    private static int[] neighboursOf(int b) {
         int cx = b % COLS, cy = b / COLS, n = 0;
         int[] out = new int[8];
         for (int dy = -1; dy <= 1; dy++)

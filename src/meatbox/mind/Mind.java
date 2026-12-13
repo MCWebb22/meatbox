@@ -82,6 +82,7 @@ public final class Mind {
     public final short[] distTree = new short[MAP_SIZE];   // steps to a mature tree
     public final short[] distWater = new short[MAP_SIZE];  // steps to the river or a well
     public static final short FAR = Short.MAX_VALUE;
+    private static final int WELL = Structures.get("well").id;   // looked up once, not by name each time
 
     /** Counts of how today's choices went, for the statistics. */
     public final long[] goalDays = new long[NGOALS];
@@ -113,7 +114,7 @@ public final class Mind {
         }
         if (w.waterMoved || w.day % 30 == 1) {           // the river, plus any well (checked monthly)
             for (int i = 0; i < MAP_SIZE; i++) distWater[i] = w.map[i] == T_WATER ? 0 : FAR;
-            int well = Structures.get("well").id;
+            int well = WELL;
             for (int b = 0; b < w.bHi; b++)
                 if (w.bType[b] == well && w.bBuilt[b] > 0) distWater[(w.bY[b] & 0xFF) * MAP_W + (w.bX[b] & 0xFF)] = 0;
             flood(distWater);

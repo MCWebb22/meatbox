@@ -58,6 +58,7 @@ public final class Contagion {
     public static final class Index {
         public final int[] placeStart = new int[Places.N + 1], placeList = new int[MAX_POP];
         public final int[] homeStart = new int[MAX_BUILD + 1], homeList = new int[MAX_POP];
+        final int[] placeFill = new int[Places.N], homeFill = new int[MAX_BUILD];   // dayStart's scratch counters, reused
         int day = -1;
     }
     static Index index(World w) {
@@ -78,7 +79,9 @@ public final class Contagion {
         }
         for (int i = 0; i < Places.N; i++) x.placeStart[i + 1] += x.placeStart[i];
         for (int i = 0; i < MAX_BUILD; i++) x.homeStart[i + 1] += x.homeStart[i];
-        int[] pf = new int[Places.N], hf = new int[MAX_BUILD];
+        int[] pf = x.placeFill, hf = x.homeFill;
+        java.util.Arrays.fill(pf, 0);
+        java.util.Arrays.fill(hf, 0);
         for (int p = 0; p < w.popHi; p++) {
             if (!w.alive[p]) continue;
             int pl = Places.ofPerson(w, p);

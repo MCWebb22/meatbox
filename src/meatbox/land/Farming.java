@@ -72,7 +72,7 @@ public final class Farming {
         if (farmingId < 0) farmingId = Techs.get("farming").id;
         return w.known[farmingId] && Crops.kcalHa(Research.year(w)) > 0;
     }
-    static int farmingId = -1;
+    static int farmingId = -1, dairyId = -1;   // tech ids, resolved on first use (the catalogue is fixed)
 
     /** What the fields grow this year. */
     public static List<Crop> rotation(World w) { return Crops.rotation(Research.year(w)); }
@@ -346,7 +346,8 @@ public final class Farming {
         long need = herdNeed(w);
         int care = need == 0 ? 100 : (int) Math.min(100, w.herdWork * 100 / need);   // % tended this month
         w.herdWork = 0;
-        boolean dairy = w.known[Techs.get("dairy").id];
+        if (dairyId < 0) dairyId = Techs.get("dairy").id;
+        boolean dairy = w.known[dairyId];
         for (Animal a : Animals.ALL) {
             if (!a.keptIn(year) || a.perPerson <= 0 || a.diet == Animals.CARNIVORE) continue;   // dogs and cats are not eaten
             int i = a.id, n = w.herd[i];                                // hundredths of a head

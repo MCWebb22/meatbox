@@ -141,6 +141,7 @@ public final class Camp {
      * one carry % (kind 0 food, 1 wood). Depends only on Config, so it is worked out once.
      */
     private static final int[][] BANDS = bands();
+    /** Builds BANDS: walks ring distances 0..CAMP_R and groups neighbouring rings with the same carry %. */
     private static int[][] bands() {
         java.util.List<int[]> out = new java.util.ArrayList<>();
         for (int kind = 0; kind < 2; kind++)
@@ -205,6 +206,7 @@ public final class Camp {
         return MOVE_GAIN_PCT + (all == 0 ? 0 : HOUSE_GAIN_PCT * fixed / all);
     }
 
+    /** Can building b be carried along when the camp moves (tents and huts, not houses)? */
     public static boolean portable(World w, int b) { return Settlement.type(w, b).labour <= PORTABLE_LABOUR; }
 
     /** Monthly: move if a much better site is in reach of the map. */
@@ -219,6 +221,11 @@ public final class Camp {
         moveTo(w, b);
     }
 
+    /**
+     * Moves the camp to tile t: counts the move and its distance, carries what can be carried
+     * (Settlement.moveCamp), lets orchards go wild, marks the tree and water maps for Mind to rebuild,
+     * and logs where the band went.
+     */
     static void moveTo(World w, int t) {
         int ox = w.homeX, oy = w.homeY, nx = t & (MAP_W - 1), ny = t >>> 6;
         int km10 = (int) Math.round(Math.hypot(nx - ox, ny - oy) * 5);
@@ -240,12 +247,16 @@ public final class Camp {
               + " by the " + (nearLake(w, t) ? "lake" : "river") + (left > 0 ? "; " + left + " buildings left behind" : ""));
     }
 
+    /** Is tile t beside a lake (any of its 8 neighbours)? Lakeshore camps score better: water and fish. */
     static boolean nearLake(World w, int t) {
         int x = t & (MAP_W - 1), y = t >>> 6;
         for (int d = 0; d < 8; d++) if (w.ground[(y + World.DIR_DY[d]) * MAP_W + x + World.DIR_DX[d]] == G_LAKE) return true;
         return false;
     }
 
+    /**
+     * "north-east" style words for a move of (dx, dy) tiles; a mostly north-south move drops the east-west part.
+     */
     static String dirName(int dx, int dy) {
         String ns = dy < 0 ? "north" : dy > 0 ? "south" : "";
         String ew = dx < 0 ? "west" : dx > 0 ? "east" : "";

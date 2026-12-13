@@ -39,7 +39,9 @@ import static meatbox.tech.Structures.*;
 public final class Settlement {
     private Settlement() {}
 
+    /** The structure type of building b. */
     public static Structure type(World w, int b) { return Structures.ALL.get(w.bType[b]); }
+    /** Is building b built and still up? */
     public static boolean standing(World w, int b) { return w.bType[b] >= 0 && w.bBuilt[b] > 0; }
 
     /** Degrees x100 above outdoors that p sits at before the fire: home + clothes. */
@@ -164,6 +166,7 @@ public final class Settlement {
         return n;
     }
 
+    /** How many living people have no home. */
     public static int homeless(World w) {
         int n = 0;
         for (int p = 0; p < w.popHi; p++) if (w.alive[p] && w.home[p] == NOBODY) n++;
@@ -226,11 +229,16 @@ public final class Settlement {
         return shopsWanted(w);
     }
 
+    /** Is there a building of this type, standing or not? */
     static boolean has(World w, int type) {
         for (int b = 0; b < w.bHi; b++) if (w.bType[b] == type) return true;
         return false;
     }
 
+    /**
+     * Daily: chooses the next home to build (when people are unhoused or a home is worn out) and the next
+     * workplace, then starts each project once its materials are ready.
+     */
     static void plan(World w) {
         if (w.houseProject < 0 && w.housePlan < 0 && (unhoused(w) > 0 || toReplace(w) >= 0)) {
             Structure s = bestHome(w);
@@ -298,6 +306,7 @@ public final class Settlement {
         return worstRepair(w) >= 0 ? 50 : 0;
     }
 
+    /** The standing building in the worst repair, if below half condition; else -1. */
     static int worstRepair(World w) {
         int worst = -1, low = HP_MAX / 2;
         for (int b = 0; b < w.bHi; b++) if (standing(w, b) && w.bCond[b] < low) { low = w.bCond[b]; worst = b; }
@@ -447,5 +456,6 @@ public final class Settlement {
         return j != NOBODY && standing(w, j) && w.bWorker[j] == p;
     }
 
+    /** Whole years in `days` days. */
     static int years(int days) { return meatbox.core.Config.years(days); }
 }

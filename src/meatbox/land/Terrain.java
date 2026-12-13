@@ -48,6 +48,7 @@ public final class Terrain {
     public static final int NG = 8;
     public static final String[] G_NAME = {"river", "lake", "marsh", "floodplain", "lowland", "hillside", "upland", "crag"};
 
+    /** Is tile i open water (river or lake)? */
     public static boolean wet(World w, int i) { return w.ground[i] <= G_LAKE; }
 
     // =====================================================================================
@@ -129,6 +130,7 @@ public final class Terrain {
         return e;
     }
 
+    /** Smoothstep: eases 0..1 so blended noise has no creases. */
     static double smooth(double t) { return t * t * (3 - 2 * t); }
 
     /**
@@ -368,6 +370,7 @@ public final class Terrain {
         return (int) Math.max(0, best);
     }
 
+    /** Distance from point (px, py) to the segment a-b (for carving rivers along their course). */
     static double segDist(double px, double py, double ax, double ay, double bx, double by) {
         double vx = bx - ax, vy = by - ay, len = vx * vx + vy * vy;
         double u = len == 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / len));

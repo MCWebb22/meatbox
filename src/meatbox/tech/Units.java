@@ -39,6 +39,7 @@ public final class Units {
         return y + " CE";
     }
 
+    /** A number with 2 decimal places and the trailing zeros dropped ("1.5", "2"). */
     static String trim(double v) {
         String s = String.format(java.util.Locale.ROOT, "%.2f", v);
         while (s.endsWith("0")) s = s.substring(0, s.length() - 1);

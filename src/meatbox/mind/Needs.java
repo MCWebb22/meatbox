@@ -115,6 +115,7 @@ public final class Needs {
         return clamp(need * (96 + e / 2) / 160 * weight(w, p, t, G_SOCIAL) / 100);
     }
 
+    /** The urge to explore: p's unmet need for novelty, by their personality's weight for exploring. */
     public static int exploreUrge(World w, int p, Types.Type t) {
         if (Personality.OFF) return 0;
         int need = w.mind[p * MIND_N + M_NOVEL] & 0xFF;
@@ -180,5 +181,6 @@ public final class Needs {
     }
     public static final String[] NEED_NAME = {"company", "time alone", "something new", "to get something done"};
 
+    /** Clamps v to 0..255. */
     static int clamp(int v) { return Math.max(0, Math.min(255, v)); }
 }

@@ -61,7 +61,9 @@ public final class Faith {
     static final long PROPHET_P = 4;                // [tune] per 1,000,000 adults a month, in good times
     static final int CRISIS_MULT = 25;              // [tune] up to x25 in the worst times
 
+    /** Faith f's stance on doctrine d (0..255). */
     public static int doc(World w, int f, int d) { return w.faithDoc[f * ND + d] & 0xFF; }
+    /** Sets faith f's stance on doctrine d, kept in 0..255. */
     static void setDoc(World w, int f, int d, int v) { w.faithDoc[f * ND + d] = (byte) Math.max(0, Math.min(255, v)); }
 
     // =====================================================================================
@@ -88,6 +90,7 @@ public final class Faith {
         return f;
     }
 
+    /** Faith f's name. */
     public static String name(World w, int f) { return w.faithName[f]; }
 
     // =====================================================================================
@@ -109,6 +112,7 @@ public final class Faith {
         sacrifice(w);
     }
 
+    /** Monthly: a free adult may become a prophet; visions (from psychosis) and a crisis make it likelier. */
     static void prophets(World w) {
         if (w.nFaith >= MAX_FAITH) return;
         Rng r = w.socRng;
@@ -127,6 +131,9 @@ public final class Faith {
         }
     }
 
+    /**
+     * p founds a new faith: its doctrines drift from p's old one and answer the times (war, deaths, hunger).
+     */
     static void reveal(World w, int p, boolean visions) {
         Rng r = w.socRng;
         int old = w.faith[p], f = w.nFaith++;
@@ -176,6 +183,9 @@ public final class Faith {
         return sb.toString();
     }
 
+    /**
+     * Monthly: people may convert, pulled by how many hold a faith, the leader's faith, crisis and their ties.
+     */
     static void convert(World w) {
         Rng r = w.socRng;
         int crisis = w.crisis;
@@ -266,6 +276,7 @@ public final class Faith {
         Bands.faiths(w, r);
     }
 
+    /** Is faith f the faith of any living band? */
     static boolean heldByBand(World w, int f) {
         for (int b = 0; b < w.nBands; b++) if (w.bandAlive[b] && w.bandFaith[b] == f) return true;
         return false;
@@ -291,5 +302,6 @@ public final class Faith {
         return ex * 30 + (kin ? 1500 : 500);                     // a heresy is hated more than a stranger's faith
     }
 
+    /** Whole years in ageDays days. */
     static int years(int ageDays) { return meatbox.core.Config.years(ageDays); }
 }

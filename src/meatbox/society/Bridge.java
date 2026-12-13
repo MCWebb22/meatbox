@@ -32,10 +32,12 @@ public final class Bridge {
 
     /** Neighbours.newcomer already gives a newcomer their band's genes; nothing more to do. */
     public static void immigrant(World w, int p, int b) {}
+    /** A new band split off parentB: its gene pool and know-how start as the parent's. */
     public static void bandFounded(World w, int newB, int parentB) {
         meatbox.body.Genes.bandFounded(w, newB, parentB);
         meatbox.knowledge.Know.bandFounded(w, newB, parentB);
     }
+    /** Band `from` merged into `into` (share10000 of the result is from `from`): the gene pools mix. */
     public static void bandMerged(World w, int into, int from, int share10000) {
         meatbox.body.Genes.bandMerged(w, into, from, share10000);
     }

@@ -24,6 +24,7 @@ import static meatbox.core.World.*;
  */
 public final class CatalogueDsm {
     private CatalogueDsm() {}
+    /** Called to make sure this class (and so its conditions) is loaded and registered. */
     public static void register() {}
 
     static { section(C_MENTAL); }

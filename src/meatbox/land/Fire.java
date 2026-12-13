@@ -28,6 +28,10 @@ public final class Fire {
 
     public static final int SCRAP_FUEL = 12;   // [guess] hundredths of a load per person a day
 
+    /**
+     * Today's fire: wood burned for cooking (per person) and heat (per degree each person is below comfort,
+     * indoors warmth counted). Short of wood, scraps are burned; fireQ (0..65536) is the share of the need met.
+     */
     public static void burnToday(World w) {
         long defSum = 0;                                                          // hundredths C, summed over people
         for (int p = 0; p < w.popHi; p++)

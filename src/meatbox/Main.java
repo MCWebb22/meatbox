@@ -31,6 +31,10 @@ public final class Main {
     /** The headless seed of meatbox.asm: 2^64 / golden ratio. */
     public static final long FIXED_SEED = 0x9E3779B97F4A7C15L;
 
+    /**
+     * Starts a run. No arguments: the windows. --headless [years]: statistics only, from the fixed seed.
+     * --text, --camp, --region and their variants: the other views (see README). Interactive runs get a fresh seed.
+     */
     public static void main(String[] args) throws Exception {
         boolean headless = args.length > 0 && args[0].equals("--headless");
         int years = 300;

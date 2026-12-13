@@ -174,5 +174,6 @@ public final class Rearing {
         return best;
     }
 
+    /** Whole years in `days` days. */
     private static int years(int days) { return meatbox.core.Config.years(days); }
 }

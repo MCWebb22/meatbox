@@ -34,7 +34,9 @@ import meatbox.tech.Techs;
 public final class Research {
     private Research() {}
 
+    /** The tech year of the world: the date whose know-how it has (not the calendar). */
     public static int year(World w) { return w.techYear; }
+    /** The era of the world's know-how. */
     public static Eras.Era era(World w) { return Eras.of(year(w)); }
     /** The world's own date: the start year plus the years run. Wild animals live by this, not by know-how. */
     public static int calendar(World w) { return w.startYear + w.day / 365; }
@@ -51,5 +53,6 @@ public final class Research {
         Know.refresh(w, true);
     }
 
+    /** Does the band know the tech with this key? */
     public static boolean knows(World w, String key) { return w.known[Techs.get(key).id]; }
 }

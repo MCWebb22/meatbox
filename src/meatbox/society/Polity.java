@@ -42,6 +42,9 @@ public final class Polity {
         return "headman";
     }
 
+    /**
+     * What g's realm is called by its ruler's title: band, chiefdom, paramount chiefdom, kingdom or empire.
+     */
     public static String kind(World w, int g) {
         String t = title(w, g);
         return switch (t) { case "emperor" -> "empire"; case "king" -> "kingdom"; case "paramount chief" -> "paramount chiefdom";
@@ -91,11 +94,13 @@ public final class Polity {
         }
     }
 
+    /** "the Kingdom of ..." style name of g's realm, or null if it has none. */
     public static String realm(World w, int g) {
         String n = g < 0 ? w.usRealm : w.bandRealm[g];
         return n == null ? null : "the " + n.replace("realm", kind(w, g));
     }
 
+    /** Yearly: tributaries that hate a weakened overlord rebel; realms are named and renamed as they grow. */
     static void yearly(World w) {
         Rng r = w.socRng;
         // rebellion

@@ -41,6 +41,7 @@ public final class Dirt {
     private Dirt() {}
 
     static int mouse = -1, rat = -1, wellId = -1, sewers = -1;
+    /** Resolves the mouse, rat, well and sewer ids from the catalogues, once. */
     static void ids() {
         if (mouse >= 0) return;
         for (Animals.Animal a : Animals.ALL) {
@@ -51,6 +52,7 @@ public final class Dirt {
         sewers = meatbox.tech.Techs.get("sewers").id;
     }
 
+    /** Daily hook: does the monthly update on day 10 of each 30. */
     public static void day(World w) {
         if (w.day % 30 != 10) return;
         month(w);
@@ -59,6 +61,11 @@ public final class Dirt {
     /** Years the camp has stood where it is. */
     public static int settledYears(World w) { return (w.day - w.campSince) / 365; }
 
+    /**
+     * Monthly: how many rodents live about the camp (mice need stored grain, rats need their arrival date; both
+     * need a camp that stays put) and how fouled the water is (crowding, years settled, big herds and rodents
+     * raise it; a well, sewers and piped water cut it). Sets w.rodents and w.contam, 0..10000.
+     */
     public static void month(World w) {
         ids();
         int pop = Math.max(1, w.popCount);
@@ -85,6 +92,7 @@ public final class Dirt {
         w.contam = (int) Math.max(0, Math.min(HP_MAX, c));
     }
 
+    /** Is there a standing well? */
     static boolean wellStanding(World w) {
         for (int b = 0; b < w.bHi; b++) if (w.bType[b] == wellId && Settlement.standing(w, b)) return true;
         return false;

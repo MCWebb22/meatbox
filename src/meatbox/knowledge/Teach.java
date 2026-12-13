@@ -186,6 +186,7 @@ public final class Teach {
         }
     }
 
+    /** Does band b know everything tech t builds on? */
     static boolean needsKnown(World w, int b, int t) {
         for (int n : Techs.ALL.get(t).needIds) if (!w.bandKnow[b * Know.N + n]) return false;
         return true;

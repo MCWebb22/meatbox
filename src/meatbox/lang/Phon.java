@@ -64,27 +64,45 @@ public final class Phon {
         for (int k = 0; k < NV; k++) IPA[A + k + LONG] = IPA[A + k] + "ː";
     }
 
+    /**
+     * Defines consonant `id`: IPA symbol, place, manner, voicing and how common it is in the world's languages.
+     */
     private static void c(int id, String ipa, int place, int manner, boolean voiced, int freq) {
         IPA[id] = ipa; PLACE[id] = place; MANNER[id] = manner; VOICED[id] = voiced; FREQ[id] = freq;
     }
 
+    /** Defines vowel `id`: IPA symbol, height, frontness, rounding. */
     private static void v(int id, String ipa, int height, int front, boolean round) {
         IPA[id] = ipa; HEIGHT[id - A] = height; FRONT[id - A] = front; ROUND[id - A] = round;
     }
 
+    /** Is sound s a vowel? */
     public static boolean vowel(int s) { return s >= A; }
+    /** Is sound s a long vowel? */
     public static boolean longV(int s) { return s >= A + LONG; }
+    /** The short form of vowel s (other sounds unchanged). */
     public static int shortOf(int s) { return s >= A + LONG ? s - LONG : s; }
+    /** The long form of short vowel s (other sounds unchanged). */
     public static int longOf(int s) { return s >= A && s < A + LONG ? s + LONG : s; }
+    /** Is s a front vowel? */
     public static boolean front(int s) { return vowel(s) && FRONT[shortOf(s) - A] == 2; }
+    /** Is s a high (close) vowel? */
     public static boolean high(int s) { return vowel(s) && HEIGHT[shortOf(s) - A] == 2; }
+    /** Is s a back vowel? */
     public static boolean back(int s) { return vowel(s) && FRONT[shortOf(s) - A] == 0; }
+    /** Place of articulation of consonant s. */
     public static int place(int s) { return PLACE[s]; }
+    /** Manner of articulation of consonant s. */
     public static int manner(int s) { return MANNER[s]; }
+    /** Is consonant s voiced? */
     public static boolean voiced(int s) { return !vowel(s) && VOICED[s]; }
+    /** Is s a stop (the glottal stop excluded)? */
     public static boolean stop(int s) { return !vowel(s) && MANNER[s] == STOP && s != GS; }
+    /** Is s an obstruent (stop, fricative or affricate)? */
     public static boolean obstruent(int s) { return !vowel(s) && MANNER[s] <= AFF; }
+    /** Is s a sonorant consonant (nasal, liquid, glide)? */
     public static boolean sonorant(int s) { return !vowel(s) && MANNER[s] >= NAS; }
+    /** Is s l or r? */
     public static boolean liquid(int s) { return s == L || s == R; }
 
     /** The same consonant, voiced or not (if there is one). */

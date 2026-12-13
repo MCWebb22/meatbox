@@ -55,6 +55,10 @@ public final class Know {
     static final int[] POP_YEAR = {-50_000, -20_000, -10_000, -5_000, -3_000, -1_000, 1, 1_000, 1_500, 1_750, 1_900, 1_950, 2_000, 2_100};
     static final double[] POP_M  = {0.5, 1.5, 4, 5, 14, 50, 200, 300, 450, 750, 1600, 2500, 6000, 8000};
 
+    /**
+     * World population (millions) in year y, interpolated on a log scale between the table's dates.
+     * Scales how fast ideas arrive from outside.
+     */
     static double worldPop(double y) {
         if (y <= POP_YEAR[0]) return POP_M[0];
         for (int i = 1; i < POP_YEAR.length; i++)
@@ -108,6 +112,7 @@ public final class Know {
     //  ONE PERSON
     // =====================================================================================
     public static int skill(World w, int p, int t) { return w.skill[p * N + t]; }
+    /** Does p know tech t (skill at least KNOW_MIN)? */
     public static boolean knows(World w, int p, int t) { return w.skill[p * N + t] >= KNOW_MIN; }
 
     /** Can p do everything t builds on? (Nobody learns to sew before they can make cord.) */

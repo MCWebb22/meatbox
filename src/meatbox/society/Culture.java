@@ -66,12 +66,16 @@ public final class Culture {
     public static final int ETH_SPLIT = 45;  // [tune] distance from its people's centre at which a group is a new people
     public static final int MAX_ETH = 128;
 
+    /** Person p's value of custom t (0..255). */
     public static int of(World w, int p, int t) { return w.cult[p * N + t] & 0xFF; }
+    /** Band b's value of custom t. */
     public static int band(World w, int b, int t) { return w.bandCult[b * N + t] & 0xFF; }
+    /** Our band's value of custom t (the mean of its adults). */
     public static int us(World w, int t) { return w.usCult[t]; }
     /** The group's trait: g = -1 us, else band g. */
     public static int group(World w, int g, int t) { return g < 0 ? us(w, t) : band(w, g, t); }
 
+    /** Clamps v to 0..255. */
     static int clamp(int v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
     static int gauss(meatbox.core.Rng r, int sd) {   // rough normal: sum of 4 uniforms
         int s = 0;
@@ -81,6 +85,7 @@ public final class Culture {
 
     /** Nudge one person's trait. */
     public static void shift(World w, int p, int t, int d) { w.cult[p * N + t] = (byte) clamp(of(w, p, t) + d); }
+    /** Nudges band b's custom t by d. */
     public static void shiftBand(World w, int b, int t, int d) { w.bandCult[b * N + t] = (byte) clamp(band(w, b, t) + d); }
 
     // =====================================================================================
@@ -301,6 +306,10 @@ public final class Culture {
         }
     }
 
+    /**
+     * Group g becomes a new people (ethnic group) branching from `parent`: its customs, naming family and
+     * language are copied from g. Returns the new people's index.
+     */
     static int newPeople(World w, int g, int parent, int day) {
         int e = w.nEth++;
         for (int t = 0; t < N; t++) w.ethCult[e * N + t] = (byte) group(w, g, t);

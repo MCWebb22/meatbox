@@ -37,6 +37,10 @@ public final class Theft {
     static final int KLEPTO_PER_MIL = 120;   // [tune] weekly, whatever their hunger
     static final int CAUGHT_PCT = 40;        // [tune] +25 in a band under 60 people
 
+    /**
+     * Daily, a seventh of the band each day: hungry free adults (and kleptomaniacs) may steal from another
+     * larder; the chance rises with hunger, impulsiveness and a bad name, and falls for Judging types.
+     */
     static void daily(World w) {
         var r = w.hhRng;
         int wd = w.day % 7;
@@ -57,6 +61,10 @@ public final class Theft {
         }
     }
 
+    /**
+     * One theft: picks the fullest of a few larders not close to p's own, takes a fifth (at most 10 days' need);
+     * found out, it goes back.
+     */
     static void steal(World w, int p, int k, long need, boolean hungry) {
         var r = w.hhRng;
         int victim = NOBODY;

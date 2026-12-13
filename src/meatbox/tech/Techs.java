@@ -46,13 +46,16 @@ public final class Techs {
             this.id = id; this.key = key; this.name = name; this.year = year; this.what = what;
             this.needs = needs.isBlank() ? new String[0] : needs.trim().split("\\s+");
         }
+        /** Gives the tech a direct effect in the sim (FX_ index and value). */
         public Tech fx(int which, int value) { fx[which] = value; return this; }
+        /** The era the tech belongs to. */
         public Eras.Era era() { return Eras.of(year); }
     }
 
     public static final List<Tech> ALL = new ArrayList<>();
     public static final Map<String, Tech> BY_KEY = new HashMap<>();
 
+    /** Adds a tech: key, name, first known year, the keys it builds on (space-separated) and what it is. */
     static Tech t(String key, String name, int year, String needs, String what) {
         Tech t = new Tech(ALL.size(), key, name, year, needs, what);
         if (BY_KEY.put(key, t) != null) throw new IllegalStateException("tech twice: " + key);
@@ -60,6 +63,7 @@ public final class Techs {
         return t;
     }
 
+    /** The tech with this key; fails loudly on a typo. */
     public static Tech get(String key) {
         Tech t = BY_KEY.get(key);
         if (t == null) throw new IllegalArgumentException("no tech " + key);

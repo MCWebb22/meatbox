@@ -206,6 +206,7 @@ public final class Diet {
         }
     }
 
+    /** Moves nutrient status i a 1/tau step toward target (at least 1 a day), clamped to 0..HP_MAX. */
     private static void move(World w, int i, int target, int tau) {
         int s = w.nutr[i];
         int d = (target - s) / tau;
@@ -213,6 +214,7 @@ public final class Diet {
         w.nutr[i] = (char) Math.max(0, Math.min(HP_MAX, s + d));
     }
 
+    /** p's status of nutrient n (N_ index), 0..10000. */
     public static int status(World w, int p, int n) { return w.nutr[p * NNUT + n]; }
 
     // ---- risk channels (illness/Risk) ---------------------------------------------------

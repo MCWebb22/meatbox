@@ -219,6 +219,10 @@ public final class Psych {
         }
     }
 
+    /**
+     * A death p mourns, of severity sev: Feeling types and Turbulent people take it harder. Adds stress and
+     * rolls the bereavement conditions (grief, depression...).
+     */
     public static void grieve(World w, Health h, int p, int sev) {
         // Feeling types and Turbulent people take a death harder (Types grief %)
         sev = sev * (Personality.type(w, p).grief() + Personality.variant(w, p).grief()) / 100 * (100 + (Personality.turbulence(w, p) - 50) / 4) / 100;
@@ -226,5 +230,6 @@ public final class Psych {
         h.rollEvent(p, Afflictions.BEREAVE, sev);
     }
 
+    /** Clamps v to lo..hi. */
     private static int clamp(int v, int lo, int hi) { return Math.max(lo, Math.min(hi, v)); }
 }

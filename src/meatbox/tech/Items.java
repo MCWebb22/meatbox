@@ -40,12 +40,17 @@ public final class Items {
         Item(int id, String key, String name, int cat, String tech, String made, String use) {
             this.id = id; this.key = key; this.name = name; this.cat = cat; this.tech = tech; this.made = made; this.use = use;
         }
+        /**
+         * Makes this item part of the crafted kit: class k, its effect (100 = the class's baseline), recipe as
+         * "material count ...", labour in tenths of a day, and how many days it lasts.
+         */
         Item kit(int k, int effect, String recipe, int labourTenths, int lifeDays) {
             this.kit = k; this.effect = effect; this.labour = labourTenths; this.life = lifeDays;
             String[] s = recipe.trim().split("\\s+");
             for (int j = 0; j < s.length; j += 2) this.recipe[Materials.simId(s[j])] += Integer.parseInt(s[j + 1]);
             return this;
         }
+        /** First year its tech is known. */
         public int year() { return Techs.get(tech).year; }
         private int techId = -1;
         /** Techs.get(tech).id, looked up once (hot: Crafting.best runs for every plan). */
@@ -53,6 +58,9 @@ public final class Items {
     }
 
     public static final List<Item> ALL = new ArrayList<>();
+    /**
+     * Adds an item to the catalogue: key, name, category, the tech that makes it possible, what it is made of, its use.
+     */
     static Item i(String key, String name, int cat, String tech, String made, String use) {
         Item it = new Item(ALL.size(), key, name, cat, tech, made, use);
         ALL.add(it);

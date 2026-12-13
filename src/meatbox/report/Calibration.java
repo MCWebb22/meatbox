@@ -155,6 +155,7 @@ public final class Calibration {
         final java.util.HashMap<Integer, Integer> lastBirthOf = new java.util.HashMap<>();
         int pop0, pop1, years, farmDay = -1;
 
+        /** Adds another seed's counts to these. */
         void add(Counts o) {
             for (int f = 0; f < NPHASE; f++) {
                 for (int a = 0; a < MAXAGE; a++) {
@@ -175,6 +176,7 @@ public final class Calibration {
         }
     }
 
+    /** Age in whole years for the life-table arrays (capped at the open last age). */
     static int yr(int days) { return Math.min(MAXAGE - 1, days / 365); }
 
     /** Runs one seed for {@code years}, counting from {@code warmup} on. */
@@ -253,6 +255,9 @@ public final class Calibration {
         HOURS[World.G_TRADE] = 7; HOURS[World.G_CAMP] = 3; HOURS[World.G_NURSE] = 4;
     }
 
+    /**
+     * Work-time group of p: 0 children 5-9, 1 children 10-14, 2/3 women/men 15-44, 4/5 women/men 45-64; -1 others.
+     */
     static int group(World w, int p) {
         int y = w.age[p] / 365;
         boolean f = w.sex[p] == meatbox.core.Config.SEX_F;
@@ -292,6 +297,7 @@ public final class Calibration {
         return n > 0 ? h / n * (g == 0 ? 0.5 : 1) : NaN;
     }
 
+    /** % of days of subsistence group f (forager or farmer) spent idle. */
     static double idle(Counts c, int f) {
         double n = 0, i = 0;
         for (int g = 0; g < NGRP; g++) for (int k = 0; k < World.NGOALS; k++) { n += c.goal[f][g][k]; if (k == World.G_IDLE) i += c.goal[f][g][k]; }
@@ -320,6 +326,7 @@ public final class Calibration {
         double e0Women, e0Men, nrr, cbr, cdr, migration, meanAgeBirth, mmr;
         double ibi = NaN, hm = NaN, hw = NaN, drop = NaN, hrsM = NaN, hrsW = NaN, hrsG = NaN, hrsK = NaN, idle = NaN;
         double[] moved = new double[4];
+        /** A measured number by its benchmark key ("e0", "imr"...). */
         double get(String key) {
             return switch (key) {
                 case "e0" -> e0; case "l15" -> l15; case "e15" -> e15; case "mode" -> mode; case "imr" -> imr;
@@ -331,6 +338,9 @@ public final class Calibration {
         }
     }
 
+    /**
+     * Turns the counts for group f into the measured numbers (birth interval, heights, mortality, growth...).
+     */
     static Result measure(Counts c, int f) {
         Result r = new Result();
         r.ibi = c.ibiN[f] >= 20 ? c.ibiSum[f] / c.ibiN[f] : NaN;
@@ -423,6 +433,7 @@ public final class Calibration {
         sb.append("\n");
     }
 
+    /** Sum of an array. */
     static double sum(double[] v) { double s = 0; for (double x : v) s += x; return s; }
 
     /** Period life table by single years: {l(x), L(x), d(x)}. a(x) = 0.3 for infants, 0.5 after; the last age is open. */
@@ -443,6 +454,7 @@ public final class Calibration {
         return new double[][] {l, L, dx};
     }
 
+    /** "ok", "LOW" or "HIGH" against the benchmark's range ("ref" when it has none, "no data" for NaN). */
     static String verdict(Bench b, double v) {
         if (Double.isNaN(v)) return "no data";
         if (Double.isNaN(b.lo)) return "ref";
@@ -451,6 +463,7 @@ public final class Calibration {
         return "ok";
     }
 
+    /** A number for the report table: "-" for no data, 2 places for ratios, 3 below 1, else 1. */
     static String fmt(double v, String unit) {
         if (Double.isNaN(v)) return "-";
         if (unit.equals("") || unit.equals("h")) return String.format(Locale.ROOT, "%.2f", v);

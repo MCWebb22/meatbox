@@ -93,6 +93,9 @@ public final class Browser {
         @Override public int hashCode() { return id; }
     }
 
+    /**
+     * The text browser's model for world w: place names, wildlife and journals (it can also run headless, --text).
+     */
     public Browser(World w, Sim sim) {
         this.w = w;
         this.sim = sim;
@@ -102,6 +105,7 @@ public final class Browser {
         journal = new Journal(w, places, wild);
     }
 
+    /** A read-only monospaced text panel. */
     public static JTextArea area() {
         JTextArea t = new JTextArea();
         t.setEditable(false);
@@ -196,6 +200,7 @@ public final class Browser {
         return right;
     }
 
+    /** Opens the browser window (on the Swing thread) and starts the clock. */
     public static void open(World w, Sim sim) {
         SwingUtilities.invokeLater(() -> {
             Browser b = new Browser(w, sim);
@@ -225,6 +230,7 @@ public final class Browser {
         refresh();
     }
 
+    /** A person was clicked in the list: show their page and journal. */
     public void personPicked(ListSelectionEvent e) {
         if (updating || e.getValueIsAdjusting()) return;
         Row r = peopleList.getSelectedValue();
@@ -240,6 +246,7 @@ public final class Browser {
         return -1;
     }
 
+    /** The journal of someone who died or moved away, by journal id; null if no longer kept. */
     public Journal.Life departed(int uid) {
         for (Journal.Life l : journal.departed) if (l.uid == uid) return l;
         for (Journal.Life l : journal.moved) if (l.uid == uid) return l;
@@ -296,6 +303,7 @@ public final class Browser {
         while (m.size() > rows.size()) m.remove(m.size() - 1);
     }
 
+    /** The status line: year, day, season, temperature, people, births, deaths, store, wood, trees. */
     public String headline() {
         int pop = Math.max(1, w.popCount);
         int trees = 0;
@@ -306,6 +314,7 @@ public final class Browser {
                 w.wood, w.fireQ < 65536 ? " (fire short)" : "", trees);
     }
 
+    /** The page for place b: its land, trees, game, who is there, what is happening. */
     public String placeSummary(int b) {
         int[] t = Places.tiles(w, b);
         StringBuilder sb = new StringBuilder();
@@ -404,6 +413,7 @@ public final class Browser {
         if (w.craftItem >= 0) sb.append("  being made: ").append(Items.ALL.get(w.craftItem).name).append(w.craftDone < 0 ? " (waiting for materials)" : "").append('\n');
     }
 
+    /** Word-wraps s at width columns, starting new lines with indent. */
     public static String wrap(String s, int width, String indent) {
         StringBuilder out = new StringBuilder();
         int col = 0;
@@ -415,6 +425,7 @@ public final class Browser {
         return out.toString().trim();
     }
 
+    /** The list of people in place b, eldest first. */
     public List<Row> peopleRows(int b) {
         List<Integer> ps = new ArrayList<>();
         for (int p = 0; p < w.popHi; p++) if (w.alive[p] && journal.life[p] != null && Places.ofPerson(w, p) == b) ps.add(p);
@@ -435,6 +446,7 @@ public final class Browser {
         return rows;
     }
 
+    /** One line about p for the list: name, age, what they are doing, and flags (bedridden, hungry...). */
     public String personLine(int p) {
         StringBuilder flags = new StringBuilder();
         if (w.bed[p]) flags.append(" bedridden");
@@ -452,11 +464,13 @@ public final class Browser {
                 Config.years(w.age[p]), GOAL_NAME[w.mind[p * MIND_N + M_GOAL] & 0xFF], worst, flags);
     }
 
+    /** The "recently died" page heading. */
     public String deadSummary() {
         return "RECENTLY DIED\n\nThe last " + Journal.MAX_DEPARTED + " people to die are kept here with their journals.\n"
                 + "Their bodies are gone, so only the journal and cause of death remain.\n\nDeaths so far: " + w.deaths + "\n";
     }
 
+    /** The list of the recently dead, newest first. */
     public List<Row> deadRows() {
         List<Row> rows = new ArrayList<>();
         for (int i = journal.departed.size() - 1; i >= 0; i--) {
@@ -467,6 +481,7 @@ public final class Browser {
         return rows;
     }
 
+    /** The "moved away" page heading. */
     public String movedSummary() {
         StringBuilder sb = new StringBuilder("MOVED AWAY\n\nPeople who married into a neighbouring band, were driven out, split off or were carried off. The last "
                 + Journal.MAX_DEPARTED + " are kept here with their journals.\n\n");
@@ -479,6 +494,7 @@ public final class Browser {
         return sb.toString();
     }
 
+    /** The list of people who left the band, newest first. */
     public List<Row> movedRows() {
         List<Row> rows = new ArrayList<>();
         for (int i = journal.moved.size() - 1; i >= 0; i--) {

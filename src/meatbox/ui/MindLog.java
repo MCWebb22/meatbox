@@ -52,10 +52,15 @@ public final class MindLog {
         int m = Math.max(0, Math.min(250, (mood + 10000) / 80)), s = Math.max(0, Math.min(125, stress / 80));
         return (goal & 31) | (why & 127) << 5 | (need + 1 & 7) << 12 | m << 15 | s << 23;
     }
+    /** Goal from a packed day record. */
     public static int goal(int r)   { return r & 31; }
+    /** Why-bits from a packed day record. */
     public static int why(int r)    { return r >>> 5 & 127; }
+    /** The unmet personal need (-1 = none) from a packed day record. */
     public static int need(int r)   { return (r >>> 12 & 7) - 1; }
+    /** Mood (-10000..10000, steps of 80) from a packed day record. */
     public static int mood(int r)   { return (r >>> 15 & 255) * 80 - 10000; }
+    /** Stress (0..10160, steps of 80) from a packed day record. */
     public static int stress(int r) { return (r >>> 23 & 127) * 80; }
 
     /** Today's line in the log, and the month's running sums. */
@@ -73,6 +78,7 @@ public final class MindLog {
         if (w.day - l.mStart >= MONTH - 1) closeMonth(l);
     }
 
+    /** Ends a month in the log: keeps its averages (mood, stress) and most common goal. */
     void closeMonth(Journal.Life l) {
         int top = 0;
         for (int g = 1; g < NGOALS; g++) if (l.mGoal[g] > l.mGoal[top]) top = g;
@@ -121,12 +127,14 @@ public final class MindLog {
         if (rng.below(40) == 0 && ready(l, K_VOICE, 30)) l.add(d, Journal.THINK, voice(t.stack()[0], p));
     }
 
+    /** Has the cool-down for this kind of thought passed? If so, starts a new one of `days`. */
     boolean ready(Journal.Life l, int kind, int days) {
         if (w.day < l.cool[kind]) return false;
         l.cool[kind] = w.day + days;
         return true;
     }
 
+    /** A thought on why p chose goal: their liking for it, the grip, or their type's way. */
     String whyLine(int p, Types.Type t, int goal, int why) {
         boolean lean = (why & Needs.WHY_LEAN) != 0, grip = (why & Needs.WHY_GRIP) != 0;
         int e = Personality.eff(w, p, Personality.AX_E);
@@ -166,6 +174,7 @@ public final class MindLog {
         return null;
     }
 
+    /** A thought on an unmet personal need (company, quiet, novelty, achievement), by Extraversion. */
     String needLine(int p, int need) {
         boolean ext = Personality.high(w, p, Personality.AX_E);
         return switch (need) {
@@ -177,6 +186,7 @@ public final class MindLog {
         };
     }
 
+    /** A thought going into the grip of the inferior function. */
     String gripIn(int kind) {
         return switch (kind) {
             case Types.GRIP_SE -> j.pick("I ate too much and I don't care.", "I want to do something wild.", "Everything is too loud and too bright.");
@@ -190,6 +200,7 @@ public final class MindLog {
         };
     }
 
+    /** A thought coming out of the grip. */
     String gripOut(String dom) {
         return j.pick("Like waking from a fever. I'm myself again.", "I don't know what came over me.",
                 "Better. I owe some people an apology.", dom.startsWith("T") ? "Thinking clearly again." : dom.startsWith("F") ? "I can feel what matters again."
@@ -219,6 +230,7 @@ public final class MindLog {
     static final String[] WHY = {"", "water needed", "food needed", "cold", "the camp's project", "kept at it",
             "exhausted", "tired", "lonely", "restless", "wants to achieve", "wants quiet", "nothing to do", "wood needed"};
 
+    /** The why-bits in words ("water short, likes it"). */
     public static String whyText(int why) {
         String s = WHY[why & 15];
         if ((why & Needs.WHY_LEAN) != 0) s += (s.isEmpty() ? "" : ", ") + "likes it";
@@ -273,10 +285,12 @@ public final class MindLog {
     /** Five levels of mood for the month line: most people sit between -4000 and +2000. */
     static int moodLevel(int m) { return m < -4000 ? 0 : m < -1500 ? 1 : m < 500 ? 2 : m < 2000 ? 3 : 4; }
 
+    /** A text bar of `width` cells filled to v / max. */
     static String bar(int v, int max, int width) {
         int k = Math.max(0, Math.min(width, v * width / max));
         return "[" + "#".repeat(k) + ".".repeat(width - k) + "]";
     }
 
+    /** p's age in years. */
     static int years(World w, int p) { return Config.years(w.age[p]); }
 }

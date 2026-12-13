@@ -65,6 +65,7 @@ public final class Glyphs {
         Kind(int id, String key, String name, char ch, Color color, int group) {
             this.id = id; this.key = key; this.name = name; this.ch = ch; this.color = color; this.group = group;
         }
+        /** The colour as "#RRGGBB". */
         public String hex() { return String.format("#%06X", color.getRGB() & 0xFFFFFF); }
         @Override public String toString() { return ch + " " + name; }
     }
@@ -106,12 +107,15 @@ public final class Glyphs {
         return null;
     }
 
+    /** The glyph kind with this id. */
     public static Kind get(int id) { return ALL.get(id); }
+    /** The glyph kind with this key; fails loudly if there is none. */
     public static Kind get(String key) {
         Kind k = BY_KEY.get(key);
         if (k == null) throw new IllegalArgumentException("no glyph kind " + key);
         return k;
     }
+    /** How many glyph kinds there are. */
     public static int count() { return ALL.size(); }
 
     // =====================================================================================
@@ -236,11 +240,14 @@ public final class Glyphs {
         String s = sb.toString();
         return upper ? s.toUpperCase() + s.toLowerCase() : s;
     }
+    /** Adds letter c (lower-cased) to sb if it is a-z and not there yet. */
     static void addLetter(StringBuilder sb, char c) {
         c = Character.toLowerCase(c);
         if (c >= 'a' && c <= 'z' && sb.indexOf(String.valueOf(c)) < 0) sb.append(c);
     }
+    /** A name as a key: lower case, runs of other characters as "_". */
     static String slug(String s) { return s.toLowerCase().replaceAll("[^a-z]+", "_"); }
+    /** s with a capital first letter. */
     static String cap(String s) { return Character.toUpperCase(s.charAt(0)) + s.substring(1); }
 
     // =====================================================================================
@@ -251,7 +258,9 @@ public final class Glyphs {
         double la = lum(a), lb = lum(b);
         return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
     }
+    /** Relative luminance of c (sRGB). */
     static double lum(Color c) { return 0.2126 * lin(c.getRed()) + 0.7152 * lin(c.getGreen()) + 0.0722 * lin(c.getBlue()); }
+    /** An sRGB channel 0..255 as linear light 0..1. */
     static double lin(int v) { double s = v / 255.0; return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); }
 
     /** CIE76 colour distance in L*a*b*: about 2 is just noticeable, 20+ is plainly different. */
@@ -259,7 +268,9 @@ public final class Glyphs {
         double[] p = lab(a), q = lab(b);
         return Math.sqrt(sq(p[0] - q[0]) + sq(p[1] - q[1]) + sq(p[2] - q[2]));
     }
+    /** v squared. */
     static double sq(double v) { return v * v; }
+    /** c in CIE L*a*b* (D65 white). */
     static double[] lab(Color c) {
         double r = lin(c.getRed()), g = lin(c.getGreen()), b = lin(c.getBlue());
         double x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047;
@@ -268,6 +279,7 @@ public final class Glyphs {
         double fx = f(x), fy = f(y), fz = f(z);
         return new double[]{116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)};
     }
+    /** The L*a*b* helper function. */
     static double f(double t) { return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116.0; }
 
     // =====================================================================================
@@ -279,6 +291,7 @@ public final class Glyphs {
         out.flush();
     }
 
+    /** The map key as Markdown: every glyph kind, its character, colour and meaning. */
     public static String markdown() {
         StringBuilder sb = new StringBuilder();
         sb.append("# ASCII map key\n\n");

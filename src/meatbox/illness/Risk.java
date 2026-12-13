@@ -57,6 +57,7 @@ public final class Risk {
         CH_ELECTRICITY = CH_ENV + E_ELECTRICITY, CH_MEDICINE = CH_ENV + E_MEDICINE,
         CH_FILARIA = CH_ENV + E_FILARIA, CH_YAWS = CH_ENV + E_YAWS;
 
+    /** Clamps v to 0..HP_MAX. */
     private static int clamp(long v) { return (int) Math.max(0, Math.min(HP_MAX, v)); }
 
     /** A person's exposure on one risk channel, 0..10000. Computed only when a roll needs it. */

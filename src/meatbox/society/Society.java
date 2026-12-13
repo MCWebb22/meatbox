@@ -63,6 +63,7 @@ public final class Society {
             "raids", "war", "atrocities", "states", "bands"};
     public static final int HISTORY_MAX = 20000;
 
+    /** One line of the band's history: day, kind (H_), text. */
     public record Event(int day, int kind, String text) {}
 
     // =====================================================================================
@@ -78,6 +79,10 @@ public final class Society {
         Status.monthly(w);
     }
 
+    /**
+     * Daily: feuds and violence; then, on the monthly day, crisis, ties, status, couples, customs, faith,
+     * neighbouring bands, war and (once a year) realms, in that order.
+     */
     public static void day(World w) {
         if (OFF || w.popCount == 0) return;
         Conflict.daily(w);
@@ -195,11 +200,13 @@ public final class Society {
         return given + (w.sex[p] == SEX_F ? " daughter of " : " son of ") + Names.NAME[b];
     }
 
+    /** p's age in whole years. */
     public static int years(World w, int p) { return meatbox.core.Config.years(w.age[p]); }
 
     /** Adults we count for the band's mean opinions. */
     static boolean adult(World w, int p) { return w.alive[p] && w.age[p] >= 15 * 365; }
 
+    /** The last n history events of a kind (-1 = any), newest first. */
     public static List<Event> recent(World w, int kind, int n) {
         List<Event> out = new ArrayList<>();
         for (int i = w.history.size() - 1; i >= 0 && out.size() < n; i--) {

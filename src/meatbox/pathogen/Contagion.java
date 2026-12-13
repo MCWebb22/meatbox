@@ -61,6 +61,7 @@ public final class Contagion {
         final int[] placeFill = new int[Places.N], homeFill = new int[MAX_BUILD];   // dayStart's scratch counters, reused
         int day = -1;
     }
+    /** This world's contact index, made on first use. */
     static Index index(World w) {
         if (w.ctIndex == null) w.ctIndex = new Index();
         return w.ctIndex;
@@ -144,6 +145,9 @@ public final class Contagion {
         }
     }
 
+    /**
+     * The risk channel of the insect that carries condition a (its first vector channel), mosquitoes by default.
+     */
     static int vectorChannel(Aff a) {
         for (int i = 0; i < a.nch; i++) if (a.chMode[i] == 1) return a.ch[i];
         return Risk.CH_MOSQUITO;

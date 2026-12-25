@@ -40,7 +40,7 @@ import static meatbox.core.World.*;
 public final class Dirt {
     private Dirt() {}
 
-    static int mouse = -1, rat = -1, wellId = -1, sewers = -1;
+    static int mouse = -1, rat = -1, wellId = -1, sewers = -1, soap, toilet, germs, chlorine, pesticides;
     static void ids() {
         if (mouse >= 0) return;
         for (Animals.Animal a : Animals.ALL) {
@@ -48,6 +48,11 @@ public final class Dirt {
             if (a.latin.equals("Rattus rattus")) rat = a.id;
         }
         wellId = Structures.get("well").id;
+        soap = meatbox.tech.Techs.get("soap").id;
+        toilet = meatbox.tech.Techs.get("flush_toilet").id;
+        germs = meatbox.tech.Techs.get("germ_theory").id;
+        chlorine = meatbox.tech.Techs.get("chlorination").id;
+        pesticides = meatbox.tech.Techs.get("pesticides").id;
         sewers = meatbox.tech.Techs.get("sewers").id;
     }
 
@@ -76,11 +81,17 @@ public final class Dirt {
         if (grain && year >= Animals.ALL.get(mouse).from) r += 4000;
         if (year >= Animals.ALL.get(rat).from) r += grain ? 6000 : 2000;
         w.rodents = (int) Math.min(HP_MAX, r * sedentary / 100 * crowd / 200);
+        if (meatbox.industry.Industry.works(w, pesticides)) w.rodents /= 2;
         long rod = 100 + 20L * w.rodents / HP_MAX;                               // %
         long clean = 100;
         if (wellStanding(w)) clean = clean * 60 / 100;
         if (w.known[sewers] && pop >= 200) clean = clean * 60 / 100;
         if (Water.piped(w)) clean = clean * 25 / 100;
+        clean = clean * (100 - Math.min(50, w.wBonus[Structures.W_CLEAN])) / 100;          // bathhouses, small beer instead of water
+        if (w.known[soap]) clean = clean * 90 / 100;                                       // [guess] each of these
+        if (w.known[toilet]) clean = clean * 70 / 100;
+        if (w.known[germs]) clean = clean * 70 / 100;                                      // boiling, washing hands
+        if (meatbox.industry.Industry.works(w, chlorine)) clean = clean * 30 / 100;
         long c = WATER_CONTAM * crowd / 100 * settled / 100 * herds / 100 * rod / 100 * clean / 100;
         w.contam = (int) Math.max(0, Math.min(HP_MAX, c));
     }

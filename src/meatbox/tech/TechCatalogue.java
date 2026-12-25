@@ -28,6 +28,7 @@ public final class TechCatalogue {
                 if (need == null) bad.add("tech " + t.key + " needs unknown " + n);
                 else if (need.year > t.year) bad.add("tech " + t.key + " (" + t.year + ") needs " + n + " from later (" + need.year + ")");
             }
+        Effects.check(bad);
         for (Items.Item i : Items.ALL) if (!Techs.BY_KEY.containsKey(i.tech)) bad.add("item " + i.key + ": unknown tech " + i.tech);
         for (Materials.Material m : Materials.ALL) if (!Techs.BY_KEY.containsKey(m.tech())) bad.add("material " + m.name() + ": unknown tech " + m.tech());
         for (Professions.Profession p : Professions.ALL) {
@@ -86,8 +87,8 @@ public final class TechCatalogue {
                 + " surviving examples, length x width x height (diameter twice for round buildings). Warmth, labour and"
                 + " building life are first guesses scaled from experimental archaeology.");
         o.println();
-        o.println("**In the sim** marks what the simulation uses today (stage 1): the kit people craft, the houses and"
-                + " workplaces they build, and the wild animals shown in each place. Everything else is catalogue for later stages.");
+        o.println("**In the sim** marks what the simulation uses today: what each technology does (from 5000 BCE on every one does something), the kit people craft, the houses and"
+                + " workplaces they build, and the wild animals shown in each place. Other entries are there to read.");
         o.println();
         o.println("Contents: [Eras](#eras) - [Technologies](#technologies) - [Dwellings](#dwellings) - [Workplaces and public buildings](#workplaces-and-public-buildings)"
                 + " - [Professions](#professions) - [The crafted kit](#the-crafted-kit) - [Items](#items) - [Materials](#materials) - [Animals](#animals)"
@@ -111,16 +112,20 @@ public final class TechCatalogue {
     static void eras(PrintStream o) {
         o.println("\n## Eras\n");
         o.println("Pace = history-years that pass per sim-year for a tribe of 100 (more people go faster). [tune]\n");
-        o.println("| Era | From | To | Pace | What is new |");
-        o.println("|---|---|---|---|---|");
+        o.println("Essential = the techs that must all be known before anything of the next era can be found or taken up"
+                + " (knowledge/Ages). Scientists = per million people, from real counts where there are any (knowledge/Scholars).\n");
+        o.println("| Era | From | To | Pace | What is new | Essential | Scientists |");
+        o.println("|---|---|---|---|---|---|---|");
         for (Eras.Era e : Eras.ALL)
-            o.printf("| %s | %s | %s | %d | %s |%n", e.name(), Units.year(e.from()), e.to() >= 2100 ? "now" : Units.year(e.to()), e.pace(), e.note());
+            o.printf("| %s | %s | %s | %d | %s | %s | %s |%n", e.name(), Units.year(e.from()), e.to() >= 2100 ? "now" : Units.year(e.to()), e.pace(), e.note(),
+                    String.join(", ", java.util.Arrays.stream(Eras.ESSENTIAL[e.id()]).map(k -> Techs.get(k).name).toList()),
+                    meatbox.knowledge.Scholars.PER_MILLION[e.id()] == 0 ? "-" : String.format("%,d", meatbox.knowledge.Scholars.PER_MILLION[e.id()]));
     }
 
     static void techs(PrintStream o) {
         o.println("\n## Technologies\n");
-        o.println("In first-known-date order, which is the order the sim learns them. *Does in the sim* lists a direct effect;"
-                + " most techs act by unlocking kit, buildings or trades.\n");
+        o.println("In first-known-date order. *Does in the sim* lists everything it changes"
+                + " (tech/Effects). **Essential** techs must all be known before anything of the next age can be found.\n");
         Eras.Era last = null;
         for (Techs.Tech t : Techs.BY_DATE) {
             if (t.era() != last) {
@@ -129,7 +134,7 @@ public final class TechCatalogue {
             }
             StringBuilder needs = new StringBuilder(), fx = new StringBuilder();
             for (String n : t.needs) needs.append(needs.length() == 0 ? "" : ", ").append(Techs.get(n).name);
-            for (int f = 0; f < Techs.NFX; f++) if (t.fx[f] != 0) fx.append(fx.length() == 0 ? "" : ", ").append(Techs.FX_NAME[f]).append(' ').append(t.fx[f]);
+            fx.append(md(Effects.cell(t)));
             o.printf("| %s | %s | %s | %s | %s |%n", Units.year(t.year), t.name, md(needs.toString()), md(t.what), fx);
         }
     }

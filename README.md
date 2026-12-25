@@ -38,6 +38,7 @@ v0.5 adds water, tools, houses, trades and a technology clock that starts in the
 | `household/` | `Hearths` (start here: who eats where, larders, sharing meat and plants, asking for food, feasts, rations), `Estate` (land, herds, yields, inheritance, bride price, wealth thirds, Gini), `Theft` |
 | `lang/` | `Speech` (start here: who speaks what, drift), `Talk` (who understands whom and what it changes), `Language` (one made-up language), `Phon` (sounds), `Lexicon` (meanings) |
 | `tech/` | the encyclopedia, data only: `Eras`, `Techs`, `Structures` (buildings), `Professions`, `Items`, `Materials`, `Animals`, `TechCatalogue` (writes `docs/tech-catalogue.md`) |
+| `industry/` | `Industry` (start here), `Plants` (mines, works, power stations), `Goods` (coal to electricity) |
 | `build/` | what people make of it: `Water`, `Gathering`, `Crafting`, `Settlement` (houses and workplaces), `Research` (drives `knowledge/`: who knows what) |
 | `body/` | `Body` (52 parts), `Bones` (206 bones), `Skeleton`, `Health` (a person's conditions), `BodyChemistry`, `Abilities`, `Genes` |
 | `illness/` | `Afflictions` (the condition engine), `Catalogue`, `CatalogueGbd`, `CatalogueDsm` (550 conditions), `Risk` (risk channels), `Coverage` |
@@ -190,7 +191,7 @@ The sim keeps running while you browse; use Pause, `+1 day`, `+1 year` and the s
 
 taiga's order of needs: **water first, food second, shelter third.** Once a camp has water and food, people build houses, and the houses get better over thousands of years of technology, starting in the Stone Age. Everything here is text: a house is described like `Hide tent, 5 x 5 x 3 m (16 x 16 x 10 ft)`.
 
-**The catalogue** (`src/meatbox/tech/`, written out as [`docs/tech-catalogue.md`](docs/tech-catalogue.md) in the same style as `coverage.md`): 18 eras, 177 technologies with first known dates, 109 buildings (dwellings, and workplaces from the flint knapper's floor and the blacksmith's forge to the apothecary, the drugstore and the supermarket), 131 historical professions, 248 items (tools, weapons, armour, clothing, containers, devices, medical, transport), 156 materials (stone, wood, fibre, animal, mineral, metal, reagents, medicines...) and 113 animal species. Dates are recalled from the archaeology and history literature (`[src~]`), not checked paper by paper; the notes say where they are debated.
+**The catalogue** (`src/meatbox/tech/`, written out as [`docs/tech-catalogue.md`](docs/tech-catalogue.md) in the same style as `coverage.md`): 18 eras, 197 technologies with first known dates, 121 buildings (dwellings, and workplaces from the flint knapper's floor and the blacksmith's forge to the apothecary, the drugstore and the supermarket), 138 historical professions, 248 items (tools, weapons, armour, clothing, containers, devices, medical, transport), 156 materials (stone, wood, fibre, animal, mineral, metal, reagents, medicines...) and 113 animal species. Dates are recalled from the archaeology and history literature (`[src~]`), not checked paper by paper; the notes say where they are debated.
 
 **Water.** Rivers and lakes (`~` on the map) come from the land's shape (v0.7); the camp is always beside one. Everyone drinks every day by age, sex, pregnancy and breastfeeding (IOM figures). People within a tile of the river drink there; everyone else drinks from the camp's store, which holds what the tribe's vessels can carry (skins and gourds at first, jars, buckets and cisterns later). Fetching water is a job like foraging. Too little water makes people thirsty, then bedridden, then damages kidneys, brain and heart; deaths are blamed on "Dehydration". Wells and piped water come with technology.
 
@@ -228,7 +229,7 @@ People who marry out are listed under "Moved away" in the window, with their jou
 
 **Growing towns.** Each kind of workplace is built once when its tech and population come. After that, the newest workshop for each kind of work (the blacksmith's forge, not the knapping floor it replaced) is built again for every 200 people (`WORKPLACE_SERVES`). Its full bonus needs all of those shops staffed; with fewer, the town gets a share. Wells, granaries, temples and markets stay one of each.
 
-**What is not in yet.** Industry that uses the later materials and more than one worker inside a shop.
+**What is not in yet.** More than one worker inside a shop.
 
 ## Couples, peoples, faiths and war (society/)
 
@@ -293,6 +294,18 @@ Central Europe's full glacial cold (-8 C) is more than the band's kit survives (
 **Dirt** (`land/Dirt.java`). How fouled the camp's water is now rises with the camp's size, the years it has stood in one place, herd animals and rodents, and falls with a standing well, drains (sewers) and piped water. It drives the water-borne conditions and the faecal route of contagion (Bocquet-Appel 2011). House mice come with stored grain, black rats (plague fleas) from Roman times, both only in a camp that stays put.
 
 **Overhunting** (`land/Game.java`, `region`). Each big species also has a regional stock. The neighbours are taken to hunt as hard as this band, so the region loses each month the share of its herds that this map's hunters took, and regrows at the species' r. Slow breeders (mammoth, woolly rhino) can be hunted out: below 3 % they shrink (Allee effect), below 0.5 % they are gone for good (Sandom et al. 2014). The headless report lists what is left.
+
+## Ages, scientists and industry (v0.9)
+
+**Essential technologies.** Each age has an array of technologies (`Eras.ESSENTIAL`) that must all be known before anything of the next age can be found, by us or by a neighbouring band. The Industrial Revolution needs the Watt engine, puddled iron, vaccination, the railway, the telegraph, Bessemer steel and germ theory. The gate only says what must be known. When it is found is still chance, so an age can last a year or a thousand.
+
+**Scientists** (`knowledge/Scholars.java`). Each essential tech still to be found gets people working on it. Their number is the real share of scientists in a population: 40 per million in the Industrial Revolution, 980 around 1950, 2,640 in 1970, 4,937 today (sources in the file; before 1870 the figures are guesses, and there are none before writing). A village of 300 has only a sliver of one scientist, so its discoveries still come mostly from ordinary people. Universities, and what a family can pay for them, are the planned next step and go into `Scholars.qualified`.
+
+**Industry** (`industry/`). Mines, works, refineries and power stations make coal, iron, steel, cement, oil fuel, chemicals, chips and electricity, and burn each other's goods. A tractor without fuel, or a refrigerator without power, does nothing. Towns buy what they lack from neighbours.
+
+**What the later technologies do.** Every technology from 5000 BCE on now has an effect: on farming, building, travel, trade, arms, learning, or health. `medicine/Treatments.java` lists which diseases each drug, vaccine or operation prevents or treats, and how many people doctors reach.
+
+`IndustryTest` checks all of this.
 
 ## Genes, germs and medicine (v0.7)
 

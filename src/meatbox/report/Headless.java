@@ -147,6 +147,12 @@ public final class Headless {
     static void making(StringBuilder sb, World w) {
         sb.append(String.format("%ntechnology: like %s (%s) in %s; %d techs new to the band (%d found here, %d from neighbours), %d lost%n",
                 Units.year(Research.year(w)), Research.era(w).name(), Units.year(Research.calendar(w)), w.learned, w.invented, w.borrowed, w.forgotten));
+        sb.append("age: ").append(meatbox.knowledge.Ages.describe(w)).append('\n');
+        String sci = meatbox.knowledge.Scholars.describe(w), ind = meatbox.industry.Industry.report(w);
+        if (!sci.isEmpty()) sb.append(sci).append('\n');
+        if (!ind.isEmpty()) sb.append("industry:\n").append(ind).append('\n');
+        if (w.vaccinated > 0 || meatbox.medicine.Treatments.care(w) > 0 || w.relearned > 0)
+            sb.append(String.format("medicine: doctors reach %d %% of people, %,d vaccinations; %d skills learned again from books%n", meatbox.medicine.Treatments.care(w), w.vaccinated, w.relearned));
         int[] count = new int[Structures.N];
         for (int b = 0; b < w.bHi; b++) if (Settlement.standing(w, b)) count[w.bType[b]]++;
         sb.append(String.format("buildings: %d houses and %d workplaces built during the run, %d fell down; standing:%n",

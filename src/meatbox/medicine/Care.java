@@ -253,7 +253,7 @@ public final class Care {
             if (a.sepsis > 0) e = Math.max(e, x.effect[Herbs.U_FEVER] / 3);        // fever kept down
             pct = pct * (100 - e) / 100;
         }
-        return pct;
+        return pct * Treatments.harm(w, a.id) / 100;                              // later medicine
     }
 
     /** After today's conditions are added up: pain relief and the remedies that act on the mind. */

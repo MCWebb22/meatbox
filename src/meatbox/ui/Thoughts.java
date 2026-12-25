@@ -125,6 +125,8 @@ public final class Thoughts {
             case G_SOCIAL -> l.add(d, Journal.ACT, j.pick("Spent the day with the others at " + here + ".", "Sat and talked with the others.",
                     "Visited round the camp: news, stories, laughter."));
             case G_EXPLORE -> l.add(d, Journal.ACT, "Went exploring" + (place == Places.camp(w) ? " beyond the camp." : " into " + here + "."));
+            case G_STUDY -> l.add(d, Journal.ACT, w.sciTech[p] == 0 ? "Read and thought." : j.pick("Studied", "Worked at the notes", "Tried things out") + ", still looking for: "
+                    + meatbox.tech.Techs.ALL.get(w.sciTech[p] - 1).name + ".");
             case G_NURSE -> { int pt = w.nursing[p]; l.add(d, Journal.ACT, "Sat with " + (pt != NOBODY && w.alive[pt] ? w.personName(pt) : "the sick")
                     + j.pick(", bringing water and broth.", ", keeping them warm.", ", watching over them.")); }
             default -> { }

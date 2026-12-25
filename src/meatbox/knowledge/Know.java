@@ -95,6 +95,7 @@ public final class Know {
                 };
             }
             if (c == C_NONE && (t.name.startsWith("Domestic") || t.key.equals("dairy") || t.key.equals("fishing"))) c = C_FOOD;   // herds and milk
+            if (c == C_NONE && (t.fx[Techs.FX_FARMWORK] > 0)) c = C_FOOD;
             CAT[t.id] = (byte) c;
             int after = t.year - 1_000_000;
             for (int n : t.needIds) after = Math.max(after, Techs.ALL.get(n).year);
@@ -158,7 +159,32 @@ public final class Know {
                 if (w.knowRng.below(100) < share && s > 0) set(w, p, t.id, s);
             }
         }
+        fillGaps(w, startYear);
+        java.util.Arrays.fill(w.written, false);
         refresh(w, false);
+    }
+
+    /**
+     * A few dozen founders cannot by chance hold every one of the hundreds of skills of a late
+     * age, but the people they come from could. Whatever fewer than MIN_HOLDERS adults can do is
+     * given, with all it builds on, to adults in turn, so the specialities are spread about.
+     */
+    static void fillGaps(World w, int startYear) {
+        int[] adults = new int[w.popHi];
+        int n = 0;
+        for (int p = 0; p < w.popHi; p++) if (w.alive[p] && w.years(w.age[p]) >= 15) adults[n++] = p;
+        if (n == 0) return;
+        for (Techs.Tech t : Techs.ALL)
+            for (int k = 0; t.year <= startYear && k < n && w.holders[t.id] < Math.min(n, MIN_HOLDERS); k++)
+                grant(w, adults[(t.id * 7 + k) % n], t.id);
+    }
+    static final int MIN_HOLDERS = 3;             // [guess]
+
+    /** p can do t, and everything it needs, at least fairly well. */
+    private static void grant(World w, int p, int t) {
+        if (w.skill[p * N + t] >= KNOW_MIN) return;
+        for (int need : Techs.ALL.get(t).needIds) grant(w, p, need);
+        set(w, p, t, 50);
     }
 
     /** % of adults who can do a tech known for `age` years: [guess] 40 % if new, everyone after 20,000 years. */
@@ -201,16 +227,24 @@ public final class Know {
             else { w.forgotten++; w.log("lost with the last who knew it: " + Techs.ALL.get(t).name); }
         }
         if (!changed && tell) return;
+        effects(w);
+    }
+
+    /** w.fx and the tech year from w.known. A tech that runs on something counts only while supplied (Industry). */
+    public static void effects(World w) {
         for (int f = 0; f < Techs.NFX; f++) w.fx[f] = 0;
         int newest = w.startYear;
         boolean any = false;
         for (Techs.Tech t : Techs.ALL) {
             if (!w.known[t.id]) continue;
-            for (int f = 0; f < Techs.NFX; f++) w.fx[f] = Math.max(w.fx[f], t.fx[f]);
+            if (meatbox.industry.Industry.works(w, t.id))
+                for (int f = 0; f < Techs.NFX; f++) w.fx[f] = Math.max(w.fx[f], t.fx[f]);
             newest = any ? Math.max(newest, t.year) : t.year;
             any = true;
         }
         w.techYear = newest;
+        if (w.fx[Techs.FX_RECORDS] > 0)                                       // those who can write set it down (Teach.books)
+            for (int t = 0; t < N; t++) if (w.known[t]) w.written[t] = true;
     }
 
     // =====================================================================================
@@ -246,11 +280,12 @@ public final class Know {
         return f * f * f * f;
     }
 
-    /** Techs nobody here can do yet, whose needs someone here can do: the edge of what the band knows. */
+    /** Techs of our age or before that nobody here can do yet, whose needs someone here can do: the edge of what the band knows. */
     public static java.util.List<Techs.Tech> frontier(World w) {
         java.util.List<Techs.Tech> l = new java.util.ArrayList<>();
+        int age = Ages.us(w);
         for (Techs.Tech t : Techs.ALL) {
-            if (w.known[t.id] || t.needIds.length == 0) continue;
+            if (w.known[t.id] || t.needIds.length == 0 || !Ages.open(age, t.id)) continue;
             boolean ok = true;
             for (int n : t.needIds) ok &= w.known[n];
             if (ok) l.add(t);

@@ -33,6 +33,9 @@ public final class Fire {
         for (int p = 0; p < w.popHi; p++)
             if (w.alive[p]) defSum += Math.max(0, COLD_COMFORT - (w.outT + Settlement.warmth(w, p)));
         long burn = ((long) w.popCount * BURN_COOK * 100 + BURN_HEAT * defSum) / 100;
+        if (w.supply[meatbox.industry.Goods.POWER]) burn = burn * 60 / 100;     // [guess] electric cookers and heaters do part of it
+        long coal = Math.min(burn / 2, meatbox.industry.Industry.hearthCoal(w));  // 1 kg of coal warms like 2 kg of wood [src~]; a load is 100 kg
+        if (coal > 0) { w.ind[meatbox.industry.Goods.COAL] -= (int) coal; w.coalBurnt += coal; burn -= coal * 2; }
         long have = (long) w.wood * 100 + w.burnAcc;
         if (have < burn) {                                     // the woodpile is out: burn what is at hand
             long scrap = (long) w.popCount * SCRAP_FUEL;

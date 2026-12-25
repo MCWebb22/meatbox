@@ -72,6 +72,9 @@ public final class Sim {
         Research.day(w);                 // the tech year moves on; new techs learned
         Crafting.day(w);                 // kit wears out; what to make next
         Settlement.day(w);               // monthly: decay, plans, homes, jobs; daily: workplace bonuses
+        meatbox.industry.Industry.day(w);    // mines, works and power stations run; the town uses what they make (no random numbers)
+        meatbox.medicine.Treatments.day(w);  // monthly: what medicine can do, vaccinations (no random numbers)
+        meatbox.knowledge.Scholars.day(w);   // monthly: who studies which essential tech (no random numbers)
         meatbox.society.Neighbours.day(w);   // monthly: marriages, families joining, trade
         meatbox.society.Society.day(w);      // monthly: couples, ties, leaders, faith, feuds, bands, war
         meatbox.land.Camp.day(w);        // monthly: move camp if the land around has run out

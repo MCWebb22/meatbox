@@ -13,7 +13,7 @@ import static meatbox.core.Config.*;
  *  INVENT  -  someone hits on something new. No calendar, no timeline.
  * =============================================================================
  *  Every EVERY days, for each tech on the band's edge (Know.frontier: nobody
- *  here can do it, but its needs are known here), every adult who can do ALL
+ *  here can do it, its needs are known here, and its age is open: Ages), every adult who can do ALL
  *  of its needs has a chance to find it. Per adult-year:
  *
  *      INVENT_RATE / difficulty  x  curiosity  x  wits  x  age  x  at work on it  x  need  x  learning
@@ -29,6 +29,8 @@ import static meatbox.core.Config.*;
  *                finds sickles, a water carrier finds vessels): observation
  *    need        1 + NEED_GAIN x the band's pressure on that need (hunger,
  *                thirst, cold, homelessness): necessity, up to x4
+ *    study       a scholar at work on an essential tech of the age counts as
+ *                Scholars.FULL_TIME ordinary adults on each study day
  *    learning    writing, schools, scholars (FX_PACE, W_PACE) and INVENT_PCT
  *
  *  So a well-fed band of 40 may go centuries without anything new, a starving
@@ -49,7 +51,7 @@ public final class Invent {
         if (w.day % EVERY != 3) return;
         Rng r = w.knowRng;
         java.util.List<Techs.Tech> edge = Know.frontier(w);
-        if (edge.isEmpty()) return;
+        if (edge.isEmpty()) { Scholars.spent(w); return; }
         Tinkerers tk = new Tinkerers(w);
         for (Techs.Tech t : edge) {
             double perYear = tk.perYear(t);
@@ -60,8 +62,9 @@ public final class Invent {
             Know.set(w, p, t.id, 20 + r.below(26));
             w.invented++;
             int cat = Know.CAT[t.id];
-            w.log(w.personName(p) + " finds " + t.name + (tk.press[cat] >= 30 ? " (driven by " + Know.C_NAME[cat] + ")" : ""));
+            w.log(w.personName(p) + " finds " + t.name + (Scholars.weight(w, p, t.id) > 0 ? " after long study" : "") + (tk.press[cat] >= 30 ? " (driven by " + Know.C_NAME[cat] + ")" : ""));
         }
+        Scholars.spent(w);
     }
 
     /** Expected finds of t a year by the band as it is today (for tests and the browser). */
@@ -100,7 +103,7 @@ public final class Invent {
             sum = 0;
             for (int k = 0; k < n; k++) {
                 int p = who[k];
-                wt[k] = Know.ready(w, p, t.id) ? base[k] * (atWork(w, p, cat) ? 2 : 1) : 0;
+                wt[k] = Know.ready(w, p, t.id) ? base[k] * ((atWork(w, p, cat) ? 2 : 1) + Scholars.weight(w, p, t.id)) : 0;
                 sum += wt[k];
             }
             if (sum <= 0) return 0;
@@ -154,9 +157,12 @@ public final class Invent {
         for (int b = 0; b < w.bandPop.length; b++) {
             int pop = w.bandPop[b];
             if (pop <= 0) continue;
+            int age = Ages.of(w, b), open = 0;
+            for (int t : Ages.ESSENTIAL[age]) if (!w.bandKnow[b * Know.N + t]) open++;
+            double scholars = Scholars.posts(pop, age) * Scholars.FULL_TIME / Math.max(1, open);   // for each essential still to find
             for (Techs.Tech t : Techs.ALL) {
-                if (t.needIds.length == 0 || w.bandKnow[b * Know.N + t.id] || !Teach.needsKnown(w, b, t.id)) continue;
-                double perYear = pop * 0.5 * INVENT_RATE / Know.DIFF[t.id] * learning * Know.breadth(w, t.id, b);
+                if (t.needIds.length == 0 || w.bandKnow[b * Know.N + t.id] || !Ages.open(age, t.id) || !Teach.needsKnown(w, b, t.id)) continue;
+                double perYear = (pop * 0.5 + (Ages.IS_ESSENTIAL[t.id] && Ages.AGE_OF[t.id] == age ? scholars : 0)) * INVENT_RATE / Know.DIFF[t.id] * learning * Know.breadth(w, t.id, b);
                 if (r.below(1_000_000) < (1 - Math.exp(-perYear * 30 / 365.0)) * 1_000_000)
                     w.bandKnow[b * Know.N + t.id] = true;
             }

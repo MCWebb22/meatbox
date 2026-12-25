@@ -88,14 +88,14 @@ public final class Bands {
     /** How far people travel to meet, fight or trade: farther with horses, boats, roads. */
     public static int reachKm(World w) {
         int r = 60;
-        r = r * Math.max(100, w.fx[Techs.FX_BUILD]) / 100;   // [tune] better transport comes with building tech
+        r = r * Math.max(100, w.fx[Techs.FX_TRAVEL]) / 100;   // boats, horses, railways, cars
         return Math.min(400, r);
     }
 
     public static String name(World w, int b) { return w.bandLabel[b] != null ? w.bandLabel[b] : Neighbours.bandName(w, b); }
 
     /** How far a war party walks to strike: a day or two on foot, farther with horses and roads. */
-    public static int strikeKm(World w) { return Math.min(150, 40 * Math.max(100, w.fx[Techs.FX_BUILD]) / 100); }
+    public static int strikeKm(World w) { return Math.min(150, 40 * Math.max(100, w.fx[Techs.FX_TRAVEL]) / 100); }
 
     static final int REGION_KM = 150;           // the region the sim follows: bands stay within this of our camp
 
@@ -299,7 +299,8 @@ public final class Bands {
     public static int splitSize(World w, int base, int hier, int fx) {
         double food = Math.sqrt(Math.max(100, fx) / 100.0);
         double rank = 1 + Math.max(0, hier - SPLIT_HIER_FROM) / (double) SPLIT_HIER_PER;
-        return (int) (base * food * rank);
+        double carried = Math.max(1, w.fx[Techs.FX_TRAVEL] / 200.0);         // steam and motor transport feed bigger towns [tune]
+        return (int) (base * food * rank * carried);
     }
 
     /** Our band splits along its quarrels when it is too big for its customs. */

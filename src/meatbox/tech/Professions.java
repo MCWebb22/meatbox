@@ -103,7 +103,7 @@ public final class Professions {
         p("charcoal burner", "smelting", 1900, "", "wood to charcoal in turf clamps");
         p("potash maker", "soap", 1900, "", "leaching wood ash");
         p("lime burner", "plaster", 1950, "", "lime kilns");
-        p("quarryman", "bronze", 0, "", "quarrying stone");
+        p("quarryman", "bronze", 0, "quarry", "quarrying stone");
         p("thatcher", "timber_round", 0, "", "reed and straw roofs");
         // ---- middle ages ----
         p("apothecary", "pharmacy", 1900, "apothecary", "preparing and selling medicines");
@@ -142,7 +142,7 @@ public final class Professions {
         p("police officer", "railway", 0, "police_station", "keeping order");
         p("waterworks engineer", "sand_filter", 0, "waterworks", "clean piped water");
         p("navvy", "railway", 1930, "", "digging canals and railways by hand");
-        p("coal miner", "coke_iron", 0, "", "coal");
+        p("coal miner", "coal_mining", 0, "colliery", "cutting and hauling coal");
         p("stoker", "watt_engine", 1960, "", "shovelling coal into boilers");
         p("lamplighter", "gas_light", 1950, "", "lighting street lamps");
         p("chimney sweep", "chimney", 1950, "", "sweeping flues");
@@ -165,7 +165,14 @@ public final class Professions {
         p("systems engineer", "internet", 0, "data_centre", "keeping servers running");
         p("phone repairer", "smartphone", 0, "phone_shop", "fixing phones");
         p("warehouse picker", "smartphone", 0, "fulfilment", "picking online orders");
-        p("solar technician", "led_light", 0, "solar_farm", "installing and keeping solar panels");
+        p("solar technician", "solar_cell", 0, "solar_farm", "installing and keeping solar panels");
+        p("cement worker", "portland_cement", 0, "cement_works", "burning and grinding cement");
+        p("steelworker", "bessemer", 0, "steelworks", "blowing and rolling steel");
+        p("oil worker", "oil_drilling", 0, "oil_field", "drilling, pumping and refining oil");
+        p("chemist", "haber", 0, "chemical_works", "fertiliser, medicines, plastics");
+        p("reactor operator", "fission", 0, "nuclear_plant", "running a nuclear power station");
+        p("chip maker", "ic_chip", 0, "chip_fab", "making integrated circuits");
+        p("wind turbine technician", "wind_turbine", 0, "wind_farm", "keeping wind turbines turning");
         p("delivery driver", "car", 0, "", "bringing goods to the door");
     }
 

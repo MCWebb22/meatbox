@@ -9,6 +9,9 @@ package meatbox.tech;
  *  Real regions entered each era at very different times: Britain's Neolithic
  *  starts ~4000 BCE, 5,000 years after the Levant's.
  *
+ *  ESSENTIAL: the techs that must be known before anything of the next age can
+ *  be found (knowledge/Ages). Each is one the next age was built on. [guess]
+ *
  *  PACE: history-years per sim-year that the old tech clock ran at in each era.
  *  The sim no longer uses it (know-how is found and taught by people, see
  *  meatbox.knowledge); it stays in the catalogue for reference. All [tune].
@@ -37,6 +40,28 @@ public final class Eras {
         new Era(15, "Atomic and Space Age",       1945,     1970,    1, "transistor, nuclear power, satellites, the Green Revolution"),
         new Era(16, "Information Age",            1970,     2000,    1, "microprocessor, personal computer, mobile phone, internet"),
         new Era(17, "Contemporary",               2000,     2100,    1, "smartphone, renewables, electric cars, mRNA vaccines"),
+    };
+
+    /** The essential techs of each era, by tech key. They must belong to that era (TechCatalogue.check). */
+    public static final String[][] ESSENTIAL = {
+        {"fire", "acheulean", "wood_spear"},
+        {"levallois", "hafting", "hide_clothes"},
+        {"cordage", "blades", "needle", "basketry", "grinding"},
+        {"sickle"},
+        {"storage_pit", "farming", "goat_sheep", "mudbrick", "polished_axe", "weaving"},
+        {"smelting", "plough", "wheel", "fired_brick"},
+        {"writing", "bronze", "iron_early"},
+        {"iron", "alphabet", "steel", "coinage"},
+        {"cast_iron", "water_mill", "concrete", "glassblowing", "paper"},
+        {"heavy_plough", "pharmacy", "horse_collar", "windmill"},
+        {"university", "compass", "coal_mining", "clock", "spectacles", "printing"},
+        {"telescope", "microscope", "seed_drill", "coke_iron", "steam_atmos"},
+        {"watt_engine", "puddling", "vaccine", "railway", "telegraph", "bessemer", "germ_theory"},
+        {"ic_engine", "power_grid", "telephone", "radio", "car", "haber"},
+        {"penicillin", "television", "radar", "jet", "fission"},
+        {"computer", "transistor", "polio_vaccine", "satellite", "ic_chip", "green_revolution"},
+        {"microprocessor", "pc", "mobile_phone", "internet", "li_ion"},
+        {"led_light", "smartphone", "mrna"},
     };
 
     /** The era a calendar year falls in. */

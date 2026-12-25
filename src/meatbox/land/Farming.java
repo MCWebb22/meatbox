@@ -137,7 +137,7 @@ public final class Farming {
         int tenths = Math.max(1, 10 * work / meatbox.core.Config.HP_MAX);
         long dueSoFar = herdNeed(w) * ((w.day - 20) % 30 + 1) / 30;       // herding keeps pace through the month
         if (w.herdWork < dueSoFar) w.herdWork += tenths;
-        else if (season(w)) w.fieldWork += tenths;
+        else if (season(w)) w.fieldWork += (long) tenths * Math.max(100, w.fx[Techs.FX_FARMWORK]) / 100;   // oxen, horses, machines
         else if (orchardWanted(w) > 0) plant(w, tenths);
         else w.herdWork += tenths;
     }

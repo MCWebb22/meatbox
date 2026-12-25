@@ -83,13 +83,23 @@ public final class Strains {
         anti ^= 1 << bit;
         // virulence: a log-normal step (sd ~ 0.18), transmissibility follows its square root, plus a little noise
         double step = Math.exp(0.18 * gauss(r));
-        int vir = (int) Math.round(w.stVir[s] * step);
-        int trans = (int) Math.round(w.stTrans[s] * Math.sqrt(step) * Math.exp(0.05 * gauss(r)));
+        int vir = (int) Math.round(w.stVir[s] * step * settle(w.stVir[s]));
+        int trans = (int) Math.round(w.stTrans[s] * Math.sqrt(step) * Math.exp(0.05 * gauss(r)) * settle(w.stTrans[s]));
         int c = create(w, w.stCond[s], s, anti, vir, trans, w.stOrigin[s]);
         if (c == 0) return s;
         w.mutations++;
         return c;
     }
+
+    /**
+     * The trade-off that keeps a germ near its usual self [src~ Anderson and May 1982]: a strain far
+     * worse (or more catching) than its kind lays its hosts low or runs out of them, so its offspring
+     * lean back toward 1,000 = normal. Without it a common cold in a town of 300 climbed to six times its
+     * virulence and killed most of the town. SETTLE = how much of the way back each mutation goes. [tune]
+     * At 0.15 the cold still reached five times in towns of 1,000 after 75 years and took half the babies.
+     */
+    static double settle(int v) { return Math.pow(1000.0 / Math.max(1, v), SETTLE); }
+    static final double SETTLE = 0.45;
 
     /** Monthly drift of the wider world's strain of a profile (antigenic drift outside the band). */
     public static void driftReservoirs(World w) {

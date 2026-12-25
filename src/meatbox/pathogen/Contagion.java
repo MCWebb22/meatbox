@@ -106,6 +106,7 @@ public final class Contagion {
         long beta = f.beta32 * (s == 0 ? 1000 : w.stTrans[s]) / 1000;
         if (f.route == Profiles.FECAL) beta = beta * (5000 + w.contam / 2) / 10000;          // clean water halves it
         if (f.route == Profiles.VECTOR) beta = beta * Risk.channel(w, h, p, vectorChannel(a)) / HP_MAX;
+        beta = beta * meatbox.medicine.Treatments.prevent(w, a.id) / 100;                     // hygiene, insecticides
         if (beta <= 0) return;
         boolean inBed = w.bed[p];
         int hla = w.hla[p];
@@ -119,8 +120,10 @@ public final class Contagion {
         // household
         int home = w.home[p];
         if (home != NOBODY) {
+            boolean flats = meatbox.build.Settlement.type(w, home).people > meatbox.build.Settlement.BLOCK;   // a block of flats: each hearth is its own household
             for (int i = x.homeStart[home], e = x.homeStart[home + 1]; i < e; i++) {
                 int q = x.homeList[i];
+                if (flats && w.hearth[q] != w.hearth[p]) continue;
                 if (q != p) tryInfect(w, h, r, q, a, f, s, beta, hla);
             }
         }
@@ -179,6 +182,7 @@ public final class Contagion {
     /** Does immunity, a mother's antibodies or a protective gene stop this exposure? (one draw at most) */
     public static boolean susceptible(World w, Health h, Rng r, int q, Profiles.Prof f, int s) {
         Aff a = Afflictions.TABLE[f.condId];
+        if (w.vacc[q] != 0 && meatbox.medicine.Treatments.immune(w, q, f)) return false;
         if (a.immIdx >= 0 && ((w.immune[q] >>> a.immIdx) & 1) != 0) return false;
         double prot = protection(w, q, f, s);
         if (f.cond.equals("HIV infection")) prot = Math.max(prot, Genome.copies(w, q, Genome.L_CCR5) == 2 ? 0.99 : 0);

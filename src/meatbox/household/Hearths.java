@@ -200,6 +200,9 @@ public final class Hearths {
         }
     }
 
+    /**
+     * Records that child's hearth branched from parent's (for sharing between related households), at most LINKS.
+     */
     static void link(World w, int parent, int child) {
         if (parent == NOBODY) return;
         int k = w.hearth[parent];
@@ -280,6 +283,10 @@ public final class Hearths {
         w.potShared += given;
     }
 
+    /**
+     * A hearth's claim on the shared pot: its size, scaled by its repute for sharing; the chief takes more in a
+     * hierarchical band.
+     */
     static long potWeight(World w, int k, int chief, int hier) {
         long wt = w.hhSize[k] * 100L * Repute.shareFactor(w, k) / 100;
         if (k == chief && hier > 128) wt += wt * (hier - 128) / 16;   // the chief's cut: x9 at full rank [tune]
@@ -402,6 +409,9 @@ public final class Hearths {
         if (rest > 0) Repute.deed(w, p, (int) Math.min(1000, rest * 4 / RATION), false);   // a generous hunter is well spoken of
     }
 
+    /**
+     * A hearth's share of a hunter's meat: size, plus how close it is to the hunter, scaled by its repute.
+     */
     static long meatWeight(World w, int hunter, int k, int chief, int hier) {
         int close = Math.max(closeness(w, hunter, k), closeness(w, hunter, Bonds.spouseOf(w, k)));
         long wt = w.hhSize[k] * (100L + close) * Repute.shareFactor(w, k) / 100;
@@ -435,6 +445,10 @@ public final class Hearths {
         return (HARVEST_DAY - d + 365) % 365 + HARVEST_SPARE;
     }
 
+    /**
+     * Daily: hearths short of food ask kin, then anyone with plenty. Givers keep what they need; how much they
+     * hand over depends on custom, ties and mood. A refusal from a full larder costs the giver repute and ties.
+     */
     static void ask(World w) {
         int keepDays = keepDays(w), share = Culture.us(w, Culture.C_SHARE);
         boolean bandShort = w.foodQ < 65536;
@@ -512,8 +526,12 @@ public final class Hearths {
         return n;
     }
 
+    /** The hearth p eats at, or NOBODY. */
     static int hearthOf(World w, int p) { return p == NOBODY ? NOBODY : w.hearth[p]; }
 
+    /**
+     * Adds hearth h to the candidate list c (n so far) if it is a live hearth other than k and not yet listed.
+     */
     static int add(World w, int[] c, int n, int k, int h) {
         if (h == NOBODY || h == k || n >= c.length || !w.alive[h] || w.hearth[h] != h) return n;
         for (int i = 0; i < n; i++) if (c[i] == h) return n;

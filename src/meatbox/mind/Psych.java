@@ -43,6 +43,8 @@ public final class Psych {
 
     /** The 8 dimensions while they are being added up (stored with clamping at the end). */
     private static final class State { int mood, anx, energy, cog, imp, agg, social, reality; }
+    /** One State per thread, reused for every person-day (worlds may run side by side on other threads). */
+    private static final ThreadLocal<State> SCRATCH = ThreadLocal.withInitial(State::new);
 
     /** Rebuild p's state of mind for today, then update their stress load. In order of the sum. */
     public static void compute(World w, Health h, int p, int years) {
@@ -102,7 +104,7 @@ public final class Psych {
         int gMood = (w.liab[lb + Genes.G_MOOD] & 0xFF) - 128;
         int gAnx = (w.liab[lb + Genes.G_ANXIETY] & 0xFF) - 128;
         int gExt = (w.liab[lb + Genes.G_EXTERNAL] & 0xFF) - 128;
-        State m = new State();
+        State m = SCRATCH.get();          // every field is set below, so reusing it changes nothing
         m.mood = 1000 - gMood * 15;
         m.anx = 1500 + gAnx * 15;
         m.energy = 8000;
@@ -217,6 +219,10 @@ public final class Psych {
         }
     }
 
+    /**
+     * A death p mourns, of severity sev: Feeling types and Turbulent people take it harder. Adds stress and
+     * rolls the bereavement conditions (grief, depression...).
+     */
     public static void grieve(World w, Health h, int p, int sev) {
         // Feeling types and Turbulent people take a death harder (Types grief %)
         sev = sev * (Personality.type(w, p).grief() + Personality.variant(w, p).grief()) / 100 * (100 + (Personality.turbulence(w, p) - 50) / 4) / 100;
@@ -224,5 +230,6 @@ public final class Psych {
         h.rollEvent(p, Afflictions.BEREAVE, sev);
     }
 
+    /** Clamps v to lo..hi. */
     private static int clamp(int v, int lo, int hi) { return Math.max(lo, Math.min(hi, v)); }
 }

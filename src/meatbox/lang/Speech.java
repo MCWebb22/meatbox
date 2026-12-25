@@ -49,11 +49,13 @@ public final class Speech {
     static final int NEAR_PCT = 75, FAR_PCT = 25;   // [tune] chance a neighbour on the same speech takes the change up
     static final int START_FORKS = 3;       // changes between a family's root and each starting group's speech
 
+    /** Language number id of this world. */
     public static Language lang(World w, int id) { return w.langs.get(id); }
 
     /** The speech of group g (-1 us, else band g). */
     public static Language group(World w, int g) { return w.langs.get(g < 0 ? w.usLang : w.bandLang[g]); }
 
+    /** Adds language l to the world's list; returns its id. */
     static int add(World w, Language l) { w.langs.add(l); return l.id; }
 
     // =====================================================================================
@@ -81,6 +83,9 @@ public final class Speech {
         }
     }
 
+    /**
+     * What kind of change a new daughter language starts with, from a hash: sounds 50 %, words 30 %, grammar 20 %.
+     */
     static int kind(long h) {
         int k = (int) Long.remainderUnsigned(h >>> 20, 10);
         return k < 5 ? Language.F_SOUND : k < 8 ? Language.F_WORDS : Language.F_GRAMMAR;
@@ -125,6 +130,7 @@ public final class Speech {
         Talk.yearly(w);                  // learning, loanwords, language shift
     }
 
+    /** Group g (-1 = us) now speaks language id; for us, people's tongues are remapped too. */
     private static void set(World w, int g, int id) {
         if (g < 0) { int old = w.usLang; w.usLang = (short) id; Talk.remap(w, old, id); }
         else w.bandLang[g] = (short) id;
@@ -139,8 +145,10 @@ public final class Speech {
     /** Someone's language: the one they were named in. */
     public static Language of(World w, int p) { return w.langs.get(w.speaks[p]); }
 
+    /** p's given name, spelled in their language. */
     public static String given(World w, int p) { return of(w, p).given(w.given[p], w.sex[p] == SEX_F); }
 
+    /** p's byname (patronymic, clan name...) in their language, or "" if they have none. */
     public static String byname(World w, int p) {
         if (w.byGiven[p] == meatbox.people.Names.NONE) return "";
         return of(w, p).byname(w.byGiven[p], w.sex[p] == SEX_F);
@@ -201,6 +209,7 @@ public final class Speech {
         return sb.toString();
     }
 
+    /** A language described for the report: grammar, sounds, syllables, sample words and a sentence. */
     static String describe(Language l, String who, long sent) {
         StringBuilder sb = new StringBuilder();
         sb.append(String.format("%s %s%n", who, l.name));
@@ -218,6 +227,7 @@ public final class Speech {
         return sb.toString();
     }
 
+    /** A sample name in language l: given name, byname and what it means. */
     private static String nm(Language l, int seed, boolean f) {
         String m = l.meaning(seed, f);
         String by = l.byname(seed * 7 + 1, f);

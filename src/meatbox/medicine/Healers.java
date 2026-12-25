@@ -68,6 +68,7 @@ public final class Healers {
         }
     }
 
+    /** Stores p's belief (-127..127, never 0 once known) and number of trials for herb h used for `use`. */
     static void set(World w, int p, int h, int use, double belief, int tries) {
         int i = p * Herbs.NKNOW + Herbs.know(h, use);
         int b = (int) Math.round(Math.max(-127, Math.min(127, belief)));
@@ -75,10 +76,12 @@ public final class Healers {
         w.herbTries[i] = (byte) Math.min(127, tries);
     }
 
+    /** A roughly normal draw, mean 0 and sd 1 (sum of four uniforms), from a SplittableRandom. */
     static double gauss(java.util.SplittableRandom r) {
         double s = 0; for (int i = 0; i < 4; i++) s += r.nextDouble();
         return (s - 2) * 1.732;
     }
+    /** A roughly normal draw, mean 0 and sd 1 (sum of four uniforms), from the world's RNG. */
     static double gauss(Rng r) {
         double s = 0; for (int i = 0; i < 4; i++) s += r.next32() / 4294967296.0;
         return (s - 2) * 1.732;
@@ -107,11 +110,16 @@ public final class Healers {
         int i = p * Herbs.NKNOW + Herbs.know(h, u), n = w.herbTries[i] & 0x7F;
         return w.herbBelief[i] * n / (n + 2);
     }
+    /** How many times p has seen herb h tried for use u. */
     public static int tries(World w, int p, int h, int u) { return w.herbTries[p * Herbs.NKNOW + Herbs.know(h, u)] & 0x7F; }
 
     // =====================================================================================
     //  MONTHLY: teaching, the healer, stores, what the band knows
     // =====================================================================================
+    /**
+     * Monthly: choose the healer, the healer teaches the apprentice, children learn from a parent, adults trade
+     * remedy lore with a housemate now and then; dried herbs lose strength, and the band's knowledge is counted.
+     */
     public static void monthly(World w) {
         Rng r = w.rng;
         pickHealer(w);
@@ -134,6 +142,7 @@ public final class Healers {
     }
     static final int HONEY = 4;
 
+    /** A random housemate of p (not p), or NOBODY. */
     static int housemate(World w, Rng r, int p) {
         meatbox.pathogen.Contagion.Index x = w.ctIndex;
         if (x == null) return NOBODY;
@@ -175,6 +184,9 @@ public final class Healers {
         return (int) Math.min(Integer.MAX_VALUE, s / 10 + w.healSkill[p] / 5);
     }
 
+    /**
+     * Picks the healer: the adult with the best healing score; the incumbent keeps the role unless clearly outdone.
+     */
     static void pickHealer(World w) {
         int best = NOBODY, bestS = 0;
         for (int p = 0; p < w.popHi; p++) {

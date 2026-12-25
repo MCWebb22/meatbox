@@ -120,6 +120,7 @@ public final class Repute {
         for (int p = 0; p < w.popHi; p++) w.workDays[p] = 0;
     }
 
+    /** Monthly: what people did gets about (more of it in a small band), and old reputations fade. */
     static void gossip(World w) {
         int pct = Math.max(25, Math.min(100, 150 * 100 / Math.max(1, w.popCount)));
         for (int p = 0; p < w.popHi; p++) {
@@ -133,6 +134,7 @@ public final class Repute {
         }
     }
 
+    /** When food is short, those who eat from the pot without working lose repute (less in sharing bands). */
     static void shirkers(World w) {
         if (meatbox.mind.Mind.OFF) return;                     // no mind: nobody counts work days
         long days = Hearths.pot(w) + w.larderSum;
@@ -151,6 +153,10 @@ public final class Repute {
         }
     }
 
+    /**
+     * Would-be bosses: high-prestige men who order others about; in an egalitarian band they are mocked and lose
+     * repute, in a hierarchical one it works.
+     */
     static void bosses(World w) {
         int hier = Culture.us(w, Culture.C_HIER);
         Rng r = w.hhRng;
@@ -180,6 +186,7 @@ public final class Repute {
         }
     }
 
+    /** Sanctions for bad reputations, from mockery to shunning to expulsion; lifted when repute recovers. */
     static void sanctions(World w) {
         Rng r = w.hhRng;
         int hier = Culture.us(w, Culture.C_HIER);
@@ -229,6 +236,7 @@ public final class Repute {
         }
     }
 
+    /** Gift partners: adults keep (or find) someone to swap gifts with, which builds ties on both sides. */
     static void partners(World w) {
         Rng r = w.hhRng;
         for (int p = 0; p < w.popHi; p++) {
@@ -264,6 +272,7 @@ public final class Repute {
         }
     }
 
+    /** Whole years in d days. */
     static int years(int d) { return meatbox.core.Config.years(d); }
 
     // =====================================================================================

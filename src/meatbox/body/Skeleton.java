@@ -34,6 +34,7 @@ public final class Skeleton {
     public static final int MALUNION_SEV = 6000, MALUNION_PCT = 40;   // [guess]
     public static final int OPEN_SEV = 7000, OPEN_PCT = 25;            // [guess]
 
+    /** A whole, healthy skeleton for p: every bone and region intact, bone density and strength full. */
     public static void reset(World w, int p) {
         int b = p * NBONES;
         for (int i = 0; i < NBONES; i++) w.bone[b + i] = HP_MAX;
@@ -67,6 +68,7 @@ public final class Skeleton {
         return worst;
     }
 
+    /** Index into wts, drawn with chance in proportion to its weight. */
     public static int pickRegion(Rng rng, int[] wts) {
         int tot = 0;
         for (int x : wts) tot += x;
@@ -139,6 +141,9 @@ public final class Skeleton {
         }
     }
 
+    /**
+     * A blow to the head: brain damage and a concussion of severity sev; counts toward repeated head injury.
+     */
     public static void concussion(World w, Health h, int p, int sev, int causeId) {
         h.hurt(p, Body.BRAIN, Math.min(2000, sev / 4), causeId);
         h.giveAff(p, Catalogue.CONCUSSION.id, Body.BRAIN, Math.min(HP_MAX, sev));

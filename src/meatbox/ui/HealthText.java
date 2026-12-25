@@ -49,6 +49,7 @@ public final class HealthText {
         return sb.toString();
     }
 
+    /** Name, age, family, looks, ancestry, carer. */
     static void who(StringBuilder sb, World w, Journal j, int p) {
         int yrs = Config.years(w.age[p]);
         Journal.Life l = j == null ? null : j.life[p];
@@ -73,6 +74,7 @@ public final class HealthText {
         sb.append('\n');
     }
 
+    /** What p is doing, for how long, tiredness and urges. */
     static void doing(StringBuilder sb, World w, int p) {
         int mb = p * MIND_N, bb = p * BLOOD_N;
         sb.append(String.format("Doing: %s (%d days)   tired %d%%   urges: food %d work %d rest %d%n", GOAL_NAME[w.mind[mb + M_GOAL] & 0xFF],
@@ -94,6 +96,7 @@ public final class HealthText {
             sb.append("Trade: ").append(Settlement.type(w, j).prof).append(" at the ").append(Settlement.type(w, j).label()).append('\n');
     }
 
+    /** Vital signs: blood volume, pressure, temperature, sugar, oxygen and the rest. */
     static void vitals(StringBuilder sb, World w, int p) {
         int bb = p * BLOOD_N, b2 = p * BLOOD2_N;
         int t = w.blood[bb + B_TEMP], g = w.blood2[b2 + B2_GLU];
@@ -108,17 +111,20 @@ public final class HealthText {
                 w.fat[p] / 100, w.warmth[p] / 100, w.immun[p] / 100, w.stress[p] / 100));
     }
 
+    /** What the body can do (the FN_ scores). */
     static void body(StringBuilder sb, World w, int p) {
         sb.append("\nWHAT THE BODY CAN DO (100 = full)");
         for (int i = 0; i < NFN; i++) sb.append(i % 5 == 0 ? "\n  " : "").append(String.format("%-8s %3d   ", FN_NAME[i], w.func[p * NFN + i] / 100));
     }
 
+    /** State of mind (the PSY_ scores). */
     static void mind(StringBuilder sb, World w, int p) {
         sb.append("\n\nMIND");
         for (int i = 0; i < NPSY; i++) sb.append(i % 4 == 0 ? "\n  " : "").append(String.format("%-10s %4d   ", PSY_NAME[i], w.psy[p * NPSY + i] / 100));
         sb.append("\n  (mood and social run -100..100, the rest 0..100)\n");
     }
 
+    /** Health of each organ, muscle and joint (sex-specific parts left out). */
     static void organs(StringBuilder sb, World w, int p) {
         sb.append("\nORGANS, MUSCLES AND JOINTS (health %)\n");
         long absent = w.sex[p] == SEX_M ? Body.femaleOnly : Body.maleOnly;
@@ -135,6 +141,7 @@ public final class HealthText {
         sb.append("  (! = can't be used for good, < = badly damaged)\n");
     }
 
+    /** Bone density and strength, and the damaged bones. */
     static void bones(StringBuilder sb, World w, int p) {
         sb.append("\nBONES\n");
         sb.append(String.format("  density %d%%   bone strength %d%%%n", w.bmd[p] / 100, w.boneStr[p]));
@@ -147,6 +154,7 @@ public final class HealthText {
         sb.append(nb == 0 ? "  all 206 bones whole\n" : "\n");
     }
 
+    /** p's current conditions: name, where, how bad, how long. */
     static void conditions(StringBuilder sb, World w, int p) {
         sb.append("\nCONDITIONS (").append(w.affN[p]).append(")\n");
         int lines = 0;

@@ -214,6 +214,11 @@ public final class Estate {
         return s != NOBODY && w.sex[k] == SEX_F ? s : k;
     }
 
+    /**
+     * Yearly, once farming: shares out unclaimed field and orchard land among hearths that want more. With a
+     * strong hierarchy the chief wants more and the most prestigious claim first; otherwise the neediest do.
+     * When fields are given up, every holding shrinks to fit.
+     */
     static void claim(World w) {
         if (!Farming.farms(w)) return;
         long total = (long) (w.fields + w.orchardTiles) * Farming.FIELD_HA * 100;
@@ -358,11 +363,17 @@ public final class Estate {
         pass(w, p);
     }
 
+    /** p died or left: their larder, land and herd share pass on (pass()). */
     public static void left(World w, int p) {
         if (Hearths.OFF) return;
         pass(w, p);
     }
 
+    /**
+     * Inheritance: the larder goes to the spouse, else the hearth's oldest, else kin. Land and herd shares go to the
+     * heirs (heirs()): under strong hierarchy the eldest son takes all the land and half the herd; otherwise
+     * they share equally. With no heirs the land falls free.
+     */
     static void pass(World w, int p) {
         boolean any = w.larder[p] > 0 || w.land[p] > 0 || w.herdSh[p] > 0;
         // the food: to the spouse, else the hearth's oldest member, else the kin
@@ -435,6 +446,7 @@ public final class Estate {
         return out;
     }
 
+    /** Whole years in d days. */
     static int years(int d) { return meatbox.core.Config.years(d); }
 
     // =====================================================================================

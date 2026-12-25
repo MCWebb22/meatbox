@@ -40,6 +40,7 @@ public final class Soil {
     private Soil() {}
 
     static int threeField = -1, haber = -1, plough = -1;
+    /** Resolves the three-field, Haber and plough tech ids, once. */
     static void ids() {
         if (threeField >= 0) return;
         threeField = Techs.get("three_field").id;
@@ -47,10 +48,15 @@ public final class Soil {
         plough = Techs.get("plough").id;
     }
 
+    /** Daily hook: does the yearly update on the first day of each year. */
     public static void day(World w) {
         if (w.day % 365 == 0) year(w);
     }
 
+    /**
+     * Yearly: draws this year's rain (wet and dry years run on), then for every tile erodes, floods and
+     * rebuilds soil; ploughing doubles erosion, rotation and fertiliser slow the wear on fields.
+     */
     static void year(World w) {
         ids();
         int kick = 0;

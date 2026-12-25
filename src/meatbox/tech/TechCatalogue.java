@@ -106,8 +106,10 @@ public final class TechCatalogue {
         rotations(o);
     }
 
+    /** Makes text safe inside a Markdown table cell. */
     static String md(String s) { return s.replace("|", "/"); }
 
+    /** The eras table. */
     static void eras(PrintStream o) {
         o.println("\n## Eras\n");
         o.println("Pace = history-years that pass per sim-year for a tribe of 100 (more people go faster). [tune]\n");
@@ -117,6 +119,7 @@ public final class TechCatalogue {
             o.printf("| %s | %s | %s | %d | %s |%n", e.name(), Units.year(e.from()), e.to() >= 2100 ? "now" : Units.year(e.to()), e.pace(), e.note());
     }
 
+    /** The technologies table, grouped by era, with each one's effect in the sim. */
     static void techs(PrintStream o) {
         o.println("\n## Technologies\n");
         o.println("In first-known-date order, which is the order the sim learns them. *Does in the sim* lists a direct effect;"
@@ -134,12 +137,14 @@ public final class TechCatalogue {
         }
     }
 
+    /** A recipe as "3 wood, 2 stone". */
     static String recipe(int[] r) {
         StringBuilder sb = new StringBuilder();
         for (int m = 0; m < Materials.NSIM; m++) if (r[m] > 0) sb.append(sb.length() == 0 ? "" : ", ").append(r[m]).append(' ').append(Materials.SIM[m]);
         return sb.toString();
     }
 
+    /** The dwellings table: warmth, size, labour, materials. */
     static void dwellings(PrintStream o) {
         o.println("\n## Dwellings\n");
         o.println("Warmth = degrees C kept above the outdoors before the fire, at full repair. Labour in person-days. All are built in the sim"
@@ -153,6 +158,7 @@ public final class TechCatalogue {
         }
     }
 
+    /** The workplaces and public buildings table. */
     static void workplaces(PrintStream o) {
         o.println("\n## Workplaces and public buildings\n");
         o.println("Built in the sim when the tech is known and the population reaches *min pop*; one person is taken on there and the"
@@ -169,6 +175,7 @@ public final class TechCatalogue {
         }
     }
 
+    /** The professions table. */
     static void professions(PrintStream o) {
         o.println("\n## Professions\n");
         o.println("| Trade | From | Common until | Works at | What they do |");
@@ -180,6 +187,7 @@ public final class TechCatalogue {
                     p.building().isEmpty() ? "-" : Structures.get(p.building()).name, md(p.does()));
     }
 
+    /** The crafted kit table, by kit class, best first. */
     static void kit(PrintStream o) {
         o.println("\n## The crafted kit\n");
         o.println("What people make in the sim. The tribe keeps a stock of each class; items wear out; crafters replace them with the"
@@ -192,6 +200,7 @@ public final class TechCatalogue {
         }
     }
 
+    /** The items tables, one per category. */
     static void items(PrintStream o) {
         o.println("\n## Items\n");
         for (int c = 0; c < Items.NCAT; c++) {
@@ -203,6 +212,7 @@ public final class TechCatalogue {
         }
     }
 
+    /** The materials tables: the seven gathered stocks, then every material. */
     static void materials(PrintStream o) {
         o.println("\n## Materials\n");
         o.println("The sim tracks seven gathered stocks: " + String.join(", ", Materials.SIM) + ".\n");
@@ -215,8 +225,10 @@ public final class TechCatalogue {
         }
     }
 
+    /** An animal density for the table: whole numbers from 10 up, 2 significant figures below. */
     static String density(double d) { return d == 0 ? "-" : d >= 10 ? String.format("%.0f", d) : String.format("%.2g", d); }
 
+    /** The animals table: densities by habitat, growth rate, size. */
     static void animals(PrintStream o) {
         o.println("\n## Animals\n");
         o.println("Head per km2 in forest / open land / water; r = fastest yearly growth. The browser shows the wild ones in each place"
@@ -237,10 +249,13 @@ public final class TechCatalogue {
         }
     }
 
+    /** "-" for an empty string. */
     static String or(String s) { return s.isEmpty() ? "-" : s; }
 
+    /** When crop c reaches this land, in words. */
     static String here(Crops.Crop c) { return c.here() == Crops.NEVER ? "never (too cold)" : Units.year(c.here()); }
 
+    /** The crops tables, by kind. */
     static void crops(PrintStream o) {
         o.println("\n## Crops\n");
         o.println("Every plant people are known to have domesticated, by kind. *Domesticated* is the first good evidence of the"
@@ -269,6 +284,7 @@ public final class TechCatalogue {
         }
     }
 
+    /** What was first domesticated, and first grown here, in each era. */
     static void cropsByPeriod(PrintStream o) {
         o.println("\n## Crops by period\n");
         o.println("What was first domesticated in each era, anywhere in the world, and what reached this land in it.\n");
@@ -284,6 +300,7 @@ public final class TechCatalogue {
         }
     }
 
+    /** What the fields, gardens and orchards grow, year by year. */
     static void rotations(PrintStream o) {
         o.println("\n## What the fields grow\n");
         o.println("**In the sim**: once the tribe knows farming, its fields grow the year's rotation: the three best staples"

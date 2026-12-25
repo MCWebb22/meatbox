@@ -18,6 +18,9 @@ import static meatbox.core.Config.*;
 public final class TextMode {
     private TextMode() {}
 
+    /**
+     * --text: runs `years` years through the browser's day step and prints its headline and panels as plain text.
+     */
     public static void run(World w, Sim sim, int years, java.io.PrintStream out) {
         Browser b = new Browser(w, sim);
         for (int d = 0; d < years * 365 && w.popCount > 0; d++) b.step();

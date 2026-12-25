@@ -89,6 +89,7 @@ public final class Talk {
     /** Between two groups' speech (-1 us, else a band). */
     public static int groups(World w, int g, int h) { return intel(w, lang(w, g), lang(w, h)); }
 
+    /** The language group g speaks (-1 = us, else band g). */
     static int lang(World w, int g) { return g < 0 ? w.usLang : w.bandLang[g]; }
 
     /** How well p gets by in language l: their best tongue's fluency times how close it is. */
@@ -170,6 +171,10 @@ public final class Talk {
         w.talkMonth = -1;
     }
 
+    /**
+     * Yearly: people pick up the band's speech and a second tongue from those they live with, and lose a
+     * second tongue nobody here speaks from birth any more.
+     */
     static void learn(World w) {
         int us = w.usLang;
         // native speakers of each language living with us (a heritage tongue lives on while someone speaks it from birth)
@@ -213,6 +218,10 @@ public final class Talk {
     /** How many of our people can speak for us with band b. */
     public static int goBetweens(World w, int b) { refresh(w); return w.bridgers[b]; }
 
+    /**
+     * Once a month: for each band, how well we can talk with it (closeness of speech, or our go-betweens: people
+     * of 12 and over who speak both well) and how many go-betweens there are. Cached for the month.
+     */
     static void refresh(World w) {
         int m = w.day / 30;
         if (w.talkMonth == m) return;

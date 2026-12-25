@@ -113,22 +113,28 @@ public final class Region {
     private final long[] tKey = new long[8192];
     private final int[]  tVal = new int[8192];
 
+    /** Used by generate(): an empty region with the tile-key cache cleared. */
     private Region() { java.util.Arrays.fill(tKey, -1L); }
 
     // =====================================================================================
     //  READING IT
     // =====================================================================================
     public static int cx(int xKm) { return Math.max(0, Math.min(W - 1, Math.floorDiv(xKm + HALF_KM, CELL_KM))); }
+    /** Region cell row for a km offset south of the centre, clamped to the map. */
     public static int cy(int yKm) { return Math.max(0, Math.min(H - 1, Math.floorDiv(yKm + HALF_KM, CELL_KM))); }
+    /** Region cell index for a km offset from the centre. */
     public static int cell(int xKm, int yKm) { return cy(yKm) * W + cx(xKm); }
     /** km of a cell's centre. */
     public static int kmX(int c) { return (c % W) * CELL_KM - HALF_KM + CELL_KM / 2; }
+    /** km south of the map centre, of cell c's centre. */
     public static int kmY(int c) { return (c / W) * CELL_KM - HALF_KM + CELL_KM / 2; }
 
+    /** Is (xKm, yKm) land (not lake or sea)? True when there is no region map. */
     public static boolean landAt(World w, int xKm, int yKm) {
         return w.region == null || w.region.ground[cell(xKm, yKm)] > R_LAKE;
     }
 
+    /** Words for the ground at (xKm, yKm), for the windows. */
     public static String groundAt(World w, int xKm, int yKm) {
         if (w.region == null) return "land";
         int c = cell(xKm, yKm);
@@ -296,6 +302,7 @@ public final class Region {
 
     /** km east / south of the first camp of local tile (x, y)'s centre. */
     static double localKmX(Region g, int x) { return (x - g.firstX) * TILE_KM; }
+    /** km south of the first camp of local tile row y's centre. */
     static double localKmY(Region g, int y) { return (y - g.firstY) * TILE_KM; }
     static final double TILE_KM = 0.5;
 
@@ -532,6 +539,9 @@ public final class Region {
         g.farmedLog.add(new int[] {year, farmed, (int) far});
     }
 
+    /**
+     * Records the first farmer seen in the region (who, when, where): the frontier's speed is measured from here.
+     */
     static void first(Region g, World w, int who, int x, int y) {
         if (g.firstFarmer != Integer.MIN_VALUE) return;
         g.firstFarmer = who;
@@ -600,8 +610,10 @@ public final class Region {
         return sb.toString();
     }
 
+    /** One character for band b on the regional map: A-Z, then a-z, then digits. */
     public static char bandChar(int b) { return b < 26 ? (char) ('A' + b) : b < 52 ? (char) ('a' + b - 26) : (char) ('0' + (b - 52) % 10); }
 
+    /** The regional map's key line: one character and name for each ground kind. */
     public static String key() {
         StringBuilder sb = new StringBuilder("key: ");
         for (int k = 0; k < NR; k++) sb.append(R_CH[k]).append(' ').append(R_NAME[k]).append("  ");

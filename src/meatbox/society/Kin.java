@@ -54,6 +54,7 @@ public final class Kin {
         }
         return Math.min(10000, sum);
     }
+    /** Is serial s (not 0) in the list? */
     private static boolean in(int[] list, int s) { if (s == 0) return false; for (int x : list) if (x == s) return true; return false; }
 
     /** Called at birth: the baby's four grandparents are its parents' parents. */

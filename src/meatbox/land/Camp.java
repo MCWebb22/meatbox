@@ -97,27 +97,21 @@ public final class Camp {
         // per-tile carried amounts go into a summed-area table and each ring band is
         // two box lookups. Each tile is still rounded down on its own, as in score().
         final int W1 = MAP_W + 1;
-        long[] f = new long[MAP_SIZE], wv = new long[MAP_SIZE];
+        final int[][] bands = BANDS;
+        final int nb = bands.length;
+        long[][] scratch = SCRATCH.get();
+        long[] f = scratch[nb], wv = scratch[nb + 1];
+        java.util.Arrays.fill(wv, 0);
         for (int t = 0; t < MAP_SIZE; t++) {
             long grows = (long) FORAGE_YIELD[w.map[t]] * w.growQ[t] / 100;
             f[t] = w.forage[t] + grows / 4;
             if (Trees.cuttable(w, t)) wv[t] = Math.max(0, w.woodStock[t] - w.woodCap[t] * FELL_FLOOR / 100);
         }
-        // ring bands [lo, hi] with one carry% each: food, then wood
-        int[][] bands = new int[2 * (CAMP_R + 1)][];
-        int nb = 0;
-        for (int kind = 0; kind < 2; kind++)
-            for (int d = 0; d <= CAMP_R; ) {
-                int c = carryAt(kind, d), hi = d;
-                while (hi + 1 <= CAMP_R && carryAt(kind, hi + 1) == c) hi++;
-                bands[nb++] = new int[] {kind, d, hi, c};
-                d = hi + 1;
-            }
-        long[][] sat = new long[nb][];
+        long[][] sat = scratch;
         for (int k = 0; k < nb; k++) {
             long[] v = bands[k][0] == 0 ? f : wv;
             int c = bands[k][3];
-            long[] a = new long[W1 * (MAP_H + 1)];
+            long[] a = sat[k];              // row 0 and column 0 stay 0; every other cell is rewritten below
             for (int y = 0; y < MAP_H; y++) {
                 long row = 0;
                 for (int x = 0; x < MAP_W; x++) {
@@ -125,7 +119,6 @@ public final class Camp {
                     a[(y + 1) * W1 + x + 1] = a[y * W1 + x + 1] + row;
                 }
             }
-            sat[k] = a;
         }
         int best = -1; long bs = -1;
         for (int i = 0; i < MAP_SIZE; i++) {
@@ -142,6 +135,35 @@ public final class Camp {
         }
         return best;
     }
+
+    /**
+     * Ring bands {kind, lo, hi, carry%}: runs of ring distances lo..hi from the camp that share
+     * one carry % (kind 0 food, 1 wood). Depends only on Config, so it is worked out once.
+     */
+    private static final int[][] BANDS = bands();
+    /** Builds BANDS: walks ring distances 0..CAMP_R and groups neighbouring rings with the same carry %. */
+    private static int[][] bands() {
+        java.util.List<int[]> out = new java.util.ArrayList<>();
+        for (int kind = 0; kind < 2; kind++)
+            for (int d = 0; d <= CAMP_R; ) {
+                int c = carryAt(kind, d), hi = d;
+                while (hi + 1 <= CAMP_R && carryAt(kind, hi + 1) == c) hi++;
+                out.add(new int[] {kind, d, hi, c});
+                d = hi + 1;
+            }
+        return out.toArray(new int[0][]);
+    }
+    /**
+     * best()'s working arrays, kept per thread (worlds may run side by side): one summed-area
+     * table per band, then the food and wood values per tile. ~1 MB that was allocated monthly.
+     */
+    private static final ThreadLocal<long[][]> SCRATCH = ThreadLocal.withInitial(() -> {
+        long[][] s = new long[BANDS.length + 2][];
+        for (int k = 0; k < BANDS.length; k++) s[k] = new long[(MAP_W + 1) * (MAP_H + 1)];
+        s[BANDS.length] = new long[MAP_SIZE];
+        s[BANDS.length + 1] = new long[MAP_SIZE];
+        return s;
+    });
 
     /** Carry % at ring distance d: kind 0 food, 1 wood (as in score()). */
     static int carryAt(int kind, int d) {
@@ -184,6 +206,7 @@ public final class Camp {
         return MOVE_GAIN_PCT + (all == 0 ? 0 : HOUSE_GAIN_PCT * fixed / all);
     }
 
+    /** Can building b be carried along when the camp moves (tents and huts, not houses)? */
     public static boolean portable(World w, int b) { return Settlement.type(w, b).labour <= PORTABLE_LABOUR; }
 
     /** Monthly: move if a much better site is in reach of the map. */
@@ -198,6 +221,11 @@ public final class Camp {
         moveTo(w, b);
     }
 
+    /**
+     * Moves the camp to tile t: counts the move and its distance, carries what can be carried
+     * (Settlement.moveCamp), lets orchards go wild, marks the tree and water maps for Mind to rebuild,
+     * and logs where the band went.
+     */
     static void moveTo(World w, int t) {
         int ox = w.homeX, oy = w.homeY, nx = t & (MAP_W - 1), ny = t >>> 6;
         int km10 = (int) Math.round(Math.hypot(nx - ox, ny - oy) * 5);
@@ -219,12 +247,16 @@ public final class Camp {
               + " by the " + (nearLake(w, t) ? "lake" : "river") + (left > 0 ? "; " + left + " buildings left behind" : ""));
     }
 
+    /** Is tile t beside a lake (any of its 8 neighbours)? Lakeshore camps score better: water and fish. */
     static boolean nearLake(World w, int t) {
         int x = t & (MAP_W - 1), y = t >>> 6;
         for (int d = 0; d < 8; d++) if (w.ground[(y + World.DIR_DY[d]) * MAP_W + x + World.DIR_DX[d]] == G_LAKE) return true;
         return false;
     }
 
+    /**
+     * "north-east" style words for a move of (dx, dy) tiles; a mostly north-south move drops the east-west part.
+     */
     static String dirName(int dx, int dy) {
         String ns = dy < 0 ? "north" : dy > 0 ? "south" : "";
         String ew = dx < 0 ? "west" : dx > 0 ? "east" : "";

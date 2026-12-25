@@ -80,6 +80,7 @@ public final class Screen extends JPanel {
     public final Font font = new Font(Font.MONOSPACED, Font.PLAIN, 15);
     public int cw, chh, asc;                                   // cell width, height, baseline
 
+    /** The character-grid window for world w (the classic meatbox screen). */
     public Screen(World w, Sim sim) {
         this.w = w;
         this.sim = sim;
@@ -153,8 +154,10 @@ public final class Screen extends JPanel {
     public int cr, cc;                                  // cursor
     public Color pen = FG;
 
+    /** Moves the cursor to (row, column), 1-based, and resets the pen colour. */
     public void at(int row, int c) { cr = row - 1; cc = c - 1; pen = FG; }
 
+    /** Writes s at the cursor in the pen colour, clipping at the grid's edges. */
     public void put(String s) {
         for (int i = 0; i < s.length(); i++) {
             if (cr >= 0 && cr < ROWS && cc >= 0 && cc < COLS) {
@@ -165,8 +168,11 @@ public final class Screen extends JPanel {
             cc++;
         }
     }
+    /** Writes s in colour c. */
     public void put(String s, Color c) { Color old = pen; pen = c; put(s); pen = old; }
+    /** Writes s padded with spaces to width. */
     public void pad(String s, int width) { put(s); for (int i = s.length(); i < width; i++) put(" "); }
+    /** Writes v right-aligned in width columns. */
     public void num(int v, int width) { put(String.format("%" + (width > 0 ? width : "") + "d", v)); }
     /** Clear to end of line (ANSI "ESC[K"). */
     public void eol() { while (cc < COLS) { put(" "); } }
@@ -412,9 +418,12 @@ public final class Screen extends JPanel {
         }
     }
 
+    /** Writes s in colour c padded to width. */
     public void pad(String s, int width, Color c) { put(s, c); for (int i = s.length(); i < width; i++) put(" "); }
+    /** Writes a 0..10000 value as 0..100, green when high, red when low. */
     public void pctShort(int v) { put(String.valueOf(v / 100), v >= 7000 ? GREEN : v >= 3000 ? YELLOW : RED); }
 
+    /** p's blood value in slot (B_ index). */
     public int b(int p, int slot) { return w.blood[p * BLOOD_N + slot]; }
 
     /** High is good: green >= 90 %, yellow >= 70 %, else red. */

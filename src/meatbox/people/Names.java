@@ -91,6 +91,7 @@ public final class Names {
                 if (!TRAD_OF.containsKey(mm.key())) throw new IllegalStateException("no names for " + mm.key() + " in " + fam.name());
     }
 
+    /** The index of naming tradition `key`, or -1. */
     public static int trad(String key) { Integer t = TRAD_OF.get(key); return t == null ? -1 : t; }
 
     /** "ancient-scandinavian" -> "Ancient Scandinavian". */
@@ -277,6 +278,9 @@ public final class Names {
         return false;
     }
 
+    /**
+     * Is given name id already used by a living member of family fam (other than p)? Siblings get different names.
+     */
     static boolean taken(World w, int p, int id, int fam) {
         for (int i = 0; i < w.popHi; i++)
             if (i != p && w.alive[i] && w.given[i] == id && (w.fam[i] & 0xFF) == fam) return true;
@@ -331,5 +335,6 @@ public final class Names {
         return z ^ (z >>> 31);
     }
 
+    /** How many names there are in all traditions. */
     public static int count() { return NAME.length; }
 }

@@ -44,8 +44,13 @@ public final class Conflict {
     static final int ASSAULT_P = 20;          // [tune] per 10,000 a month at hatred -90, average temper
     static final int RECENT_DAYS = 90;        // a wound counts as the assailant's doing for this long
 
+    /** Daily hook: nothing runs daily yet (quarrels are monthly). */
     static void daily(World w) {}
 
+    /**
+     * Monthly: bad ties may turn into fights between adults; violent customs, men, youth, impulsiveness and
+     * anger make it likelier. Fights wound and sometimes kill, which starts feuds.
+     */
     static void monthly(World w) {
         Rng r = w.socRng;
         int viol = Culture.us(w, Culture.C_VIOL);
@@ -102,6 +107,7 @@ public final class Conflict {
         return ENV[E_FIREARMS] != 0 || meatbox.build.Research.year(w) > 1500 ? CatalogueGbd.GUNSHOT.id : CatalogueGbd.STAB.id;
     }
 
+    /** How hard p hits: work capacity, less for women, children and the old. */
     static int strength(World w, int p) {
         int s = w.func[p * NFN + FN_WORK];
         if (w.sex[p] == SEX_F) s = s * 6 / 10;
@@ -136,6 +142,10 @@ public final class Conflict {
                 || cause == meatbox.illness.Catalogue.WOUNDINF.id || cause == meatbox.illness.Catalogue.TETANUS.id;
     }
 
+    /**
+     * p died: if it was a recent violent death by one of ours, the killer is known (or not) and the band
+     * may punish them or the kin start a feud. Strangers' killings are counted as war dead.
+     */
     static void died(World w, int p) {
         if (w.day - w.assailDay[p] > RECENT_DAYS || !violent(w.cause[p])) return;
         if (w.assailBand[p] != -1) {                         // killed by strangers (War counts these)
@@ -159,6 +169,7 @@ public final class Conflict {
         if (w.alive[k]) justice(w, k, p);
     }
 
+    /** The killer's motive for the log: spouse, kin, feud or jealousy. */
     static String motive(World w, int k, int p) {
         if (Bonds.married(w, k, p)) return ", " + (w.sex[k] == SEX_M ? "his wife" : "her husband");
         String kin = Kin.word(w, k, p);
@@ -209,6 +220,7 @@ public final class Conflict {
         Society.history(w, Society.H_LAW, k, kn + "'s family paid a blood price to " + Society.who(w, victim) + "'s kin");
     }
 
+    /** The band puts killer k to death. */
     static void execute(World w, int k, int by, String how) {
         w.executed[k] = true;
         w.executions++;
@@ -216,6 +228,7 @@ public final class Conflict {
         Society.history(w, Society.H_LAW, k, Society.who(w, k) + " was put to death " + how);
     }
 
+    /** The band drives killer k out; k goes to a partner band if there is one. */
     static void exile(World w, int k) {
         int b = Neighbours.partnerBand(w);
         w.exiles++;
@@ -234,5 +247,6 @@ public final class Conflict {
         Society.note(w, h, "found out that " + Society.who(w, m) + " had lain with " + Society.who(w, lover));
     }
 
+    /** Whole years in d days. */
     static int years(int d) { return meatbox.core.Config.years(d); }
 }

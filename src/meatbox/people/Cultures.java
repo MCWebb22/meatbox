@@ -63,6 +63,7 @@ public final class Cultures {
 
         public final String preM, sufM, preF, sufF;
         Byname(String preM, String sufM, String preF, String sufF) { this.preM = preM; this.sufM = sufM; this.preF = preF; this.sufF = sufF; }
+        /** The byname formed from a parent's name ("" where none is shown). */
         public String of(String parent, boolean female) {
             if (this == NONE || this == ROMAN) return "";
             if (this == ETHIOPIAN || this == PATRONYM_PLAIN) return parent;
@@ -75,11 +76,16 @@ public final class Cultures {
 
     /** A family of naming traditions. grandPct: how often a child is named after a grandparent (%). */
     public record Family(int id, String name, int region, Byname byname, int bynameFrom, int grandPct, List<Member> members) {
+        /** The earliest year any of its traditions was in use. */
         public int oldest() { int y = Integer.MAX_VALUE; for (Member m : members) y = Math.min(y, m.from); return y; }
     }
 
     public static final List<Family> ALL = new ArrayList<>();
 
+    /**
+     * Adds a naming family: name, source region, how bynames are formed and from when, % of children named
+     * after a grandparent, and its member traditions as "key@from[:to]" (years they were in use).
+     */
     private static void f(String name, int region, Byname by, int byFrom, int grandPct, String members) {
         List<Member> ms = new ArrayList<>();
         for (String s : members.trim().split("\\s+")) {

@@ -61,6 +61,7 @@ public final class CampView extends JPanel {
     /** Glyphs most fonts draw small: drawn a size up so faces and hearths read at a glance. */
     static final String BIG = "\u263A\u263B\u263C\u2663\u2660\u03A9\u0398";
 
+    /** The camp map window for world w. */
     public CampView(World w, Sim sim) {
         this.w = w;
         this.sim = sim;
@@ -98,6 +99,7 @@ public final class CampView extends JPanel {
         return new Font(Font.MONOSPACED, style, size);
     }
 
+    /** Opens the camp map window (on the Swing thread) and starts the clock. */
     public static void open(World w, Sim sim) {
         SwingUtilities.invokeLater(() -> {
             JFrame f = new JFrame("Meatbox - camp map");
@@ -114,6 +116,7 @@ public final class CampView extends JPanel {
         });
     }
 
+    /** One tick of the clock: runs the days for the current speed (unless paused) and redraws. */
     public void frame() {
         if (!paused) for (int d = 0; d < SPEEDS[speedIdx]; d++) sim.day();
         refresh();
@@ -127,6 +130,7 @@ public final class CampView extends JPanel {
         repaint();
     }
 
+    /** Scrolls the view so (x, y) is in the middle, kept on the map. */
     public void centre(int x, int y) {
         vx = Math.max(0, Math.min(CampMap.SIZE - VIEW_W, x - VIEW_W / 2));
         vy = Math.max(0, Math.min(CampMap.SIZE - VIEW_H, y - VIEW_H / 2));
@@ -192,6 +196,7 @@ public final class CampView extends JPanel {
             if (map.who[i] == sel) { centre(i % CampMap.SIZE, i / CampMap.SIZE); return; }
     }
 
+    /** A click: in the world view, opens that tile's map; on the camp map, selects the person there. */
     void click(int px, int py) {
         int[] c = cellAt(px, py);
         if (c == null) return;
@@ -209,6 +214,7 @@ public final class CampView extends JPanel {
         return new int[]{vx + cx, vy + cy};
     }
 
+    /** Clamps v to lo..hi. */
     static int clamp(int v, int lo, int hi) { return Math.max(lo, Math.min(hi, v)); }
 
     // =====================================================================================
@@ -262,6 +268,7 @@ public final class CampView extends JPanel {
         return out;
     }
 
+    /** The header line: date, season, temperature, people, food days, wood, place, speed. */
     public String headerText() {
         String tile = places().name[Places.of(map.tx, map.ty)];
         return String.format("Year %d Day %d  %s %.0fC  Pop %d  Food %dd  Wood %d   %s  (%s)   x%dd%s",
@@ -270,8 +277,10 @@ public final class CampView extends JPanel {
             worldMode ? "WORLD - pick a tile, Enter to look" : tile + " (tile " + map.tx + "," + map.ty + ")",
             worldMode ? "1 cell = 500 m" : "1 cell = 1 m, " + (map.evening ? "evening: everyone home" : "daytime: out at work"), SPEEDS[speedIdx], paused ? "  PAUSED" : "");
     }
+    /** Place names, made on first use. */
     Places places() { if (places == null) places = new Places(w); return places; }
 
+    /** One line about person p: name, age, what they are doing, how they are. */
     public String personText(int p) {
         if (p < 0 || !w.alive[p]) return "nobody selected";
         String state = CampLayers.hurtOrSick(w, p) ? (w.bed[p] ? "in bed, " : "") + "hurt or sick" : "well";
@@ -279,6 +288,7 @@ public final class CampView extends JPanel {
             Config.years(w.age[p]), GOAL_NAME[w.mind[p * MIND_N + M_GOAL] & 0xFF], state);
     }
 
+    /** What is under the mouse, in words. */
     String underMouse() {
         int[] c = cellAt(mouseX, mouseY);
         if (c == null) return "";
@@ -428,5 +438,6 @@ public final class CampView extends JPanel {
         out.print("\u001b[0m");
         out.flush();
     }
+    /** The ANSI escape for 24-bit colour c (for the text dump). */
     static String ansi(Color c) { return "\u001b[38;2;" + c.getRed() + ";" + c.getGreen() + ";" + c.getBlue() + "m"; }
 }

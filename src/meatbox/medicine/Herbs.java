@@ -49,13 +49,20 @@ public final class Herbs {
             this.name = name; this.latin = latin; this.habitat = habitat; this.fromMonth = fromMonth; this.toMonth = toMonth;
             this.fromYear = fromYear; this.tox = tox; this.organ = organ; this.abort = abort; this.note = note;
         }
+        /** What it really does for one use, % (the truth, which people only learn by trying). */
         Herb does(int use, int pct) { effect[use] = pct; return this; }
+        /** Can it be picked in this month (0 = January)? The season may run over the new year. */
         public boolean inSeason(int month) { return fromMonth <= toMonth ? month >= fromMonth && month <= toMonth : month >= fromMonth || month <= toMonth; }
+        /** The use it works best for. */
         public int best() { int b = 0; for (int u = 1; u < NUSE; u++) if (effect[u] > effect[b]) b = u; return b; }
     }
 
     public static final List<Herb> ALL = new ArrayList<>();
     static final int ALWAYS = Integer.MIN_VALUE;
+    /**
+     * Adds a remedy plant to the catalogue (name, Latin name, habitat, months it can be picked, first year it is
+     * known, toxicity, the organ it harms, whether it can cause abortion, and a note).
+     */
     static Herb h(String name, String latin, int habitat, int from, int to, int year, int tox, int organ, boolean abort, String note) {
         Herb x = new Herb(name, latin, habitat, from, to, year, tox, organ, abort, note);
         x.id = ALL.size();
@@ -135,6 +142,8 @@ public final class Herbs {
     public static final int NKNOW = N * NUSE;
     static { if (ALL.size() != N) throw new IllegalStateException("Herbs: N must be " + ALL.size()); }
 
+    /** The remedy with this id. */
     public static Herb get(int id) { return ALL.get(id); }
+    /** Index of (herb, use) in a person's per-remedy belief arrays. */
     public static int know(int herb, int use) { return herb * NUSE + use; }
 }

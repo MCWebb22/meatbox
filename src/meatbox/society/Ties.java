@@ -151,6 +151,7 @@ public final class Ties {
         add(w, a, b, d);
     }
 
+    /** Forgets all of p's ties (their slot is about to be reused). */
     public static void clear(World w, int p) {
         int base = p * N;
         for (int k = 0; k < N; k++) { w.tieWho[base + k] = (char) NOBODY; w.tieSer[base + k] = 0; w.tieVal[base + k] = 0; }

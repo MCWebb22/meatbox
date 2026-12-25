@@ -30,6 +30,7 @@ public final class Wildlife {
     public final World w;
     public final Rng rng;
 
+    /** Words about the wild animals of world w; its own RNG, so looking never moves the sim's. */
     public Wildlife(World w) {
         this.w = w;
         this.rng = new Rng(0xA11A1L ^ w.day);
@@ -38,8 +39,10 @@ public final class Wildlife {
     /** Kept for the journal's daily call; the sim moves the animals now (Game.month). */
     public void tick() { }
 
+    /** Animals of species s in place b (game is stored in 1/H of a head). */
     double v(int b, int s) { return w.game[b * NS + s] / (double) Game.H; }
 
+    /** Whole animals of species s in place b. */
     public int count(int b, int s) { return (int) Math.round(v(b, s)); }
     /** For sightings: a rare roamer counts as 1 when its signs are about. */
     public int seen(int b, int s) { int c = count(b, s); return c > 0 ? c : v(b, s) >= 0.1 ? 1 : 0; }
@@ -65,6 +68,9 @@ public final class Wildlife {
         return sb.length() == 0 ? "no animals to speak of" : sb.toString().trim();
     }
 
+    /**
+     * Appends one line of the place's species that pass `in`, most numerous first, at most `show` of them.
+     */
     void group(StringBuilder sb, int b, String title, java.util.function.IntPredicate in, int show) {
         java.util.List<Integer> ss = new java.util.ArrayList<>();
         for (int s = 0; s < NS; s++) if (in.test(s) && (count(b, s) > 0 || v(b, s) >= 0.1)) ss.add(s);

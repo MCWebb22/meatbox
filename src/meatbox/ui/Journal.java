@@ -48,6 +48,7 @@ public final class Journal {
     public static final int MAX_ENTRIES = 2000;      // per person; oldest dropped first
     public static final int MAX_DEPARTED = 150;
 
+    /** One journal line: the day, its kind (EVENT, THOUGHT...) and the text. */
     public record Entry(int day, int kind, String text) {}
 
     /** One person's journal and what the journal remembers about yesterday. */
@@ -80,10 +81,12 @@ public final class Journal {
         public long mMood, mStress; public int mDays, mGrip, mStart = -1;
         public int grip, need = -1;                     // yesterday: in the grip? most pressing personal need
 
+        /** A new, empty journal for the person in slot `slot` (uid survives the slot being reused). */
         public Life(int uid, int slot, String name, int bornDay, int sex) {
             this.uid = uid; this.slot = slot; this.name = name; this.bornDay = bornDay; this.sex = sex;
         }
 
+        /** Adds a line; the oldest goes once MAX_ENTRIES are kept. */
         public void add(int day, int kind, String text) {
             if (entries.size() >= MAX_ENTRIES) { entries.remove(0); dropped++; }
             entries.add(new Entry(day, kind, text));
@@ -106,6 +109,7 @@ public final class Journal {
     final Thoughts thoughts;
     final MindLog mind;
 
+    /** Journals for world w; its own RNG, so writing them never moves the sim's numbers. */
     public Journal(World w, Places places, Wildlife wild) {
         this.w = w; this.places = places; this.wild = wild;
         this.rng = new Rng(0x10A7E5L + w.day);
@@ -129,11 +133,16 @@ public final class Journal {
         l.add(w.day, EVENT, Character.toUpperCase(text.charAt(0)) + text.substring(1) + ".");
     }
 
+    /** p's age in years. */
     public int years(int p) { return Config.years(w.age[p]); }
+    /** The name of the place p is in. */
     public String where(int p) { return places.name[Places.ofPerson(w, p)]; }
+    /** p's full name. */
     public String name(int p) { return w.personName(p); }
+    /** One of the phrasings, at random (journal RNG). */
     public String pick(String... s) { return s[rng.below(s.length)]; }
 
+    /** Opens a journal for p (born on bornDay), linked to their parents' journals. */
     public Life start(int p, int bornDay) {
         uid[p] = nextUid++;
         Life l = new Life(uid[p], p, name(p), bornDay, w.sex[p]);
@@ -234,12 +243,19 @@ public final class Journal {
         System.arraycopy(w.affId, p * NSLOTS, l.aff, 0, NSLOTS);
     }
 
+    /** Hunger in words-sized steps: 0 fed .. 4 wasting. */
     public int hungerBand(int p) { int f = w.fat[p]; return f < FAT_WASTING ? 4 : f < FAT_HUNGER_PAIN ? 3 : f < FAT_IMMUNE ? 2 : f < FAT_OK ? 1 : 0; }
+    /** Cold: 0 warm .. 3 freezing. */
     public int coldBand(int p)   { int t = w.warmth[p]; return t < 3000 ? 3 : t < 6000 ? 2 : t < 8500 ? 1 : 0; }
+    /** Tiredness: 0 fresh .. 3 exhausted. */
     public int tiredBand(int p)  { int t = w.mind[p * MIND_N + M_TIRED] & 0xFF; return t >= EXHAUSTED ? 3 : t >= SEEK_REST ? 2 : t >= 100 ? 1 : 0; }
+    /** Mood: 0 very low .. 4 very good. */
     public int moodBand(int p)   { int m = w.psy[p * NPSY + PSY_MOOD]; return m < -6000 ? 0 : m < -2500 ? 1 : m < 2500 ? 2 : m < 6000 ? 3 : 4; }
+    /** Anxiety: 0 calm .. 2 very anxious. */
     public int anxBand(int p)    { int a = w.psy[p * NPSY + PSY_ANXIETY]; return a >= 7000 ? 2 : a >= 4500 ? 1 : 0; }
+    /** Pain: 0 none .. 3 severe. */
     public int painBand(int p)   { int v = w.blood[p * BLOOD_N + B_PAIN]; return v >= 6000 ? 3 : v >= 3000 ? 2 : v >= 1200 ? 1 : 0; }
+    /** Losing touch with reality: 0 no .. 2 badly. */
     public int psychBand(int p)  { int v = w.psy[p * NPSY + PSY_REALITY]; return v >= 6000 ? 2 : v >= 3000 ? 1 : 0; }
 
     // =====================================================================================
@@ -289,6 +305,7 @@ public final class Journal {
                 "The river here is wider than at home.", "They talk a little differently here.", "I hope I was right to come."));
     }
 
+    /** Closes a journal at death: when, at what age, of what (condition c) and where. */
     public void bury(Life l, int c) {
         l.diedDay = w.day;
         l.diedAge = Config.years(Math.max(0, w.day - l.bornDay));
@@ -299,6 +316,7 @@ public final class Journal {
         if (departed.size() > MAX_DEPARTED) departed.remove(0);
     }
 
+    /** A death is written into the journals of the dead person's family, in their own words. */
     public void mourn(Life dead) {
         for (int q = 0; q < w.popHi; q++) {
             if (!w.alive[q] || life[q] == null) continue;
@@ -314,6 +332,9 @@ public final class Journal {
         }
     }
 
+    /**
+     * A grief line for the death of `dead`, who was the writer's rel ("My son"...); babies are mourned differently.
+     */
     public String grief(String rel, Life dead) {
         boolean child = rel.endsWith("son") || rel.endsWith("daughter");
         if (child && dead.diedAge < 2) return pick("So small. I keep reaching for " + dead.name + ".",
@@ -324,6 +345,7 @@ public final class Journal {
                 "Everything reminds me of " + dead.name + ".", "I keep expecting to see " + dead.name + " by the fire.");
     }
 
+    /** A birth: noted in the baby's journal and the mother's (and the father's). */
     public void newborn(int c) {
         Life l = life[c];
         int m = w.mother[c];
@@ -346,6 +368,7 @@ public final class Journal {
     // =====================================================================================
     public static String date(int day) { return "Y" + day / 365 + " d" + String.format("%03d", day % 365); }
 
+    /** A whole journal as text, one block per day. */
     public static String format(Life l) {
         StringBuilder sb = new StringBuilder();
         if (l.dropped > 0) sb.append("(").append(l.dropped).append(" earlier entries not kept)\n");

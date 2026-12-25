@@ -108,20 +108,25 @@ public final class Neighbours {
     // =====================================================================================
     //  HUNGRY TIMES: FAMILIES GO TO KIN ELSEWHERE
     // =====================================================================================
-    static final int DISPERSE_DAYS = 45;      // [tune] under 45 days of food a head while foraging is at its leanest...
+    static final int DISPERSE_DAYS = 60;      // [tune] under 60 days of food a head...
+    static final int DISPERSE_LEAN = 65536 * 20 / 100;   // [tune] ...while foraging is near its leanest (w.leanQ under 20 %)...
     static final int DISPERSE_MIN_POP = 25;   // [tune] ...a family leaves each month, while the band keeps this many
 
     /**
-     * When the land near camp has been stripped (w.leanQ at 0) and the store runs low,
+     * When the land near camp has been stripped (w.leanQ under DISPERSE_LEAN) and the store runs low,
      * forager families scatter to kin and partners in other bands rather than all
      * starve together: the !Kung, Hadza and Inuit all did so in bad years
      * [src~ Lee 1979; Wiessner 1982 (hxaro); Kelly 1995 ch. 4]. Monthly: one
-     * mother with her husband and young children goes to a friendly band in reach.
+     * mother with her husband and young children goes to a friendly band in reach,
+     * or if none is friendly to the biggest one at peace with us. This is what keeps
+     * a band in step with its land: with 5-6 births a woman and over half the children
+     * growing up, it raises more people than its range feeds, and they live elsewhere.
      */
     static void disperse(World w) {
-        if (Society.OFF || w.leanQ > 0 || w.popCount <= DISPERSE_MIN_POP) return;
+        if (Society.OFF || w.leanQ > DISPERSE_LEAN || w.popCount <= DISPERSE_MIN_POP) return;
         if (w.food >= (long) w.popCount * RATION * DISPERSE_DAYS) return;
         int b = partnerBand(w);
+        if (b < 0) b = biggestAtPeace(w);                      // hungry people go to whoever will have them
         if (b < 0) return;
         int mom = NOBODY;
         for (int tries = 0; tries < 40 && mom == NOBODY; tries++) {
@@ -168,6 +173,10 @@ public final class Neighbours {
         for (int k = 0; k < n; k++) oneMarriage(w);
     }
 
+    /**
+     * One marriage exchange with a partner band: the scarcer sex here comes in, the other sex goes out if we
+     * have singles to spare.
+     */
     static void oneMarriage(World w) {
         int b = partnerBand(w);
         if (b < 0 || w.bandPop[b] < BAND_MIN / 2) return;            // too few there to spare anyone
@@ -212,6 +221,10 @@ public final class Neighbours {
         return newcomer(w, b, sex, ageY, why);
     }
 
+    /**
+     * Makes a newcomer from band b (sex, age in years, why they came): a new person at the camp, with
+     * genes, culture, language and know-how from that band. NOBODY if there is no room.
+     */
     static int newcomer(World w, int b, int sex, int ageY, String why) {
         int p = w.newPerson(sex);
         if (p == -1) return NOBODY;
@@ -274,6 +287,10 @@ public final class Neighbours {
     // =====================================================================================
     static final int[] WANTED = {S_STONE, S_FIBRE, S_CLAY, S_ORE};
 
+    /**
+     * Monthly chance of trade with a partner band: spare food, hides, bone and goods for the materials and
+     * kit we are short of.
+     */
     static void trade(World w) {
         if (w.rng.below(100) >= TRADE_MONTH_PCT) return;
         int b = w.rng.below(NEIGHBOURS);

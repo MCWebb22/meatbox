@@ -507,7 +507,7 @@ public final class World {
     public int  fertQ = 65536;        // today's conception multiplier from food security, out of 65536
     public transient long herdNeedCache = -1;   // Farming.herdNeed, until the herds next change (transient: a cache, not in the fingerprint)
     public long dispersed;            // people who left for other bands in hungry times (Neighbours.disperse)
-    public int  leanQ = 65536;        // how well foraging pays (65536 = fully, 0 = lean times): under-5s' immunity (Food.openStore)
+    public int  leanQ = 65536;        // how well foraging pays (65536 = fully, 0 = lean times): children's immunity, nursing pause, families leaving (Food.openStore)
     public int  fireQ = 65536;        // today's fire: share of heating demand met, out of 65536
     public long gathered, eaten;      // kcal totals (statistics)
     public long gatherTry, gatherGot; // today's foraging: kcal sought vs found

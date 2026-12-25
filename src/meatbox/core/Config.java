@@ -152,7 +152,9 @@ public final class Config {
         // Stands in for the mild underfeeding of weanlings that makes common infections deadly:
         // most child deaths that malnutrition adds come from mild-to-moderate cases [src~ Pelletier 1995, Bull WHO 73:443].
     public static final int LEAN_CHILD_YEARS = 10;       // [tune] weanlings and young children; Pelletier's data are under 5, older children share in it
-    public static final int LEAN_CHILD_IMMUNE_PCT = 70;  // [tune] chosen so bands hold steady with ~3.5-year birth spacing
+    public static final int LEAN_CHILD_IMMUNE_PCT = 60;  // [tune] chosen so ~55 % of forager children reach 15 (real 45-66, Gurven & Kaplan 2007)
+    public static final int LEAN_NURSE_PCT = 25;         // [tune] at the leanest, the nursing pause stands still on up to 25 % of days: hard-working,
+        // thinly fed mothers take longer to conceive again [src~ Ellison 2001; Valeggia & Ellison 2009]
     public static final int FAT_WASTING = 1000;     // under 10 %: the body eats its own organs
     public static final int FAT_BED     = 500;      // under 5 %: too weak to get up
     public static final int FAT_MILK    = 2000;     // mother under 20 %: milk dries up in proportion

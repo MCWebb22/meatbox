@@ -86,6 +86,7 @@ A small band catches a crowd disease from outsiders, burns through the people wh
 
 - flips one coat bit. It is more often a bit the last host's HLA could see, which is immune escape.
 - takes a random step in virulence. Spread follows the square root of virulence (the Anderson-May trade-off).
+- leans back toward 1000 for both (`Strains.SETTLE`). Without that a common cold in a big town climbed to five or six times its strength and killed half the babies.
 
 Virulence scales each day's damage, bleeding and blood infection. Hosts in bed meet fewer people and dead hosts meet nobody, so selection settles where it settles. The headless report prints the evolved virulence of each disease.
 

@@ -22,12 +22,13 @@ Short sections. Read only the one you need.
 | `society/` | couples, kin, ties, leaders, customs and peoples, faiths, the neighbouring bands, feuds, war and realms | `Society`, `Bonds`, `Culture`, `Faith`, `Bands`, `War` |
 | `household/` | households: who eats at which hearth, larders, meat and plant sharing, asking for food, feasts, land and herd ownership, inheritance, bride price, theft, wealth inequality | `Hearths`, `Estate`, `Theft` |
 | `lang/` | made-up languages: sounds, syllable rules, grammar, naming, spelling; descent by sound laws; who speaks what (docs/language.md) | `Speech`, `Language`, `Phon`, `Lexicon` |
-| `tech/` | the encyclopedia, data only: eras, techs, buildings, trades, items, materials, animals, crops | `Units`, `Eras`, `Techs`, `Structures`, `Professions`, `Items`, `Materials`, `Animals`, `Crops`, `TechCatalogue` |
+| `tech/` | the encyclopedia, data only: eras, techs, buildings, trades, items, materials, animals, crops | `Units`, `Eras`, `Techs`, `Structures`, `Professions`, `Items`, `Materials`, `Animals`, `Crops`, `Effects` (what each tech does), `TechCatalogue` |
 | `build/` | what people make of it: water, materials, kit, houses and workplaces, and the daily know-how step | `Water`, `Gathering`, `Crafting`, `Settlement`, `Research` |
-| `knowledge/` | know-how held by people: who can do what, invention, teaching, loss | `Know`, `Invent`, `Teach` |
+| `knowledge/` | know-how held by people: who can do what, invention, teaching, loss; the essential techs of each age and the scientists working on them | `Know`, `Invent`, `Teach`, `Ages`, `Scholars` |
+| `industry/` | mines, works and power stations: what they make, what they burn, what stops without it | `Goods`, `Plants`, `Industry` |
 | `body/` | organs, bones, blood, abilities, genes, a person's illnesses | `Body`, `Bones`, `Skeleton`, `Health`, `BodyChemistry`, `Abilities`, `Genes` (disease genes and the read API for looks and ancestry), `Genome` (128 loci: skin, eyes, hair, height, lactase, immunity genes, HLA, neutral markers, lineages, band gene pools) |
 | `pathogen/` | catching diseases: who meets whom, strains that mutate, immune memory, new diseases from animals | `Profiles` (route, r0, mutation, immunity per disease), `Strains`, `Contagion`, `Spillover` |
-| `medicine/` | nursing the sick, remedies, what people believe works and how they learn it | `Herbs` (32 remedies, true effects), `Healers` (beliefs, teaching, the healer), `Care` (carers, doses, effects) |
+| `medicine/` | nursing the sick, remedies, what people believe works and how they learn it | `Herbs` (32 remedies, true effects), `Healers` (beliefs, teaching, the healer), `Care` (carers, doses, effects), `Treatments` (medical techs and vaccines) |
 | `illness/` | the condition engine and the 550 conditions | `Afflictions`, `Catalogue`, `CatalogueGbd`, `CatalogueDsm`, `Risk`, `Coverage` |
 | `mind/` | decisions and state of mind (camp work on days with nothing pressing) | `Mind`, `Psych`, `Needs`, `BaselineBehaviour` |
 | `people/` | names and personalities: naming traditions, families, Myers-Briggs types and variants; rearing: birth spacing, children's work, grandmothers, orphans (docs/diet.md) | `NameLists`, `Cultures`, `Names`, `Types`, `Personality`, `PeopleCatalogue`, `Rearing` |
@@ -63,6 +64,11 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | change the regional map, where bands live, walking distances or the farming frontier | `land/Region.java` (`generate`, `carry`, `travelKm`, `yearly`); bands' use of it in `society/Bands.java` (`site`, `score`, `move`) |
 | draw the land at any scale (camp map) | `Terrain.cell`, `Terrain.elevAt`, `Terrain.riverWidth` (docs/land.md, *For maps*) |
 | add a technology | one `t(...)` line in `tech/Techs.java`, in date order. `.fx(FX_..., n)` gives it an effect in the sim |
+| change which techs an age must have before the next | `tech/Eras.java` (`ESSENTIAL`, one array per age); the gate is `knowledge/Ages.java` |
+| change how much faster research gets with each age | `knowledge/Scholars.java` (`GROWTH`, `speed`) |
+| change how many scientists a nation has, or who may become one (schooling, family income, later) | `knowledge/Scholars.java` (`PER_MILLION`, `qualified`) |
+| change what a mine, works or power station makes and burns | `industry/Plants.java` (one line per plant), `industry/Goods.java` (use per person); what a tech runs on is `.runsOn(...)` in `tech/Techs.java` |
+| change what a medicine or vaccine does | one `r(...)` line in `medicine/Treatments.java` |
 | add a building or a trade's workplace | one `s(...)` line in `tech/Structures.java` (`.home(people, warmth)` or `.work(trade, W_..., pct, minPop)`), and the trade in `tech/Professions.java` |
 | add a tool, weapon, garment or vessel | one `i(...)` line in `tech/Items.java`. `.kit(class, effect, ...)` makes the sim craft it |
 | add an animal | one `a(...)` line in `tech/Animals.java` (`.dom(year, perPerson)` for livestock) |

@@ -94,7 +94,8 @@ public final class Hazards {
     public static int hearth(World w, int p) {
         int cold = Math.max(0, COLD_COMFORT - (w.outT + Settlement.warmth(w, p)));
         long heat = Math.min(HP_MAX, cold * 4L) * w.fireQ >>> 16;                // 25 C of cold = the fire roaring
-        return (int) Math.min(HP_MAX, 3500 + heat * 65 / 100);
+        long fire = Math.min(HP_MAX, 3500 + heat * 65 / 100);
+        return (int) (fire * (100 - Math.min(60, w.wBonus[meatbox.tech.Structures.W_SAFE])) / 100);   // a fire brigade
     }
 
     /** Injury risk from big livestock (100 kg and up): more head per person, more kicks and gorings. */

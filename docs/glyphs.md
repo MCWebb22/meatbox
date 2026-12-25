@@ -4,7 +4,7 @@ Every kind of thing the camp map (`--camp`) can draw. Made by `java -cp out meat
 the glyph test fails if this file is out of date. No two kinds share both character and colour;
 see `src/meatbox/ui/ascii/Glyphs.java` for the rules and how to add a kind.
 
-255 kinds.
+267 kinds.
 
 ## People
 
@@ -23,7 +23,7 @@ see `src/meatbox/ui/ascii/Glyphs.java` for the rules and how to add a kind.
 
 | Char | Colour | What |
 |---|---|---|
-| `R` | #FFFFFF | Reindeer (kept) |
+| `R` | #FFB4B4 | Reindeer (kept) |
 | `p` | #FFFFFF | Polecat (kept) |
 | `r` | #FFFFFF | Rabbit (kept) |
 | `d` | #FFFFFF | Rock dove (kept) |
@@ -36,7 +36,7 @@ see `src/meatbox/ui/ascii/Glyphs.java` for the rules and how to add a kind.
 | `d` | #FFFF6E | Dog (kept) |
 | `g` | #FFFF6E | Goat (kept) |
 | `s` | #FFFFFF | Sheep (kept) |
-| `C` | #FFB4B4 | Cattle (kept) |
+| `C` | #FFDC96 | Cattle (kept) |
 | `P` | #FFDC96 | Pig (kept) |
 | `c` | #FFFF6E | Cat (kept) |
 | `D` | #FFFFFF | Donkey (kept) |
@@ -254,6 +254,18 @@ see `src/meatbox/ui/ascii/Glyphs.java` for the rules and how to add a kind.
 | `E` | #78FFFF | Phone and electronics shop |
 | `C` | #AAAAFF | Fulfilment centre |
 | `F` | #FF8282 | Solar farm |
+| `Q` | #FFFF5A | Stone quarry |
+| `M` | #FF9632 | Iron mine |
+| `A` | #78FFFF | Aqueduct |
+| `C` | #FF8282 | Colliery |
+| `W` | #64FFB4 | Cement works |
+| `T` | #78FFFF | Steelworks |
+| `R` | #FFFFFF | Oil field and refinery |
+| `D` | #FF78FF | Hydroelectric dam |
+| `W` | #FFD2A0 | Chemical works |
+| `P` | #64FFB4 | Nuclear power station |
+| `F` | #64FFB4 | Chip factory |
+| `F` | #FFD2A0 | Wind farm |
 
 ## Stores and goods
 

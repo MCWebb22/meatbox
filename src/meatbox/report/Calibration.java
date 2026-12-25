@@ -252,7 +252,7 @@ public final class Calibration {
     static {
         HOURS[World.G_FORAGE] = 6; HOURS[World.G_HUNT] = 7; HOURS[World.G_FARM] = 7; HOURS[World.G_WATER] = 3;
         HOURS[World.G_CHOP] = 5; HOURS[World.G_BUILD] = 6; HOURS[World.G_CRAFT] = 5; HOURS[World.G_GATHER] = 5;
-        HOURS[World.G_TRADE] = 7; HOURS[World.G_CAMP] = 3; HOURS[World.G_NURSE] = 4;
+        HOURS[World.G_TRADE] = 7; HOURS[World.G_CAMP] = 3; HOURS[World.G_NURSE] = 4; HOURS[World.G_STUDY] = 7;
     }
 
     /**

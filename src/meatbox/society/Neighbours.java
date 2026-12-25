@@ -287,6 +287,11 @@ public final class Neighbours {
     // =====================================================================================
     static final int[] WANTED = {S_STONE, S_FIBRE, S_CLAY, S_ORE};
 
+    /** Most loads of one thing a trading visit carries: more with coin, ships, railways and lorries, and markets and banks. */
+    public static int visitLoads(World w) {
+        return TRADE_LOADS * Math.max(100, w.fx[meatbox.tech.Techs.FX_TRADE]) / 100 * (100 + w.wBonus[meatbox.tech.Structures.W_TRADE]) / 100;
+    }
+
     /**
      * Monthly chance of trade with a partner band: spare food, hides, bone and goods for the materials and
      * kit we are short of.
@@ -299,7 +304,7 @@ public final class Neighbours {
         long paidFood = 0;
         long foodSpare = w.food - (long) w.popCount * RATION * FOOD_MET_DAYS * 2;
         for (int m : WANTED) {
-            int want = Math.min(TRADE_LOADS, w.needMat[m] - w.mat[m]);
+            int want = Math.min(visitLoads(w), w.needMat[m] - meatbox.build.Crafting.stock(w, m));
             if (want > 1 && !Society.OFF) want = Math.max(1, want * meatbox.lang.Talk.tradePct(w, b) / 100);   // hard bargaining without words
             for (int k = 0; k < want; k++) {
                 if (w.goods > 0) { w.goods--; paidGoods++; }                     // dyes, oil and herbs from the trade plot

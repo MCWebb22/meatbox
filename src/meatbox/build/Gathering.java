@@ -39,7 +39,7 @@ public final class Gathering {
     public static int mostNeeded(World w) {
         int best = -1, most = 0;
         for (int m : GATHERED) {
-            int short_ = w.needMat[m] - w.mat[m];
+            int short_ = w.needMat[m] - Crafting.stock(w, m);
             if (short_ > most) { most = short_; best = m; }
         }
         return best;

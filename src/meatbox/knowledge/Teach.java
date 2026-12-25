@@ -21,6 +21,12 @@ import static meatbox.core.Config.*;
  *  slide below KNOW_MIN and vanish [src~ Henrich 2004, the Tasmanian case].
  *  Doing it every year (PRACTICE) is what keeps a skill sharp.
  *
+ *  BOOKS. Once someone can write, what the band can do is written down
+ *  (w.written). A skill whose last holder died can then be found again by a
+ *  reader who knows its groundwork, the more surely the better the records
+ *  (books, once a year: Techs.FX_RECORDS). Schools, letters and radio speed all
+ *  learning (Techs.FX_TEACH), and so does light in the evening.
+ *
  *  BETWEEN BANDS. A spouse or family who comes in brings their band's
  *  know-how (incomer). Each trading visit both sides may pick up what the
  *  other does (VISIT_PCT per tech). Neighbouring bands share with each other
@@ -36,17 +42,35 @@ public final class Teach {
         int na = 0;
         for (int p = 0; p < w.popHi; p++) if (w.alive[p] && w.years(w.age[p]) >= 15) adults[na++] = p;
         if (na == 0) return;
+        int pace = pace(w);
         for (int p = 0; p < w.popHi; p++) {
             if (!w.alive[p]) continue;
             int yrs = w.years(w.age[p]);
             if (yrs < 3) continue;
             int chance = yrs < 15 ? LEARN_KID_PCT10 : yrs < 30 ? LEARN_YOUNG_PCT10 : LEARN_OLD_PCT10;
-            if (r.below(1000) >= chance) continue;
+            if (r.below(1000) >= chance * pace / 100) continue;
             int model = model(w, p, adults, na, r);
             if (model >= 0) learnFrom(w, p, model, r);
         }
         if (w.day % 365 == 200) practice(w);
+        if (w.day % 365 == 201 && w.fx[Techs.FX_RECORDS] > 0) books(w, r);
         if (w.day % 30 == 17) bands(w, r);
+    }
+
+    /** % of the plain speed of learning: schooling and media, and light to learn by. */
+    static int pace(World w) { return Math.max(100, w.fx[Techs.FX_TEACH]) * Math.max(100, w.fx[Techs.FX_LIGHT]) / 100; }
+
+    /** Yearly: readers try to bring back what was written down and nobody can do any more. */
+    static void books(World w, Rng r) {
+        int age = Ages.us(w);
+        for (Techs.Tech t : Techs.ALL) {
+            if (!w.written[t.id] || w.known[t.id] || !Ages.open(age, t.id) || r.below(100) >= w.fx[Techs.FX_RECORDS]) continue;
+            int p = Invent.someoneReady(w, t.id, r);
+            if (p < 0) continue;
+            Know.set(w, p, t.id, KNOW_MIN + r.below(20));
+            w.relearned++;
+            w.log(w.personName(p) + " learns " + t.name + " again from old books");
+        }
     }
 
     /** Whom p watches: a parent half the time, else the most skilled of three adults. */
@@ -171,11 +195,12 @@ public final class Teach {
 
     /** A trading visit with band b: each side may pick up what the other can do. */
     static void visit(World w, int b, Rng r) {
+        int age = Ages.us(w), chance = Math.min(100, VISIT_PCT * pace(w) / 100);
         for (int t = 0; t < Know.N; t++) {
             boolean them = w.bandKnow[b * Know.N + t];
-            if (them == w.known[t] || r.below(100) >= VISIT_PCT) continue;
+            if (them == w.known[t] || r.below(100) >= chance) continue;
             if (them) {                                          // one of ours watches them at it
-                int p = Invent.someoneReady(w, t, r);
+                int p = Ages.open(age, t) ? Invent.someoneReady(w, t, r) : -1;
                 if (p < 0) continue;
                 Know.set(w, p, t, KNOW_MIN + r.below(20));
                 if (!w.known[t]) {
@@ -186,10 +211,10 @@ public final class Teach {
         }
     }
 
-    /** Does band b know everything tech t builds on? */
+    /** Can band b take t up: does it know what t builds on, and has it reached t's age (Ages)? */
     static boolean needsKnown(World w, int b, int t) {
         for (int n : Techs.ALL.get(t).needIds) if (!w.bandKnow[b * Know.N + n]) return false;
-        return true;
+        return Ages.open(Ages.of(w, b), t);
     }
 
     /**

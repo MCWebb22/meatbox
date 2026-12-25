@@ -239,6 +239,16 @@ public final class Mind {
             return;
         }
 
+        // ---- a scholar's study day (knowledge/Scholars) --------------------------------
+        if (meatbox.knowledge.Scholars.studies(w, p)) {
+            walkHome(p, stepsToday(w.cap[p], p));
+            meatbox.knowledge.Scholars.study(w, p);
+            setGoal(p, G_STUDY, goal);
+            w.mind[mb + M_TIRED] = (byte) Math.max(0, tired - REST_RECOVER / 4);          // hard on the head, easy on the legs
+            Needs.afterDay(w, p, G_STUDY, true, true, false);
+            return;
+        }
+
         int c = w.cap[p];
         Types.Type t = Personality.type(w, p);
         altruism = t.altruism() + Personality.variant(w, p).store();

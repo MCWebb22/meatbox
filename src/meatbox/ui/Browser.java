@@ -365,6 +365,12 @@ public final class Browser {
     void camp(StringBuilder sb) {
         sb.append(String.format("%nTechnology: like %s, %s (%d found here, %d learned from neighbours, %d lost)%n",
                 Units.year(Research.year(w)), Research.era(w).name(), w.invented, w.borrowed, w.forgotten));
+        sb.append("Age: ").append(wrap(meatbox.knowledge.Ages.describe(w), 60, "  ")).append('\n');
+        String sci = meatbox.knowledge.Scholars.describe(w), ind = meatbox.industry.Industry.report(w);
+        if (!sci.isEmpty()) sb.append(sci).append('\n');
+        if (!ind.isEmpty()) sb.append("Industry:\n").append(ind).append('\n');
+        if (w.vaccinated > 0 || meatbox.medicine.Treatments.care(w) > 0)
+            sb.append(String.format("Medicine: doctors reach %d %% of people; %,d vaccinations%n", meatbox.medicine.Treatments.care(w), w.vaccinated));
         StringBuilder edge = new StringBuilder();
         for (Techs.Tech t : meatbox.knowledge.Know.frontier(w)) edge.append(edge.length() == 0 ? "" : ", ").append(t.name);
         if (edge.length() > 0) sb.append("  nobody here can do yet: ").append(wrap(edge.toString(), 50, "  ")).append('\n');

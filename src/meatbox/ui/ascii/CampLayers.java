@@ -340,7 +340,7 @@ final class CampLayers {
             int proj = w.houseProject >= 0 ? w.houseProject : w.workProject;
             int[] build = proj >= 0 ? m.placed.get(proj) : null;
             switch (goal) {
-                case G_BED, G_REST, G_NONE, G_FOLLOW:
+                case G_BED, G_REST, G_NONE, G_FOLLOW, G_STUDY:
                     if (home != null) return inside(home, h);
                     break;
                 case G_TRADE, G_CRAFT:

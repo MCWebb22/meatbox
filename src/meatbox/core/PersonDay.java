@@ -352,6 +352,15 @@ public final class PersonDay {
         abilities.workCapacity(p);
     }
 
+    private static final int PILL = meatbox.tech.Techs.get("pill").id;
+
+    /** Living children of p in the band. */
+    private int children() {
+        int n = 0;
+        for (int c = 0; c < w.popHi; c++) if (w.alive[c] && w.livingMother(c) == p) n++;
+        return n;
+    }
+
     // =====================================================================================
     //  7. PREGNANCY
     // =====================================================================================
@@ -371,6 +380,7 @@ public final class PersonDay {
             long fert = (long) h.fertPct * Math.min(w.hp[hb + GONADS], w.hp[hb + UTERUS]) / HP_MAX * w.menFertPrev / 100;
             fert = fert * meatbox.society.Bonds.conceivePct(w, p) / 100;   // married women; the unmarried less often
             fert = years >= sterileAge(w.serial[p]) ? 0 : fert * fecundPct(years) / 100;   // falls with age; then sterile
+            if (meatbox.industry.Industry.works(w, PILL) && fert > 0 && children() >= 2) fert = fert * 25 / 100;   // [guess] the pill: enough children
             if (sim.rng.next32() < conceiveP32(fat) * fert / 100) {
                 w.preg[p] = GESTATION_DAYS;
                 w.pregFlags[p] = 0;

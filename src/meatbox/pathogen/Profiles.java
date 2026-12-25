@@ -70,7 +70,7 @@ public final class Profiles {
         //  condition                    route   r0    days  mu     drift cross prot  wane imp   emerge
         p("Common cold",                 AIR,    1.4,  7,    .02,   6,   2,  .95,   2, .15, ALWAYS, "[src~] >160 rhinovirus types: immunity to one barely covers the next");
         p("Influenza",                   AIR,    1.4,  4,    .03,   2,   5,  .90,   5, .20, ALWAYS, "[src~] antigenic drift; seasonal r0 1.3-2");
-        p("Gastroenteritis",             FECAL,  1.6,  3,    .02,   2,   3,  .80,   1, .30, ALWAYS, "[src~] norovirus/rotavirus; household attack rates ~30%");
+        p("Gastroenteritis",             FECAL,  1.6,  3,    .004,  2,   3,  .80,   1, .30, ALWAYS, "[src~] norovirus/rotavirus; household attack rates ~30%. Mutation [tune]: at .02 a town of 800 bred 40 strains at once and half of it was ill for months");
         p("Tuberculosis",                AIR,    8,    700,  .002,  0,  32,  .50,   0, .30, -4000, "[src] Bos 2014: human TB's common ancestor < 6,000 years; most infections stay latent");
         p("Polio",                       FECAL,  6,    14,   .005,  0,  32,  .99,   0, .10, -3000, "[guess] Egyptian stele ~1400 BCE");
         p("Measles",                     AIR,   15,    8,    .001,  0,  32,  .99,   0, .05,  -600, "[src] Duex 2020: split from cattle plague ~6th century BCE");

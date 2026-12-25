@@ -44,7 +44,7 @@ Choices that are mine, not the sources': the band of plus or minus 1 SD for TFR,
 
 ## Where the sim is off (8 seeds x 300 years, 2026-12-04)
 
-See [calibration-results.md](calibration-results.md) for the numbers. Six of the 13 judged numbers are outside their range.
+This list describes the sim of that date; several points have changed since (births and child survival: [diet.md](diet.md), Known gaps). See [calibration-results.md](calibration-results.md) for the numbers. Six of the 13 judged numbers are outside their range.
 
 1. **The population grows 15 to 25 times too fast.** Foragers grow about 0.6 %/yr and farmers about 1.1 %/yr, against a real long-run 0.04 %/yr. Every seed goes from about 100 people to over 1,000 in 250 years. A real band would take about 1,700 years to double.
 2. **The growth is driven by the neighbour bands' marriage swap, not by the band's own births.** In the farming years of an average run, about 5 women marry in each year and 1 leaves, while about 5 men leave and 1 arrives (`society/Neighbours.marry`: when young women are short, a man leaves and a woman arrives). The head count stays level, but the band keeps trading men for young mothers. Its own women do not replace themselves: net reproduction is 0.7 to 0.8 daughters per woman. By year 300, 61 % of the band are women.

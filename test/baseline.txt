@@ -1,219 +1,192 @@
 year    pop  births  deaths  disab  food(d/p)  wood/p  fire%  trees  fat%  harvest%  land(d/p)  gath(d/p)  return%  coldest  winter-dead  water(d)  thirsty  homes  homeless  tech year    wood%  soil%  rain%  moves
-  25     86      87      44      0         87       2     68    400   100       106        134        281       66   -16.6C            0         1        0     11         0  20,000 BCE      35    100    120      0
-  50     85     220     180      2        120       5     53    782   100       117        117        386       72   -22.9C            1         1        0     12         0  20,000 BCE      60    100     99      0
-  75     66     288     244      2        119       5    100   1212   100        92        147        372       80   -24.6C            0         1        0     12         0  20,000 BCE      76    100    106      0
- 100     59     351     297      3        117       4    100   1405   100        55        114        333       77   -24.7C            0         2        0     12         0  20,000 BCE      85    100    128      0
- 125     65     438     368      4        114       4     98   1445   100       104        119        372       74   -23.8C            1         2        0     12         0  20,000 BCE      90    100     86      0
- 150     85     528     438      5         94       4     51   1445   100       122         77        309       66   -19.5C            0         1        0     12         0  12,500 BCE      92    100     73      0
- 175     81     607     504      5        307       7    100   1441    99        94        226        342       99   -23.6C            1         2        0     12         0  9,500 BCE       93     68    117      0
- 200    147     751     586      5        403       7    100   1438   100       110        111        317       97   -19.0C            1         0        0     16         0  9,500 BCE       94     87    108      0
- 225    133     971     794      6        150       8    100   1437   100       111         97        438       82   -22.5C            5         2        0     30         0  9,500 BCE       95     63     95      0
- 250    204    1227     949      6        144       9    100   1437    99        55         53        312       91   -27.1C            1         0        0     33         0  9,500 BCE       95     74    125      0
- 275     84    1325    1165      6        474       8    100   1437   100       113        199        306       99   -19.4C            0         1        0     33         0  9,500 BCE       96     72    122      0
- 300    159    1493    1259      6        328       7    100   1439   100        79        106        280       96   -18.8C            1         0        0     33         0  9,500 BCE       96     78    126      0
+  25     75      79      38      0        119       6    100    398   100       117        170        311       79   -22.6C            0         1        0     11         0  20,000 BCE      35    100    120      0
+  50     73     177      97      0         94       3     64    788   100        78        102        368       73   -27.9C            0         1        0     12         0  20,000 BCE      60    100     99      0
+  75     60     289     195      0        120       7    100   1207   100        76        154        457       77   -19.9C            0         2        0     12         0  20,000 BCE      76    100    106      0
+ 100     78     356     240      0        101       2     42   1407   100       116         87        326       66   -21.3C            1         1        0     12         0  20,000 BCE      85    100    128      0
+ 125     59     442     305      0        119       6     59   1444   100       118        167        465       79   -19.2C            1         1        0     12         0  20,000 BCE      90    100     86      0
+ 150     71     519     365      0        111       3     44   1445   100       124         99        345       74   -21.4C            0         1        0     12         0  20,000 BCE      92    100     73      0
+ 175     62     587     413      1        119       5     66   1445   100       102        199        370       81   -25.4C            0         1        0     12         0  20,000 BCE      94    100    117      0
+ 200     75     652     450      1        109       3    100   1445   100        75        104        285       75   -23.9C            0         1        0     12         0  20,000 BCE      95    100    108      0
+ 225     55     737     507      1        119       6    100   1445   100       115        205        466       88   -16.8C            1         2        0     12         0  20,000 BCE      95    100     95      0
+ 250     67     829     567      1        115       4     77   1445   100       104        118        373       75   -21.2C            0         2        0     12         0  18,000 BCE      96    100    125      0
+ 275     67     913     632      1         77       1     73   1445    99        55         75        371       65   -21.2C            0         2        0     12         0  18,000 BCE      96    100    122      0
+ 300     60     978     680      1        119       6    100   1445   100       121        219        342       89   -20.9C            0         2        0     12         0  18,000 BCE      97    100    126      0
 
-deaths by age:  <1 388  1-14 447  15-49 219  50-69 144  70+ 61
-infant deaths per 1000 births: 259
-mean age at death (all): 17   (those who reached 15): 46
-deaths by season:  winter 352  spring 358  summer 326  autumn 223
+deaths by age:  <1 301  1-14 152  15-49 95  50-69 86  70+ 46
+infant deaths per 1000 births: 307
+mean age at death (all): 17   (those who reached 15): 51
+deaths by season:  winter 200  spring 165  summer 181  autumn 134
 causes of death:                       deaths  under-15  mean age
-  Old age                                138         0        66
-  Organ failure                           11        10         2
-  Starvation                              87        76         7
-  Hypothermia                             41        36         8
-  Suicide                                  4         0        45
-  Diabetic coma                            4         3        12
-  Dehydration                            101        38        25
-  Fall                                     1         1         3
-  Crushed by tree                          9         0        21
-  Struck by branch                         1         1        14
-  Burn                                     7         7         2
-  Wound infection                          2         1        16
-  Influenza                               10         6        14
-  Gastroenteritis                        162        94        15
-  Pneumonia                              235       235         1
-  Chickenpox                               5         4         6
-  Cholera                                 43        23        15
-  Typhoid fever                            1         1         0
-  Dysentery                              211       198         3
-  Urinary tract infection                  4         1        22
-  Pressure ulcer                           4         0        63
-  Neonatal tetanus                         3         3         0
-  Meningitis                               4         4         2
-  Ear infection                           13        13         2
-  Heart attack                             5         0        65
-  Asthma attack                            3         0        44
-  Type 1 diabetes                          2         1        16
-  Type 2 diabetes                          2         0        61
-  Joint bleed                              1         1         0
-  Acute lymphoid leukaemia                 1         1         2
-  Non-Hodgkin lymphoma                     1         0        64
-  Prostate cancer                          1         0        77
-  Bowel cancer                             1         0        72
-  Stomach cancer                           5         0        69
-  Liver cancer                             2         0        60
-  Womb cancer                              1         0        65
-  Ovarian cancer                           1         0        57
-  Bladder cancer                           1         0        73
-  Oesophageal cancer                       1         0        67
-  Bone metastases                          1         0        66
-  Liver metastases                         2         0        53
+  Old age                                 98         0        66
+  Organ failure                            6         5         3
+  Starvation                              12        12         0
+  Hypothermia                             23        20         9
+  Fall                                     1         0        75
+  Crushed by tree                          9         0        32
+  Burn                                     7         7         1
+  Wound infection                          7         7         1
+  Collapsed lung                           1         0        25
+  Influenza                                3         2        12
+  Gastroenteritis                        114        69        14
+  Pneumonia                              172       171         0
+  Chickenpox                               5         4         3
+  Cholera                                  4         3        11
+  Dysentery                               40        39         2
+  Urinary tract infection                  5         0        37
+  Osteomyelitis                            1         0        69
+  Neonatal tetanus                         8         8         0
+  Meningitis                               4         4         1
+  Ear infection                           15        15         1
+  Heart attack                             1         0        55
+  Asthma attack                            5         4         7
+  Joint bleed                              6         6         0
+  Acute lymphoid leukaemia                 1         1         4
+  Non-Hodgkin lymphoma                     2         0        69
+  Lung cancer                              1         0        69
+  Liver cancer                             3         0        55
+  Cervical cancer                          1         0        64
+  Kidney cancer                            1         0        75
+  Bone metastases                          1         0        51
+  Liver metastases                         6         0        60
   Brain metastases                         2         0        59
-  Anencephaly                              1         1         0
-  Miscarriage                              1         0        28
-  Ectopic pregnancy                        1         0        37
-  Birth haemorrhage                        3         0        25
-  Scurvy                                   6         4        27
-  Premature birth                          2         2         0
-  Birth asphyxia                           6         6         0
-  Newborn sepsis                          20        20         0
-  Cleft lip and palate                     1         0        28
-  Alzheimer's disease                      3         0        66
-  Invasive salmonella                      8         8         3
-  Amoebic dysentery                        1         1        11
-  Whipworm infection                       5         4         5
-  Epidemic typhus                          2         2         3
-  Encephalitis                             1         1         1
-  Throat cancer                            1         0        59
-  Larynx cancer                            1         0        65
-  Subarachnoid haemorrhage                 1         1        13
-  Pulmonary arterial hypertension          1         0        26
+  Lung metastases                          1         0        15
+  Hydrocephalus                            1         1         1
+  Birth haemorrhage                        4         0        24
+  Premature birth                          8         8         0
+  Birth asphyxia                          10        10         0
+  Newborn sepsis                          28        28         0
+  Trisomy 13/18                            1         1         0
+  Alzheimer's disease                      4         0        68
+  Invasive salmonella                     10        10         4
+  Uterine rupture                          2         0        26
+  Larynx cancer                            1         0        60
+  Hodgkin lymphoma                         1         0        22
+  Cancer of other site                     1         0        28
+  Intracerebral haemorrhage                1         0        67
   Pyloric stenosis                         2         2         0
-  Oesophageal atresia                      1         1         0
-  Drowning                                 7         4        16
+  Drowning                                 4         2        18
   Carbon monoxide poisoning                1         1         2
-  Plant or mushroom poisoning             24        19        14
-  Gored while hunting                      6         0        26
-  Fall while hunting                       1         0        25
-  Hunting accident                        17         0        33
-  Stab wound                               1         0        38
-how person-days were spent:  forage 24.9%  chop wood 3.1%  rest 8.8%  idle 2.8%  with mother 14.6%  in bed 1.2%  fetch water 3.2%  build 0.1%  craft 2.2%  gather materials 0.1%  work at trade 1.4%  hunt 2.1%  farm 5.1%  socialise 4.8%  explore 0.8%  nurse the sick 0.0%  camp work 24.8%
-tiles walked per person-day: 0.59
+  Plant or mushroom poisoning             16        13         9
+  Gored while hunting                      7         0        36
+  Hunting accident                        12         0        33
+how person-days were spent:  forage 52.0%  chop wood 3.6%  rest 14.2%  idle 2.5%  with mother 12.6%  in bed 1.1%  fetch water 2.7%  build 0.1%  craft 3.4%  gather materials 0.1%  work at trade 0.5%  hunt 1.8%  farm 0.0%  socialise 1.1%  explore 0.3%  nurse the sick 0.1%  camp work 4.0%
+tiles walked per person-day: 0.57
 
-technology: like 9,500 BCE (Neolithic) in 19,700 BCE; 4 techs new to the band (3 found here, 0 from neighbours), 0 lost
-buildings: 46 houses and 7 workplaces built during the run, 0 fell down; standing:
+technology: like 18,000 BCE (Upper Palaeolithic) in 19,700 BCE; 1 techs new to the band (0 found here, 1 from neighbours), 0 lost
+buildings: 7 houses and 3 workplaces built during the run, 0 fell down; standing:
    12 x Mammoth-bone hut, 5 x 5 x 2.5 m (16 x 16 x 8 ft)
-   21 x Semi-sunken pit house, 6 x 5 x 2.5 m (20 x 16 x 8 ft)
-    1 x Lined storage pit, 1.5 x 1.5 x 1.5 m (5 x 5 x 5 ft)
-    1 x Raised granary, 3 x 3 x 3 m (10 x 10 x 10 ft)
-    2 x Knapping floor, 4 x 4 m (13 x 13 ft), open air
-    2 x Hide-working area with racks, 5 x 4 x 2 m (16 x 13 x 7 ft)
-    1 x Shrine and ritual enclosure, 20 x 20 x 5 m (66 x 66 x 16 ft)
-kit (have/need, effect):  axes 15/32 85  water vessels 37/80 4  digging and reaping tools 22/48 103  hunting gear 23/48 104  clothes 75/159 188
-items crafted: 39277   stocks: wood 1202 stone 1 fibre 1 hide 0 bone 1590 clay 0 ore 0
-water: fetched 10,198,145 L, drunk 21,196,923 L
-neighbours: married in 298, married out 257, families joined 1, trade visits 145 (157 loads); bands now 81 93 102
-hunting: 207089 hunter-days, 27119 kills, 2,973,767 kg, 169 hunters hurt
-big game in the region (% of full): woolly mammoths 2, woolly rhinos 100, giant deer 99, reindeer 91, aurochs 51, European bison 58, wild horses 79, elk 76, red deer 94, brown bears 100
-climate: -5.2 C against today, CO2 192 ppm, sea 133 m below today's, 5 eruptions, 3 cold summers; water fouled 85 %, rodents 0 %
-farming: 4 fields, last harvest 81 ha = 95,204,769 kcal; all harvests 11,662,586,147 kcal; herds gave 0 kcal; herds now:
+    1 x Knapping floor, 4 x 4 m (13 x 13 ft), open air
+    1 x Hide-working area with racks, 5 x 4 x 2 m (16 x 13 x 7 ft)
+    1 x Pottery firing pit, 3 x 3 x 1 m (10 x 10 x 3 ft)
+kit (have/need, effect):  axes 13/13 125  water vessels 31/31 12  digging and reaping tools 19/19 105  hunting gear 19/19 114  clothes 59/60 393
+items crafted: 34227   stocks: wood 408 stone 0 fibre 1 hide 599 bone 600 clay 2 ore 0
+water: fetched 8,363,562 L, drunk 15,644,037 L
+neighbours: married in 211, married out 174, families joined 0, trade visits 136 (145 loads); bands now 46 57 60
+hunting: 120931 hunter-days, 21750 kills, 2,729,883 kg, 176 hunters hurt
+big game in the region (% of full): woolly mammoths 98, woolly rhinos 98, giant deer 99, reindeer 94, aurochs 60, European bison 79, wild horses 91, elk 82, red deer 95, brown bears 100
+climate: -5.2 C against today, CO2 192 ppm, sea 133 m below today's, 5 eruptions, 3 cold summers; water fouled 55 %, rodents 0 %
+farming: 0 fields, last harvest 0 ha = 0 kcal; all harvests 0 kcal; herds gave 0 kcal; herds now:
 gardens gave 0 kcal; orchards 0 ha bearing (0 planted), gave 0 kcal; fibre grown 0 loads; trade goods grown 0 loads
 
 SOCIETY
-couples: 448 marriages (0 to a second or later wife), 132 divorces; 74 of 92 adults married now; 0 captives, 0 slaves
-violence: 4 assaults, 0 homicides (0 per 100,000 a year), 0 killers put to death, 2 driven out, 0 feuds
-war: 1 raids, 0 battles, 0 wars, 1 of ours killed by enemies; 0 massacres; 0 peoples destroyed; 0 captives taken; 0 of ours carried off; 0 forced marriages; 0 rebellions
-violent deaths among us: 0.1 % of all deaths; sacrifices 0
-rule: Kinhara Hexena, headman for 3 years; 23 leaders so far
-our customs: sharing 175 hierarchy 77 honour and revenge 114 mercy to enemies 149 suspicion of strangers 101 polygyny 112 cousin marriage 113 wife joins husband 141 ritual 130
-we are the Hununha; 3 peoples have existed; 1 of our band split off to found new bands
-faiths: 7 founded (4 prophets among us), 0 conversions; held now:
-  the old ways of the Hununha         159 of us,  2 bands: spirits in all things
-  the old ways of the Sozapwonu         0 of us,  1 bands: spirits in all things, the ancestors watch
+couples: 336 marriages (0 to a second or later wife), 101 divorces; 26 of 36 adults married now; 0 captives, 0 slaves
+violence: 0 assaults, 0 homicides (0 per 100,000 a year), 0 killers put to death, 2 driven out, 0 feuds
+war: 5 raids, 0 battles, 0 wars, 0 of ours killed by enemies; 0 massacres; 0 peoples destroyed; 0 captives taken; 0 of ours carried off; 0 forced marriages; 0 rebellions
+violent deaths among us: 0.0 % of all deaths; sacrifices 0
+rule: Rarueti Honjana, headman for 1 years; 17 leaders so far
+our customs: sharing 200 hierarchy 49 honour and revenge 117 mercy to enemies 146 suspicion of strangers 103 polygyny 100 cousin marriage 118 wife joins husband 130 ritual 130
+we are the Hununha; 3 peoples have existed; 0 of our band split off to found new bands
+faiths: 5 founded (2 prophets among us), 0 conversions; held now:
+  the old ways of the Hununha          60 of us,  2 bands: spirits in all things
   the old ways of the Suebiblakany      0 of us,  1 bands: spirits in all things, the ancestors watch
 bands:   map name                         people   km  land                    feel(us->them / them->us)  people of / faith / status
-  A  the band of Titah                     81   37  floodplain, river        2512 /    364   the Hununha / the old ways of the Hununha
-  B  the band of Nhey                      93   50  lowland                 -2122 /  -4500   the Sozapwonu / the old ways of the Sozapwonu
-  C  the band of Ka                       102   56  lowland                 -2205 /  -4288   the Suebiblakany / the old ways of the Suebiblakany
-  D  the band of Nhewinj                   32   16  lowland                  1422 /  -1720   the Hununha / the old ways of the Hununha
-history (88 events; the last 40):
-  Y154  bands      Pinh Ebideschi's family (2) went to live with the band of Titah in a hungry time
-  Y155  leaders    Dwonj Henjeschi won over the band from Bihu Rizu and is now headman
-  Y176  leaders    Lade Bomena is now headman, after Dwonj Henjeschi
-  Y180  bands      sickness swept the band of Titah: about 13 died
-  Y188  leaders    Laenhinjo Bomena won over the band from Lade Bomena and is now headman
-  Y196  leaders    Deha Bihuna is now headman, after Laenhinjo Bomena
-  Y215  bands      sickness swept the band of Ka: about 17 died
-  Y215  bands      Jemis Lenhinjeschi's family (1) went to live with the band of Titah in a hungry time
-  Y215  bands      Renhor Neneschi's family (2) went to live with the band of Titah in a hungry time
-  Y216  bands      Njeh Sodeschi's family (1) went to live with the band of Titah in a hungry time
-  Y216  bands      Sod Pemeschi's family (6) went to live with the band of Titah in a hungry time
-  Y216  leaders    Hex Zenju won over the band from Deha Bihuna and is now headman
-  Y216  bands      Dwewiw Kinhereschi's family (1) went to live with the band of Titah in a hungry time
-  Y216  leaders    Nhaeinje Zanjena won over the band from Hex Zenju and is now headman
-  Y216  bands      Renhor Scheheschi's family (3) went to live with the band of Titah in a hungry time
-  Y216  bands      Depyaa Ebidana's family (2) went to live with the band of Titah in a hungry time
-  Y217  bands      Scheh Kinhareschi's family (1) went to live with the band of Titah in a hungry time
-  Y217  bands      Liw Ebideschi's family (4) went to live with the band of Titah in a hungry time
-  Y217  bands      Ebida Bomena's family (2) went to live with the band of Titah in a hungry time
-  Y217  bands      Yaemiha Dehana's family (2) went to live with the band of Titah in a hungry time
-  Y218  bands      Nhaeinje Yuzonjana's family (1) went to live with the band of Titah in a hungry time
-  Y218  bands      Bei Nenona's family (4) went to live with the band of Titah in a hungry time
-  Y222  bands      farmers had come to the land of the band of Titah; they took up farming
-  Y222  law        Yaemiha Njahana was shunned by the band for theft
-  Y223  law        Yaemiha Njahana was driven out of the band and went to the band of Titah
-  Y227  leaders    Tischo Hexu is now headman, after Nhaeinje Zanjena
-  Y235  leaders    Yuzonja Laenhinjona won over the band from Tischo Hexu and is now headman
-  Y240  leaders    Zil Renhoru is now headman, after Yuzonja Laenhinjona
-  Y245  bands      Nhewinj Pizu led 37 of us away because the camp had grown too big, founding the band of Nhewinj 15 km off; 161 stayed
-  Y246  violence   Juzonj Dwonju was killed by men of the band of Nhewinj while out hunting
-  Y250  bands      sickness swept the band of Nhey: about 11 died
-  Y251  bands      Beunina Zezina's family (2) went to live with the band of Titah in a hungry time
-  Y251  bands      Kinher Jemiseschi's family (2) went to live with the band of Titah in a hungry time
-  Y251  bands      Nhewinj Mohebeschi's family (3) went to live with the band of Titah in a hungry time
-  Y252  bands      Moheb Nheheschi's family (2) went to live with the band of Titah in a hungry time
-  Y252  leaders    Nhaeinje Hodana is now headman, after Zil Renhoru
-  Y267  leaders    Pem Bomu won over the band from Nhaeinje Hodana and is now headman
-  Y278  violence   one of our men killed a man of the band of Nhewinj in a quarrel over water
-  Y286  leaders    Dwonj Pemu is now headman, after Pem Bomu
-  Y296  leaders    Kinhara Hexena is now headman, after Dwonj Pemu
+  A  the band of Titah                     46   37  floodplain, river        2208 /      4   the Hununha / the old ways of the Hununha
+  B  the band of Nhey                      57   50  lowland                 -1025 /  -3404   the Sozapwonu / the old ways of the Hununha
+  C  the band of Ka                        60   56  lowland                 -2281 /  -4378   the Suebiblakany / the old ways of the Suebiblakany
+history (150 events; the last 40):
+  Y218  leaders    Jusch Dosu won over the band from Hikra Raruetina and is now headman
+  Y218  raids      the band of Titah raided the band of Ka at dawn: none of the raided killed, none of the raiders killed
+  Y221  bands      Scheh Zenjeschi's family (5) went to live with the band of Titah in a hungry time
+  Y221  bands      Bom Sikreschi's family (5) went to live with the band of Titah in a hungry time
+  Y221  bands      Pinhi Ebidana's family (2) went to live with the band of Titah in a hungry time
+  Y221  bands      Scheh Depjeweschi's family (4) went to live with the band of Titah in a hungry time
+  Y221  bands      Ebid Depjeweschi's family (3) went to live with the band of Titah in a hungry time
+  Y234  bands      Depjew Bomeschi's family (2) went to live with the band of Titah in a hungry time
+  Y234  bands      Renhor Zileschi's family (1) went to live with the band of Titah in a hungry time
+  Y238  leaders    Dos Emesu won over the band from Jusch Dosu and is now headman
+  Y238  raids      the band of Ka raided the band of Titah: none of the raided killed, none of the raiders killed
+  Y241  bands      Ebid Bomeschi's family (1) went to live with the band of Titah in a hungry time
+  Y241  bands      Dwonj Jemiseschi's family (2) went to live with the band of Titah in a hungry time
+  Y241  bands      Renhor Nhewinjeschi's family (4) went to live with the band of Titah in a hungry time
+  Y241  bands      Nheh Jemiseschi's family (1) went to live with the band of Titah in a hungry time
+  Y242  bands      Dipwep Titeheschi's family (4) went to live with the band of Titah in a hungry time
+  Y242  bands      Dipepu Ebidana's family (4) went to live with the band of Titah in a hungry time
+  Y242  bands      Jemis Liweschi's family (3) went to live with the band of Titah in a hungry time
+  Y246  bands      sickness swept the band of Nhey: about 10 died
+  Y249  leaders    Beunina Emezena is now headman, after Dos Emesu
+  Y254  bands      Kinhara Rizena's family (3) went to live with the band of Titah in a hungry time
+  Y255  bands      Renhor Siweschi's family (3) went to live with the band of Titah in a hungry time
+  Y255  bands      Hexe Rizena's family (3) went to live with the band of Titah in a hungry time
+  Y255  bands      Pinhi Ebidana's family (3) went to live with the band of Titah in a hungry time
+  Y261  leaders    Bew Ebidu won over the band from Beunina Emezena and is now headman
+  Y272  bands      Dos Titeheschi's family (2) went to live with the band of Titah in a hungry time
+  Y272  bands      Sod Zileschi's family (1) went to live with the band of Titah in a hungry time
+  Y272  bands      Emezenu Latena's family (4) went to live with the band of Titah in a hungry time
+  Y272  bands      Dos Nhewinjeschi's family (1) went to live with the band of Titah in a hungry time
+  Y273  bands      Juzonj Susoxeschi's family (3) went to live with the band of Titah in a hungry time
+  Y275  bands      Jemis Titeheschi's family (1) went to live with the band of Titah in a hungry time
+  Y275  bands      Nen Ebideschi's family (4) went to live with the band of Titah in a hungry time
+  Y275  bands      Deh Emeseschi's family (5) went to live with the band of Titah in a hungry time
+  Y275  bands      Susox Dipwepeschi's family (2) went to live with the band of Titah in a hungry time
+  Y275  bands      Emes Ebideschi's family (2) went to live with the band of Titah in a hungry time
+  Y283  bands      Pomenu Epitana's family (5) went to live with the band of Titah in a hungry time
+  Y283  bands      Bom Zileschi's family (3) went to live with the band of Titah in a hungry time
+  Y283  bands      Laenhinjonu Nhehena's family (2) went to live with the band of Titah in a hungry time
+  Y289  leaders    Hex Bewu is now headman, after Bew Ebidu
+  Y298  leaders    Rarueti Honjana is now headman, after Hex Bewu
 
 HOUSEHOLDS
-hearths: 45 (3.5 people each, biggest 8); food in larders 328 days a head, in the common pot 0
-sharing: meat 78 % shared beyond the hunter's hearth, 8 % of plant food; common pot shared out 3232k person-days
-feasts: 3324, giving away 1512k person-days of food; 256k person-days rotted in overfull larders
-asking: 5883 asks, 5482 answered with food (64k person-days), 401 refused; 0 trips to gift partners in other bands (0k person-days)
-property: wealth Gini 0.25, land Gini 0.25, 0 % of households without land; 486 land claims, 225 inheritances, 193 bride prices (27k person-days), 217 brides given food by their mothers
-by wealth third (poor / middling / rich): deaths per 1,000 a year 55.0 / 45.2 / 34.6; hunger deaths 39 / 30 / 18
-thefts: 18 (10 caught, 0 fined by the chief), 0k person-days of food taken and kept
-repute: of 87 adults now 0 well spoken of, 0 badly; 0 criticised, 0 shunned. In the run: 167 shirker-months, 2 times criticised, 2 shunned, 2 driven out, 0 would-be bosses stopped
-gift partners: 9 adults have one in the band, 75 in another band
+hearths: 21 (2.9 people each, biggest 6); food in larders 119 days a head, in the common pot 0
+sharing: meat 79 % shared beyond the hunter's hearth, 19 % of plant food; common pot shared out 1562k person-days
+feasts: 299, giving away 27k person-days of food; 0k person-days rotted in overfull larders
+asking: 2298 asks, 2283 answered with food (67k person-days), 15 refused; 0 trips to gift partners in other bands (0k person-days)
+property: wealth Gini 0.24, land Gini 0.00, 0 % of households without land; 0 land claims, 0 inheritances, 0 bride prices (0k person-days), 170 brides given food by their mothers
+by wealth third (poor / middling / rich): deaths per 1,000 a year 43.2 / 33.6 / 24.1; hunger deaths 4 / 6 / 2
+thefts: 25 (15 caught, 0 fined by the chief), 0k person-days of food taken and kept
+repute: of 35 adults now 2 well spoken of, 0 badly; 0 criticised, 0 shunned. In the run: 160 shirker-months, 5 times criticised, 2 shunned, 2 driven out, 0 would-be bosses stopped
+gift partners: 2 adults have one in the band, 33 in another band
 
 LANGUAGES
-38 changes so far (sound laws, new words, grammar); 53 languages have been spoken
+33 changes so far (sound laws, new words, grammar); 48 languages have been spoken
 we speak Schonhe
   grammar: SVO, prepositions, owned before owner, adjective first; agglutinating with suffixes, no past tense; names: one word, girls' names end in -u, second name father's name with an ending
   sounds: 14 consonants (p t k z sch x h m n nj nh l r y), 10 vowels (a e i o u ae eu ue aa ii); syllables (C)(C)V
-  words: water pei, fire yuzonja, sun teunji, man zere, woman preka, child nhirueli, wolf hexe, river pamu, big epita, see ruo
-  "Zere ruo neno tohani i roe."  (man see black spear-PL at forest: 'the man sees the black spears by the forest')
+  words: water pei, fire yuzonja, sun teunji, man zere, woman preka, child nhirueli, wolf hexe, river pamu, big epita, see zemipe
+  "Zere zemipe neno tohani i roe."  (man see black spear-PL at forest: 'the man sees the black spears by the forest')
   names: Hota Peuninana 'moon', Peunina Tischona 'horse', Nhehe Yaazena 'high' (boys); Nenonu Nhehena 'black', Kinharanu Tehana 'old' (girls)
   how our speech changed:
     Y21   a new "daughter of" ending
     Y39   a, o, u took on the colour of a following i
     Y96   a new plural ending
     Y140  new words for "far", "lake", "hunter", "dog"
-    Y143  borrowed words from Schonh: "dog" (en), "hunter" (zenh), "far" (renj)
-    Y145  borrowed words from Schonh: "lake" (bihu)
+    Y143  borrowed words from Schonh: "dog" (en), "lake" (bihu), "far" (renj)
     Y194  borrowed words from Schonh: "ancestor" (sij), "lake" (zil)
-    Y195  borrowed words from Schonh: "daughter" (xek)
+    Y199  borrowed words from Schonh: "strong" (emes)
+    Y210  borrowed words from Schonh: "bone" (menj), "see" (zewib)
     Y232  girls' names took a feminine ending
     Y243  b, d, g became p, t, k
     Y249  new words for "hand", "eat", "tree", "see", "sky"
     Y249  borrowed words from Schonh: "tree" (siw), "eat" (je)
-    Y249  borrowed words from Schonhe: "eat" (rapu), "tree" (pora)
-    Y251  borrowed words from Schonh: "eat" (je), "tree" (siw), "see" (jujo)
-    Y265  borrowed words from Schonhe: "tree" (pora), "eat" (rapu)
-    Y275  borrowed words from Schonhe: "see" (ruo)
-  among us: 74 of 159 speak two languages; 23 grew up speaking another tongue (speak ours 88 % on average), 51 of ours keep a parent's tongue
-  loanwords: we took words 9 times, bands took ours 9 times; 9 of our basic words are loans; 0 bands changed their tongue
+    Y251  borrowed words from Schonh: "see" (zewib), "hand" (jekli)
+  among us: 36 of 60 speak two languages; 12 grew up speaking another tongue (speak ours 87 % on average), 24 of ours keep a parent's tongue
+  loanwords: we took words 6 times, bands took ours 7 times; 10 of our basic words are loans; 0 bands changed their tongue
   can we talk with them? (understood %, go-betweens among us):
-    the band of Titah 77 % +50; the band of Nhey 0 %; the band of Ka 0 %;
-    the band of Nhewinj 100 %
-the band of Titah speak Schonh; related to ours: 100 % of basic words cognate, 80 % still sound alike (a dialect: we understand each other)
+    the band of Titah 75 % +27; the band of Nhey 0 %; the band of Ka 0 %
+the band of Titah speak Schonh; related to ours: 100 % of basic words cognate, 79 % still sound alike (close kin: hard going)
   grammar: SVO, prepositions, owned before owner, adjective first; agglutinating with suffixes, has "the"; names: one word, second name father's name with an ending
   sounds: 18 consonants (p b t d k s z sch x h m n nj nh l r w j), 4 vowels (e i o u); syllables (C)(C)V(C)
-  words: water bew, fire juzonj, sun dwonj, man zer, woman brek, child nhirul, wolf hex, river pem, big ebid, see ruo
-  "Ne zer ruope ne nen dose i ne roe."  (the man see-PAST the black spear-PL at the forest: 'the man saw the black spears by the forest')
+  words: water bew, fire juzonj, sun dwonj, man zer, woman brek, child nhirul, wolf hex, river pem, big ebid, see zewib
+  "Ne zer zewibepe ne nen dose i ne roe."  (the man see-PAST the black spear-PL at the forest: 'the man saw the black spears by the forest')
   names: Sod Boninu 'moon', Bonin Tischonu 'horse', Nheh Jezenu 'high' (boys); Nen Nheheschi 'black', Kinher Deheschi 'old' (girls)
 the band of Nhey speak Kitjsoenypae; unrelated to ours
   grammar: SOV, postpositions, owner before owned, adjective after; agglutinating with suffixes, has "the"; names: name-only roots, girls' names end in -la, second name "son of" father's name
@@ -227,128 +200,121 @@ the band of Ka speak Tyu; unrelated to ours
   words: water gayany, fire kany, sun yanysu, man wibu, woman eanbi, child kwunh, wolf mutwa, river katun, big bwum, see pi
   "Pi ma sunhtanh pusa ka nhi wibu uny tuetinh."  (see PAST black spear PL ACC man at forest: 'the man saw the black spears by the forest')
   names: Skanupa, Kunhsaba, Tafla (boys); Leatikuny, Labahanh (girls)
-the band of Nhewinj speak Schonhe; related to ours: 100 % of basic words cognate, 100 % still sound alike (a dialect: we understand each other)
-  grammar: SVO, prepositions, owned before owner, adjective first; agglutinating with suffixes, no past tense; names: one word, girls' names end in -u, second name father's name with an ending
-  sounds: 14 consonants (p t k z sch x h m n nj nh l r y), 10 vowels (a e i o u ae eu ue aa ii); syllables (C)(C)V
-  words: water pei, fire yuzonja, sun teunji, man zere, woman preka, child nhirueli, wolf hexe, river pamu, big epita, see ruo
-  "Zere ruo neno tohani i roe."  (man see black spear-PL at forest: 'the man sees the black spears by the forest')
-  names: Hota Peuninana 'moon', Peunina Tischona 'horse', Nhehe Yaazena 'high' (boys); Nenonu Nhehena 'black', Kinharanu Tehana 'old' (girls)
 
 land: 60-320 m high; river 62 lake 29 marsh 2 floodplain 46 lowland 828 hillside 319 upland 166 crag 84 tiles
-camp: tile 20,10 (lowland, 102 m, soil 96 %, wood 85 %); moved 0 times, 0.0 km in all
-woods: 96 % of old-forest wood standing, 774406 loads cut in the run, not managed
-fields: 4 now, soil 78 % of good lowland; 20 worn fields left to fallow, 20 cut out of woodland
+camp: tile 20,10 (lowland, 102 m, soil 96 %, wood 96 %); moved 0 times, 0.0 km in all
+woods: 97 % of old-forest wood standing, 566033 loads cut in the run, not managed
+fields: 0 now, soil 100 % of good lowland; 0 worn fields left to fallow, 0 cut out of woodland
 region: 320 x 320 km in 4 km cells; lake 3% floodplain 5% lowland 50% hills 25% upland 12% mountains 4% ; 445 river cells; our camp 102 m on lowland, river
-region's people: about 10,050, 1,865 of them farmers
-farming: first taken up by us in year 153; its frontier moved 1.1 km a year (Europe: 0.6-1.3)
+region's people: about 9,730
 
 genes (region: Near East and North Africa):
-  mean skin 7963 (dark brown); mean adult height 164 cm; eyes: dark brown 83% brown 10% hazel 5% blue 1%; hair: black 89% dark brown 10% white-blond 0%
-  allele frequency now (founders): SLC24A5 0.23 (0.35) SLC45A2 0.00 (0.06) HERC2 0.03 (0.02) MC1R 0.00 (0.06) EDAR 0.00 (0.01) LCT 0.00 (0.01) CCR5-delta32 0.00 (0.01) FUT2 0.46 (0.38)
-  HLA types alive 23 of 32; lineages alive: 8 mitochondrial, 4 Y; ancestry: founders 41% band 1 58% band 2 0% band 3 0%
-  mean genetic distance between band members 1290 (founders' generation ~3750)
+  mean skin 7987 (dark brown); mean adult height 162 cm; eyes: dark brown 96% brown 3%; hair: black 96% dark brown 3%
+  allele frequency now (founders): SLC24A5 0.04 (0.35) SLC45A2 0.00 (0.06) HERC2 0.00 (0.02) MC1R 0.00 (0.06) EDAR 0.00 (0.01) LCT 0.00 (0.01) CCR5-delta32 0.00 (0.01) FUT2 0.44 (0.38)
+  HLA types alive 19 of 32; lineages alive: 4 mitochondrial, 3 Y; ancestry: founders 50% band 1 49% band 2 0% band 3 0%
+  mean genetic distance between band members 1055 (founders' generation ~3750)
 
-germs: 103,231 contacts passed a disease on, 74,174 exposures stopped by immunity, 1,852 mutations, 8,801 strains, 1 new diseases from animals
-  evolved virulence (1000 = as catalogued), by disease: Common cold 1017, Influenza 1004, Gastroenteritis 1007, Strep throat 1004, Chickenpox 1000, Cholera 997, Dysentery 1003, Hepatitis A 1000, Scabies 999, Fungal skin infection 1000, Trachoma 1000, Conjunctivitis 998, Chlamydia 1000, Trichomoniasis 1000, Impetigo 1001, Warts 999,
+germs: 52,311 contacts passed a disease on, 35,772 exposures stopped by immunity, 965 mutations, 8,112 strains, 2 new diseases from animals
+  evolved virulence (1000 = as catalogued), by disease: Common cold 1001, Influenza 1000, Gastroenteritis 999, Strep throat 998, Chickenpox 1000, Dysentery 996, Hepatitis A 1000, Scabies 1000, Fungal skin infection 1000, Trachoma 1000, Conjunctivitis 1000, Chlamydia 1000, Trichomoniasis 1000, Impetigo 1000, Warts 1000,
   strains with most cases (cases, deaths, virulence, spread, still going):
-    Scabies (y0 #22)                         4653     0   1000  1000  9
-    Trachoma (y0 #24)                        2681     0   1000  1000  3
-    Fungal skin infection (y0 #23)           2153     0   1000  1000  1
-    Warts (y0 #36)                           1444     0   1000  1000  14
-    Chickenpox (y0 #11)                      1204     0   1000  1000  0
-    Gastroenteritis (y241 #6989)              655     0   1000  1000  0
-    Gastroenteritis (y237 #6842)              545     0   1000  1000  0
-    Hepatitis A (y0 #16)                      476     0   1000  1000  0
-    Gastroenteritis (y238 #6899)              452     0   1000  1000  0
-    Gastroenteritis (y287 #8379)              334     0   1000  1000  0
+    Fungal skin infection (y0 #23)           1346     0   1000  1000  0
+    Scabies (y0 #22)                         1314     0   1000  1000  0
+    Warts (y0 #36)                            874     0   1000  1000  0
+    Chickenpox (y0 #11)                       767     1   1000  1000  0
+    Trachoma (y0 #24)                         600     0   1000  1000  0
+    Gastroenteritis (y267 #7239)              173     0   1000  1000  0
+    Gastroenteritis (y280 #7603)              173     0   1000  1000  0
+    Gastroenteritis (y293 #7942)              161     1   1000  1000  0
+    Gastroenteritis (y240 #6519)              160     0   1000  1000  0
+    Gastroenteritis (y270 #7327)              156     0   1000  1000  0
 
-medicine: healer Kinher (42) (37 healers in the run); 168,682 nursing days, 41,672 doses, 2 deaths from remedies; useful remedies found 35, lost 24
+medicine: healer Rarueti (55) (46 healers in the run); 107,281 nursing days, 29,390 doses, 1 deaths from remedies; useful remedies found 29, lost 20
   the healer's strongest beliefs (belief / tries / true effect):
-    male fern          for worms                  61  127   50
-    pine needle tea    for scurvy                 51  111   50
-    willow bark        for pain                   37  127   30
-    ergot              for bleeding after birth   37   49   60  (poisonous)
-    willow bark        for fever                  34  127   25
-    rosehips           for scurvy                 87    1   70
-    wormwood           for worms                  29   13   20
-    honey              for wounds                 22  127   40
+    male fern          for worms                  55   43   50
+    willow bark        for pain                   41   99   30
+    salted gruel       for the flux               39   28   70
+    pine needle tea    for scurvy                 38   26   50
+    honey              for wounds                 25   71   40
+    ergot              for bleeding after birth   37    4   60  (poisonous)
+    mistletoe          for worms                  53    1    0
+    willow bark        for worms                  46    1    0
 
-health (living: 92 adults, 67 children)
-  suicides 4 = 14.4 per 100k person-years   stillbirths 7   miscarriages 442
-  fractures 767 = 2.77 per 100 person-years   osteoporosis in women 50+: 2 of 7
-  most broken bones: R radius 37, L radius 35, L clavicle 24, L ulna 24, R ulna 21, R clavicle 20
-  mind (mean of the living): mood -3 anxiety 23 energy 61 clarity 70 impulse 37 aggression 18 social 10 psychosis 0
-  body (mean of the living): walk 88 L hand 91 R hand 90 sight 98 hearing 99 stamina 91 brain 77 speech 88 work 62
-  conditions dropped because all 20 slots were full: 31
+health (living: 36 adults, 24 children)
+  suicides 0 = 0.0 per 100k person-years   stillbirths 6   miscarriages 244
+  fractures 558 = 2.80 per 100 person-years   osteoporosis in women 50+: 3 of 6
+  most broken bones: R radius 21, L radius 17, R clavicle 16, L ulna 16, R ulna 16, L clavicle 14
+  mind (mean of the living): mood -6 anxiety 29 energy 61 clarity 73 impulse 30 aggression 14 social 6 psychosis 1
+  body (mean of the living): walk 89 L hand 95 R hand 94 sight 98 hearing 100 stamina 94 brain 81 speech 92 work 66
   by group:                    cases   now  prevalence%
-    Infectious                  156147   118         74.2
-    Injury                        6659     5          3.1
-    Heart & vessels                504    23         14.5
-    Lungs                         1548    31         19.5
-    Endocrine & metabolic          437    25         15.7
-    Digestive                     2271    38         23.9
-    Kidney & urinary               332     7          4.4
-    Blood                         1144    17         10.7
-    Cancer                         128     7          4.4
-    Bones, joints & muscles       2062    14          8.8
-    Neurological                  7519    37         23.3
-    Eyes & ears                    325    23         14.5
-    Skin                          4771    42         26.4
-    Pregnancy & reproductive      1046    20         12.6
-    Nutritional                   1118     2          1.3
-    Congenital & genetic           322     8          5.0
-    Mental & behavioural          8754   149         93.7
-    Emergent state               44710    27         17.0
+    Infectious                   87406    32         53.3
+    Injury                        4953     2          3.3
+    Heart & vessels                348    10         16.7
+    Lungs                         1230    18         30.0
+    Endocrine & metabolic          436    10         16.7
+    Digestive                     1680    16         26.7
+    Kidney & urinary               172     8         13.3
+    Blood                          738     3          5.0
+    Cancer                         125     5          8.3
+    Bones, joints & muscles       1526    10         16.7
+    Neurological                  5072    22         36.7
+    Eyes & ears                    260    18         30.0
+    Skin                          3150    10         16.7
+    Pregnancy & reproductive       697    13         21.7
+    Nutritional                     11     0          0.0
+    Congenital & genetic           227     1          1.7
+    Mental & behavioural          5844    65        108.3
+    Emergent state               29529     6         10.0
   commonest now (prevalence among the living):
-    Common cold                                29   18.2%   (73673 cases in run)
-    Anaemia                                    23   14.5%   (44558 cases in run)
-    Tension-type headache                      22   13.8%   (561 cases in run)
-    Asthma                                     20   12.6%   (204 cases in run)
-    Eczema                                     20   12.6%   (768 cases in run)
-    Hookworm disease                           19   11.9%   (1233 cases in run)
-    Roundworm infection                        17   10.7%   (1825 cases in run)
-    Whipworm infection                         17   10.7%   (1459 cases in run)
-    Iron-deficiency anaemia                    16   10.1%   (1052 cases in run)
-    Gum disease                                16   10.1%   (198 cases in run)
-    Major depressive disorder                  15    9.4%   (467 cases in run)
-    Warts                                      14    8.8%   (1449 cases in run)
-    Tooth decay                                12    7.5%   (1471 cases in run)
-    Migraine                                   12    7.5%   (213 cases in run)
-    Presbyopia                                 12    7.5%   (206 cases in run)
-    Prolonged grief disorder                   11    6.9%   (484 cases in run)
-    Painful periods                            11    6.9%   (159 cases in run)
-    Varicose veins                             10    6.3%   (100 cases in run)
-    Insomnia disorder                          10    6.3%   (337 cases in run)
-    Scabies                                     9    5.7%   (4689 cases in run)
-    ADHD                                        9    5.7%   (77 cases in run)
-    High blood pressure                         8    5.0%   (111 cases in run)
-    Underactive thyroid                         8    5.0%   (72 cases in run)
-    Goitre                                      8    5.0%   (131 cases in run)
-    Generalised anxiety disorder                8    5.0%   (203 cases in run)
+    Tension-type headache                      15   25.0%   (404 cases in run)
+    Major depressive disorder                  11   18.3%   (412 cases in run)
+    Presbyopia                                 10   16.7%   (165 cases in run)
+    Gum disease                                10   16.7%   (144 cases in run)
+    Roundworm infection                         9   15.0%   (1194 cases in run)
+    Asthma                                      9   15.0%   (151 cases in run)
+    High blood pressure                         6   10.0%   (90 cases in run)
+    Goitre                                      6   10.0%   (93 cases in run)
+    Incontinence                                6   10.0%   (44 cases in run)
+    Migraine                                    6   10.0%   (174 cases in run)
+    Generalised anxiety disorder                6   10.0%   (172 cases in run)
+    Painful periods                             6   10.0%   (134 cases in run)
+    Tinnitus                                    5    8.3%   (25 cases in run)
+    Whipworm infection                          5    8.3%   (917 cases in run)
+    Hookworm disease                            5    8.3%   (752 cases in run)
+    Tooth decay                                 4    6.7%   (629 cases in run)
+    Acne                                        4    6.7%   (390 cases in run)
+    Persistent depressive disorder              4    6.7%   (76 cases in run)
+    Anaemia                                     4    6.7%   (29435 cases in run)
+    Chronic sinusitis                           4    6.7%   (96 cases in run)
+    Restless legs syndrome                      4    6.7%   (51 cases in run)
+    Varicose veins                              3    5.0%   (75 cases in run)
+    Osteoporosis                                3    5.0%   (45 cases in run)
+    Fibromyalgia                                3    5.0%   (29 cases in run)
+    Short sight                                 3    5.0%   (41 cases in run)
   mental & behavioural, cases in run:
-    Major depressive disorder 467   Persistent depressive disorder 72   Bipolar disorder 3   Manic episode 27
-    Bipolar depression 36   Generalised anxiety disorder 203   Panic disorder 99   Social anxiety disorder 33
-    Specific phobia 126   Post-traumatic stress disorder 58   Obsessive-compulsive disorder 10   Schizophrenia 3
-    Psychotic episode 29   Postpartum depression 209   Postpartum psychosis 2   Grief 3299
-    Prolonged grief disorder 484   Post-traumatic stress (bereavement) 117   Insomnia disorder 337   ADHD 77
-    Autism 14   Tourette syndrome 8   Conduct disorder 78   Antisocial personality disorder 23
-    Borderline personality disorder 18   Anorexia nervosa 1   Bulimia nervosa 1   Alzheimer's disease 5
-    Vascular dementia 2   Chronic fatigue syndrome 5   Language disorder 81   Speech sound disorder 51
-    Stuttering 88   Social communication disorder 10   Specific learning disorder 104   Developmental coordination disorder 91
-    Stereotypic movement disorder 6   Persistent tic disorder 20   Provisional tic disorder 188   Schizotypal personality disorder 8
-    Brief psychotic disorder 3   Bipolar II disorder 3   Hypomanic episode 43   Cyclothymic disorder 3
-    Disruptive mood dysregulation disorder 62   Premenstrual dysphoric disorder 16   Separation anxiety disorder 117   Selective mutism 4
-    Agoraphobia 12   Body dysmorphic disorder 8   Hoarding disorder 8   Hair-pulling disorder 13
-    Skin-picking disorder 18   Reactive attachment disorder 4   Disinhibited social engagement disorder 2   Acute stress disorder 67
-    Adjustment disorder 315   Dissociative identity disorder 6   Dissociative amnesia 8   Depersonalisation-derealisation disorder 9
-    Somatic symptom disorder 97   Illness anxiety disorder 27   Functional neurological disorder 3   Factitious disorder 1
-    Pica 83   Rumination disorder 13   Avoidant-restrictive food intake disorder 32   Binge-eating disorder 23
-    Bedwetting 188   Soiling 38   Central sleep apnoea 1   Sleep-related hypoventilation 1
-    Circadian rhythm sleep disorder 23   Sleepwalking and night terrors 411   Nightmare disorder 130   Restless legs syndrome 69
-    Erectile disorder 13   Premature ejaculation 36   Delayed ejaculation 5   Male low sexual desire disorder 8
-    Female sexual interest/arousal disorder 35   Female orgasmic disorder 33   Genito-pelvic pain disorder 19   Oppositional defiant disorder 151
-    Intermittent explosive disorder 33   Pyromania 3   Kleptomania 2   Hallucinogen use disorder 1
-    Gambling disorder 5   Paranoid personality disorder 12   Schizoid personality disorder 5   Narcissistic personality disorder 1
-    Avoidant personality disorder 9   Dependent personality disorder 5   Obsessive-compulsive personality disorder 4   Voyeuristic disorder 9
-    Exhibitionistic disorder 3   Frotteuristic disorder 5   Fetishistic disorder 3
-person-days simulated: 10123169
+    Major depressive disorder 412   Persistent depressive disorder 76   Bipolar disorder 5   Manic episode 40
+    Bipolar depression 39   Generalised anxiety disorder 172   Panic disorder 74   Social anxiety disorder 26
+    Specific phobia 97   Post-traumatic stress disorder 48   Obsessive-compulsive disorder 13   Schizophrenia 1
+    Psychotic episode 11   Postpartum depression 156   Postpartum psychosis 5   Grief 1874
+    Prolonged grief disorder 304   Post-traumatic stress (bereavement) 57   Insomnia disorder 248   ADHD 42
+    Autism 8   Tourette syndrome 2   Conduct disorder 53   Antisocial personality disorder 16
+    Borderline personality disorder 19   Anorexia nervosa 2   Alzheimer's disease 6   Vascular dementia 1
+    Chronic fatigue syndrome 6   Language disorder 79   Speech sound disorder 31   Stuttering 49
+    Social communication disorder 6   Specific learning disorder 60   Developmental coordination disorder 50   Stereotypic movement disorder 2
+    Persistent tic disorder 16   Provisional tic disorder 134   Schizotypal personality disorder 2   Delusional disorder 1
+    Brief psychotic disorder 3   Schizophreniform disorder 1   Schizoaffective disorder 1   Bipolar II disorder 2
+    Hypomanic episode 52   Cyclothymic disorder 3   Disruptive mood dysregulation disorder 24   Premenstrual dysphoric disorder 20
+    Separation anxiety disorder 80   Selective mutism 8   Agoraphobia 11   Body dysmorphic disorder 3
+    Hoarding disorder 6   Hair-pulling disorder 12   Skin-picking disorder 15   Reactive attachment disorder 1
+    Disinhibited social engagement disorder 2   Acute stress disorder 40   Adjustment disorder 203   Dissociative amnesia 7
+    Depersonalisation-derealisation disorder 3   Somatic symptom disorder 74   Illness anxiety disorder 27   Functional neurological disorder 4
+    Pica 34   Rumination disorder 6   Avoidant-restrictive food intake disorder 20   Binge-eating disorder 22
+    Bedwetting 113   Soiling 30   Hypersomnolence disorder 1   Sleep-related hypoventilation 1
+    Circadian rhythm sleep disorder 21   Sleepwalking and night terrors 311   Nightmare disorder 95   REM sleep behaviour disorder 2
+    Restless legs syndrome 51   Erectile disorder 18   Premature ejaculation 21   Delayed ejaculation 3
+    Male low sexual desire disorder 12   Female sexual interest/arousal disorder 33   Female orgasmic disorder 15   Genito-pelvic pain disorder 14
+    Oppositional defiant disorder 98   Intermittent explosive disorder 23   Pyromania 1   Kleptomania 4
+    Gambling disorder 2   Paranoid personality disorder 9   Schizoid personality disorder 3   Histrionic personality disorder 1
+    Narcissistic personality disorder 4   Avoidant personality disorder 3   Dependent personality disorder 2   Obsessive-compulsive personality disorder 6
+    Voyeuristic disorder 5   Exhibitionistic disorder 7   Frotteuristic disorder 3   Sexual sadism disorder 2
+    Fetishistic disorder 1   Transvestic disorder 2
+person-days simulated: 7270404

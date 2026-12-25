@@ -23,7 +23,8 @@ import static meatbox.core.World.*;
  *      Ellison 2009 "metabolic load"],
  *    - it ends within LAM_AFTER_LOSS days if the baby dies or is stillborn,
  *      which is why high infant mortality shortens birth intervals
- *      [src Knodel 1968; Jones 1989].
+ *      [src Knodel 1968; Jones 1989],
+ *    - it runs slower while foraging pays badly (LEAN_NURSE_PCT).
  *
  *  CHILDREN'S WORK. Hadza children forage from ~5 but bring in little; skill
  *  and strength take until the twenties, and returns peak around 30-45
@@ -60,8 +61,12 @@ public final class Rearing {
         return w.fields > 0 || w.milkPct >= 5 ? LAM_FARMER : LAM_FORAGER;
     }
 
-    /** One day of the nursing pause: a well-fed mother's runs a quarter faster, a thin one's a quarter slower. */
+    /**
+     * One day of the nursing pause: a well-fed mother's runs a quarter faster, a thin one's
+     * a quarter slower. In lean times (w.leanQ) it also stands still on up to LEAN_NURSE_PCT % of days.
+     */
     public static int pauseStep(World w, int fat) {
+        if (w.day % 100 < LEAN_NURSE_PCT * (65536 - w.leanQ) / 65536) return 0;
         if ((w.day & 3) != 0) return 1;
         return fat >= 8000 ? 2 : fat < 3000 ? 0 : 1;
     }

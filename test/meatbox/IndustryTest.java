@@ -95,6 +95,17 @@ public final class IndustryTest {
         Scholars.day(w);
         check(Scholars.posts(w) == 0 && Scholars.describe(w).isEmpty(), "no scientists before writing");
 
+        // ---- research speeds up by the same factor every age ----
+        boolean steady = true;
+        for (int e = 1; e <= Ages.LAST; e++) steady &= Math.abs(Scholars.speed(e) / Scholars.speed(e - 1) - Scholars.GROWTH) < 1e-9;
+        check(steady && Scholars.GROWTH > 1, String.format("each age researches %.1f times as fast as the last; today %.0f times the Upper Palaeolithic", Scholars.GROWTH, Scholars.speed(Ages.LAST)));
+        double[] mean = new double[Eras.ALL.length];
+        int[] cnt = new int[mean.length];
+        for (Techs.Tech x : Techs.ALL) { mean[Ages.AGE_OF[x.id]] += Math.log(Know.HARD[x.id]); cnt[Ages.AGE_OF[x.id]]++; }
+        boolean level = true;
+        for (int e = 1; e < mean.length; e++) level &= Math.abs(mean[e] / cnt[e] - mean[0] / cnt[0]) < 1e-6;
+        check(level, "apart from that no age's techs are harder than another's");
+
         // ---- 5. a town of 1950 -------------------------------------------------------
         World t = run(1950, 40), old = run(-3_000, 40);
         System.out.println("  " + Industry.report(t).replace("\n", "\n  "));

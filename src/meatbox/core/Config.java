@@ -238,7 +238,7 @@ public final class Config {
     // someone alive here can do it, found by trying, taught to others, lost with its last holder.
     public static final int INVENT_PCT = Integer.getInteger("meatbox.invent", 100);   // % of the invention rate below (all runs)
     public static final double INVENT_RATE = 0.002; // [tune] inventions per curious adult-year, for a tech of difficulty 1
-                                                     // (difficulty = sqrt of the years humanity took after its needs were known)
+                                                     // (difficulty = Know.HARD; every age is Scholars.GROWTH times faster than the last)
     public static final int NEED_GAIN_PCT = 300;     // [guess] dire need (no food, no water, freezing) multiplies tinkering by up to 4
     public static final int KNOW_MIN = 15;           // [guess] skill (0..100) below which they cannot do it yet
     public static final int LEARN_KID_PCT10 = 40, LEARN_YOUNG_PCT10 = 10, LEARN_OLD_PCT10 = 3;   // [guess] tenths of % a day:

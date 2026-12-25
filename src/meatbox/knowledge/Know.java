@@ -48,6 +48,14 @@ public final class Know {
      * sickles ~120, the spinning jenny after the spinning wheel ~500.
      */
     public static final int[] DIFF = new int[N];
+    /**
+     * The same, set against the other techs of its age: 1 = usual for the age, times STONE. History's own
+     * figure grows with the world's people, so left alone it made a radio harder to find than a needle for
+     * a village of fifty. How much easier each age is comes from Scholars.speed instead.
+     */
+    public static final double[] HARD = new double[N];
+    /** How hard the usual tech of the Upper Palaeolithic is, on DIFF's scale. */
+    static final double STONE;
     /** Techs with an earlier first-known date (for breadth()). */
     static final int[] EARLIER = new int[N];
 
@@ -103,6 +111,12 @@ public final class Know {
             DIFF[t.id] = (int) Math.max(10, Math.round(Math.sqrt(effort(after, t.year))));
             for (Techs.Tech e : Techs.ALL) if (e.year < t.year) EARLIER[t.id]++;
         }
+        double[] log = new double[meatbox.tech.Eras.ALL.length];
+        int[] n = new int[log.length];
+        for (Techs.Tech t : Techs.ALL) { log[t.era().id()] += Math.log(DIFF[t.id]); n[t.era().id()]++; }
+        for (int e = 0; e < log.length; e++) log[e] /= Math.max(1, n[e]);          // the usual difficulty of each age (geometric mean)
+        STONE = Math.exp(log[Scholars.BASE_AGE]);
+        for (Techs.Tech t : Techs.ALL) HARD[t.id] = STONE * DIFF[t.id] / Math.exp(log[t.era().id()]);
     }
 
     // =====================================================================================

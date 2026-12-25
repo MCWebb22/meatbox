@@ -65,6 +65,7 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | draw the land at any scale (camp map) | `Terrain.cell`, `Terrain.elevAt`, `Terrain.riverWidth` (docs/land.md, *For maps*) |
 | add a technology | one `t(...)` line in `tech/Techs.java`, in date order. `.fx(FX_..., n)` gives it an effect in the sim |
 | change which techs an age must have before the next | `tech/Eras.java` (`ESSENTIAL`, one array per age); the gate is `knowledge/Ages.java` |
+| change how much faster research gets with each age | `knowledge/Scholars.java` (`GROWTH`, `speed`) |
 | change how many scientists a nation has, or who may become one (schooling, family income, later) | `knowledge/Scholars.java` (`PER_MILLION`, `qualified`) |
 | change what a mine, works or power station makes and burns | `industry/Plants.java` (one line per plant), `industry/Goods.java` (use per person); what a tech runs on is `.runsOn(...)` in `tech/Techs.java` |
 | change what a medicine or vaccine does | one `r(...)` line in `medicine/Treatments.java` |

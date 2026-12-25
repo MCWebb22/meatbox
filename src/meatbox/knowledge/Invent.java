@@ -16,11 +16,15 @@ import static meatbox.core.Config.*;
  *  here can do it, its needs are known here, and its age is open: Ages), every adult who can do ALL
  *  of its needs has a chance to find it. Per adult-year:
  *
- *      INVENT_RATE / difficulty  x  curiosity  x  wits  x  age  x  at work on it  x  need  x  learning
+ *      INVENT_RATE / difficulty  x  speed  x  curiosity  x  wits  x  age  x  at work on it  x  need  x  learning
  *
  *    difficulty  Know.DIFF: sqrt of the years humanity took to find it after
  *                its needs were known (pottery after fired clay ~105, farming
  *                after sickles ~55, a small step ~10). Hard leaps stay rare.
+ *                Know.HARD sets it against the other finds of its age.
+ *    speed       Scholars.speed: how fast research goes in the age people live
+ *                in, growing by the same factor every age: slowest in the
+ *                Stone Age, fastest today
  *    curiosity   the Mind scale (Intuitive people tinker more) and boredom
  *                (Needs M_NOVEL): 0.5 .. 2
  *    wits        today's cognition (FN_COGNITION)
@@ -75,7 +79,7 @@ public final class Invent {
         final World w;
         final int[] press, who;
         final double[] base, wt;
-        final double learning;
+        final double learning, speed;
         final int n;
         double sum;
 
@@ -83,6 +87,7 @@ public final class Invent {
             this.w = w;
             press = Know.pressure(w);
             learning = Math.max(100, w.fx[Techs.FX_PACE]) / 100.0 * (100 + w.wBonus[Structures.W_PACE]) / 100.0 * INVENT_PCT / 100.0;
+            speed = Scholars.speed(Ages.us(w));
             who = new int[w.popCount + 1];
             base = new double[w.popCount + 1];
             int k = 0;
@@ -97,7 +102,7 @@ public final class Invent {
             wt = new double[n];
         }
 
-        /** Finds a year: the sum of the able adults' weights x rate / difficulty x need x learning x breadth. */
+        /** Finds a year: the sum of the able adults' weights x rate / difficulty x speed x need x learning x breadth. */
         double perYear(Techs.Tech t) {
             int cat = Know.CAT[t.id];
             sum = 0;
@@ -108,7 +113,7 @@ public final class Invent {
             }
             if (sum <= 0) return 0;
             double need = 1 + NEED_GAIN_PCT / 100.0 * press[cat] / 100.0;
-            return sum * INVENT_RATE / Know.DIFF[t.id] * need * learning * Know.breadth(w, t.id);
+            return sum * INVENT_RATE / Know.HARD[t.id] * speed * need * learning * Know.breadth(w, t.id);
         }
 
         /** Who found it, by weight (call right after perYear(t)). */
@@ -153,7 +158,7 @@ public final class Invent {
     /** Monthly: each neighbouring band invents at an average adult's rate (no need, half are adults). */
     public static void bands(World w) {
         Rng r = w.knowRng;
-        double learning = INVENT_PCT / 100.0;
+        double rate = INVENT_RATE * INVENT_PCT / 100.0;
         for (int b = 0; b < w.bandPop.length; b++) {
             int pop = w.bandPop[b];
             if (pop <= 0) continue;
@@ -162,7 +167,7 @@ public final class Invent {
             double scholars = Scholars.posts(pop, age) * Scholars.FULL_TIME / Math.max(1, open);   // for each essential still to find
             for (Techs.Tech t : Techs.ALL) {
                 if (t.needIds.length == 0 || w.bandKnow[b * Know.N + t.id] || !Ages.open(age, t.id) || !Teach.needsKnown(w, b, t.id)) continue;
-                double perYear = (pop * 0.5 + (Ages.IS_ESSENTIAL[t.id] && Ages.AGE_OF[t.id] == age ? scholars : 0)) * INVENT_RATE / Know.DIFF[t.id] * learning * Know.breadth(w, t.id, b);
+                double perYear = (pop * 0.5 + (Ages.IS_ESSENTIAL[t.id] && Ages.AGE_OF[t.id] == age ? scholars : 0)) * rate * Scholars.speed(age) / Know.HARD[t.id] * Know.breadth(w, t.id, b);
                 if (r.below(1_000_000) < (1 - Math.exp(-perYear * 30 / 365.0)) * 1_000_000)
                     w.bandKnow[b * Know.N + t.id] = true;
             }

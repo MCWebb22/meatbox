@@ -113,13 +113,15 @@ public final class TechCatalogue {
         o.println("\n## Eras\n");
         o.println("Pace = history-years that pass per sim-year for a tribe of 100 (more people go faster). [tune]\n");
         o.println("Essential = the techs that must all be known before anything of the next era can be found or taken up"
-                + " (knowledge/Ages). Scientists = per million people, from real counts where there are any (knowledge/Scholars).\n");
-        o.println("| Era | From | To | Pace | What is new | Essential | Scientists |");
-        o.println("|---|---|---|---|---|---|---|");
+                + " (knowledge/Ages). Scientists = per million people, from real counts where there are any."
+                + " Research = how fast things are found, against the Upper Palaeolithic (knowledge/Scholars).\n");
+        o.println("| Era | From | To | Pace | What is new | Essential | Scientists | Research |");
+        o.println("|---|---|---|---|---|---|---|---|");
         for (Eras.Era e : Eras.ALL)
-            o.printf("| %s | %s | %s | %d | %s | %s | %s |%n", e.name(), Units.year(e.from()), e.to() >= 2100 ? "now" : Units.year(e.to()), e.pace(), e.note(),
+            o.printf("| %s | %s | %s | %d | %s | %s | %s | x%.1f |%n", e.name(), Units.year(e.from()), e.to() >= 2100 ? "now" : Units.year(e.to()), e.pace(), e.note(),
                     String.join(", ", java.util.Arrays.stream(Eras.ESSENTIAL[e.id()]).map(k -> Techs.get(k).name).toList()),
-                    meatbox.knowledge.Scholars.PER_MILLION[e.id()] == 0 ? "-" : String.format("%,d", meatbox.knowledge.Scholars.PER_MILLION[e.id()]));
+                    meatbox.knowledge.Scholars.PER_MILLION[e.id()] == 0 ? "-" : String.format("%,d", meatbox.knowledge.Scholars.PER_MILLION[e.id()]),
+                    meatbox.knowledge.Scholars.speed(e.id()));
     }
 
     static void techs(PrintStream o) {

@@ -28,6 +28,10 @@ import static meatbox.core.World.*;
  *  something, for that tech alone. It is still chance: no essential is ever
  *  due.
  *
+ *  Research itself speeds up by the same factor (GROWTH) with every age, for
+ *  scientists and everyone else: better tools, methods and libraries build on
+ *  each other. The Stone Age is the slowest and today the fastest.
+ *
  *  LATER: qualified() is the place for schooling. Universities, what a family
  *  can pay for them and how well it handles money are to decide who may take
  *  the work; today anyone clever enough who knows the groundwork may.
@@ -47,6 +51,17 @@ public final class Scholars {
      *   [guess] before that nobody counted: a few court scribes, philosophers, monks and gentlemen. None before writing.
      */
     public static final int[] PER_MILLION = {0, 0, 0, 0, 0, 0, 2, 3, 10, 6, 10, 20, 40, 230, 980, 2640, 3556, 4937};
+
+    /**
+     * How many times faster research goes in each age than in the one before. [tune] At 1.4 a village that starts
+     * in 1950 knows everything in the catalogue after 20 to 40 years, one from 1800 after about 100, one from 1500
+     * after about 150; at 1.5 the 1950 one was done in 25. -Dmeatbox.growth= (percent) changes it.
+     */
+    public static final double GROWTH = Integer.getInteger("meatbox.growth", 140) / 100.0;
+    /** The age whose speed is 1: the Upper Palaeolithic, where worlds start by default. */
+    public static final int BASE_AGE = 2;
+    /** How fast research goes in an age, times the Upper Palaeolithic: GROWTH to the power of the ages between. */
+    public static double speed(int age) { return Math.pow(GROWTH, age - BASE_AGE); }
 
     /** One day of study is worth this many ordinary adults' days in Invent. [tune] */
     public static final int FULL_TIME = 100;
@@ -132,8 +147,8 @@ public final class Scholars {
     public static String describe(World w) {
         double posts = posts(w);
         if (posts == 0) return "";
-        StringBuilder sb = new StringBuilder(String.format("scientists: %d in a million, so %.3f full-time for a nation of %d; %,d days of study so far",
-                PER_MILLION[Ages.us(w)], posts, nation(w), w.studyDays));
+        StringBuilder sb = new StringBuilder(String.format("scientists: %d in a million, so %.3f full-time for a nation of %d; %,d days of study so far; research goes %.0f times as fast as in the Upper Palaeolithic",
+                PER_MILLION[Ages.us(w)], posts, nation(w), w.studyDays, speed(Ages.us(w))));
         for (int p = 0; p < w.popHi; p++)
             if (w.alive[p] && w.sciTech[p] != 0)
                 sb.append(String.format("%n  %s, %d, works on %s, %.2f %% of days", w.personName(p), Config.years(w.age[p]),

@@ -78,6 +78,9 @@ public final class Crops {
          *  land like this one (`here`): millets in the Bronze Age, buckwheat with the
          *  Mongols, potatoes and maize after Columbus. */
         public boolean grownIn(int y) { return here != NEVER && y >= simYear(); }
+        /**
+         * The year the sim can grow it: its domestication for this land's own package, else when it reached here.
+         */
         public int simYear() { return region <= CASIA ? year : here; }
         /** kcal a hectare in a traditional year. */
         public long kcalHa() { return (long) kgHa * kcalKg; }
@@ -86,6 +89,10 @@ public final class Crops {
     }
 
     public static final List<Crop> ALL = new ArrayList<>();
+    /**
+     * Adds a crop: name, Latin name, kind, home region, year domesticated, year it reaches this land (NEVER if
+     * never), kg a hectare, kcal a kg, days to ripen, and notes.
+     */
     static void c(String name, String latin, int kind, int region, int year, int here, int kgHa, int kcalKg, int days, String notes) {
         ALL.add(new Crop(ALL.size(), name, latin, kind, region, year, here, kgHa, kcalKg, days, notes));
     }
@@ -750,6 +757,7 @@ public final class Crops {
     // are in different years, and a single shared slot made each of them rebuild it every call
     private static final java.util.concurrent.ConcurrentHashMap<Integer, Year> CACHE = new java.util.concurrent.ConcurrentHashMap<>();
     private static volatile Year cached;
+    /** What grows in year y, built once per year and kept (the last one asked is checked first). */
     static Year at(int y) {
         Year c = cached;
         if (c != null && c.y == y) return c;
@@ -758,12 +766,19 @@ public final class Crops {
         cached = c;
         return c;
     }
+    /** The field rotation in year y. */
     public static List<Crop> rotation(int y) { return at(y).rotation; }
+    /** Mean kcal a hectare of year y's rotation (0 = nothing to sow). */
     public static long kcalHa(int y) { return at(y).kcalHa; }
+    /** The kitchen garden in year y. */
     public static List<Crop> garden(int y) { return at(y).garden; }
+    /** Herbs grown in the garden in year y. */
     public static List<Crop> herbs(int y) { return at(y).herbs; }
+    /** Orchard trees in year y. */
     public static List<Crop> orchard(int y) { return at(y).orchard; }
+    /** Fibre crops in year y. */
     public static List<Crop> fibre(int y) { return at(y).fibre; }
+    /** Trade crops (dyes, drugs) in year y. */
     public static List<Crop> goods(int y) { return at(y).goods; }
 
     /** Kitchen garden in year y: the six best vegetables and garden roots by kcal a hectare. */

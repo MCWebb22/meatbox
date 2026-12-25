@@ -124,6 +124,7 @@ public final class Strains {
         }
     }
 
+    /** A roughly normal draw, mean 0 and sd 1 (sum of four uniforms, rescaled). */
     static double gauss(Rng r) {
         double s = 0;
         for (int i = 0; i < 4; i++) s += r.next32() / 4294967296.0;

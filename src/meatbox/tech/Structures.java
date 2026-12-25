@@ -60,15 +60,22 @@ public final class Structures {
             String[] s = recipe.trim().split("\\s+");
             for (int j = 0; j + 1 < s.length; j += 2) this.recipe[Materials.simId(s[j])] += Integer.parseInt(s[j + 1]);
         }
+        /** A dwelling for `people`, keeping warmth (hundredths C) above outdoors. */
         Structure home(int people, int warmth) { this.people = people; this.warmth = warmth; return this; }
+        /**
+         * A workplace for one person of trade prof: effect (W_ index) of pct %, built once the band has minPop people.
+         */
         Structure work(String prof, int effect, int pct, int minPop) {
             this.prof = prof; this.effect = effect; this.pct = pct; this.minPop = minPop; this.people = 1; return this;
         }
+        /** No longer built after this year. */
         Structure until(int year) { this.until = year; return this; }
+        /** Its size in metres and feet ("4 x 3 x 2.5 m (...)"). */
         public String size() { return Units.size(l, w, h); }
         private int techId = -1;
         /** Techs.get(tech).id, looked up once (hot: Settlement.available). */
         public int techId() { int t = techId; if (t < 0) techId = t = Techs.get(tech).id; return t; }
+        /** First year its tech is known. */
         public int year() { return Techs.get(tech).year; }
         /** "Hide tent, 4 x 4 x 3 m (13 x 13 x 10 ft)" */
         public String label() { return name + ", " + size(); }
@@ -83,6 +90,7 @@ public final class Structures {
         ALL.add(st);
         return st;
     }
+    /** The structure with this key; fails loudly on a typo. */
     public static Structure get(String key) {
         Structure st = BY_KEY.get(key);
         if (st == null) throw new IllegalArgumentException("no structure " + key);

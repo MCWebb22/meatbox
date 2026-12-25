@@ -36,7 +36,7 @@ Short sections. Read only the one you need.
 | `ui/` | the windows and the journals | `Browser`, `HealthText`, `TextMode`, `Journal`, `Thoughts`, `MindLog`, `Screen`, `RegionView` (the regional map, `--region`) |
 | `ui/ascii/` | the Dwarf Fortress style camp map (`--camp`): one tile at 1 m per cell, a glyph and colour for every kind of thing | `Glyphs`, `Cp437`, `CampMap`, `CampGround`, `CampLayers`, `CampView` |
 
-Each folder has a `package-info.java` with a one-line description of every file in it. Each file starts with a summary box (`=====`) saying what it does and who calls it.
+Each folder has a `package-info.java` with a one-line description of every file in it. Each file starts with a summary box (`=====`) saying what it does and who calls it. Every method has a doc comment (`/** ... */`) saying what it does in the simulation; keep it that way when adding one.
 
 ## "I want to..."
 

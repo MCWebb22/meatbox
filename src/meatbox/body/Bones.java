@@ -70,9 +70,14 @@ public final class Bones {
         L_SHOULDER, R_SHOULDER, L_ARM_M, R_ARM_M, L_ARM_M, R_ARM_M, L_WRIST, R_WRIST,
         L_LEG_M, R_LEG_M, L_LEG_M, R_LEG_M, L_ANKLE, R_ANKLE};
 
+    /**
+     * One bone: name, body region, strength, days to heal, how exposed it is to blows, whether a break
+     * disables the region, and (vertebrae only) its spinal level 1..24.
+     */
     public record Bone(String name, int region, int strength, int heal, int exp, boolean key, int level) {}
 
     public static final List<Bone> L = new ArrayList<>();
+    /** Adds one bone to the list. */
     private static void b(String n, int reg, int str, int heal, int exp, boolean key) {
         L.add(new Bone(n, reg, str, heal, exp, key, 0));
     }
@@ -85,6 +90,7 @@ public final class Bones {
         b("L " + n, regL, str, heal, exp, key);
         b("R " + n, regL + 1, str, heal, exp, key);
     }
+    /** The 27 bones of one hand (carpals, metacarpals, phalanges), names prefixed with s ("left "). */
     private static void hand(int reg, String s) {
         String[] carp = {"scaphoid", "lunate", "triquetrum", "pisiform", "trapezium", "trapezoid", "capitate", "hamate"};
         for (String c : carp) b(s + c, reg, c.equals("scaphoid") ? 35 : 45, c.equals("scaphoid") ? 90 : 42,
@@ -94,6 +100,7 @@ public final class Bones {
         for (int i = 2; i <= 5; i++) b(s + "middle phalanx " + i, reg, 20, 28, 1, false);
         for (int i = 1; i <= 5; i++) b(s + "distal phalanx " + i, reg, 18, 24, 2, false);
     }
+    /** The 26 bones of one foot (tarsals, metatarsals, phalanges), names prefixed with s. */
     private static void foot(int reg, String s) {
         b(s + "calcaneus", reg, 90, 84, 4, true);
         b(s + "talus", reg, 70, 84, 2, true);
@@ -192,6 +199,10 @@ public final class Bones {
     public static int[][] regCum;              // cumulative exposure weights inside a region
     public static final int[] FEMUR = new int[2], TIBIA = new int[2], RADIUS = new int[2], HUMERUS = new int[2];
 
+    /**
+     * Checks there are 206 bones and builds the lookup tables: per-bone region, strength and healing,
+     * and per-region lists of bones with cumulative exposure weights for pickBone().
+     */
     public static void init() {
         if (NBONES != 206) throw new IllegalStateException("skeleton has " + NBONES + " bones, want 206");
         List<List<Integer>> rb = new ArrayList<>();
@@ -225,6 +236,7 @@ public final class Bones {
         }
     }
 
+    /** The name of bone b. */
     public static String name(int b) { return TABLE[b].name(); }
 
     /** Pick a bone in region r, weighted by exposure. */

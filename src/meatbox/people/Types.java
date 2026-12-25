@@ -77,6 +77,7 @@ public final class Types {
     public record Type(int id, String code, String nick, int role, String[] stack, int grip,
                        String acts, String[] strengths, String[] weaknesses, double usPct,
                        int[] goal, int stress, int restAt, int sticky, int altruism, int grief, int anger) {
+        /** The type's role name (Analyst, Diplomat, Sentinel, Explorer). */
         public String roleName() { return ROLE[role]; }
     }
 
@@ -99,6 +100,7 @@ public final class Types {
                 goal, stress, restAt, sticky, altruism, grief, anger);
     }
 
+    /** Shorthand for an int[] in the type table. */
     private static int[] g(int... v) { return v; }
 
     static {
@@ -202,6 +204,7 @@ public final class Types {
     /** VARIANT[type id * 2 + 0] Assertive, [+ 1] Turbulent. */
     public static final Variant[] VARIANT = new Variant[32];
 
+    /** The Assertive or Turbulent variant of type t (the neutral one when personality is off). */
     static Variant variant(Type t, boolean assertive) { return t.id() < 0 ? NEUTRAL_VARIANT : VARIANT[t.id() * 2 + (assertive ? 0 : 1)]; }
     public static final Variant NEUTRAL_VARIANT = new Variant("XXXX", "", 0, 0, 0, 0, 0, 0);
 
@@ -212,6 +215,9 @@ public final class Types {
         VARIANT[id * 2] = fx(code + "-A", a, aFx);
         VARIANT[id * 2 + 1] = fx(code + "-T", t, tFx);
     }
+    /**
+     * Builds a variant from its tags, "key+n" or "key-n" for anger, social, explore, grief, store and novel.
+     */
     private static Variant fx(String code, String note, String tags) {
         int[] k = new int[6];
         String[] names = {"anger", "social", "explore", "grief", "store", "novel"};

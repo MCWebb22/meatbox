@@ -28,6 +28,7 @@ import static meatbox.core.World.*;
 public final class Abilities {
     final World w;
     final Health h;
+    /** The ability scorer for h's world; one per world, reused for every person. */
     public Abilities(Health h) { this.h = h; this.w = h.w; }
 
     /** a * b / 10000 without a division: 53687 / 2^29 ~ 1/10000 (error < 0.001%). */
@@ -61,6 +62,7 @@ public final class Abilities {
         capBits(p, cord, legL, legR);
     }
 
+    /** Loads person p's body arrays and disabled-part masks into the fields the scoring helpers read. */
     private void load(int p) {
         off = h.dis | w.lame[p];
         rmask = h.disReg;
@@ -167,8 +169,11 @@ public final class Abilities {
         w.cap[p] = (char) c;
     }
 
+    /** Health of body part k today (0..10000), or 0 if a condition has disabled it. */
     private int part(int k) { return ((off >>> k) & 1) != 0 ? 0 : hp[hb + k]; }
+    /** Integrity of bone region r today (0..10000), or 0 if a condition has disabled it. */
     private int region(int r) { return ((rmask >>> r) & 1) != 0 ? 0 : ri[rb + r]; }
+    /** Clamps v to 0..HP_MAX. */
     private static int clampHp(int v) { return v < 0 ? 0 : v > HP_MAX ? HP_MAX : v; }
 
     /** Work capacity once the mind is known: body x energy. */

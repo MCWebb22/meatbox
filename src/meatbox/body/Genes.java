@@ -37,6 +37,10 @@ public final class Genes {
 
     // ---- Mendelian genes --------------------------------------------------------------
     public static final int REC = 0, DOM = 1, XREC = 2;
+    /**
+     * A single-gene disease: gene, the condition it causes, inheritance (DOM, REC, XREC), starting allele
+     * frequency, and new mutations per gamete.
+     */
     public record Mendel(String gene, String condition, int mode, double q, double mutation) {}
     public static final Mendel[] MENDEL = {
         //          gene      condition                       mode  allele freq     new mutations/gamete
@@ -55,6 +59,7 @@ public final class Genes {
     public static final int M_SICKLE = 0, M_HD = 5, M_ACHON = 6, M_THAL = 7, M_OI = 8, M_ALBINISM = 9, M_G6PD = 10;
     public static final int NMEND = MENDEL.length;
 
+    /** Copies (0..2) of the disease allele of Mendelian gene g that p carries. */
     public static int copies(World w, int p, int g) { return ((w.alleles[p] >>> (2 * g)) & 1) + ((w.alleles[p] >>> (2 * g + 1)) & 1); }
 
     /** Is the person affected by Mendelian gene g? */
@@ -66,6 +71,7 @@ public final class Genes {
             default: return c == 2;
         }
     }
+    /** Carries exactly one copy of gene g (healthy carrier of a recessive condition). */
     public static boolean carrier(World w, int p, int g) { return copies(w, p, g) == 1; }
 
     /** Founders (and anyone without known parents): draw from population frequencies. */
@@ -148,11 +154,15 @@ public final class Genes {
     public static int hair(World w, int p) { return Genome.hair(w, p); }
     /** Hair form 0 (straight) .. 10000 (coiled). */
     public static int curl(World w, int p) { return Genome.curl(w, p); }
+    /** Adult height in cm the genes allow (Genome.heightCm). */
     public static int heightCm(World w, int p) { return Genome.heightCm(w, p); }
     /** Share of p's descent from founding population k (0 = our founders, 1..3 = the first bands), 0..10000. */
     public static int ancestry(World w, int p, int k) { return (w.anc[p * NANC + k] & 0xFF) * 10000 / 255; }
+    /** Display name of lineage (haplogroup) number h. */
     public static String hapName(int h) { return Genome.hapName(h, false); }
+    /** p's maternal (mitochondrial) lineage name. */
     public static String mtName(World w, int p) { return Genome.hapName(w.mtHap[p], false); }
+    /** p's paternal (Y) lineage name, "-" for women. */
     public static String yName(World w, int p) { return w.yHap[p] == 0 ? "-" : Genome.hapName(w.yHap[p], true); }
 
     /** "olive skin, brown eyes, dark brown wavy hair, 168 cm" */
@@ -202,6 +212,7 @@ public final class Genes {
     /** Band 'from' merged into 'into' (into < 0: into us); share10000 = its part of the result. */
     public static void bandMerged(World w, int into, int from, int share10000) { Genome.bandMerged(w, into, from, share10000); }
 
+    /** One allele of gene g passed on from a parent with these alleles: either copy, 50:50. */
     private static int pick(Rng r, int alleles, int g) { return (alleles >>> (2 * g + (int) (r.next32() & 1))) & 1; }
     /** Sum of n uniforms, centred: sd ~ 32 for n = 3, ~ 26 for n = 2. */
     private static int noise(Rng r, int n) {
@@ -209,5 +220,6 @@ public final class Genes {
         for (int i = 0; i < n; i++) s += r.below(n == 3 ? 65 : 91);
         return s - (n == 3 ? 96 : 90);
     }
+    /** Clamps v to a byte's 0..255. */
     private static int clamp(int v) { return Math.max(0, Math.min(255, v)); }
 }

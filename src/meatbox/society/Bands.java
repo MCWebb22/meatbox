@@ -92,6 +92,7 @@ public final class Bands {
         return Math.min(400, r);
     }
 
+    /** Band b's name: its own label if it has one, else the made-up one. */
     public static String name(World w, int b) { return w.bandLabel[b] != null ? w.bandLabel[b] : Neighbours.bandName(w, b); }
 
     /** How far a war party walks to strike: a day or two on foot, farther with horses and roads. */
@@ -99,6 +100,7 @@ public final class Bands {
 
     static final int REGION_KM = 150;           // the region the sim follows: bands stay within this of our camp
 
+    /** Clamps a km offset to the regional map. */
     static int clampKm(int v) { return Math.max(-REGION_KM, Math.min(REGION_KM, v)); }
 
     /** People of fighting age in a band (men 15-45, about a quarter of the band). */
@@ -256,6 +258,10 @@ public final class Bands {
         return b;
     }
 
+    /**
+     * Band b splits: a daughter band moves to a site nearby (a village on the next good land for farmers,
+     * farther for foragers) and takes part of the people.
+     */
     static void splitBand(World w, int b, Rng r) {
         int fx = foodFx(w, b);
         int[] at = fx >= Region.FARM_FX ? site(w, -3, w.bandX[b], w.bandY[b], 5, 15, fx, r, 6)   // a daughter village on the next good land
@@ -451,5 +457,6 @@ public final class Bands {
         }
     }
 
+    /** Whole years in `days` days. */
     static int years(int days) { return meatbox.core.Config.years(days); }
 }

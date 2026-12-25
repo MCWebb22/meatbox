@@ -28,6 +28,7 @@ public final class RegionView {
         out.print(meatbox.society.Report.bands(w));
     }
 
+    /** Runs the sim `years` years. */
     static void run(World w, Sim sim, int years) {
         for (int d = 0; d < years * 365 && w.popCount > 0; d++) sim.day();
     }
@@ -37,6 +38,9 @@ public final class RegionView {
         new Color(0x2B5C8A), new Color(0x4F8FC0), new Color(0x6B8F6B), new Color(0xB5C77A),
         new Color(0x8DB36A), new Color(0x7A9455), new Color(0x9C8B66), new Color(0xD8D4CC)};
 
+    /**
+     * --region: runs `years` years, then draws the regional map (ground, bands, farmed land, the frontier) to a PNG.
+     */
     public static void snapshot(World w, Sim sim, int years, String file) throws java.io.IOException {
         run(w, sim, years);
         Region g = w.region;

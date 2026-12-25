@@ -51,6 +51,7 @@ public final class Lexicon {
         }
     }
 
+    /** The meaning number of a gloss ("water"); fails loudly if there is none. */
     public static int of(String gloss) {
         for (int c = 0; c < N; c++) if (GLOSS[c].equals(gloss)) return c;
         throw new IllegalArgumentException(gloss);

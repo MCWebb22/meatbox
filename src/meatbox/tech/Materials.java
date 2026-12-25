@@ -25,6 +25,7 @@ public final class Materials {
         "felled trees (the woodpile)", "river gravel and banks", "grass, reeds and saplings anywhere open",
         "a by-product of foraging (game)", "a by-product of foraging (game)", "river banks", "bog iron and gravels by the river"};
 
+    /** Index of a gathered stock by its name; fails loudly if there is none. */
     public static int simId(String name) {
         for (int i = 0; i < NSIM; i++) if (SIM[i].equals(name)) return i;
         throw new IllegalArgumentException("no gathered material " + name);
@@ -36,11 +37,16 @@ public final class Materials {
         "Minerals and ores", "Metals and alloys", "Reagents and chemicals", "Dyes and pigments", "Medicines and drugs",
         "Fuels", "Synthetic materials"};
 
+    /**
+     * A material: name, kind (STONE, WOOD...), the tech that brings it into use, where it comes from, its uses.
+     */
     public record Material(String name, int kind, String tech, String from, String use) {
+        /** First year its tech is known. */
         public int year() { return Techs.get(tech).year; }
     }
 
     public static final List<Material> ALL = new ArrayList<>();
+    /** Adds a material to the catalogue. */
     static void m(String name, int kind, String tech, String from, String use) { ALL.add(new Material(name, kind, tech, from, use)); }
 
     static {

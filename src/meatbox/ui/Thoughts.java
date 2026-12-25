@@ -145,10 +145,12 @@ public final class Thoughts {
                     : j.pick("A good day.", "Something for the store, and a hide.", "My arm is steadier than last year."));
     }
 
+    /** Where water comes from: the tap, the well or the river. */
     String waterName() {
         return Water.piped(w) ? "the tap" : Water.countStanding(w, "well") > 0 ? "the well" : "the river";
     }
 
+    /** What is being built (or repaired), for a builder's thought. */
     String buildingName() {
         int b = w.houseProject >= 0 ? w.houseProject : w.workProject;
         if (b < 0) return "repairs to the houses";
@@ -156,15 +158,18 @@ public final class Thoughts {
         return "a new " + s.name.toLowerCase() + " (" + s.size() + ")";
     }
 
+    /** What is being crafted, for a crafter's thought. */
     String craftName() {
         return w.craftItem < 0 ? "something" : "a " + Items.ALL.get(w.craftItem).name.toLowerCase();
     }
 
+    /** The material most needed, for a gatherer's thought. */
     String gatherName() {
         int m = Gathering.mostNeeded(w);
         return m < 0 ? "materials" : Materials.SIM[m];
     }
 
+    /** p's trade and workplace ("a smith at the forge"). */
     String tradeName(int p) {
         int j = w.job[p];
         if (j == NOBODY || !Settlement.standing(w, j)) return "a worker";
@@ -182,6 +187,7 @@ public final class Thoughts {
         }
     }
 
+    /** The month in one line: what the writer did most. */
     public String monthSummary(Journal.Life l) {
         StringBuilder sb = new StringBuilder("The past month: ");
         String[] what = {"", "gathering", "felling trees", "resting", "around camp", "with mother", "in bed",
@@ -195,6 +201,7 @@ public final class Thoughts {
         return sb.append('.').toString();
     }
 
+    /** A thought on why p is foraging: hunger, a low store, or the season. */
     public String whyForage(int p) {
         long perDay = Math.max(1, (long) w.popCount * RATION);
         long store = w.food / perDay;
@@ -204,6 +211,7 @@ public final class Thoughts {
         return j.pick("A good day to gather.", "Roots, nuts, berries: whatever I can carry.", "Fill the baskets before the season turns.");
     }
 
+    /** A thought on why p is fetching wood: cold, a low woodpile, or winter coming. */
     public String whyChop(int p) {
         int target = w.popCount * meatbox.land.Climate.woodTarget(w);
         if (w.warmth[p] < WARM_OK) return j.pick("I'm freezing. We need wood for the fire.", "Cold to the bone. More wood.");
@@ -211,6 +219,7 @@ public final class Thoughts {
         return j.pick("We'll need wood before winter.", "The woodpile could be bigger.", "My axe arm is strong today.");
     }
 
+    /** A line about seeing animal s in place `where`. */
     public String sighting(int s, String where) {
         meatbox.tech.Animals.Animal sp = Wildlife.SPECIES[s];
         return switch (sp.one) {
@@ -267,14 +276,18 @@ public final class Thoughts {
         }
     }
 
+    /** Is id in the list? */
     public boolean has(char[] ids, int id) { for (char c : ids) if (c == id) return true; return false; }
+    /** Does the person whose slots start at base have condition id now? */
     public boolean hasNow(int base, int id) { for (int s = 0; s < NSLOTS; s++) if (w.affId[base + s] == id) return true; return false; }
 
+    /** The body part or bone a condition is in, by name ("" if none). */
     public String site(Afflictions.Aff a, int part) {
         if (a.has(Afflictions.ON_BONE)) return part < Bones.NBONES ? Bones.name(part) : "";
         return part < Body.NPARTS ? Body.PARTS[part].name() : "";
     }
 
+    /** A thought on getting condition a (at site), by kind: injury, infection, mind... */
     public String illThought(Afflictions.Aff a, String site) {
         String s = site.isEmpty() ? "" : site.toLowerCase();
         return switch (a.cat) {
@@ -331,6 +344,7 @@ public final class Thoughts {
                 : j.pick("I heard my name in the wind.", "The others are whispering about me, I'm sure of it."));
     }
 
+    /** The name of p's most damaged body part that hurts, or "" if none. */
     public String worstPart(int p) {
         int best = -1, bestHp = Integer.MAX_VALUE, base = p * Body.NPARTS;
         for (int i = 0; i < Body.NPARTS; i++) {
@@ -358,6 +372,7 @@ public final class Thoughts {
         }
     }
 
+    /** Now and then, a thought about nothing in particular: animals, the weather, the place. */
     public void muse(Journal.Life l, int p, int yrs) {
         int d = w.day, place = Places.ofPerson(w, p), r = rng.below(6);
         String here = places.name[place];

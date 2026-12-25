@@ -14,28 +14,28 @@ Contents: [Eras](#eras) - [Technologies](#technologies) - [Dwellings](#dwellings
 
 Pace = history-years that pass per sim-year for a tribe of 100 (more people go faster). [tune]
 
-Essential = the techs that must all be known before anything of the next era can be found or taken up (knowledge/Ages). Scientists = per million people, from real counts where there are any (knowledge/Scholars).
+Essential = the techs that must all be known before anything of the next era can be found or taken up (knowledge/Ages). Scientists = per million people, from real counts where there are any. Research = how fast things are found, against the Upper Palaeolithic (knowledge/Scholars).
 
-| Era | From | To | Pace | What is new | Essential | Scientists |
-|---|---|---|---|---|---|---|
-| Lower Palaeolithic | 3.3 million years ago | 300,000 years ago | 4000 | first stone tools, Homo erectus, fire, hand axes | Controlled fire, Acheulean hand axe, Sharpened wooden spear | - |
-| Middle Palaeolithic | 300,000 years ago | 50,000 BCE | 1000 | prepared cores, hafted spears, Neanderthals and early Homo sapiens | Prepared-core (Levallois) flaking, Hafting stone points onto shafts, Scraped-hide clothing | - |
-| Upper Palaeolithic | 50,000 BCE | 12,500 BCE | 100 | blades, bone needles, sewn clothes, art, the bow, dogs | Twisted plant-fibre cord, Blade and burin toolkits, Eyed bone needle (fitted, sewn clothes), Basketry, netting and weaving of plant fibre, Grinding stones for seed flour | - |
-| Epipalaeolithic / Mesolithic | 12,500 BCE | 9,600 BCE | 50 | microliths, sickles, wild grain, first villages (Natufian) | Flint sickle for wild grain | - |
-| Neolithic | 9,600 BCE | 5,000 BCE | 30 | farming, herding, pottery, mudbrick, wells, weaving | Storage pits and granaries, Cereal farming (wheat, barley, lentils), Domestic goats and sheep, Sun-dried mudbrick, Ground and polished stone axe, Loom weaving (linen) | - |
-| Chalcolithic (Copper Age) | 5,000 BCE | 3,300 BCE | 15 | copper smelting, the plough, the wheel, the first cities | Copper smelting, Ard (scratch plough), Wheel and wagon, Kiln-fired brick | - |
-| Bronze Age | 3,300 BCE | 1,200 BCE | 15 | tin bronze, writing, chariots, glass, palaces | Writing, Tin bronze, Meteoric and early smelted iron | 2 |
-| Iron Age | 1,200 BCE | 500 BCE | 8 | bloomery iron, steel, coins, the alphabet | Bloomery iron, Alphabet, Quenched steel, Coinage | 3 |
-| Classical Antiquity | 500 BCE | 500 CE | 8 | concrete, aqueducts, water mills, paper, Roman and Han empires | Cast iron (blast furnace), Water wheel and mill, Roman concrete, Glassblowing, Paper | 10 |
-| Early Middle Ages | 500 CE | 1000 CE | 4 | heavy plough, horse collar, windmill, gunpowder in China | Heavy mouldboard plough, Apothecary shop, Padded horse collar, Windmill | 6 |
-| High and Late Middle Ages | 1000 CE | 1450 CE | 4 | compass, mechanical clock, spectacles, plate armour, cannon | University, Magnetic compass, Coal mining, Mechanical clock, Spectacles, Movable-type printing press | 10 |
-| Early Modern | 1450 CE | 1760 CE | 2 | printing press, muskets, telescopes, coke iron, the first steam engines | Telescope, Microscope, Seed drill and new husbandry, Coke-smelted iron, Atmospheric steam engine | 20 |
-| Industrial Revolution | 1760 CE | 1870 CE | 1 | Watt engine, textile mills, railways, telegraph, vaccination | Watt steam engine, Puddled wrought iron, Vaccination, Steam railway, Electric telegraph, Bessemer steel, Germ theory and pasteurisation | 40 |
-| Second Industrial Revolution | 1870 CE | 1914 CE | 1 | electricity, steel, telephone, car, aeroplane, chlorinated water | Four-stroke engine, Electric power station, Telephone, Radio, Motor car, Synthetic fertiliser (Haber-Bosch) | 230 |
-| Early 20th century | 1914 CE | 1945 CE | 1 | tanks, radio, plastics, antibiotics, the supermarket | Penicillin, Television, Radar, Jet engine, Nuclear fission reactor | 980 |
-| Atomic and Space Age | 1945 CE | 1970 CE | 1 | transistor, nuclear power, satellites, the Green Revolution | Electronic computer, Transistor, Polio vaccine, Artificial satellite, Integrated circuit, Green Revolution crops | 2,640 |
-| Information Age | 1970 CE | 2000 CE | 1 | microprocessor, personal computer, mobile phone, internet | Microprocessor, Personal computer, Mobile phone, Internet (TCP/IP), Lithium-ion battery | 3,556 |
-| Contemporary | 2000 CE | now | 1 | smartphone, renewables, electric cars, mRNA vaccines | LED lighting, Smartphone, mRNA vaccine | 4,937 |
+| Era | From | To | Pace | What is new | Essential | Scientists | Research |
+|---|---|---|---|---|---|---|---|
+| Lower Palaeolithic | 3.3 million years ago | 300,000 years ago | 4000 | first stone tools, Homo erectus, fire, hand axes | Controlled fire, Acheulean hand axe, Sharpened wooden spear | - | x0.5 |
+| Middle Palaeolithic | 300,000 years ago | 50,000 BCE | 1000 | prepared cores, hafted spears, Neanderthals and early Homo sapiens | Prepared-core (Levallois) flaking, Hafting stone points onto shafts, Scraped-hide clothing | - | x0.7 |
+| Upper Palaeolithic | 50,000 BCE | 12,500 BCE | 100 | blades, bone needles, sewn clothes, art, the bow, dogs | Twisted plant-fibre cord, Blade and burin toolkits, Eyed bone needle (fitted, sewn clothes), Basketry, netting and weaving of plant fibre, Grinding stones for seed flour | - | x1.0 |
+| Epipalaeolithic / Mesolithic | 12,500 BCE | 9,600 BCE | 50 | microliths, sickles, wild grain, first villages (Natufian) | Flint sickle for wild grain | - | x1.4 |
+| Neolithic | 9,600 BCE | 5,000 BCE | 30 | farming, herding, pottery, mudbrick, wells, weaving | Storage pits and granaries, Cereal farming (wheat, barley, lentils), Domestic goats and sheep, Sun-dried mudbrick, Ground and polished stone axe, Loom weaving (linen) | - | x2.0 |
+| Chalcolithic (Copper Age) | 5,000 BCE | 3,300 BCE | 15 | copper smelting, the plough, the wheel, the first cities | Copper smelting, Ard (scratch plough), Wheel and wagon, Kiln-fired brick | - | x2.7 |
+| Bronze Age | 3,300 BCE | 1,200 BCE | 15 | tin bronze, writing, chariots, glass, palaces | Writing, Tin bronze, Meteoric and early smelted iron | 2 | x3.8 |
+| Iron Age | 1,200 BCE | 500 BCE | 8 | bloomery iron, steel, coins, the alphabet | Bloomery iron, Alphabet, Quenched steel, Coinage | 3 | x5.4 |
+| Classical Antiquity | 500 BCE | 500 CE | 8 | concrete, aqueducts, water mills, paper, Roman and Han empires | Cast iron (blast furnace), Water wheel and mill, Roman concrete, Glassblowing, Paper | 10 | x7.5 |
+| Early Middle Ages | 500 CE | 1000 CE | 4 | heavy plough, horse collar, windmill, gunpowder in China | Heavy mouldboard plough, Apothecary shop, Padded horse collar, Windmill | 6 | x10.5 |
+| High and Late Middle Ages | 1000 CE | 1450 CE | 4 | compass, mechanical clock, spectacles, plate armour, cannon | University, Magnetic compass, Coal mining, Mechanical clock, Spectacles, Movable-type printing press | 10 | x14.8 |
+| Early Modern | 1450 CE | 1760 CE | 2 | printing press, muskets, telescopes, coke iron, the first steam engines | Telescope, Microscope, Seed drill and new husbandry, Coke-smelted iron, Atmospheric steam engine | 20 | x20.7 |
+| Industrial Revolution | 1760 CE | 1870 CE | 1 | Watt engine, textile mills, railways, telegraph, vaccination | Watt steam engine, Puddled wrought iron, Vaccination, Steam railway, Electric telegraph, Bessemer steel, Germ theory and pasteurisation | 40 | x28.9 |
+| Second Industrial Revolution | 1870 CE | 1914 CE | 1 | electricity, steel, telephone, car, aeroplane, chlorinated water | Four-stroke engine, Electric power station, Telephone, Radio, Motor car, Synthetic fertiliser (Haber-Bosch) | 230 | x40.5 |
+| Early 20th century | 1914 CE | 1945 CE | 1 | tanks, radio, plastics, antibiotics, the supermarket | Penicillin, Television, Radar, Jet engine, Nuclear fission reactor | 980 | x56.7 |
+| Atomic and Space Age | 1945 CE | 1970 CE | 1 | transistor, nuclear power, satellites, the Green Revolution | Electronic computer, Transistor, Polio vaccine, Artificial satellite, Integrated circuit, Green Revolution crops | 2,640 | x79.4 |
+| Information Age | 1970 CE | 2000 CE | 1 | microprocessor, personal computer, mobile phone, internet | Microprocessor, Personal computer, Mobile phone, Internet (TCP/IP), Lithium-ion battery | 3,556 | x111.1 |
+| Contemporary | 2000 CE | now | 1 | smartphone, renewables, electric cars, mRNA vaccines | LED lighting, Smartphone, mRNA vaccine | 4,937 | x155.6 |
 
 ## Technologies
 

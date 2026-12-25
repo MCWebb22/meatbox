@@ -48,6 +48,9 @@ public final class Sim {
     public final Mind mind;
     final PersonDay person;
 
+    /**
+     * Sets up the daily loop for world w: its Health engine, Mind, and the per-person day runner, all sharing w's RNG.
+     */
     public Sim(World w) {
         this.w = w;
         this.rng = w.rng;

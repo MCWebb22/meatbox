@@ -96,6 +96,7 @@ public final class Genome {
     // ---- starting frequencies of the derived allele, by region (Cultures.REGION order) ----------------
     //                                   Europe NearEast Africa SAsia EAsia Americas Oceania      [src~] ~20,000 BCE
     static final double[][] Q = new double[NTRAIT][];
+    /** Sets locus `locus`'s starting allele frequency in each source region (columns as in REGION_NAME). */
     static void q(int locus, double... byRegion) { Q[locus] = byRegion; }
     static {
         q(L_SLC24A5, .10, .30, .00, .20, .00, .00, .00);   // Ju & Mathieson 2021: rare in Upper Palaeolithic Europe
@@ -168,6 +169,7 @@ public final class Genome {
     //  WORLD START: our region, each band's frequencies
     // =====================================================================================
     public static int region(World w) { return Cultures.ALL.get(w.tribeFam).region(); }
+    /** The source region (REGION_NAME index) of band b's people, from its naming culture. */
     static int bandRegion(World w, int b) { return Cultures.ALL.get(w.bandFam[Math.min(b, w.bandFam.length - 1)] & 0xFF).region(); }
 
     /** Our founders' frequencies (region + a little local drift), then each neighbouring band's. Called before the founders are made. */
@@ -187,6 +189,7 @@ public final class Genome {
             }
         }
     }
+    /** Starting frequency of locus l in region reg: trait loci from Q, neutral markers from QN, else 0.5. */
     static double baseQ(int l, int reg) {
         if (l < 64) return l < NTRAIT ? Q[l][reg] : 0.5;
         return QN[l - 64][reg];
@@ -265,17 +268,22 @@ public final class Genome {
         return g;
     }
 
+    /**
+     * Rarely (BRANCH32), a lineage number grows a new sub-branch as it is passed on; maxed-out numbers stay.
+     */
     static char branch(Rng r, char h) {
         if (r.next32() >= BRANCH32 || (h & 0x7FF) == 0x7FF) return h;
         return (char) ((h & 0xF800) | (((h & 0x7FF) * 3 + 1 + r.below(3)) & 0x7FF));   // a new branch number from the old
     }
 
+    /** 64 loci drawn at once: bit i is set with probability q[off + i] / 65536. */
     static long drawWord(Rng r, char[] q, int off) {
         long v = 0;
         for (int i = 0; i < 64; i++) if ((r.next32() >>> 16) < q[off + i]) v |= 1L << i;
         return v;
     }
 
+    /** One HLA allele drawn from the frequencies q[off..off+NHLA); 0 if they are all zero. */
     static int drawHla(Rng r, char[] q, int off) {
         long x = r.next32() >>> 16, acc = 0, tot = 0;
         for (int a = 0; a < NHLA; a++) tot += q[off + a];
@@ -402,6 +410,7 @@ public final class Genome {
 
     public static final int EYE_DARK = 0, EYE_BROWN = 1, EYE_HAZEL = 2, EYE_GREEN = 3, EYE_BLUE = 4, EYE_GREY = 5;
     public static final String[] EYE_NAME = {"dark brown", "brown", "hazel", "green", "blue", "grey"};
+    /** Eye colour (EYE_ index) from HERC2 and its modifier loci; albinism gives blue. */
     public static int eye(World w, int p) {
         int herc = copies(w, p, L_HERC2), mod = copies(w, p, L_SLC24A4) + copies(w, p, L_OCA2) + copies(w, p, L_IRF4);
         if (Genes.affected(w, p, Genes.M_ALBINISM)) return EYE_BLUE;
@@ -414,6 +423,9 @@ public final class Genome {
     public static final int HAIR_BLACK = 0, HAIR_DARK = 1, HAIR_BROWN = 2, HAIR_LIGHT = 3, HAIR_BLOND = 4, HAIR_RED = 5,
         HAIR_AUBURN = 6, HAIR_WHITE = 7;
     public static final String[] HAIR_NAME = {"black", "dark brown", "brown", "light brown", "blond", "red", "auburn", "white-blond"};
+    /**
+     * Hair colour (HAIR_ index) from MC1R (red), the lightening loci, EDAR and skin; albinism gives white.
+     */
     public static int hair(World w, int p) {
         if (Genes.affected(w, p, Genes.M_ALBINISM)) return HAIR_WHITE;
         int sk = skin(w, p);
@@ -435,6 +447,7 @@ public final class Genome {
         c -= 1500 * copies(w, p, L_EDAR);
         return Math.max(0, Math.min(10000, c));
     }
+    /** Words for hair curl 0..10000. */
     public static String curlName(int c) {
         return c < 1000 ? "straight" : c < 3000 ? "wavy" : c < 5500 ? "curly" : c < 8000 ? "tightly curled" : "coiled";
     }
@@ -457,6 +470,7 @@ public final class Genome {
         return (int) Math.round(adult * f / 10);
     }
 
+    /** Words for skin melanin 0..10000. */
     public static String skinName(int m) {
         return m < 1500 ? "very fair" : m < 3000 ? "fair" : m < 4500 ? "light" : m < 6000 ? "olive"
              : m < 7500 ? "brown" : m < 8800 ? "dark brown" : "very dark";

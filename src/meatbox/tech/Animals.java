@@ -53,13 +53,19 @@ public final class Animals {
         public double withPeople;             // lives only around people: head per person (mice, rats, sparrows)
         public double milk;                   // kcal of milk a milking female gives a day, kept and after "dairy"
         public boolean mountain;              // lives only in mountains, which this map does not have
+        /** Kept from `year` on, perPerson head per person. */
         Animal dom(int year, double perPerson) { this.domYear = year; this.perPerson = perPerson; return this; }
+        /** Lives only around people: perPerson head per person (mice, rats, sparrows). */
         Animal withPeople(double perPerson) { this.withPeople = perPerson; return this; }
+        /** Lives only in mountains (not on this map). */
         Animal mountain() { this.mountain = true; return this; }
+        /** Milked once dairying is known: kcal a milking female gives a day. */
         Animal milk(double kcalPerDay) { this.milk = kcalPerDay; return this; }
+        /** Does it live wild anywhere on the map? */
         public boolean wild() { return forest + open + water > 0; }
         /** Lives here (wild) in this calendar year? */
         public boolean presentIn(int year) { return wild() && year >= from && year < until; }
+        /** Is it kept (domesticated) by this year? */
         public boolean keptIn(int year) { return domYear != STILL && year >= domYear; }
     }
 

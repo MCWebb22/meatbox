@@ -17,7 +17,8 @@ import static meatbox.core.World.*;
  *     within ~3 months; game meat keeps them up.
  *  3. A child short of protein is stunted more than a well-fed one.
  *  4. A baby's death ends the mother's nursing pause within LAM_AFTER_LOSS days;
- *     farmers' pause is shorter than foragers'.
+ *     farmers' pause is shorter than foragers', and lean times lengthen it.
+ *     A hungry band sends a family away even when no neighbour is friendly.
  *  5. A mother dies: her small child is taken in, by her own mother first.
  *  6. Fixed seed, 40 years: hardly anyone aged 5+ spends a day with nothing to
  *     do; camp work happens; nobody's status is out of 0..10000.
@@ -76,6 +77,25 @@ public final class RearingTest {
 
         System.out.println("birth spacing:");
         check(Rearing.LAM_FARMER < Rearing.LAM_FORAGER, "farmers' nursing pause " + Rearing.LAM_FARMER + " < foragers' " + Rearing.LAM_FORAGER);
+        World lean = Main.newWorld(Main.FIXED_SEED);
+        int fedDays = 0, leanDays = 0;
+        for (int d = 0; d < 400; d++) {
+            lean.day = d;
+            lean.leanQ = 65536; fedDays += Rearing.pauseStep(lean, 5000);
+            lean.leanQ = 0; leanDays += Rearing.pauseStep(lean, 5000);
+        }
+        check(leanDays == fedDays * (100 - LEAN_NURSE_PCT) / 100, "400 days of nursing pause run " + fedDays + " in good times, " + leanDays + " in lean ones");
+
+        System.out.println("hungry times:");
+        for (int b = 0; b < lean.nBands; b++) { lean.bandAtt[b] = -5000; lean.usAtt[b] = -5000; }   // cool, but not at war
+        lean.day = meatbox.society.Neighbours.MONTH_DAY;
+        lean.leanQ = 65536; lean.food = 0;
+        meatbox.society.Neighbours.day(lean);
+        check(lean.dispersed == 0, "nobody leaves while foraging pays");
+        lean.leanQ = 0;
+        meatbox.society.Neighbours.day(lean);
+        check(lean.dispersed > 0, "stripped land and an empty store: " + lean.dispersed + " left, though no neighbour is friendly");
+
         World w2 = Main.newWorld(Main.FIXED_SEED * 3);
         Sim s2 = new Sim(w2);
         int baby = -1;

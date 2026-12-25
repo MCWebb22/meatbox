@@ -33,11 +33,13 @@ import static meatbox.core.World.*;
 public final class Hazards {
     private Hazards() {}
 
+    /** Is this goal a job done out in the land (where the outdoor hazards are)? */
     static boolean out(int goal) {
         return goal == G_FORAGE || goal == G_HUNT || goal == G_CHOP || goal == G_WATER || goal == G_GATHER
             || goal == G_FARM || goal == G_EXPLORE;
     }
 
+    /** p's goal today (Mind's M_GOAL). */
     static int goal(World w, int p) { return w.mind[p * MIND_N + M_GOAL]; }
 
     /** 0..10000: how much of the day p spends out in the land. */
@@ -48,6 +50,7 @@ public final class Hazards {
         return out(g) ? HP_MAX : 2500;
     }
 
+    /** The map tile p stands on. */
     static int tile(World w, int p) { return (w.y[p] & 0xFF) * MAP_W + (w.x[p] & 0xFF); }
 
     /** At (2) or beside (1) open water, or not (0). */
@@ -62,6 +65,9 @@ public final class Hazards {
         return 0;
     }
 
+    /**
+     * Drowning risk for p today, scaled from E_DEEP_WATER: at or beside open water, more for water carriers.
+     */
     public static int deepWater(World w, int p) {
         long base = ENV[E_DEEP_WATER];
         if (base == 0 || w.bed[p]) return 0;
@@ -71,6 +77,7 @@ public final class Hazards {
         return (int) Math.min(HP_MAX, base * m / 100);
     }
 
+    /** Snakebite risk for p today: vipers are out above ~10 C, and only for people out in the land. */
     public static int snakes(World w, int p) {
         long base = ENV[E_SNAKES];
         if (base == 0) return 0;
@@ -78,10 +85,12 @@ public final class Hazards {
         return (int) Math.min(HP_MAX, base * 3 * warm / 1500 * outdoors(w, p) / HP_MAX);
     }
 
+    /** Big-predator risk for p: the predators in p's place, by how much of the day p spends outdoors. */
     public static int predators(World w, int p) {
         return (int) ((long) w.predators[Places.ofPerson(w, p)] * Math.max(outdoors(w, p), 1000) / HP_MAX);
     }
 
+    /** Burn risk at the hearth: grows with how cold it is and how hard the fire is burning. */
     public static int hearth(World w, int p) {
         int cold = Math.max(0, COLD_COMFORT - (w.outT + Settlement.warmth(w, p)));
         long heat = Math.min(HP_MAX, cold * 4L) * w.fireQ >>> 16;                // 25 C of cold = the fire roaring
@@ -89,6 +98,7 @@ public final class Hazards {
         return (int) (fire * (100 - Math.min(60, w.wBonus[meatbox.tech.Structures.W_SAFE])) / 100);   // a fire brigade
     }
 
+    /** Injury risk from big livestock (100 kg and up): more head per person, more kicks and gorings. */
     public static int livestock(World w, int p) {
         if (ENV[E_LIVESTOCK] == 0 || w.popCount == 0) return 0;
         long big = 0;
@@ -98,6 +108,7 @@ public final class Hazards {
         return (int) Math.min(HP_MAX, v);
     }
 
+    /** Fall risk from the ground p stands on: crags most, then slopes and uplands, flat ground none. */
     public static int steep(World w, int p) {
         int g = w.ground[tile(w, p)];
         return g == Terrain.G_CRAG ? HP_MAX : g == Terrain.G_SLOPE ? 6000 : g == Terrain.G_UPLAND ? 3000 : 0;

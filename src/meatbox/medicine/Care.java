@@ -54,6 +54,11 @@ public final class Care {
     /** -Dmeatbox.care=off : nobody nurses or doses (for comparison runs). */
     public static final boolean OFF = "off".equals(System.getProperty("meatbox.care"));
 
+    /**
+     * Morning: the healer's monthly round, then for each sick person a carer (kept, or found: mother, housemate,
+     * healer). While water, fire and food are safe, up to a tenth of the band may nurse the gravely ill and small
+     * children all day; everyone else is cared for around work. Each carer or the healer may give a remedy.
+     */
     public static void day(World w) {
         if (OFF) return;
         Rng r = w.rng;
@@ -105,6 +110,7 @@ public final class Care {
                 || w.recent[p] != 0 || w.boneBed[p]);
     }
 
+    /** p no longer has a carer, and their carer no longer nurses them. */
     static void release(World w, int p) {
         int c = w.carer[p];
         if (c != NOBODY && w.nursing[c] == p) w.nursing[c] = (char) NOBODY;
@@ -135,6 +141,7 @@ public final class Care {
         return NOBODY;
     }
 
+    /** Can q take on a patient: alive, 8 or older, not sick, and not already nursing someone? */
     static boolean free(World w, int q) {
         return q != NOBODY && w.alive[q] && w.nursing[q] == NOBODY && !sick(w, q) && Config.years(w.age[q]) >= 8;
     }
@@ -178,11 +185,13 @@ public final class Care {
         cure(w, r, p, x);
     }
 
+    /** Can herb h be used in this year: known to exist by then, and grown at camp or held in store? */
     static boolean available(World w, int h, int year) {
         Herbs.Herb x = Herbs.get(h);
         if (x.fromYear > year) return false;
         return x.habitat == Herbs.CAMP || w.herbStock[h] > 0;
     }
+    /** Does p know herb h for anything (any belief at all), or is it a camp plant everyone knows? */
     static boolean knowsPlant(World w, int p, int h) {
         int b = p * Herbs.NKNOW + h * Herbs.NUSE;
         for (int u = 0; u < Herbs.NUSE; u++) if (w.herbBelief[b + u] != 0) return true;
@@ -365,6 +374,7 @@ public final class Care {
         for (Aff a : Afflictions.TABLE) USE_OF[a.id] = useOf(a);
     }
 
+    /** The remedy use (Herbs.U_) that treats condition a, from its name and kind. */
     static int useOf(Aff a) {
         String n = a.name.toLowerCase();
         if (n.contains("worm") || n.contains("hookworm") || n.contains("tapeworm") || n.contains("ascari")) return Herbs.U_WORMS;

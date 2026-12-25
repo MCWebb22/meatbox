@@ -19,6 +19,9 @@ package meatbox.tech;
 public final class Eras {
     private Eras() {}
 
+    /**
+     * One era: id, name, first and last year, pace (history-years per sim-year for a band of 100), what is new.
+     */
     public record Era(int id, String name, int from, int to, int pace, String note) {}
 
     public static final Era[] ALL = {

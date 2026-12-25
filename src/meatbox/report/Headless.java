@@ -35,6 +35,7 @@ import meatbox.land.Climate;
 public final class Headless {
     private Headless() {}
 
+    /** The --headless run: `years` years from the fixed seed, statistics to stdout. */
     public static void run(World w, Sim sim, int years) { run(w, sim, years, System.out); }
 
     /** Same as above, but writes to {@code out} - the regression test captures it this way. */

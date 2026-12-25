@@ -525,8 +525,10 @@ public final class Coverage {
         {"NC", "Neurocognitive"}, {"PD", "Personality"}, {"PA", "Paraphilic"}, {"MI", "Medication-induced"},
     };
 
+    /** How many GBD table rows are leaf causes (rows in parentheses are headings). */
     public static int leaves() { int n = 0; for (String[] r : GBD) if (!r[0].startsWith("(")) n++; return n; }
 
+    /** The catalogue condition names in a table row (third column, ;-separated). */
     public static String[] names(String[] row) {
         if (row[2].isEmpty()) return new String[0];
         String[] n = row[2].split(";");
@@ -584,6 +586,10 @@ public final class Coverage {
         return "";
     }
 
+    /**
+     * Prints a coverage table as Markdown: each cause or disorder, what the sim has for it, and how
+     * common it is in the default world.
+     */
     public static void table(PrintStream o, String[][] rows, boolean dsm) {
         String chapter = "";
         o.println("| " + (dsm ? "Chapter" : "GBD code") + " | " + (dsm ? "DSM-5-TR disorder" : "GBD 2021 cause")
@@ -612,6 +618,7 @@ public final class Coverage {
         }
     }
 
+    /** Writes docs/coverage.md to stdout after checking the tables; exits 1 if a check fails. */
     public static void main(String[] args) {
         PrintStream o = System.out;
         List<String> bad = check();

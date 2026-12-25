@@ -144,6 +144,7 @@ public final class Profiles {
         if (N > 64) throw new IllegalStateException("Profiles: 64 at most");
     }
 
+    /** The spread profile of catalogue condition condId, or null if it does not spread. */
     public static Prof of(int condId) {
         if (TABLE == null) link();
         int i = condId < BY_COND.length ? BY_COND[condId] : -1;

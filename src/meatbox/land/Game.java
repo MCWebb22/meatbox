@@ -104,6 +104,10 @@ public final class Game {
         month(w);
     }
 
+    /**
+     * Monthly: each place's game grows logistically toward its carrying capacity (land and people there),
+     * wanders to neighbouring places, and drifts back in from the region; then the regional herds update.
+     */
     static void month(World w) {
         int[] people = new int[Places.N];
         for (int p = 0; p < w.popHi; p++) if (w.alive[p]) people[Places.ofPerson(w, p)]++;

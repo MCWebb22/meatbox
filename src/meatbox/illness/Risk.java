@@ -69,6 +69,7 @@ public final class Risk {
         return j != NOBODY && w.bType[j] == type && w.bBuilt[j] > 0 && w.bWorker[j] == p;
     }
 
+    /** Clamps v to 0..HP_MAX. */
     private static int clamp(long v) { return (int) Math.max(0, Math.min(HP_MAX, v)); }
 
     /** A person's exposure on one risk channel, 0..10000. Computed only when a roll needs it. */

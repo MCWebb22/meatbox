@@ -212,6 +212,7 @@ public final class Language {
         fixClashes();
     }
 
+    /** One of the options, picked at random. */
     private static String pickS(Mix r, String... o) { return o[r.below(o.length)]; }
 
     /** No two sounds of this language spelled alike; long vowels follow their short ones. */
@@ -236,8 +237,13 @@ public final class Language {
     // =====================================================================================
     public static final int F_SOUND = 0, F_WORDS = 1, F_GRAMMAR = 2, F_LOAN = 3;
 
+    /** A daughter language of mum with no loanwords. */
     private Language(int id, Language mum, long seed, int day, Mix r, int kind) { this(id, mum, seed, day, r, kind, null); }
 
+    /**
+     * A daughter language of mum: inherits its grammar and words, then changes by `kind` (a sound law, new words
+     * or a grammar shift) and may borrow from donor.
+     */
     private Language(int id, Language mum, long seed, int day, Mix r, int kind, Language donor) {
         this.id = id; this.parent = mum; this.seed = seed; this.born = day; this.depth = mum.depth + 1;
         order = mum.order; morph = mum.morph; nameStyle = mum.nameStyle; byname = mum.byname;
@@ -280,6 +286,10 @@ public final class Language {
         return Lexicon.POS[c] == Lexicon.VERB ? 2 : Lexicon.POS[c] == Lexicon.ADJ ? 3 : 4;
     }
 
+    /**
+     * Borrows 1 to 3 words from donor that the parent's words are not already cognate with, likeliest the
+     * borrowable ones (culture words over core words). Returns a note of them, or null with no donor.
+     */
     private String loans(Mix r, Language donor) {
         if (donor == null) return null;
         loanFrom = new Language[Lexicon.N];
@@ -337,6 +347,7 @@ public final class Language {
         return best < 0 ? s : best;
     }
 
+    /** The first language of this family (the root of its tree). */
     public Language root() { Language l = this; while (l.parent != null) l = l.parent; return l; }
 
     /** A sound law that changes at least a few of the mother's words. */
@@ -379,6 +390,7 @@ public final class Language {
         return null;
     }
 
+    /** Which sounds the mother language's words use. */
     private boolean[] mumSounds() {
         boolean[] has = new boolean[N_ALL];
         for (int c = 0; c < Lexicon.N; c++) for (int s : parent.word(c)) has[s] = true;
@@ -440,6 +452,7 @@ public final class Language {
         }
     }
 
+    /** Chooses how sound s is spelled in this language (sh, sch, sj or x...). */
     private void spellOne(int s, Mix r) {
         String[][] o = {{"sh", "sch", "sj", "x"}, {"ch", "tsh", "c", "tj"}, {"j", "dj", "dzh"}, {"y", "j", "i"},
                 {"kh", "x", "ch"}, {"ts", "tz", "c"}, {"ny", "nj", "gn"}};
@@ -476,6 +489,10 @@ public final class Language {
         return applyOwn(parent.nameRoot(s), false);
     }
 
+    /**
+     * Grammatical affix k: the language's own, else the root's coinage, else the parent's after this language's
+     * sound laws. A worn-away affix leaves a bare vowel. Cached.
+     */
     int[] affix(int k) {
         if (aff[k] != null) return aff[k];
         int[] f;
@@ -521,8 +538,12 @@ public final class Language {
         return java.util.Arrays.copyOf(out, n);
     }
 
+    /** Would consonant c before vowel v be a clumsy pair (yi, wu)? */
     private static boolean clash(int c, int v) { return c == Y && shortOf(v) == I || c == W && shortOf(v) == U; }
 
+    /**
+     * A vowel by this language's weights; with vowel harmony, only those of class cls (and the neutral ones).
+     */
     private int pickV(Mix r, int cls) {
         int[] w = vw.clone();
         if (harmony && cls >= 0)
@@ -533,6 +554,7 @@ public final class Language {
         return A + r.pick(w);
     }
 
+    /** A consonant by this language's weights; obstruentOnly keeps stops (and f, heading a cluster). */
     private int pickC(Mix r, boolean obstruentOnly, boolean clusterHead) {
         int[] w = new int[NC];
         for (int c = 0; c < NC; c++) {
@@ -545,6 +567,7 @@ public final class Language {
         return tot == 0 ? (cw[K] > 0 ? K : T) : r.pick(w);
     }
 
+    /** l, r, w or y by this language's weights (n if it has none). */
     private int pickLiquid(Mix r) {
         int[] w = new int[NC];
         for (int c : new int[] {L, R, W, Y}) w[c] = cw[c];
@@ -553,6 +576,7 @@ public final class Language {
         return tot == 0 ? N : r.pick(w);
     }
 
+    /** A consonant allowed at a syllable's end, by weight; -1 if none is. */
     private int pickCoda(Mix r) {
         int[] w = new int[NC];
         int tot = 0;
@@ -658,6 +682,7 @@ public final class Language {
         return o;
     }
 
+    /** A sound law in words ("p, t, k between vowels became b, d, g"). */
     String describe(int[] ch) {
         String a = rom[ch[1]] == null ? "" : rom[ch[1]], b = rom[ch[2]] == null ? "" : rom[ch[2]];
         return switch (ch[0]) {
@@ -708,6 +733,7 @@ public final class Language {
         return join(stem, af);
     }
 
+    /** The arrays end to end. */
     private static int[] join(int[]... parts) {
         int n = 0;
         for (int[] p : parts) n += p.length;
@@ -724,17 +750,22 @@ public final class Language {
         return sb.toString();
     }
 
+    /** s with its first letter capitalised (after a leading glottal-stop mark). */
     public static String cap(String s) {
         if (s.isEmpty()) return s;
         int i = s.charAt(0) == '\'' && s.length() > 1 ? 1 : 0;
         return s.substring(0, i) + Character.toUpperCase(s.charAt(i)) + s.substring(i + 1);
     }
 
+    /** Word for meaning c, spelled. */
     public String w(int c) { return render(word(c)); }
 
     /** A personal name from a 16-bit seed. */
     public String given(int seed, boolean female) { return cap(render(givenForm(seed, female))); }
 
+    /**
+     * The sounds of a given name from a seed: a two-part compound of words, or a root with an affix, by style.
+     */
     int[] givenForm(int seed, boolean female) {
         long h = mix(seed * 0x9E3779B97F4A7C15L, female ? 0xF : 0x3);
         int[] f;
@@ -763,8 +794,10 @@ public final class Language {
         return f;
     }
 
+    /** Number of syllables (vowels) in a word. */
     static int syllables(int[] f) { int n = 0; for (int s : f) if (vowel(s)) n++; return n; }
 
+    /** Two words joined into a name of at most about 3 syllables, with a linking vowel between consonants. */
     private int[] compound(int[] x, int[] y) {
         x = firstSyl(x, syllables(x) >= 3 ? 1 : 2);
         y = firstSyl(y, syllables(x) + syllables(y) > 3 ? Math.max(1, 3 - syllables(x)) : 2);
@@ -881,6 +914,7 @@ public final class Language {
         return new String[] {sent, b.toString(), eng};
     }
 
+    /** Past tense of the few verbs used in sample sentences. */
     private static String pastTense(String v) {
         return switch (v) { case "see" -> "saw"; case "kill" -> "killed"; case "find" -> "found"; case "carry" -> "carried";
             case "love" -> "loved"; default -> v + "ed"; };
@@ -961,12 +995,14 @@ public final class Language {
         return ca == cb;
     }
 
+    /** The language that coined the word for meaning c as l has it (following loans back to their donor). */
     private static Language coiner(Language l, int c) {
         while (l.parent != null && !l.replaced.get(c)) l = l.parent;
         if (l.loanFrom != null && l.loanFrom[c] != null) return coiner(l.loanFrom[c], c);   // a loanword comes down from the donor's word
         return l;
     }
 
+    /** Do this language and o share the word for c by descent? */
     boolean cognateWith(int c, Language o) { return cognate(c, o); }
 
     /** Has donor any word this language could take over (one not already cognate)? */
@@ -994,6 +1030,7 @@ public final class Language {
         return null;
     }
 
+    /** Edit (Levenshtein) distance between two words' sounds. */
     static int dist(int[] a, int[] b) {
         int[] prev = new int[b.length + 1], cur = new int[b.length + 1];
         for (int j = 0; j <= b.length; j++) prev[j] = j;
@@ -1020,14 +1057,18 @@ public final class Language {
     static final class Mix {
         private long s;
         Mix(long seed) { s = seed; }
+        /** The next 64-bit number (SplitMix64). */
         long next() {
             long z = (s += 0x9E3779B97F4A7C15L);
             z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
             z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
             return z ^ (z >>> 31);
         }
+        /** 0..n-1. */
         int below(int n) { return (int) Long.remainderUnsigned(next(), n); }
+        /** True with chance p %. */
         boolean pct(int p) { return below(100) < p; }
+        /** An index drawn by weight (0 if all weights are 0). */
         int pick(int[] w) {
             int tot = 0;
             for (int x : w) tot += x;

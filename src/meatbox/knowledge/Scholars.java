@@ -32,9 +32,11 @@ import static meatbox.core.World.*;
  *  scientists and everyone else: better tools, methods and libraries build on
  *  each other. The Stone Age is the slowest and today the fastest.
  *
- *  LATER: qualified() is the place for schooling. Universities, what a family
- *  can pay for them and how well it handles money are to decide who may take
- *  the work; today anyone clever enough who knows the groundwork may.
+ *  SCHOOLING. Once there are universities a graduate (education/University) is
+ *  preferred, the more so the later the age (DEGREE_X): a gifted amateur could
+ *  still lead in 1700, hardly in 1950. From 1870 on study without a degree
+ *  counts half. So what a family can pay for, and how well it handles money,
+ *  helps decide who does science.
  *
  *  Draws no random numbers.
  */
@@ -66,6 +68,10 @@ public final class Scholars {
     /** One day of study is worth this many ordinary adults' days in Invent. [tune] */
     public static final int FULL_TIME = 100;
     static final int MIN_AGE = 18, MAX_AGE = 75;
+    /** How much a degree counts in the choice of a scientist, by age. [guess] */
+    static final int[] DEGREE_X = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 4, 6, 10, 10, 10};
+    /** From this age on (1870) study without a degree counts half. [guess] */
+    static final int DEGREE_AGE = 13;
 
     /** Our nation: us and the bands that pay us tribute. */
     public static int nation(World w) {
@@ -98,10 +104,10 @@ public final class Scholars {
     /** p spent today studying (Mind). */
     public static void study(World w, int p) { w.studied[p]++; w.studyDays++; }
 
-    /** May p do this work? Schooling will go here (see the header). */
+    /** May p do this work? A student may not yet; for graduates see best(). */
     static boolean qualified(World w, int p, int t) {
         int y = Config.years(w.age[p]);
-        return w.alive[p] && y >= MIN_AGE && y <= MAX_AGE && !w.bed[p] && Know.ready(w, p, t);
+        return w.alive[p] && w.eduYear[p] == 0 && y >= MIN_AGE && y <= MAX_AGE && !w.bed[p] && Know.ready(w, p, t);
     }
 
     /** Share the nation's scientists out over the essentials still to be found. */
@@ -125,11 +131,12 @@ public final class Scholars {
 
     /** The ablest person free to work on t, or -1. Whoever has the work already counts half as much again. */
     static int best(World w, int t, boolean[] taken) {
-        int best = -1;
+        int best = -1, age = Ages.us(w);
         double top = 0;
         for (int p = 0; p < w.popHi; p++) {
             if (taken[p] || !qualified(w, p, t)) continue;
-            double s = Invent.inventiveness(w, p, Config.years(w.age[p])) * (w.sciTech[p] == t + 1 ? 1.5 : 1);
+            double s = Invent.inventiveness(w, p, Config.years(w.age[p])) * (w.sciTech[p] == t + 1 ? 1.5 : 1)
+                    * (w.degree[p] > 0 ? DEGREE_X[age] : 1);
             if (s > top) { top = s; best = p; }
         }
         return best;
@@ -137,7 +144,9 @@ public final class Scholars {
 
     /** What p's study adds to their weight for finding t over the last Invent.EVERY days, in ordinary adults. */
     static double weight(World w, int p, int t) {
-        return w.sciTech[p] == t + 1 ? (double) FULL_TIME * w.studied[p] / Invent.EVERY : 0;
+        if (w.sciTech[p] != t + 1) return 0;
+        double v = (double) FULL_TIME * w.studied[p] / Invent.EVERY;
+        return w.degree[p] > 0 || Ages.us(w) < DEGREE_AGE ? v : v / 2;
     }
 
     /** Invent has used the study days up. */
@@ -151,7 +160,7 @@ public final class Scholars {
                 PER_MILLION[Ages.us(w)], posts, nation(w), w.studyDays, speed(Ages.us(w))));
         for (int p = 0; p < w.popHi; p++)
             if (w.alive[p] && w.sciTech[p] != 0)
-                sb.append(String.format("%n  %s, %d, works on %s, %.2f %% of days", w.personName(p), Config.years(w.age[p]),
+                sb.append(String.format("%n  %s, %d%s, works on %s, %.2f %% of days", w.personName(p), Config.years(w.age[p]), w.degree[p] > 0 ? ", a graduate" : "",
                         Techs.ALL.get(w.sciTech[p] - 1).name, w.sciPpm[p] / 10_000.0));
         return sb.toString();
     }

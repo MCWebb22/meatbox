@@ -27,6 +27,8 @@ java -cp out-test meatbox.MakingTest
 if errorlevel 1 exit /b 1
 java -cp out-test meatbox.IndustryTest
 if errorlevel 1 exit /b 1
+java -cp out-test meatbox.EducationTest
+if errorlevel 1 exit /b 1
 java -cp out-test meatbox.PeopleTest
 if errorlevel 1 exit /b 1
 java -cp out-test meatbox.KnowledgeTest

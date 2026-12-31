@@ -436,6 +436,16 @@ public final class Settlement {
         return standing(w, b) && w.bOcc[b] < type(w, b).people + extra;
     }
 
+    /** The trades that want a university education (education/University). */
+    static final java.util.Set<String> LEARNED = java.util.Set.of("scholar", "physician", "surgeon", "teacher", "librarian", "banker", "engineer", "priest");
+
+    /** Is there a graduate of working age without a workplace? */
+    static boolean graduateFree(World w) {
+        for (int p = 0; p < w.popHi; p++)
+            if (w.alive[p] && w.degree[p] > 0 && w.job[p] == NOBODY && !w.bed[p] && years(w.age[p]) >= 16 && years(w.age[p]) <= 60) return true;
+        return false;
+    }
+
     /** Each standing workplace with a trade but nobody at it takes on a free adult. */
     static void staff(World w) {
         int start = w.popHi == 0 ? 0 : (w.day * 7) % w.popHi;
@@ -444,10 +454,12 @@ public final class Settlement {
             int cur = w.bWorker[b];
             if (cur != NOBODY && w.alive[cur] && w.serial[cur] == w.bWorkerSerial[b]) continue;
             w.bWorker[b] = NOBODY;
+            boolean learned = LEARNED.contains(type(w, b).prof) && graduateFree(w);   // a graduate first, if one is free
             for (int k = 0; k < w.popHi; k++) {
                 int p = (start + k) % w.popHi;
+                if (learned && w.degree[p] == 0) continue;
                 int yrs = years(w.age[p]);
-                if (!w.alive[p] || w.job[p] != NOBODY || yrs < 16 || yrs > 60 || w.bed[p]) continue;
+                if (!w.alive[p] || w.job[p] != NOBODY || w.eduYear[p] > 0 || yrs < 16 || yrs > 60 || w.bed[p]) continue;
                 w.bWorker[b] = (char) p;
                 w.bWorkerSerial[b] = w.serial[p];
                 w.job[p] = (char) b;

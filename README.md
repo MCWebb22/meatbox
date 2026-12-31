@@ -38,6 +38,7 @@ v0.5 adds water, tools, houses, trades and a technology clock that starts in the
 | `household/` | `Hearths` (start here: who eats where, larders, sharing meat and plants, asking for food, feasts, rations), `Estate` (land, herds, yields, inheritance, bride price, wealth thirds, Gini), `Theft` |
 | `lang/` | `Speech` (start here: who speaks what, drift), `Talk` (who understands whom and what it changes), `Language` (one made-up language), `Phon` (sounds), `Lexicon` (meanings) |
 | `tech/` | the encyclopedia, data only: `Eras`, `Techs`, `Structures` (buildings), `Professions`, `Items`, `Materials`, `Animals`, `TechCatalogue` (writes `docs/tech-catalogue.md`) |
+| `education/` | `Money` (incomes, savings, handling money), `University` (who goes to college and who pays) |
 | `industry/` | `Industry` (start here), `Plants` (mines, works, power stations), `Goods` (coal to electricity) |
 | `build/` | what people make of it: `Water`, `Gathering`, `Crafting`, `Settlement` (houses and workplaces), `Research` (drives `knowledge/`: who knows what) |
 | `body/` | `Body` (52 parts), `Bones` (206 bones), `Skeleton`, `Health` (a person's conditions), `BodyChemistry`, `Abilities`, `Genes` |
@@ -311,13 +312,21 @@ Full detail in [docs/weather-arts-law.md](docs/weather-arts-law.md).
 
 **Scientists** (`knowledge/Scholars.java`). Each essential tech still to be found gets people working on it. Their number is the real share of scientists in a population: 40 per million in the Industrial Revolution, 980 around 1950, 2,640 in 1970, 4,937 today (sources in the file; before 1870 the figures are guesses, and there are none before writing). A village of 300 has only a sliver of one scientist, so its discoveries still come mostly from ordinary people. **Research speeds up** by the same factor every age (`Scholars.GROWTH`, 1.4): slowest in the Stone Age, about 15 times as fast by the High Middle Ages and 156 times as fast today. A village of 50 waits some 1,800 years for an Upper Palaeolithic find and a few years for a modern one.
 
-Universities, and what a family can pay for them, are the planned next step and go into `Scholars.qualified`.
+Graduates are preferred for this work, more so in later ages, and from 1870 on study without a degree counts half (see the next section).
 
 **Industry** (`industry/`). Mines, works, refineries and power stations make coal, iron, steel, cement, oil fuel, chemicals, chips and electricity, and burn each other's goods. A tractor without fuel, or a refrigerator without power, does nothing. Towns buy what they lack from neighbours.
 
 **What the later technologies do.** Every technology from 5000 BCE on now has an effect: on farming, building, travel, trade, arms, learning, or health. `medicine/Treatments.java` lists which diseases each drug, vaccine or operation prevents or treats, and how many people doctors reach.
 
 `IndustryTest` checks all of this.
+
+## Family money and college (v1.0)
+
+**Money** (`education/Money.java`) starts with coinage and is counted in days of a labourer's pay. People earn by the days they work and what the work pays (a trade 1.5 times labour, a degree 1.65 times more), and owners of land and herds share a third of all income. Living costs come off first. How much of the rest a family saves, and whether savings grow or melt, depends on how well it **handles money** (0 to 100): a planner's nature, a clear head, what the parents showed, practice and schooling. The formula is tuned so that about as many adults handle money well as answer three basic money questions right in the USA (29 %). Savings are inherited. Food still moves through the larders; money buys schooling only.
+
+**College** (`education/University.java`) opens with the university. Each 1 September new places open, as many as real enrolment gives for the age: about 5 in 1,000 young people in the Middle Ages, 24 around 1900, 223 around 1960, 400 today. The ablest applicants whose families can pay get them. A year costs 60 % of a middling family's income in the Middle Ages and 20 to 31 % in modern times, more if the town has no college of its own. It is paid from income and savings, less grants for the poor, plus loans from 1945 on. Families that are good with money find more of the grants and loans. Every year some students fail and some run out of money. Graduates earn more, repay their loans, and come first for learned trades and for science. Women are kept out until the 19th century, as they were. From 1870 on all children go to school and learn to read.
+
+In towns started in 1960 and 1980, over nine runs, about 4 in 10 young people from the poorest third of families went to college and 8 in 10 from the richest; the real American gap is about as wide (Chetty et al. 2014). Sources and guesses are marked in the files. Simplifications: a student at a far-off college stays on the map at home, and neighbouring bands have no students. The headless report has a money and a college line, a person's page shows their family's money and schooling, and `EducationTest` checks it.
 
 ## Genes, germs and medicine (v0.7)
 

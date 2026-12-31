@@ -199,6 +199,13 @@ public final class Know {
     }
     static final int MIN_HOLDERS = 3;             // [guess]
 
+    /** School: p learns t, with whatever it builds on that they cannot do yet. (education/University) */
+    public static void teach(World w, int p, int t, int skill) {
+        if (w.skill[p * N + t] >= KNOW_MIN) return;
+        for (int need : Techs.ALL.get(t).needIds) teach(w, p, need, KNOW_MIN + 5);
+        set(w, p, t, skill);
+    }
+
     /** p can do t, and everything it needs, at least fairly well. */
     private static void grant(World w, int p, int t) {
         if (w.skill[p * N + t] >= KNOW_MIN) return;

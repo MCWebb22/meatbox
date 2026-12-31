@@ -26,6 +26,9 @@ Short sections. Read only the one you need.
 | `build/` | what people make of it: water, materials, kit, houses and workplaces, and the daily know-how step | `Water`, `Gathering`, `Crafting`, `Settlement`, `Research` |
 | `knowledge/` | know-how held by people: who can do what, invention, teaching, loss; the essential techs of each age and the scientists working on them | `Know`, `Invent`, `Teach`, `Ages`, `Scholars` |
 | `industry/` | mines, works and power stations: what they make, what they burn, what stops without it | `Goods`, `Plants`, `Industry` |
+| `weather/` | each day's rain, snow, wind and storms, the soil's water and the river; floods, gales, hail, drought, wildfire, house fires, earthquakes (docs/weather-arts-law.md) | `Weather`, `Disasters` |
+| `arts/` | songs, tales, dances, carvings and more: made by people, learned at the evening fire, forgotten or written down; feasts and games | `Forms`, `Works`, `Arts` |
+| `law/` | how the band decides, the nine laws, how well they are kept, trials, the common granary | `Laws` |
 | `body/` | organs, bones, blood, abilities, genes, a person's illnesses | `Body`, `Bones`, `Skeleton`, `Health`, `BodyChemistry`, `Abilities`, `Genes` (disease genes and the read API for looks and ancestry), `Genome` (128 loci: skin, eyes, hair, height, lactase, immunity genes, HLA, neutral markers, lineages, band gene pools) |
 | `pathogen/` | catching diseases: who meets whom, strains that mutate, immune memory, new diseases from animals | `Profiles` (route, r0, mutation, immunity per disease), `Strains`, `Contagion`, `Spillover` |
 | `medicine/` | nursing the sick, remedies, what people believe works and how they learn it | `Herbs` (32 remedies, true effects), `Healers` (beliefs, teaching, the healer), `Care` (carers, doses, effects), `Treatments` (medical techs and vaccines) |
@@ -59,6 +62,12 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | change the Ice Age, sea level, CO2 or volcanic years | `land/Climate.java` (`ANOM`, `CO2`, `SEA`, `ERUPTIONS`; `-Dmeatbox.iceage=off`, `-Dmeatbox.icePct=65`) |
 | change where accidents happen (rivers, snakes, predators, hearths, herds, slopes) | `land/Hazards.java`, read by `illness/Risk.channel`; the conditions are in `CatalogueGbd` (injuries) |
 | change how dirty the water gets with crowding, herds and wells | `land/Dirt.java` |
+| change rain, wind, snow or how weather slows work | `weather/Weather.java` (`WET_AFTER_DRY`, `MEAN_MM10`, `outdoor`, `chill`) |
+| change how often disasters strike or what they do | `weather/Disasters.java`: one method per kind |
+| add a kind of art | one line in `arts/Forms.java` |
+| change what songs and tales are about, or their titles | `arts/Works.java` (`subject`) |
+| change how art is learned, lost, or helps people | `arts/Arts.java` (`perform`, `month`, `year`, `warned`) |
+| add a law, or change when it is wanted | `law/Laws.java` (`measure` = the need, `favours` = who votes for it); the file that obeys it reads `Laws.effect` |
 | change how game can be hunted out | `land/Game.java` (`region`, `REGION_FULL`, `ALLEE`, `GONE`) |
 | change carrying costs or when the band moves camp | `land/Camp.java` (`carryPct`, `score`, `gainPct`, `day`) |
 | change the regional map, where bands live, walking distances or the farming frontier | `land/Region.java` (`generate`, `carry`, `travelKm`, `yearly`); bands' use of it in `society/Bands.java` (`site`, `score`, `move`) |
@@ -114,7 +123,7 @@ Each folder has a `package-info.java` with a one-line description of every file 
 
 `Sim.day()`:
 
-1. `Climate.today` : harvest luck (early March), today's temperature
+1. `Climate.today` : harvest luck (early March), today's temperature; then `Weather.day` : rain, snow, wind, soil water, the river, and any disaster
 2. `Food.foldReturn` : yesterday's foraging success into a running average
 3. `Trees.tick` : seeding and stumps (32 random tiles); monthly: every stand's wood grows
 4. `Soil.day` : 1 January: the year's rain; soil rests, erodes, gets silt; this year's growth per tile
@@ -125,7 +134,7 @@ Each folder has a `package-info.java` with a one-line description of every file 
 9. `Crafting.day` : tools and clothes wear; what to make next
 10. `Settlement.day` : monthly: decay, homes, plans, who works where; daily: workplace bonuses
 11. `Neighbours.day` : monthly: marriages across band lines, families joining, trade
-12. `Camp.day` : monthly: move camp if a much better site is in reach
+12. `Arts.day` : evenings by the fire, new works, feasts; `Laws.day` : each February's laws, the granary; `Camp.day` : monthly: move camp if a much better site is in reach
 13. `Mind.dayStart` : distance maps (steps to food, a tree, water)
 14. `Fire.burnToday` : firewood burnt; `w.fireQ` = share of heat needed that was met
 15. `Food.openStore` : spoilage; today's ration share `w.foodQ`; fertility from food `w.fertQ`

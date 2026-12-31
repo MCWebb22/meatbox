@@ -58,9 +58,9 @@ public final class Society {
 
     // history kinds
     public static final int H_FAMILY = 0, H_LEADER = 1, H_PEOPLE = 2, H_FAITH = 3, H_CRIME = 4, H_LAW = 5,
-            H_RAID = 6, H_WAR = 7, H_ATROCITY = 8, H_STATE = 9, H_BAND = 10, NH = 11;
+            H_RAID = 6, H_WAR = 7, H_ATROCITY = 8, H_STATE = 9, H_BAND = 10, H_DISASTER = 11, H_ART = 12, NH = 13;
     public static final String[] H_NAME = {"family", "leaders", "peoples", "faith", "violence", "law",
-            "raids", "war", "atrocities", "states", "bands"};
+            "raids", "war", "atrocities", "states", "bands", "disaster", "art"};
     public static final int HISTORY_MAX = 20000;
 
     /** One line of the band's history: day, kind (H_), text. */

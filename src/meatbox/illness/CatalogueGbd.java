@@ -683,6 +683,9 @@ public final class CatalogueGbd {
         .lasts(5, 14).pain(70).infects(40).effects(BEDRIDDEN));
     public static final Aff BEATING = add(new Aff("Beating", NONE)            // violence by other means
         .on(CORE_M, BRAIN, L_ARM_M, R_ARM_M).injury(M_BLOW, 70, 3).hit(1500).bleeds(100).lasts(3, 10).pain(60));
+    public static final Aff BURIED = add(new Aff("Buried by a falling house", NONE)   // given by weather/Disasters
+        .on(CORE_M).injury(M_CRUSH, 100, 4).hit(2500).alsoHit(L_LUNG).bleeds(900).lasts(3, 14).pain(90).infects(20)
+        .effects(BEDRIDDEN).src("[src~] crush injury is the main killer in earthquakes that bring down earth and stone houses"));
     public static final Aff MED_ADVERSE = add(new Aff("Harm from medical treatment", DISEASE)
         .rate(100).needs(CH_MEDICINE).on(LIVER, L_KIDNEY, SKIN).dot(20).lasts(7, 14).pain(10)
         .src("needs medicine to exist in the world (Config.ENV)"));

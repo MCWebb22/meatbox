@@ -101,7 +101,7 @@ public final class Settlement {
     }
 
     /** Free a slot: residents become homeless, the worker loses the job. */
-    static void remove(World w, int b) {
+    public static void remove(World w, int b) {
         for (int p = 0; p < w.popHi; p++) {
             if (!w.alive[p]) continue;
             if (w.home[p] == b) w.home[p] = NOBODY;

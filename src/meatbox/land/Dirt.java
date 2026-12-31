@@ -95,6 +95,7 @@ public final class Dirt {
         if (w.known[sewers] && pop >= 200) clean = clean * 60 / 100;
         if (Water.piped(w)) clean = clean * 25 / 100;
         clean = clean * (100 - Math.min(50, w.wBonus[Structures.W_CLEAN])) / 100;          // bathhouses, small beer instead of water
+        clean = clean * (100 - meatbox.law.Laws.effect(w, meatbox.law.Laws.CLEAN) / 4) / 100;   // middens and latrines away from the water
         if (w.known[soap]) clean = clean * 90 / 100;                                       // [guess] each of these
         if (w.known[toilet]) clean = clean * 70 / 100;
         if (w.known[germs]) clean = clean * 70 / 100;                                      // boiling, washing hands

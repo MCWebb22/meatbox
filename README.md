@@ -295,6 +295,16 @@ Central Europe's full glacial cold (-8 C) is more than the band's kit survives (
 
 **Overhunting** (`land/Game.java`, `region`). Each big species also has a regional stock. The neighbours are taken to hunt as hard as this band, so the region loses each month the share of its herds that this map's hunters took, and regrows at the species' r. Slow breeders (mammoth, woolly rhino) can be hunted out: below 3 % they shrink (Allee effect), below 0.5 % they are gone for good (Sandom et al. 2014). The headless report lists what is left.
 
+## Weather, art and law
+
+Full detail in [docs/weather-arts-law.md](docs/weather-arts-law.md).
+
+- **Weather** (`weather/`): every day has its own rain, snow, wind or storm. It slows outdoor work, chills people who are out in it, wets or dries the soil and fills the river. Floods, gales, hail, drought, wildfire, house fires and earthquakes follow from that weather, the land and what people have built.
+- **Art** (`arts/`): people make songs, tales, dances, carvings and more about their own lives. A piece lives only in those who know it, spreads at the evening fire, and is lost with its last singer unless someone writes it down. A tale of an old flood or fire helps those who know it get out in time.
+- **Law** (`law/`): a band makes a law only when something has gone wrong often enough, by talk, council, ruler or vote. How well it is kept depends on size, leaders, writing and constables. Thieves are tried, sometimes wrongly.
+
+`-Dmeatbox.weather=off`, `-Dmeatbox.arts=off` and `-Dmeatbox.law=off` turn each off; with all three off the previous world comes back exactly.
+
 ## Ages, scientists and industry (v0.9)
 
 **Essential technologies.** Each age has an array of technologies (`Eras.ESSENTIAL`) that must all be known before anything of the next age can be found, by us or by a neighbouring band. The Industrial Revolution needs the Watt engine, puddled iron, vaccination, the railway, the telegraph, Bessemer steel and germ theory. The gate only says what must be known. When it is found is still chance, so an age can last a year or a thousand.

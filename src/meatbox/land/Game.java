@@ -176,6 +176,7 @@ public final class Game {
         long dense = Math.min(HP_MAX, kg * HP_MAX / HUNT_FULL_KG);
         long chance32 = 4294967296L / 100 * HUNT_PCT * w.kitEff[Items.K_HUNT] / 100 * dense / HP_MAX;
         chance32 = chance32 * w.func[p * meatbox.core.World.NFN + meatbox.core.World.FN_MOBILITY] / HP_MAX;
+        chance32 = chance32 * w.outdoorPct / 100;             // foul weather (weather/Weather)
         w.hunts++;
         if (w.rng.next32() >= chance32 || kg == 0) return 0;
         // the quarry: weighted by head x kg
@@ -186,7 +187,7 @@ public final class Game {
             r -= (long) (w.game[b * NS + i] * SPECIES[i].kg) / H;
             if (r < 0) { s = i; break; }
         }
-        if (s < 0) return 0;
+        if (s < 0 || meatbox.law.Laws.spared(w, s)) return 0;
         Animal a = SPECIES[s];
         int heads = (int) Math.max(1, Math.min(w.game[b * NS + s] / H, Math.round(HUNT_SMALL_KG / a.kg)));
         w.game[b * NS + s] -= heads * H;

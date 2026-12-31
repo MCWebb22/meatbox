@@ -107,7 +107,7 @@ public final class Hearths {
     }
 
     /** Move kcal from larder a to larder b (no change to w.food). */
-    static void move(World w, int a, int b, long kcal) {
+    public static void move(World w, int a, int b, long kcal) {
         kcal = Math.min(kcal, w.larder[a]);
         if (kcal <= 0) return;
         w.larder[a] -= kcal;

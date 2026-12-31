@@ -585,6 +585,50 @@ public final class World {
     public final byte[] bridgeQ = new byte[MAX_BANDS];       // how well we can talk with each band this month, 0..100
     public final short[] bridgers = new short[MAX_BANDS];    // our people who can talk with them (go-betweens)
 
+    // ---- the sky and disasters (meatbox.weather) ------------------------------------------
+    public final Rng skyRng;           // the weather's own random numbers
+    public boolean skyWet;             // it rained or snowed today
+    public int sky;                    // Weather.DRY, RAIN ... STORM
+    public int skyRain, skyGust;       // today: tenths of mm, strongest gust in km/h
+    public int snowPack;               // snow lying, tenths of mm of water
+    public int soilWater = meatbox.weather.Weather.SOIL_CAP;   // water in the root zone, tenths of mm
+    public int river;                  // the river's level (Weather.water; Disasters.FLOOD = over its banks)
+    public int outdoorPct = 100;       // % of a normal day's outdoor work today's weather allows
+    public int droughtDays;            // days the growing season's soil has been parched
+    public int wetDays, snowDays, thunderDays, galeDays, burnedTiles, disWrecked;   // statistics
+    public long rainTotal;
+    public final int[] disCount = new int[meatbox.weather.Disasters.NK], disHurt = new int[meatbox.weather.Disasters.NK];
+    public final int[] disDay = new int[meatbox.weather.Disasters.NK];   // day of the last disaster of each kind, 0 = never
+    public int disLast = -1;           // the latest kind
+
+    // ---- art (meatbox.arts) -----------------------------------------------------------------
+    public final Rng artRng;           // art's own random numbers
+    public final byte[]  artGift = new byte[MAX_POP], artSkill = new byte[MAX_POP], artWins = new byte[MAX_POP];   // 0..100, 0..100, contests won
+    public final int[]   artSer = new int[MAX_POP];           // serial[] these belong to
+    public final char[]  artRep = new char[MAX_POP * meatbox.arts.Arts.REP];   // pieces they carry (a work's slot), Works.NONE
+    public final byte[]  artKnow = new byte[MAX_POP * meatbox.arts.Arts.REP];  // ...how well, 0..100
+    public int nWorks, artMoves;       // slots used; camp moves already seen
+    public final byte[]  wkForm = new byte[meatbox.arts.Works.MAX], wkTheme = new byte[meatbox.arts.Works.MAX], wkGood = new byte[meatbox.arts.Works.MAX];
+    public final byte[]  wkTrait = new byte[meatbox.arts.Works.MAX], wkLean = new byte[meatbox.arts.Works.MAX], wkDis = new byte[meatbox.arts.Works.MAX];   // its lesson; the disaster it tells of, -1 none
+    public final int[]   wkBorn = new int[meatbox.arts.Works.MAX], wkEnd = new int[meatbox.arts.Works.MAX];   // days; 0 = still alive
+    public final int[]   wkLast = new int[meatbox.arts.Works.MAX];            // day it was last performed
+    public final int[]   wkHolders = new int[meatbox.arts.Works.MAX], wkHeard = new int[meatbox.arts.Works.MAX], wkMakerSer = new int[meatbox.arts.Works.MAX];
+    public final short[] wkBand = new short[meatbox.arts.Works.MAX];           // the band it came from, -1 ours
+    public final boolean[] wkWritten = new boolean[meatbox.arts.Works.MAX];
+    public final String[] wkTitle = new String[meatbox.arts.Works.MAX], wkMaker = new String[meatbox.arts.Works.MAX];
+    public int worksMade, worksBrought, worksLost, worksWritten, artNights, artShows, artFeasts, artGames;   // statistics
+
+    // ---- law (meatbox.law) ------------------------------------------------------------------
+    public final Rng lawRng;           // the law's own random numbers
+    public final int[]   lawSince = new int[meatbox.law.Laws.N];       // day each law was made, 0 = not in force
+    public final int[]   lawTimes = new int[meatbox.law.Laws.N];       // times it has been made
+    public final int[]   lawForce = new int[meatbox.law.Laws.N];       // how far people keep it, 0..100
+    public final int[]   lawNeed = new int[meatbox.law.Laws.N];        // how badly it is wanted this year, 0..100
+    public final int[]   lawBase = new int[8];                          // last year's counters (Laws.measure)
+    public int lawForm, lawVotes, lawRefused, lawRepealed;             // form of government; assemblies' votes, laws voted down, laws dropped
+    public int trials, convicted, wrongly;                             // thefts tried; judged guilty; of those, innocent
+    public long reserve, reserveIn, reserveOut;                        // the common granary, kcal; paid in; given out
+
     /**
      * An empty world for `seed`: every array allocated, and the separate random streams (main,
      * personality, society, land, genes, households, climate) seeded from it, so one part drawing
@@ -599,6 +643,9 @@ public final class World {
         geneRng = new Rng(seed ^ 0x6E6E6F6D65L);
         hhRng = new Rng(seed ^ 0x4E4A27411L);
         climRng = new Rng(seed ^ 0xC11A7E5L);
+        skyRng = new Rng(seed ^ 0x5C1E5700DL);
+        artRng = new Rng(seed ^ 0xA27F12E5L);
+        lawRng = new Rng(seed ^ 0x1A3C0DE5L);
         java.util.Arrays.fill(stOrigin, (short) -1);
         java.util.Arrays.fill(bType, (short) -1);
         java.util.Arrays.fill(bWorker, (char) NOBODY);

@@ -72,6 +72,7 @@ public final class Conflict {
                 chance = chance * (y < 35 ? 3 : y < 50 ? 2 : 1) / 2;
                 if (!Personality.OFF) chance = chance * (300 - Personality.eff(w, p, Personality.AX_T) / 2 - (255 - Personality.eff(w, p, Personality.AX_A)) / 3) / 200;
                 chance = chance * (100 - Math.min(80, w.wBonus[meatbox.tech.Structures.W_SAFE])) / 100;   // police
+                chance = chance * (100 - meatbox.law.Laws.effect(w, meatbox.law.Laws.PEACE) * 4 / 10) / 100;   // no weapon drawn in the camp
                 if (r.below(10000) >= chance) continue;
                 assault(w, p, q, v, viol);
                 break;
@@ -209,7 +210,7 @@ public final class Conflict {
             else exile(w, k);
             return;
         }
-        if (viol > 160) {                                    // left to the family: the feud is theirs
+        if (viol > 160 && !(meatbox.law.Laws.made(w, meatbox.law.Laws.WERGILD) && w.lawRng.below(100) < meatbox.law.Laws.effect(w, meatbox.law.Laws.WERGILD))) {   // left to the family: the feud is theirs
             w.feudOf[k] = w.day;
             w.feuds++;
             Society.history(w, Society.H_LAW, k, "the band left " + kn + " to the vengeance of " + Society.who(w, victim) + "'s kin");

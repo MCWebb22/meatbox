@@ -360,7 +360,7 @@ public final class Coverage {
         {"C.2.8.3", "Foreign body in other body part", "Splinter or thorn wound", ""},
         {"C.2.9", "Electrocution", "Electric shock", "needs mains power (E_ELECTRICITY)"},
         {"C.2.10", "Environmental heat and cold exposure", "Hypothermia; Frostbite; Heat stroke", ""},
-        {"C.2.11", "Exposure to forces of nature", "Lightning strike", ""},
+        {"C.2.11", "Exposure to forces of nature", "Lightning strike; Buried by a falling house", ""},
         {"C.2.12", "Other unintentional injuries", "Concussion; Traumatic brain injury; Collapsed lung; Paraplegia; Tetraplegia", ""},
         {"C.3.1.3", "Self-harm by firearm", "Suicide", "one suicide hazard; the means is not tracked"},
         {"C.3.1.6", "Self-harm by other specified means", "Suicide", ""},

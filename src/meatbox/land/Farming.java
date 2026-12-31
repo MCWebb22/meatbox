@@ -140,7 +140,7 @@ public final class Farming {
 
     /** One person-day of farm work (work = work capacity 0..10000). */
     public static void work(World w, int work) {
-        int tenths = Math.max(1, 10 * work / meatbox.core.Config.HP_MAX);
+        int tenths = Math.max(1, (int) ((10L * work * w.outdoorPct / 100 + meatbox.core.Config.HP_MAX / 2) / meatbox.core.Config.HP_MAX));
         long dueSoFar = herdNeed(w) * ((w.day - 20) % 30 + 1) / 30;       // herding keeps pace through the month
         if (w.herdWork < dueSoFar) w.herdWork += tenths;
         else if (season(w)) w.fieldWork += (long) tenths * Math.max(100, w.fx[Techs.FX_FARMWORK]) / 100;   // oxen, horses, machines
@@ -271,6 +271,7 @@ public final class Farming {
         int ha = (int) (done[1] / 100);
         int soilPct = Soil.harvest(w);                                // worn fields give less, and wear further
         long kcal = (long) ha * Crops.kcalHa(Research.year(w)) * techPct(w) / 100 * w.harvestPct / 100 * w.cropClim / 100 * soilPct / 100;
+        kcal -= meatbox.law.Laws.levy(w, kcal);                       // the common granary's tenth, where that is the law
         w.food += kcal;
         meatbox.diet.Diet.add(w, meatbox.diet.Diet.SRC_GRAIN, kcal);
         w.gathered += kcal;

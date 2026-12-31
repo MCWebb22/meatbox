@@ -116,7 +116,7 @@ public final class PersonDay {
         if (hyd < HYD_THIRST) painSum += (HYD_THIRST - hyd) / 150;           // thirst hurts
 
         // Cold: how far their home (house + clothes) is below comfort, minus whatever the fire covers.
-        int coldDef = Math.max(0, COLD_COMFORT - (w.outT + Settlement.warmth(w, p)));
+        int coldDef = Math.max(0, COLD_COMFORT - (w.outT - meatbox.weather.Weather.chill(w, p) + Settlement.warmth(w, p)));
         coldDef -= (int) (((long) coldDef * w.fireQ) >>> 16);
 
         int need = Food.baseNeed(w, p, years);

@@ -256,6 +256,18 @@ public final class World {
     public boolean studySafe;             // food, water and fuel allow study today
     public long studyDays;                // statistics
     public final boolean[] written = new boolean[Techs.N];   // someone here wrote it down
+    // ---- money and college (education/Money, University); money in thousandths of a labourer's day's pay ----
+    public final long[] income = new long[MAX_POP], savings = new long[MAX_POP];   // a running year's earnings; put by
+    public final long[] loan = new long[MAX_POP], fee = new long[MAX_POP];         // owed for college; this year's bill on the family's income
+    public final short[] earnDays = new short[MAX_POP];     // days worked since last paid (Mind)
+    public final byte[] moneySkill = new byte[MAX_POP], moneyHome = new byte[MAX_POP];   // how well they handle money, 0..100; what they saw at home
+    public final byte[] degree = new byte[MAX_POP], eduYear = new byte[MAX_POP];   // 1 = has a degree; year at college (0 = not a student)
+    public final byte[] eduFrom = new byte[MAX_POP], eduHome = new byte[MAX_POP];  // 0 not looked at, 1 never went, 2 went; family at 18 (University.census)
+    public final double[] eduPlaces = new double[2];        // college places open to each sex, with fractions carried over
+    public final int[] eduCohort = new int[6], eduWent = new int[6];   // by family (third x 2 + good with money): grown up, went (statistics)
+    public int eduStarted, eduGraduates, eduFailed, eduBroke;   // statistics
+    public long feesPaid, grantsGiven, collegeLent, collegeRepaid;
+    public Rng eduRng;                    // college's own random numbers
     public int relearned;                 // skills found again in books (statistics)
     public final short[] bType  = new short[MAX_BUILD];     // Structures id; -1 = free slot
     public final byte[]  bX     = new byte[MAX_BUILD], bY = new byte[MAX_BUILD];
@@ -598,6 +610,7 @@ public final class World {
         landRng = new Rng(seed ^ 0x1A2D5CA9EL);
         geneRng = new Rng(seed ^ 0x6E6E6F6D65L);
         hhRng = new Rng(seed ^ 0x4E4A27411L);
+        eduRng = new Rng(seed ^ 0xED0C011E6EL);
         climRng = new Rng(seed ^ 0xC11A7E5L);
         java.util.Arrays.fill(stOrigin, (short) -1);
         java.util.Arrays.fill(bType, (short) -1);
@@ -714,6 +727,7 @@ public final class World {
         tongue[p] = (short) usLang; tongue2[p] = -1; fluent2[p] = 0;
         konst[p] = (byte) rng.below(17);
         meatbox.society.Society.clear(this, p);   // no spouse, ties, faith yet (no random numbers)
+        meatbox.education.Money.clear(this, p);   // no money, debt or degree yet (no random numbers)
         meatbox.household.Hearths.clear(this, p); // no larder, land, herd or name yet (no random numbers)
     }
 

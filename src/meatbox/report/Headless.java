@@ -151,6 +151,7 @@ public final class Headless {
         sb.append("age: ").append(meatbox.knowledge.Ages.describe(w)).append('\n');
         String sci = meatbox.knowledge.Scholars.describe(w), ind = meatbox.industry.Industry.report(w);
         if (!sci.isEmpty()) sb.append(sci).append('\n');
+        sb.append(meatbox.education.Money.report(w)).append(meatbox.education.University.report(w));
         if (!ind.isEmpty()) sb.append("industry:\n").append(ind).append('\n');
         if (w.vaccinated > 0 || meatbox.medicine.Treatments.care(w) > 0 || w.relearned > 0)
             sb.append(String.format("medicine: doctors reach %d %% of people, %,d vaccinations; %d skills learned again from books%n", meatbox.medicine.Treatments.care(w), w.vaccinated, w.relearned));

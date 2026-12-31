@@ -240,9 +240,10 @@ public final class Mind {
         }
 
         // ---- a scholar's study day (knowledge/Scholars) --------------------------------
-        if (meatbox.knowledge.Scholars.studies(w, p)) {
+        boolean student = meatbox.education.University.studies(w, p);   // or a student's (education/University)
+        if (student || meatbox.knowledge.Scholars.studies(w, p)) {
             walkHome(p, stepsToday(w.cap[p], p));
-            meatbox.knowledge.Scholars.study(w, p);
+            if (!student) { meatbox.knowledge.Scholars.study(w, p); if (w.earnDays[p] < 999) w.earnDays[p]++; }
             setGoal(p, G_STUDY, goal);
             w.mind[mb + M_TIRED] = (byte) Math.max(0, tired - REST_RECOVER / 4);          // hard on the head, easy on the legs
             Needs.afterDay(w, p, G_STUDY, true, true, false);
@@ -587,6 +588,7 @@ public final class Mind {
 
         if (worked) {                                                  // for shirkers (society/Repute) and the labourer's share (household/Estate)
             if (w.workDays[p] < 999) w.workDays[p]++;
+            if (w.earnDays[p] < 999) w.earnDays[p]++;
             if (pick == G_FARM && w.farmDays[p] < 30000) w.farmDays[p]++;
         }
         int energy = w.psy[p * NPSY + PSY_ENERGY];

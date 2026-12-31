@@ -191,7 +191,8 @@ public final class Health {
             if (r < a.lead32[i]) { giveAff(p, a.leadId[i], SAME, -1); return false; }
             r -= a.lead32[i];
         }
-        if (!w.doomed[p]) { w.doomed[p] = true; w.cause[p] = (char) a.id; }
+        int harm = meatbox.medicine.Treatments.harm(w, a.id);                       // medicine saves some
+        if (!w.doomed[p] && (harm >= 100 || rng.below(100) < harm)) { w.doomed[p] = true; w.cause[p] = (char) a.id; }
         return false;
     }
 
@@ -345,7 +346,7 @@ public final class Health {
         for (int k = 0; k < a.nonset; k++)
             if ((rng.next32() >>> 16) < a.onset16[k]) giveAff(p, a.onsetId[k], SAME, -1);
         if (a.has(SUDDEN) && !w.doomed[p]) { w.doomed[p] = true; w.cause[p] = (char) id; }
-        else if (a.caseFatal32 != 0 && !w.doomed[p] && rng.next32() < (strain == 0 ? a.caseFatal32 : Math.min(0xFFFFFFFFL, a.caseFatal32 * w.stVir[strain] / 1000))) { w.doomed[p] = true; w.cause[p] = (char) id; }
+        else if (a.caseFatal32 != 0 && !w.doomed[p] && rng.next32() < (strain == 0 ? a.caseFatal32 : Math.min(0xFFFFFFFFL, a.caseFatal32 * w.stVir[strain] / 1000)) * meatbox.medicine.Treatments.harm(w, id) / 100) { w.doomed[p] = true; w.cause[p] = (char) id; }
         if (w.preg[p] > 0) duringPregnancy(p, a);
         if (!a.has(QUIET) && (a.cat == C_CANCER || a.cat == C_MENTAL || a.cat == C_NEURO || a.cat == C_CONGEN))
             w.log(w.personName(p) + ": " + a.name);
@@ -455,6 +456,10 @@ public final class Health {
      * (p's own risk multiplier / the worst case the roll assumed), so rolls can use one table for everyone.
      */
     public boolean accept(int p, Aff a, int years) {
+        if (w.vacc[p] != 0 && a.spread != 0) {
+            meatbox.pathogen.Profiles.Prof f = meatbox.pathogen.Profiles.of(a.id);
+            if (f != null && meatbox.medicine.Treatments.immune(w, p, f)) return false;
+        }
         if (years < a.minAge || years > a.maxAge) return false;
         double m = mult(p, a);
         if (m <= 0) return false;
@@ -464,7 +469,7 @@ public final class Health {
 
     /** This person's real risk multiplier for a condition (<= a.cap). */
     public double mult(int p, Aff a) {
-        double m = 1;
+        double m = meatbox.medicine.Treatments.prevent(w, a.id) / 100.0;
         if (a.geneFam >= 0) m *= Genes.mult(w.liab[p * Genes.NFAM + a.geneFam] & 0xFF, a.geneFold);
         for (int i = 0; i < a.nch; i++) {
             double v = Risk.channel(w, this, p, a.ch[i]) / 10000.0;

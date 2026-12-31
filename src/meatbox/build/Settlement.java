@@ -180,11 +180,14 @@ public final class Settlement {
         return w.known[s.techId()] && Research.year(w) < s.until;
     }
 
+    /** A building for more people than this is a block of flats: separate households, and only for a town that can half fill it. */
+    public static final int BLOCK = 30;
+
     /** The warmest dwelling the tribe knows and still builds (newest on a tie). */
     public static Structure bestHome(World w) {
         Structure best = null;
         for (Structure s : Structures.ALL) {
-            if (s.kind != HOME || !available(w, s)) continue;
+            if (s.kind != HOME || !available(w, s) || (s.people > BLOCK && w.popCount < s.people / 2)) continue;
             if (best == null || s.warmth > best.warmth || (s.warmth == best.warmth && s.year() > best.year())) best = s;
         }
         return best;
@@ -205,15 +208,20 @@ public final class Settlement {
      *  once every kind is up, the oldest trade that has fewer shops than the town needs. */
     static Structure nextWorkplace(World w) {
         Structure pick = null, more = null;
+        Structure plant = meatbox.industry.Industry.wants(w);                          // first what the town's machines stand still without
+        if (plant != null) return plant;
         int[] n = new int[Structures.N];
         for (int b = 0; b < w.bHi; b++) if (w.bType[b] >= 0) n[w.bType[b]]++;
         for (Structure s : Structures.ALL) {
-            if (s.kind == HOME || !available(w, s) || s.minPop > w.popCount) continue;
+            if (s.kind == HOME || !due(w, s)) continue;
+            if (onDemand(s)) continue;                                                // Industry.wants asks for these
             if (s.kind == WATER && s.effect == W_NONE && Water.piped(w)) continue;   // no wells once water is piped
             if (n[s.id] == 0) { if (pick == null || s.year() < pick.year()) pick = s; }
             else if (n[s.id] < wanted(w, s) && (more == null || s.year() < more.year())) more = s;
         }
-        return pick != null ? pick : more;
+        if (pick != null) return pick;
+        Structure own = meatbox.industry.Industry.ownWorks(w);                         // then make at home what is bought in
+        return own != null ? own : more;
     }
 
     /** Shops of one trade the town needs: one per WORKPLACE_SERVES people. */
@@ -222,15 +230,34 @@ public final class Settlement {
     /** How many of s the town wants: shopsWanted for the newest workshop of each kind of work
      *  (the blacksmith's forge, not the knapping floor it replaced), one of anything else. */
     public static int wanted(World w, Structure s) {
-        if (s.kind != WORK || s.prof.isEmpty() || s.effect == W_NONE) return 1;
+        if (s.kind != WORK || s.prof.isEmpty() || s.effect == W_NONE || s.effect == W_PLANT) return 1;
         for (Structure o : Structures.ALL)
             if (o != s && o.kind == WORK && o.effect == s.effect && !o.prof.isEmpty() && available(w, o)
-                    && o.minPop <= w.popCount && o.year() > s.year()) return 1;
+                    && minPop(w, o) <= w.popCount && o.year() > s.year()) return 1;
         return shopsWanted(w);
     }
 
+    /** Known, still built, and the town is big enough for it. */
+    public static boolean due(World w, Structure s) { return available(w, s) && minPop(w, s) <= w.popCount; }
+
+    /**
+     * People a town needs before it can spare someone for this building. Structures.minPop is for
+     * farmers with hand tools; where machines and better crops let one farmer feed many, a smaller
+     * town has the hands [src~ farmers were ~80 % of people in 1500, ~2 % in rich countries now].
+     */
+    static int minPop(World w, Structure s) {
+        long freed = (long) Math.max(100, w.fx[Techs.FX_FARMWORK]) * meatbox.land.Farming.techPct(w) / 100;
+        return (int) (s.minPop * 100L / Math.max(100, freed));
+    }
+
+    /** Works that only serve machines (steel, fuel, chemicals, chips, power): built when something needs them, not for their own sake. */
+    private static boolean onDemand(Structure s) {
+        meatbox.industry.Plants.Plant x = meatbox.industry.Plants.of(s.id);
+        return s.effect == W_PLANT && x != null && x.good() >= meatbox.industry.Goods.STEEL && x.good() != meatbox.industry.Goods.CEMENT;
+    }
+
     /** Is there a building of this type, standing or not? */
-    static boolean has(World w, int type) {
+    public static boolean has(World w, int type) {
         for (int b = 0; b < w.bHi; b++) if (w.bType[b] == type) return true;
         return false;
     }

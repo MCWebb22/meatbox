@@ -237,6 +237,26 @@ public final class World {
     public int learned;                   // techs new to the band during the run (invented or borrowed)
     public int forgotten;                 // techs lost when the last person who could do them died or left
     public final int[] fx = new int[Techs.NFX];             // best known value of each Techs.FX_*
+    // ---- industry (meatbox.industry): goods in kg, by Goods.* ----
+    public final int[] ind = new int[meatbox.industry.Goods.N], indMade = new int[meatbox.industry.Goods.N];   // in store; made today
+    public final long[] indNeed = new long[meatbox.industry.Goods.N], indGot = new long[meatbox.industry.Goods.N];   // this month's use: wanted, had
+    public final long[] indTotal = new long[meatbox.industry.Goods.N], indBought = new long[meatbox.industry.Goods.N];   // kg, statistics
+    public final boolean[] supply = new boolean[meatbox.industry.Goods.N];   // the town is supplied with it (what runs on it works)
+    public int powerServed;               // people the power stations serve today
+    public long coalBurnt;                // kg today, for the smoke
+    public int smokeNow = Config.INDOOR_SMOKE;   // how smoky homes are, 0..10000 (Risk.CH_SMOKE)
+    // ---- medicine (medicine/Treatments) ----
+    public transient int[] tHarm, tPrevent;      // % of harm and of new cases left, by condition; null = no such medicine
+    public final long[] vacc = new long[MAX_POP];   // vaccinated against: a bit for each Profiles.idx
+    public int vaccinated;                // vaccinations that took (statistics)
+    // ---- scholars and books (knowledge/Scholars, Teach.books) ----
+    public final short[] sciTech = new short[MAX_POP];   // tech id + 1 they study (0 = none)
+    public final int[] sciPpm = new int[MAX_POP];      // ... on this many days in a million
+    public final byte[] studied = new byte[MAX_POP];   // study days since Invent last counted
+    public boolean studySafe;             // food, water and fuel allow study today
+    public long studyDays;                // statistics
+    public final boolean[] written = new boolean[Techs.N];   // someone here wrote it down
+    public int relearned;                 // skills found again in books (statistics)
     public final short[] bType  = new short[MAX_BUILD];     // Structures id; -1 = free slot
     public final byte[]  bX     = new byte[MAX_BUILD], bY = new byte[MAX_BUILD];
     public final int[]   bWork  = new int[MAX_BUILD];       // labour done, tenths of person-days
@@ -538,10 +558,10 @@ public final class World {
                      M_WHY = 12;      // why today's goal was chosen (Needs.WHY_*), for the thought log
     public static final int G_NONE = 0, G_FORAGE = 1, G_CHOP = 2, G_REST = 3, G_IDLE = 4,
                      G_FOLLOW = 5, G_BED = 6, G_WATER = 7, G_BUILD = 8, G_CRAFT = 9, G_GATHER = 10,
-                     G_TRADE = 11, G_HUNT = 12, G_FARM = 13, G_SOCIAL = 14, G_EXPLORE = 15, G_NURSE = 16, G_CAMP = 17, NGOALS = 18;
+                     G_TRADE = 11, G_HUNT = 12, G_FARM = 13, G_SOCIAL = 14, G_EXPLORE = 15, G_NURSE = 16, G_CAMP = 17, G_STUDY = 18, NGOALS = 19;
     public static final String[] GOAL_NAME =
         {"-", "forage", "chop wood", "rest", "idle", "with mother", "in bed", "fetch water", "build",
-         "craft", "gather materials", "work at trade", "hunt", "farm", "socialise", "explore", "nurse the sick", "camp work"};
+         "craft", "gather materials", "work at trade", "hunt", "farm", "socialise", "explore", "nurse the sick", "camp work", "study"};
     public final long seed;            // the world's seed (names and personalities hash it)
     public final Rng persRng;          // personalities' own random numbers (so adding them did not move w.rng)
     public int tribeFam;               // the tribe's family of naming traditions (Names.pickTribe)
@@ -680,7 +700,7 @@ public final class World {
         fat[p] = FAT_NEWBORN; warmth[p] = HP_MAX; hydr[p] = HP_MAX;
         home[p] = NOBODY; job[p] = NOBODY; origin[p] = 0; lastKill[p] = -1; killDay[p] = -1;
         rank[p] = (byte) rng.below(256);
-        immune[p] = 0;
+        immune[p] = 0; vacc[p] = 0; sciTech[p] = 0; sciPpm[p] = 0; studied[p] = 0;
         carer[p] = (char) NOBODY; nursing[p] = (char) NOBODY; nurseAllDay[p] = false; dose[p] = -1; healSkill[p] = 0;
         for (int k = 0; k < meatbox.pathogen.Contagion.MEM; k++) { memCond[p * meatbox.pathogen.Contagion.MEM + k] = 0; memAnti[p * meatbox.pathogen.Contagion.MEM + k] = 0; memDay[p * meatbox.pathogen.Contagion.MEM + k] = 0; }
         java.util.Arrays.fill(herbBelief, p * meatbox.medicine.Herbs.NKNOW, (p + 1) * meatbox.medicine.Herbs.NKNOW, (byte) 0);

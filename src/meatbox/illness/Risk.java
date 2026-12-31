@@ -4,7 +4,10 @@ import meatbox.body.Genes;
 import meatbox.body.Health;
 import meatbox.core.Config;
 import meatbox.core.World;
+import meatbox.industry.Industry;
 import meatbox.land.Hazards;
+import meatbox.tech.Structures;
+import meatbox.tech.Techs;
 
 import static meatbox.core.Config.*;
 import static meatbox.body.Body.*;
@@ -57,6 +60,15 @@ public final class Risk {
         CH_ELECTRICITY = CH_ENV + E_ELECTRICITY, CH_MEDICINE = CH_ENV + E_MEDICINE,
         CH_FILARIA = CH_ENV + E_FILARIA, CH_YAWS = CH_ENV + E_YAWS;
 
+    private static final int COLLIERY = Structures.get("colliery").id, QUARRY = Structures.get("quarry").id, IRON_MINE = Structures.get("iron_mine").id,
+        CAR = Techs.get("car").id, EV = Techs.get("ev").id;
+
+    /** Is p the one who works at a building of this type? */
+    private static boolean worksAt(World w, int p, int type) {
+        int j = w.job[p];
+        return j != NOBODY && w.bType[j] == type && w.bBuilt[j] > 0 && w.bWorker[j] == p;
+    }
+
     /** Clamps v to 0..HP_MAX. */
     private static int clamp(long v) { return (int) Math.max(0, Math.min(HP_MAX, v)); }
 
@@ -79,7 +91,7 @@ public final class Risk {
             case CH_PREGNANT:   return w.preg[p] > 0 ? HP_MAX : 0;
             case CH_EARLYPREG:  return w.preg[p] > GESTATION_DAYS - 140 ? HP_MAX : 0;
             case CH_LATEPREG:   return w.preg[p] > 0 && w.preg[p] < 100 ? HP_MAX : 0;
-            case CH_SMOKE:      return INDOOR_SMOKE;
+            case CH_SMOKE:      return w.smokeNow;                               // industry/Industry: hearths, chimneys, coal smog
             case CH_TOBACCO:    return yrs >= 15 ? TOBACCO : 0;
             case CH_ALCOHOL:    return ALCOHOL;
             case CH_OPIATES:    return OPIATES;
@@ -127,6 +139,11 @@ public final class Risk {
             case CH_DEEP_WATER: return Hazards.deepWater(w, p);
             case CH_SNAKES:     return Hazards.snakes(w, p);
             case CH_LIVESTOCK:  return Hazards.livestock(w, p);
+            // what later techs bring with them (industry)
+            case CH_COAL_DUST:  return Math.max(ENV[E_COAL_DUST], worksAt(w, p, COLLIERY) ? 8000 : 0);
+            case CH_SILICA:     return Math.max(ENV[E_SILICA], worksAt(w, p, QUARRY) || worksAt(w, p, IRON_MINE) ? 5000 : 0);
+            case CH_VEHICLES:   return Math.max(ENV[E_VEHICLES], Industry.works(w, CAR) || Industry.works(w, EV) ? 6000 : 0);
+            case CH_ELECTRICITY: return Math.max(ENV[E_ELECTRICITY], w.supply[meatbox.industry.Goods.POWER] ? 3000 : 0);
             default: return ch >= CH_ENV && ch < CH_ENV + NENV ? Config.ENV[ch - CH_ENV] : 0;
         }
     }

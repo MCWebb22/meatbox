@@ -40,6 +40,7 @@ import static meatbox.core.World.*;
 public final class Conflict {
     private Conflict() {}
 
+    static final int MUSKET = meatbox.tech.Techs.get("musket").id;
     static final int HATE = -50;
     static final int ASSAULT_P = 20;          // [tune] per 10,000 a month at hatred -90, average temper
     static final int RECENT_DAYS = 90;        // a wound counts as the assailant's doing for this long
@@ -70,6 +71,7 @@ public final class Conflict {
                 chance = chance * (w.sex[p] == SEX_M ? 3 : 1) / 2;
                 chance = chance * (y < 35 ? 3 : y < 50 ? 2 : 1) / 2;
                 if (!Personality.OFF) chance = chance * (300 - Personality.eff(w, p, Personality.AX_T) / 2 - (255 - Personality.eff(w, p, Personality.AX_A)) / 3) / 200;
+                chance = chance * (100 - Math.min(80, w.wBonus[meatbox.tech.Structures.W_SAFE])) / 100;   // police
                 if (r.below(10000) >= chance) continue;
                 assault(w, p, q, v, viol);
                 break;
@@ -104,7 +106,7 @@ public final class Conflict {
 
     /** Knife and spear until guns are known. */
     static int weapon(World w) {
-        return ENV[E_FIREARMS] != 0 || meatbox.build.Research.year(w) > 1500 ? CatalogueGbd.GUNSHOT.id : CatalogueGbd.STAB.id;
+        return ENV[E_FIREARMS] != 0 || w.known[MUSKET] ? CatalogueGbd.GUNSHOT.id : CatalogueGbd.STAB.id;
     }
 
     /** How hard p hits: work capacity, less for women, children and the old. */

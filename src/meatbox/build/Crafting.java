@@ -142,7 +142,8 @@ public final class Crafting {
     /** One crafter's day. */
     public static void work(World w, int work) {
         if (w.craftItem < 0 || w.craftDone < 0) return;
-        w.craftDone += Math.max(1, 10 * work / HP_MAX) * (100 + w.wBonus[Structures.W_CRAFT]) / 100;
+        long day = 10L * work / HP_MAX * Math.max(100, w.fx[Techs.FX_CRAFT]) / 100 * Math.max(100, w.fx[Techs.FX_LIGHT]) / 100;
+        w.craftDone += (int) Math.max(1, day) * (100 + w.wBonus[Structures.W_CRAFT]) / 100;
         Item it = Items.ALL.get(w.craftItem);
         if (w.craftDone >= it.labour) {
             w.kitN[it.id]++;
@@ -161,7 +162,8 @@ public final class Crafting {
     }
 
     // ---- materials: wood is the woodpile, the rest are w.mat ------------------------
-    public static int stock(World w, int m) { return m == S_WOOD ? w.wood : w.mat[m]; }
+    /** Loads of m on hand, counting the iron, steel and cement that stand in for ore and stone (Industry). */
+    public static int stock(World w, int m) { return m == S_WOOD ? w.wood : w.mat[m] + meatbox.industry.Industry.standIn(w, m); }
 
     /** Are all materials of a recipe in stock? */
     public static boolean hasAll(World w, int[] recipe) {
@@ -172,7 +174,7 @@ public final class Crafting {
     /** Takes a recipe's materials from the stock. */
     public static void take(World w, int[] recipe) {
         w.wood -= recipe[S_WOOD];
-        for (int m = 1; m < NSIM; m++) w.mat[m] -= recipe[m];
+        for (int m = 1; m < NSIM; m++) w.mat[m] -= meatbox.industry.Industry.takeStandIn(w, m, recipe[m]);
     }
 
     /** Adds a recipe's materials to what the band is short of (so people go and gather them). */

@@ -24,6 +24,9 @@ import java.util.Map;
  *  sewn furs (4 C) gives the same. All warmth, labour and life numbers [guess],
  *  scaled from experimental archaeology where it exists (Butser, Lejre, Ohalo).
  *
+ *  minPop is for a farming tribe with hand tools. Better farming frees hands
+ *  for trades, so the sim asks for fewer people (Settlement.minPop).
+ *
  *  RECIPES are in the 7 gathered materials (Materials.SIM), in loads.
  */
 public final class Structures {
@@ -34,9 +37,12 @@ public final class Structures {
 
     // ---- what a staffed workplace does in the sim (+pct to that number) --------------
     public static final int W_NONE = 0, W_CHOP = 1, W_FORAGE = 2, W_BUILD = 3, W_CRAFT = 4, W_WATER = 5,
-                            W_SPOIL = 6, W_WARM = 7, W_PACE = 8, W_PIPED = 9, NW = 10;
+                            W_SPOIL = 6, W_WARM = 7, W_PACE = 8, W_PIPED = 9,
+                            W_CARE = 10, W_CLEAN = 11, W_CHEER = 12, W_TRADE = 13, W_SAFE = 14, W_PLANT = 15, NW = 16;
     public static final String[] W_NAME = {"-", "felling", "wild food", "building speed", "craft speed",
-        "water carried", "store keeping", "warmth of clothes", "research speed", "piped water to every house"};
+        "water carried", "store keeping", "warmth of clothes", "research speed", "piped water to every house",
+        "of the sick get a doctor", "less dirt in the water", "stress eased", "trade loads", "fewer burns and assaults",
+        "makes goods (industry/Goods)"};
 
     public static final class Structure {
         public final int id, kind;
@@ -160,7 +166,7 @@ public final class Structures {
         s("granary", "Raised granary", STORE, "farming", 3, 3, 3, "wood 8 stone 4 clay 6", 60, 30,
           "floor on stone sleepers to keep out damp and mice (Dhra')").work("storekeeper", W_SPOIL, 30, 80);
         s("tithe_barn", "Tithe barn", STORE, "heavy_plough", 40, 12, 12, "wood 120 stone 200 fibre 40", 2000, 300,
-          "aisled stone barn for a manor's grain").work("reeve", W_SPOIL, 40, 400);
+          "aisled stone barn for a manor's grain").work("reeve", W_SPOIL, 40, 400).until(1850);
         s("well", "Dug well", WATER, "well", 1.5, 1.5, 8, "stone 6 wood 2", 40, 50,
           "shaft dug to the water table, lined with stone; bucket and rope");
         s("cistern", "Plastered cistern", WATER, "plaster", 4, 4, 3, "stone 20 clay 10", 120, 100,
@@ -176,24 +182,24 @@ public final class Structures {
     static {
         // ---- stone age ----
         s("knapping_floor", "Knapping floor", WORK, "blades", 4, 4, 0, "stone 4", 2, 5,
-          "a sheltered spot with anvil stones and heaps of debitage").work("flintknapper", W_CHOP, 10, 40);
+          "a sheltered spot with anvil stones and heaps of debitage").work("flintknapper", W_CHOP, 10, 40).until(-1_000);
         s("hide_frame", "Hide-working area with racks", WORK, "hide_clothes", 5, 4, 2, "wood 4 bone 2", 4, 5,
-          "stretching frames, scrapers, a smoke tent for curing").work("hide worker", W_WARM, 10, 40);
+          "stretching frames, scrapers, a smoke tent for curing").work("hide worker", W_WARM, 10, 40).until(1900);
         s("shrine", "Shrine and ritual enclosure", CIVIC, "temple", 20, 20, 5, "stone 80 wood 10", 1500, 500,
-          "carved T-shaped pillars in a stone ring (Goebekli Tepe)").work("shaman", W_PACE, 10, 100);
+          "carved T-shaped pillars in a stone ring (Goebekli Tepe)").work("shaman", W_PACE, 10, 100).until(500);
         s("kiln_pit", "Pottery firing pit", WORK, "pottery", 3, 3, 1, "clay 4 stone 4 wood 4", 6, 10,
-          "pots stacked in a pit under fuel and turf, fired to ~700 C").work("potter", W_WATER, 15, 60);
+          "pots stacked in a pit under fuel and turf, fired to ~700 C").work("potter", W_WATER, 15, 60).until(-1_000);
         s("weaving_house", "Weaving house with loom", WORK, "weaving", 6, 5, 3, "wood 8 fibre 6 clay 4", 40, 25,
           "warp-weighted loom against the wall, clay loom weights").work("weaver", W_WARM, 15, 80);
         s("flint_mine", "Flint mine", WORK, "polished_axe", 10, 10, 0, "wood 4 bone 4", 300, 100,
-          "shafts 10 m deep with galleries, worked with antler picks (Grimes Graves, Spiennes)").work("miner", W_CHOP, 15, 120);
+          "shafts 10 m deep with galleries, worked with antler picks (Grimes Graves, Spiennes)").work("miner", W_CHOP, 15, 120).until(-1_000);
         s("boat_shed", "Boat shed", WORK, "canoe", 12, 4, 3, "wood 10 fibre 4", 30, 20,
           "where dugouts and later plank boats are built").work("boatbuilder", W_FORAGE, 5, 80);
         s("brewhouse", "Brewhouse", WORK, "fermenting", 8, 6, 4, "clay 20 wood 8", 80, 40,
-          "mash vats and fermenting jars (Hierakonpolis brewery ~3,400 BCE)").work("brewer", W_NONE, 0, 120);
+          "mash vats and fermenting jars (Hierakonpolis brewery ~3,400 BCE)").work("brewer", W_CLEAN, 5, 120);
         // ---- copper and bronze ----
         s("smelter", "Copper smelting furnace", WORK, "smelting", 6, 6, 3, "clay 15 stone 10 wood 6", 60, 15,
-          "bowl furnaces blown with bellows and blowpipes; slag heaps").work("smelter", W_CHOP, 15, 150);
+          "bowl furnaces blown with bellows and blowpipes; slag heaps").work("smelter", W_CHOP, 15, 150).until(1700);
         s("tannery", "Tannery", WORK, "tanning", 15, 10, 3, "wood 10 clay 10 stone 8", 100, 40,
           "liming, bating and bark pits; downstream and downwind of everyone").work("tanner", W_WARM, 15, 150);
         s("bronzesmith", "Bronzesmith's workshop", WORK, "bronze", 8, 6, 4, "clay 20 stone 10 wood 10 ore 2", 120, 40,
@@ -207,36 +213,36 @@ public final class Structures {
         s("masons_yard", "Stonemason's yard", WORK, "bronze", 15, 15, 0, "stone 20 wood 4", 40, 100,
           "blocks dressed with chisels, set out with cord and square").work("stonemason", W_BUILD, 15, 250);
         s("scribe_school", "Tablet house (scribal school)", CIVIC, "writing", 12, 10, 4, "clay 50 wood 8", 200, 80,
-          "benches, clay tablets, bins of wet clay (Sumerian edubba)").work("scribe", W_PACE, 20, 300);
+          "benches, clay tablets, bins of wet clay (Sumerian edubba)").work("scribe", W_PACE, 20, 300).until(500);
         s("temple_city", "Temple on a platform", CIVIC, "fired_brick", 40, 30, 15, "clay 400 stone 50 wood 40", 8000, 1000,
-          "stepped brick terraces (ziggurat of Ur), stores and workshops round it").work("priest", W_PACE, 10, 600);
+          "stepped brick terraces (ziggurat of Ur), stores and workshops round it").work("priest", W_PACE, 10, 600).until(400);
         s("market", "Market place", CIVIC, "coinage", 30, 30, 0, "stone 30 wood 10", 200, 200,
           "paved open square with stalls (agora, forum)").work("merchant", W_FORAGE, 10, 300);
         s("tavern", "Tavern and inn", WORK, "fermenting", 12, 8, 6, "clay 30 wood 20 stone 10", 200, 80,
-          "beer house (regulated in Hammurabi's laws), later inns with stabling").work("innkeeper", W_NONE, 0, 300);
+          "beer house (regulated in Hammurabi's laws), later inns with stabling").work("innkeeper", W_CHEER, 10, 300);
         s("physician_house", "Physician's house", WORK, "medicine_texts", 10, 8, 4, "clay 30 wood 10 stone 6", 150, 80,
-          "consulting room, store of herbs and salves, surgical kit").work("physician", W_NONE, 0, 300);
+          "consulting room, store of herbs and salves, surgical kit").work("physician", W_CARE, 30, 300);
         s("glassworks", "Glassworks", WORK, "glass", 12, 10, 5, "clay 40 stone 30 wood 10", 200, 40,
-          "melting furnace, annealing chamber, blowpipes after 50 BCE").work("glassmaker", W_NONE, 0, 400);
+          "melting furnace, annealing chamber, blowpipes after 50 BCE").work("glassmaker", W_BUILD, 5, 400);
         s("wheelwright", "Wheelwright's shop", WORK, "chariot", 12, 8, 4, "wood 20 stone 6 ore 2", 100, 50,
-          "steam-bent felloes, spokes, iron tyres shrunk on hot").work("wheelwright", W_BUILD, 10, 300);
+          "steam-bent felloes, spokes, iron tyres shrunk on hot").work("wheelwright", W_BUILD, 10, 300).until(1950);
         // ---- iron and classical ----
         s("bloomery", "Bloomery furnace", WORK, "iron", 3, 3, 2, "clay 12 stone 8", 30, 5,
-          "clay shaft furnace, charcoal and bog ore, a spongy bloom at the bottom").work("iron smelter", W_CHOP, 20, 200);
+          "clay shaft furnace, charcoal and bog ore, a spongy bloom at the bottom").work("iron smelter", W_CHOP, 20, 200).until(1750);
         s("forge", "Blacksmith's forge", WORK, "iron", 8, 6, 4, "stone 30 wood 15 clay 10 ore 4", 150, 80,
           "hearth with bellows, anvil, quench tub; tools, nails, horseshoes, locks").work("blacksmith", W_CRAFT, 30, 200);
         s("fletcher", "Fletcher's and bowyer's workshop", WORK, "iron", 6, 5, 4, "wood 15 stone 6", 80, 60,
-          "seasoning racks for staves and shafts, feather bins, glue pot; arrows by the sheaf").work("fletcher", W_FORAGE, 10, 250);
+          "seasoning racks for staves and shafts, feather bins, glue pot; arrows by the sheaf").work("fletcher", W_FORAGE, 10, 250).until(1700);
         s("cooper", "Cooper's shop", WORK, "cooperage", 8, 6, 4, "wood 20 stone 4", 80, 60,
           "riven oak staves, fire to bend them, iron hoops").work("cooper", W_WATER, 20, 250);
         s("mint", "Mint", CIVIC, "coinage", 10, 8, 5, "stone 40 wood 10 ore 6", 200, 100,
-          "hammer-struck coins from engraved dies").work("moneyer", W_NONE, 0, 500);
+          "hammer-struck coins from engraved dies").work("moneyer", W_TRADE, 20, 500);
         s("fullonica", "Fuller's and dyer's works", WORK, "wool", 12, 10, 4, "stone 30 clay 20 wood 6", 150, 60,
-          "treading vats of urine and fuller's earth, dye vats, drying yard").work("fuller", W_WARM, 15, 400);
+          "treading vats of urine and fuller's earth, dye vats, drying yard").work("fuller", W_WARM, 15, 400).until(1850);
         s("watermill", "Water mill", WORK, "water_mill", 10, 8, 6, "stone 40 wood 30 ore 4", 400, 100,
-          "undershot or overshot wheel turning millstones").work("miller", W_SPOIL, 15, 300);
+          "undershot or overshot wheel turning millstones").work("miller", W_SPOIL, 15, 300).until(1900);
         s("bathhouse", "Public baths", CIVIC, "hypocaust", 40, 30, 10, "stone 200 clay 150 ore 10", 5000, 200,
-          "cold, warm and hot rooms over a hypocaust, fed by an aqueduct").work("bath keeper", W_NONE, 0, 1000);
+          "cold, warm and hot rooms over a hypocaust, fed by an aqueduct").work("bath keeper", W_CLEAN, 20, 1000);
         s("library", "Library", CIVIC, "paper", 30, 20, 10, "stone 150 wood 40", 3000, 300,
           "shelves of scrolls and later codices (Alexandria, Ashurbanipal's Nineveh)").work("librarian", W_PACE, 25, 800);
         s("shipyard", "Shipyard", WORK, "sail", 60, 20, 10, "wood 80 stone 20 ore 10", 1500, 100,
@@ -246,26 +252,26 @@ public final class Structures {
         s("cobbler", "Shoemaker's shop", WORK, "tanning", 6, 5, 4, "wood 10 clay 10", 60, 60,
           "lasts, awls, waxed thread; shoes and boots to measure").work("shoemaker", W_WARM, 10, 300);
         s("ropewalk", "Ropewalk", WORK, "sail", 300, 5, 3, "wood 40 stone 10", 400, 100,
-          "a covered lane hundreds of metres long for laying rope").work("ropemaker", W_NONE, 0, 800);
+          "a covered lane hundreds of metres long for laying rope").work("ropemaker", W_TRADE, 10, 800).until(1950);
         // ---- medieval ----
         s("apothecary", "Apothecary", WORK, "pharmacy", 8, 6, 5, "stone 30 wood 15 clay 10", 150, 100,
-          "jars of simples and compounds, mortars, a still; sells medicines on a physician's word").work("apothecary", W_NONE, 0, 300);
+          "jars of simples and compounds, mortars, a still; sells medicines on a physician's word").work("apothecary", W_CARE, 15, 300).until(1900);
         s("hospital_med", "Hospital (bimaristan)", CIVIC, "pharmacy", 40, 30, 8, "stone 250 wood 60 clay 80", 6000, 300,
-          "wards by illness, pharmacy, teaching (Baghdad 805, Cairo, Damascus)").work("physician", W_NONE, 0, 1000);
+          "wards by illness, pharmacy, teaching (Baghdad 805, Cairo, Damascus)").work("physician", W_CARE, 25, 1000);
         s("scriptorium", "Monastery and scriptorium", CIVIC, "paper", 30, 20, 10, "stone 200 wood 40", 4000, 400,
-          "cloister, church, writing room where books are copied by hand").work("copyist", W_PACE, 15, 600);
+          "cloister, church, writing room where books are copied by hand").work("copyist", W_PACE, 15, 600).until(1550);
         s("windmill", "Post windmill", WORK, "windmill", 6, 6, 12, "wood 40 stone 10 ore 4", 300, 80,
-          "the whole mill body turns on a post to face the wind").work("miller", W_SPOIL, 20, 400);
+          "the whole mill body turns on a post to face the wind").work("miller", W_SPOIL, 20, 400).until(1900);
         s("armourer", "Armourer's workshop", WORK, "plate_armour", 10, 8, 5, "stone 30 wood 15 ore 10", 200, 80,
-          "forge, polishing wheels, shaped stakes for raising plate").work("armourer", W_CRAFT, 10, 800);
+          "forge, polishing wheels, shaped stakes for raising plate").work("armourer", W_CRAFT, 10, 800).until(1700);
         s("guild_hall", "Guild hall", CIVIC, "university", 25, 12, 10, "stone 150 wood 60 ore 4", 3000, 300,
           "where a craft's masters met, set prices and examined apprentices").work("guild master", W_CRAFT, 10, 1000);
         s("chandler", "Chandlery", WORK, "chimney", 8, 6, 4, "stone 20 wood 10", 80, 60,
-          "tallow rendering vats, dipping frames; candles, soap, lamp oil").work("chandler", W_NONE, 0, 500);
+          "tallow rendering vats, dipping frames; candles, soap, lamp oil").work("chandler", W_CRAFT, 5, 500).until(1900);
         s("clockmaker", "Clockmaker's shop", WORK, "clock", 6, 5, 4, "stone 20 wood 10 ore 4", 100, 80,
-          "files, lathes, gear-cutting tools").work("clockmaker", W_NONE, 0, 1000);
+          "files, lathes, gear-cutting tools").work("clockmaker", W_CRAFT, 5, 1000);
         s("cathedral", "Cathedral", CIVIC, "clock", 120, 40, 40, "stone 5000 wood 500 ore 50", 200000, 1000,
-          "stone vaults, flying buttresses, stained glass; a century to build").work("master mason", W_BUILD, 10, 2000);
+          "stone vaults, flying buttresses, stained glass; a century to build").work("master mason", W_BUILD, 10, 2000).until(1700);
         s("university_hall", "University college", CIVIC, "university", 40, 30, 12, "stone 300 wood 80", 8000, 400,
           "hall, chapel, library and rooms round a quadrangle").work("scholar", W_PACE, 40, 1200);
         s("printing_house", "Printing house", WORK, "printing", 12, 8, 6, "stone 40 wood 30 ore 10", 300, 100,
@@ -273,12 +279,12 @@ public final class Structures {
         s("gunsmith", "Gunsmith's workshop", WORK, "musket", 8, 6, 4, "stone 30 wood 10 ore 10", 150, 80,
           "barrel forge, boring bench, lock filing").work("gunsmith", W_FORAGE, 5, 800);
         s("distillery", "Distillery", WORK, "distilling", 12, 8, 6, "stone 40 ore 10 wood 10", 200, 80,
-          "copper pot stills, mash tuns, casks").work("distiller", W_NONE, 0, 800);
+          "copper pot stills, mash tuns, casks").work("distiller", W_CARE, 5, 800);
         // ---- early modern and industrial ----
         s("coffee_house", "Coffee house", WORK, "printing", 10, 8, 5, "stone 30 wood 20", 150, 100,
           "Istanbul 1550s, London 1652: newspapers, insurance, science talk").work("coffee house keeper", W_PACE, 10, 1000);
         s("bank", "Bank", CIVIC, "printing", 15, 12, 10, "stone 120 wood 30 ore 10", 2000, 200,
-          "counting house with ledgers and a strong room (Monte dei Paschi 1472)").work("banker", W_NONE, 0, 1500);
+          "counting house with ledgers and a strong room (Monte dei Paschi 1472)").work("banker", W_TRADE, 30, 1500);
         s("blast_furnace", "Coke blast furnace and ironworks", WORK, "coke_iron", 30, 20, 15, "stone 300 clay 200 ore 50", 5000, 60,
           "stone stack, water-powered bellows, casting floor (Coalbrookdale)").work("ironmaster", W_CRAFT, 30, 1200);
         s("textile_mill", "Cotton mill", WORK, "spinning_jenny", 40, 10, 15, "stone 400 wood 100 ore 40", 8000, 150,
@@ -286,36 +292,36 @@ public final class Structures {
         s("foundry", "Iron foundry and engine works", WORK, "watt_engine", 30, 20, 10, "clay 300 stone 100 ore 80", 4000, 80,
           "cupola furnace, sand moulds, boring mills for cylinders").work("engineer", W_BUILD, 30, 1500);
         s("drugstore", "Chemist and druggist", WORK, "anaesthesia", 8, 6, 5, "clay 40 wood 15 ore 4", 150, 100,
-          "dispensing counter, patent medicines, soda fountain later (US drugstores, Boots 1849)").work("druggist", W_NONE, 0, 1000);
+          "dispensing counter, patent medicines, soda fountain later (US drugstores, Boots 1849)").work("druggist", W_CARE, 15, 1000).until(1950);
         s("general_store", "General store", WORK, "railway", 12, 8, 5, "wood 40 clay 10 ore 4", 150, 80,
           "flour, nails, cloth and post: everything by the counter").work("storekeeper", W_SPOIL, 10, 600);
         s("photo_studio", "Photographer's studio", WORK, "photography", 8, 6, 5, "clay 30 wood 15 ore 6", 150, 80,
-          "glass roof for light, posing chair, darkroom").work("photographer", W_NONE, 0, 1500);
+          "glass roof for light, posing chair, darkroom").work("photographer", W_CHEER, 5, 1500);
         s("telegraph_office", "Telegraph office", CIVIC, "telegraph", 8, 6, 4, "clay 30 wood 10 ore 10", 150, 80,
-          "keys and sounders on a counter; messages at the speed of light").work("telegraphist", W_PACE, 10, 1000);
+          "keys and sounders on a counter; messages at the speed of light").work("telegraphist", W_PACE, 10, 1000).until(1970);
         s("railway_station", "Railway station", CIVIC, "railway", 60, 15, 10, "clay 400 stone 200 ore 150", 8000, 150,
           "platforms, booking hall, goods yard").work("station master", W_FORAGE, 10, 1500);
         s("gasworks", "Gasworks", WORK, "gas_light", 50, 40, 20, "clay 300 stone 200 ore 200", 8000, 80,
-          "coal retorts, purifiers and gasholders; street lamps").work("gas maker", W_NONE, 0, 2000);
+          "coal retorts, purifiers and gasholders; street lamps").work("gas maker", W_CRAFT, 10, 2000).until(1970);
         s("hospital", "General hospital", CIVIC, "germ_theory", 60, 20, 15, "clay 800 stone 200 ore 60", 15000, 150,
-          "pavilion wards with cross-ventilation (Nightingale), operating theatre").work("surgeon", W_NONE, 0, 1500);
+          "pavilion wards with cross-ventilation (Nightingale), operating theatre").work("surgeon", W_CARE, 45, 1500);
         s("fire_station", "Fire station", CIVIC, "watt_engine", 15, 10, 8, "clay 150 stone 40 ore 20", 1500, 100,
-          "engine house and drill tower (Edinburgh 1824)").work("firefighter", W_NONE, 0, 1500);
+          "engine house and drill tower (Edinburgh 1824)").work("firefighter", W_SAFE, 30, 1500);
         s("police_station", "Police station", CIVIC, "railway", 15, 10, 8, "clay 150 stone 40 ore 10", 1500, 100,
-          "front desk and cells (Metropolitan Police 1829)").work("police officer", W_NONE, 0, 1500);
+          "front desk and cells (Metropolitan Police 1829)").work("police officer", W_SAFE, 30, 1500);
         s("school", "School", CIVIC, "printing", 20, 10, 6, "clay 150 wood 30 stone 20", 1500, 100,
           "classrooms and a yard; compulsory in Prussia 1763, England 1880").work("teacher", W_PACE, 20, 800);
         // ---- electric and modern ----
         s("power_station", "Power station", WORK, "power_grid", 60, 40, 30, "clay 500 stone 500 ore 500", 20000, 60,
           "coal boilers and steam dynamos (Pearl Street 1882), later turbines").work("electrician", W_BUILD, 20, 2000);
         s("garage", "Motor garage and petrol station", WORK, "car", 15, 10, 5, "clay 100 ore 30 stone 20", 800, 60,
-          "pumps, inspection pit, spare tyres").work("mechanic", W_NONE, 0, 2000);
+          "pumps, inspection pit, spare tyres").work("mechanic", W_TRADE, 15, 2000);
         s("cinema", "Cinema", CIVIC, "television", 30, 20, 12, "clay 300 stone 100 ore 60", 4000, 80,
-          "projection booth and hundreds of seats (nickelodeons 1905, picture palaces 1920s)").work("projectionist", W_NONE, 0, 3000);
+          "projection booth and hundreds of seats (nickelodeons 1905, picture palaces 1920s)").work("projectionist", W_CHEER, 15, 3000);
         s("supermarket", "Supermarket", WORK, "supermarket", 60, 40, 7, "stone 600 ore 300 clay 100", 10000, 50,
           "self-service aisles, refrigerated cases, checkouts, a car park").work("supermarket clerk", W_SPOIL, 40, 2000);
         s("pharmacy", "Pharmacy", WORK, "penicillin", 15, 10, 4, "clay 80 ore 20 stone 20", 600, 60,
-          "dispensary for prescription antibiotics, vaccines and pills").work("pharmacist", W_NONE, 0, 2000);
+          "dispensary for prescription antibiotics, vaccines and pills").work("pharmacist", W_CARE, 30, 2000);
         s("radio_station", "Radio station", CIVIC, "radio", 15, 10, 6, "clay 80 ore 60 stone 20", 1000, 60,
           "studios, transmitter, a mast 100 m tall").work("broadcaster", W_PACE, 10, 3000);
         s("factory", "Assembly-line factory", WORK, "car", 200, 100, 15, "stone 2000 ore 1500 clay 500", 40000, 60,
@@ -323,15 +329,45 @@ public final class Structures {
         s("laboratory", "Research laboratory", CIVIC, "computer", 40, 30, 12, "stone 400 ore 200 clay 100", 8000, 60,
           "benches, fume hoods, instruments, a computer room").work("scientist", W_PACE, 50, 2500);
         s("shopping_mall", "Shopping mall", CIVIC, "container_ship", 200, 150, 15, "stone 6000 ore 2000 clay 500", 80000, 50,
-          "enclosed air-conditioned arcade of shops (Southdale 1956)").work("retail worker", W_NONE, 0, 4000);
+          "enclosed air-conditioned arcade of shops (Southdale 1956)").work("retail worker", W_TRADE, 20, 4000);
         s("data_centre", "Data centre", WORK, "internet", 100, 60, 10, "stone 2000 ore 3000", 40000, 25,
           "racks of servers, chillers, backup generators").work("systems engineer", W_PACE, 30, 4000);
         s("phone_shop", "Phone and electronics shop", WORK, "smartphone", 15, 10, 4, "stone 80 ore 40", 400, 40,
-          "phones, chargers, repairs").work("phone repairer", W_NONE, 0, 3000);
+          "phones, chargers, repairs").work("phone repairer", W_CHEER, 5, 3000);
         s("fulfilment", "Fulfilment centre", WORK, "smartphone", 300, 150, 15, "stone 8000 ore 5000", 100000, 40,
           "robots and pickers sending online orders to the door").work("warehouse picker", W_SPOIL, 20, 4000);
-        s("solar_farm", "Solar farm", WORK, "led_light", 500, 400, 3, "ore 3000 stone 1000", 30000, 30,
-          "rows of photovoltaic panels on steel frames").work("solar technician", W_BUILD, 10, 4000);
+        s("solar_farm", "Solar farm", WORK, "solar_cell", 200, 150, 3, "ore 400 stone 150", 4000, 30,
+          "rows of photovoltaic panels on steel frames").work("solar technician", W_PLANT, 0, 2000);
+    }
+
+    // =================================================================================
+    //  MINES, WORKS AND POWER PLANTS: what they make a day is in industry/Plants
+    // =================================================================================
+    static {
+        s("quarry", "Stone quarry", WORK, "bronze", 60, 40, 0, "wood 10", 60, 100,
+          "a face worked with wedges, later with black powder and steam drills").work("quarryman", W_PLANT, 0, 250);
+        s("iron_mine", "Iron mine", WORK, "iron", 40, 30, 0, "wood 30 stone 5", 200, 80,
+          "pits and adits on the ore, timbered, drained by a level (Lake District, Siegerland)").work("miner", W_PLANT, 0, 250);
+        s("aqueduct", "Aqueduct", WATER, "aqueduct", 5000, 2, 10, "stone 300 clay 100", 3000, 300,
+          "a covered channel on a steady slope from a spring to the town fountains").work("", W_WATER, 60, 300);
+        s("colliery", "Colliery", WORK, "coal_mining", 50, 50, 20, "wood 60 stone 40 clay 20", 600, 60,
+          "bell pits, then shafts with winding gear, pit props and a pump").work("coal miner", W_PLANT, 0, 300);
+        s("cement_works", "Cement works", WORK, "portland_cement", 60, 30, 20, "clay 150 stone 80 ore 40", 1500, 60,
+          "kilns burning limestone and clay at 1450 C, ball mills to grind the clinker").work("cement worker", W_PLANT, 0, 1200);
+        s("steelworks", "Steelworks", WORK, "bessemer", 150, 60, 25, "clay 300 stone 150 ore 200", 5000, 60,
+          "Bessemer converters, later open hearths, and a rolling mill").work("steelworker", W_PLANT, 0, 1500);
+        s("oil_field", "Oil field and refinery", WORK, "oil_drilling", 200, 100, 25, "wood 60 ore 150 clay 60", 2500, 40,
+          "derricks, pumping jacks, storage tanks and a still").work("oil worker", W_PLANT, 0, 1500);
+        s("hydro_plant", "Hydroelectric dam", WORK, "hydro_power", 80, 15, 20, "stone 500 clay 150 ore 200", 9000, 120,
+          "a dam across the river, penstocks, turbines and dynamos").work("electrician", W_PLANT, 0, 1500);
+        s("chemical_works", "Chemical works", WORK, "haber", 120, 80, 20, "clay 200 stone 150 ore 250", 6000, 50,
+          "high-pressure ammonia converters; fertiliser, then medicines and plastics").work("chemist", W_PLANT, 0, 2000);
+        s("nuclear_plant", "Nuclear power station", WORK, "fission", 150, 100, 50, "stone 2500 ore 1200", 30000, 50,
+          "reactor under a containment dome, turbines, cooling (Calder Hall 1956)").work("reactor operator", W_PLANT, 0, 4000);
+        s("chip_fab", "Chip factory", WORK, "ic_chip", 120, 80, 15, "stone 600 ore 500 clay 100", 12000, 40,
+          "clean rooms where circuits are printed on silicon wafers").work("chip maker", W_PLANT, 0, 3000);
+        s("wind_farm", "Wind farm", WORK, "wind_turbine", 1000, 300, 80, "ore 300 stone 200", 3500, 25,
+          "steel towers with three-bladed rotors").work("wind turbine technician", W_PLANT, 0, 2000);
     }
 
     public static final int N = ALL.size();

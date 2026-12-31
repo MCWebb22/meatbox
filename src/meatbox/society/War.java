@@ -124,7 +124,17 @@ public final class War {
         return w.func[p * NFN + FN_WORK] > 5000;
     }
 
-    /** Strength in the field: fighters, plus tributaries' levies, times organisation (hierarchy). */
+    /** % a fighter of g is worth against one with stone weapons (Techs.FX_ARMS): bronze, guns, tanks. */
+    static int arms(World w, int g) {
+        if (g < 0) return Math.max(100, w.fx[meatbox.tech.Techs.FX_ARMS]);
+        int best = 100;
+        for (meatbox.tech.Techs.Tech t : meatbox.tech.Techs.ALL)
+            if (t.fx[meatbox.tech.Techs.FX_ARMS] > best && w.bandKnow[g * meatbox.tech.Techs.N + t.id]) best = t.fx[meatbox.tech.Techs.FX_ARMS];
+        return best;
+    }
+    static final int DETERRENT = 2000;               // arms at which nobody dares attack (nuclear weapons)
+
+    /** Strength in the field: fighters, plus tributaries' levies, times organisation (hierarchy) and arms. */
     static int strength(World w, int g) {
         int s = fighters(w, g) * 100;
         for (int c = 0; c < w.nBands; c++) {
@@ -132,7 +142,7 @@ public final class War {
             int over = w.bandOver[c];
             if ((g < 0 && over == -2) || (g >= 0 && over == g)) s += Bands.warriors(w, c) * 40;
         }
-        return s * (80 + Culture.group(w, g, Culture.C_HIER) / 4) / 100;
+        return (int) Math.min(Integer.MAX_VALUE, (long) s * (80 + Culture.group(w, g, Culture.C_HIER) / 4) / 100 * arms(w, g) / 100);
     }
 
     // =====================================================================================
@@ -249,7 +259,8 @@ public final class War {
         if (food < 100) chance = chance * (200 - food) / 100;
         int sg = strength(w, g), sh = strength(w, h);
         if (sg == 0) return;
-        if (sg * 2 < sh) chance /= 4;                                         // they're too strong for us
+        if (arms(w, h) >= DETERRENT) chance /= 20;
+        if (sg < sh / 2) chance /= 4;                                         // they're too strong for us
         if (r.below(10000) >= chance) return;
         raid(w, g, h);
     }
@@ -272,6 +283,9 @@ public final class War {
         double ratio = (double) raiders / Math.max(1, defenders);
         double killH = defenders * (surprise ? 0.10 : 0.06) * Math.min(3.0, Math.sqrt(ratio)) * (battle ? 2.0 : 1.0);
         double killG = raiders * (surprise ? 0.02 : 0.06) * Math.min(3.0, Math.sqrt(1 / ratio)) * (battle ? 2.0 : 1.0);
+        double edge = arms(w, g) / (double) arms(w, h);                       // better weapons kill more and lose fewer
+        killH *= Math.min(3, Math.sqrt(edge)); killG *= Math.min(3, Math.sqrt(1 / edge));
+        ratio *= edge;
         int deadH = roll(r, killH), deadG = roll(r, killG);
         deadH = Math.min(deadH, defenders); deadG = Math.min(deadG, raiders);
         boolean overrun = ratio > 1.5 && r.below(100) < (int) Math.min(90, 30 * ratio);

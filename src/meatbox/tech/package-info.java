@@ -6,7 +6,8 @@
  * <ul>
  *   <li>{@code Units}       "10 x 10 x 5 m (33 x 33 x 16 ft)", and how years are written</li>
  *   <li>{@code Eras}        18 eras from the Lower Palaeolithic to today, and how fast the sim moves through each</li>
- *   <li>{@code Techs}       177 technologies with first known dates and what each one unlocks</li>
+ *   <li>{@code Techs}       197 technologies with first known dates and what each one unlocks</li>
+ *   <li>{@code Effects}     says what each technology does in the sim, and checks that the later ones all do something</li>
  *   <li>{@code Structures}  houses and profession buildings, with sizes, materials, labour and warmth</li>
  *   <li>{@code Professions} historical trades: era, where they work, what they make</li>
  *   <li>{@code Items}       tools, weapons, armour, clothing, containers, devices; the "kit" the sim crafts</li>

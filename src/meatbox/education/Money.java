@@ -20,7 +20,7 @@ import static meatbox.core.World.*;
  * =============================================================================
  *  Starts when the band knows coinage. The unit is a labourer's day's pay
  *  (amounts are stored in thousandths of it). Food still moves through the
- *  larders (household/Hearths) as before: money buys schooling, not meals.
+ *  larders (household/Hearths) as before: money buys schooling, and food and wares on market days (market/Market).
  *
  *  INCOME, once a month (day % 30 == 12):
  *    work      the days each person worked, at the pay of their work: a trade
@@ -141,7 +141,7 @@ public final class Money {
     }
 
     /** Takes up to `sum` from the savings of the family at hearth k. Returns what they had. */
-    static long take(World w, int k, long sum) {
+    public static long take(World w, int k, long sum) {
         long left = sum;
         for (int q = k, i = -1; left > 0 && i < w.popHi; q = ++i) {     // the keeper's own first
             if (q >= w.popHi || !w.alive[q] || w.hearth[q] != k) continue;

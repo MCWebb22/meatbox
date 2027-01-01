@@ -93,6 +93,8 @@ gardens gave 0 kcal; orchards 0 ha bearing (0 planted), gave 0 kcal; fibre grown
 weather: 632 mm of rain a year on 138 wet days, 64 with snow, 9 with thunder, 1.8 gales a year; now snow, 12 mm; gusts 24 km/h; 12 cm of snow lying; soil 97 % wet
 disasters: flood 47 (0 hurt), great gale 11 (5 hurt), drought 6 (0 hurt), wildfire 25 (0 hurt), house fire 12 (4 hurt), earthquake 5 (0 hurt), hailstorm 0 (0 hurt); 85.5 km2 of woods burned, 13 buildings wrecked
 
+from far away: 2 sea-shell necklaces (source 220 km away, 0 here now); 2 amber beads (source 334 km away, 0 here now); 4 buried or lost
+
 ARTS
 506 works made here, 46 brought, 439 lost, 0 written down; 113 alive now, 13 of them tell of a disaster
 22334 evenings by the fire, 30502 performances, 599 feasts, 599 contests

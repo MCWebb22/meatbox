@@ -312,6 +312,7 @@ public final class Disasters {
     static void burnHouse(World w, int b, int[] hurt) {
         for (int p = 0; p < w.popHi; p++) {
             if (!w.alive[p] || w.home[p] != b) continue;
+            if (w.hearth[p] == p) meatbox.market.Market.burned(w, p);
             int y = years(w.age[p]);
             if (strike(w, p, K_FIRE, y < 6 || y >= 65 || w.bed[p] ? 60 : 25, Catalogue.BURN.id, -1)) hurt[0]++;   // [guess]
         }

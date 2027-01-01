@@ -81,6 +81,7 @@ public final class Sim {
         meatbox.knowledge.Scholars.day(w);   // monthly: who studies which essential tech (no random numbers)
         meatbox.education.Money.day(w);      // monthly: incomes and savings; yearly: how well people handle money (no random numbers)
         meatbox.education.University.day(w); // monthly: lectures; 1 September: who goes to college, goes on, graduates
+        meatbox.market.Market.day(w);        // weekly: food and wares change hands; monthly: treasures from far away (own random numbers)
         meatbox.society.Neighbours.day(w);   // monthly: marriages, families joining, trade
         meatbox.society.Society.day(w);      // monthly: couples, ties, leaders, faith, feuds, bands, war
         meatbox.arts.Arts.day(w);        // evenings by the fire, new songs and tales, feasts (own random numbers)

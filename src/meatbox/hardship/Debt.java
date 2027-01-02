@@ -79,6 +79,7 @@ public final class Debt {
                 int q = r.below(w.popHi);
                 if (!w.alive[q] || w.hearth[q] == k || w.age[q] < 18 * 365 || w.station[q] != Society.ST_FREE || Ties.get(w, q, p) < -30) continue;
                 int c = Estate.head(w, w.hearth[q]);
+                if (c == p) continue;                                            // a man with two households does not owe himself
                 long s = spare(w, c, spareDays);
                 if (s > most) { most = s; from = c; }
             }

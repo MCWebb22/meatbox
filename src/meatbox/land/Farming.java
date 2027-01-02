@@ -272,6 +272,7 @@ public final class Farming {
         int ha = (int) (done[1] / 100);
         int soilPct = Soil.harvest(w);                                // worn fields give less, and wear further
         long kcal = (long) ha * Crops.kcalHa(Research.year(w)) * techPct(w) / 100 * w.harvestPct / 100 * w.cropClim / 100 * soilPct / 100;
+        kcal = kcal * (100 - meatbox.wild.Beasts.crops(w)) / 100;     // deer and boar in the corn
         kcal = Math.max(0, kcal - meatbox.hardship.Hardship.seed(w, ha));   // next year's seed is kept back
         meatbox.hardship.Hardship.harvested(w, ha, kcal, w.harvestPct);
         kcal -= meatbox.law.Laws.levy(w, kcal);                       // the common granary's tenth, where that is the law

@@ -72,6 +72,7 @@ public final class Sim {
         meatbox.land.Soil.day(w);        // 1 Jan: the year's rain; soil rests, erodes, gets silt
         Food.growDay(w);
         meatbox.land.Game.day(w);        // monthly: the wild animals breed, wander, and feel the hunting
+        meatbox.wild.Beasts.day(w);      // weekly: raids on the herds, man-eaters (own random numbers)
         meatbox.land.Farming.day(w);     // 1 Jan: plan fields; harvest day; monthly: herds
         Research.day(w);                 // the tech year moves on; new techs learned
         Crafting.day(w);                 // kit wears out; what to make next

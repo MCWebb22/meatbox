@@ -655,6 +655,16 @@ public final class World {
     public int loans, loansPaid, loansVoid, noLoan, landTaken, landLost, bondedEver, served, riots, fled;   // statistics
     public long lentKcal, repaidKcal, workedOff;
 
+    // ---- what wild animals do (meatbox.wild) ---------------------------------------------------
+    public final Rng wildRng;          // its own random numbers
+    public final byte[] wary = new byte[meatbox.land.Places.N * meatbox.land.Game.NS];   // how well each kind in each place knows hunters, 0..100
+    public final int[]  wildAway = new int[meatbox.land.Game.NS];     // head x100 gone for the season
+    public short beast = -1;                                         // species of the man-eater about, -1 none
+    public int beastDay, beastHurt, beastsKilled, packHunger, cropEaten;   // since when; its victims; killed so far; predators' want, %; last harvest eaten, %
+    public int herdRaids, raidHead, wolvesShot, hardWinters, winterKilled;     // statistics
+    public int snowMost, snowUsual;                                  // deepest snow this winter; in a usual one
+    public long preyEaten, easeSum, easeN;
+
     // ---- the market (meatbox.market); money as in education/Money ----------------------------
     public final Rng mktRng;           // the market's own random numbers
     public int foodPrice, outsideFood = 100;                           // a person's food for a day; the region's price, % of usual
@@ -688,6 +698,7 @@ public final class World {
         lawRng = new Rng(seed ^ 0x1A3C0DE5L);
         mktRng = new Rng(seed ^ 0x3A2CE7L);
         hardRng = new Rng(seed ^ 0xDEB7L);
+        wildRng = new Rng(seed ^ 0xB3A57L);
         java.util.Arrays.fill(warePct, 100);
         java.util.Arrays.fill(stOrigin, (short) -1);
         java.util.Arrays.fill(bType, (short) -1);

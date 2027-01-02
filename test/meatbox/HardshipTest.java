@@ -104,6 +104,12 @@ public final class HardshipTest {
         check(w.riots == 1 && fed > 3 && w.larderSum == sum && w.food == food, "a hungry crowd opens the barn: " + fed + " homes get grain, none made or lost");
 
         // ---- 8. long runs ------------------------------------------------------------------------
+        World two = Main.newWorld(112);                                             // here a man with two households once lent to himself
+        new meatbox.core.Sim(two);
+        meatbox.build.Research.start(two, 1_880);
+        int own = 0;
+        for (int d = 0; d < 33 * 365; d++) { two.sim.day(); for (int p = 0; p < two.popHi; p++) if (two.owes[p] > 0 && two.owesTo[p] == p) own++; }
+        check(own == 0, "a man with two households never owes himself");
         World x = LawTest.grown(-6_000, 60), y = LawTest.grown(-6_000, 60);
         System.out.println("  " + Hardship.report(x).replace("\n", "\n  "));
         long lar = 0;

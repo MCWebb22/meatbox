@@ -19,7 +19,7 @@ v0.5 adds water, tools, houses, trades and a technology clock that starts in the
 | Any number of years | `java -jar meatbox.jar --headless 1000` |
 | Rebuild after editing | `build.bat` (needs a JDK: `javac` and `jar` on PATH) |
 | Regression, shortage, coverage, journal, making and people tests | `test.bat` (or `./test.sh`) |
-| Start in another year, or run history faster | `java -Dmeatbox.start=-5000 -Dmeatbox.pace=200 -jar meatbox.jar --headless` |
+| Start in another year, or run history faster | `java -Dmeatbox.start=-5000 -Dmeatbox.invent=200 -jar meatbox.jar --headless` |
 
 **Map window keys:** Space = pause · `+`/`-` = speed (1, 7, 30, 365 days per frame) · N/P, arrows or Tab = next/previous person · Q/Esc = quit.
 
@@ -60,7 +60,7 @@ Once you change any rule, the numbers will stop matching. That is expected: the 
 
 ## Speed
 
-A 300-year headless run takes ~13 s on one core; `./test.sh` runs its 17 test classes side by side on all cores (~2 minutes on 4). See [docs/performance.md](docs/performance.md) for measurements, what was sped up and why there is no GPU or per-person threading.
+A 300-year headless run takes ~13 s on one core; `./test.sh` runs its test classes side by side on all cores (~2 minutes on 4). See [docs/performance.md](docs/performance.md) for measurements, what was sped up and why there is no GPU or per-person threading.
 
 ## Regression test
 
@@ -70,7 +70,7 @@ The first baseline was a copy of `asm_reference.txt`. v0.2 changed the rules, so
 
 `FingerprintTest` then runs 6 seeds for 40 years and hashes everything in the world (every organ, bone, condition and thought of every person) against `test/fingerprints.txt`. It catches a moved random draw much sooner than the one-seed statistics do, so run it whenever you tidy code: it should never change unless you meant to change a rule. `--update` re-pins it together with the baseline.
 
-After that, `CoverageTest` checks that every GBD cause and DSM disorder in `Coverage.java` names real conditions and that every condition belongs to a row. `ShortageTest` runs 10 other seeds for 300 years each (the tribe must never die out, and someone must starve at some point), then takes away all firewood for 5 winters (people must die of hypothermia). `MakingTest` checks the technology catalogue, that `docs/tech-catalogue.md` is up to date, that nobody builds or crafts while the camp has no water or food, and that in an ordinary 20 years people do build and craft and nobody dies of thirst.
+After that, `CoverageTest` checks that every GBD cause and DSM disorder in `Coverage.java` names real conditions and that every condition belongs to a row. `ShortageTest` runs 10 other seeds for 300 years each (the tribe must never die out, and someone must starve at some point), then takes away all firewood for 5 winters (people must die of hypothermia). `MakingTest` checks the technology catalogue, that `docs/tech-catalogue.md` is up to date, that nobody builds or crafts while the camp has no water or food, and that in an ordinary 20 years people do build and craft and nobody dies of thirst. `FaultsTest` keeps the faults found by stress testing fixed: it opens every window on an ordinary, a full (4,096 people) and an empty world and presses every key, refuses bad command lines, and steps worlds from five ages through the text window while checking that the sums and links hold.
 
 When you change a rule on purpose, the test will fail. Check that the new numbers make sense, then accept them with `test.bat --update` and commit `test/baseline.txt` together with the rule change. `asm_reference.txt` stays as the record of the original port.
 

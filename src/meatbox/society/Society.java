@@ -87,7 +87,7 @@ public final class Society {
         if (OFF || w.popCount == 0) return;
         Conflict.daily(w);
         if (w.day % 30 != MONTH_DAY) return;
-        boolean year = w.day % 365 < 30 && w.day % 365 >= MONTH_DAY;   // the first monthly turn of each year
+        boolean year = w.day % 365 < 30;                     // the first monthly turn of each year: exactly one, whatever day it falls on
         crisis(w);
         Ties.monthly(w);
         Status.monthly(w);

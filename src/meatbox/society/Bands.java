@@ -268,7 +268,8 @@ public final class Bands {
                                         : site(w, -3, w.bandX[b], w.bandY[b], 12, 32, fx, r, 6);
         int km = (int) Math.hypot(at[0] - w.bandX[b], at[1] - w.bandY[b]);
         int moving = w.bandPop[b] * (30 + r.below(20)) / 100;
-        w.bandFam[Math.min(MAX_BANDS - 1, w.nBands)] = w.bandFam[b];
+        if (w.nBands >= MAX_BANDS) return;
+        w.bandFam[w.nBands] = w.bandFam[b];
         int seed = r.below(65536);
         String label = "the band of " + Society.nameOf(w, b, seed, false);
         int nb = newBand(w, b, at[0], at[1], moving, label);

@@ -148,9 +148,10 @@ Only the bands near us (up to 64) are followed as groups; the rest of the
 region's people are a share per cell: what part of them farm
 (`region.farmShare`). Once anyone farms, each year farmers grow where crops grow
 (3 % a year on good land, logistic) and spread to the next cells (diffusion,
-D = 8.3 km2 a year, none across water): the wave of advance of Fisher and
+D = 4.0 km2 a year, none across water): the wave of advance of Fisher and
 Skellam, as Ammerman & Cavalli-Sforza (1971, 1984) used it for the Neolithic.
-On open lowland that gives 2 x sqrt(rD) = 1 km a year; it slows on hills and
+On open lowland that gives 2 x sqrt(rD) = 0.7 km a year, and about 1.1 with the
+daughter villages that settle ahead of it; it slows on hills and
 stops at mountains. When the frontier reaches a foraging band (farmers are half
 the people of its cell), the band takes up farming.
 
@@ -158,7 +159,7 @@ the people of its cell), the band takes up farming.
 the farthest farmers' land lies from where farming began, fitted against the
 year while it is 30-140 km out. `RegionTest` gives one band farming on six
 seeds and checks 0.4-2 km a year on each and 0.6-1.4 on average (Pinhasi et al.
-2005: 0.6-1.3). It measured 0.70-1.28, mean 1.01.
+2005: 0.6-1.3). It measured 0.83-1.39, mean 1.12.
 
 ### Seeing it
 

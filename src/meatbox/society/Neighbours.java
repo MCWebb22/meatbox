@@ -98,7 +98,7 @@ public final class Neighbours {
     /** One day: nothing, except once a month. */
     public static void day(World w) {
         if (w.day % 30 != MONTH_DAY || w.popCount == 0) return;
-        if (w.day % 365 == MONTH_DAY && Society.OFF) drift(w);
+        if (w.day % 365 < 30 && Society.OFF) drift(w);
         marry(w);
         fuse(w);
         trade(w);
@@ -283,7 +283,7 @@ public final class Neighbours {
         if (mum == NOBODY || dad == NOBODY) return;
         int kids = w.rng.below(3);
         for (int k = 0; k < kids; k++) {
-            int c = newcomer(w, b, w.rng.below(2), 1 + w.rng.below(12), null);
+            int c = newcomer(w, b, w.rng.below(2), 1 + w.rng.below(Math.min(12, Math.min(years(w.age[mum]), years(w.age[dad])) - 16)), null);   // born when both were grown
             if (c == NOBODY) break;
             w.mother[c] = (char) mum; w.momSerial[c] = w.serial[mum];
             w.father[c] = (char) dad; w.dadSerial[c] = w.serial[dad];
@@ -344,15 +344,15 @@ public final class Neighbours {
 
     /** Survivors of a destroyed band come to us as refugees: their people, faith and ways. */
     static void refugees(World w, int b, int n) {
-        for (int k = 0; k < n; k++) {
+        int came = 0;
+        for (; came < n; came++) {
             int sex = w.socRng.below(2);
             int age = w.socRng.below(50);
             int p = newcomer(w, b, sex, age, null);
             if (p == NOBODY) break;
             w.prestige[p] = 500;
         }
-        w.marriedIn += 0;
-        Society.history(w, Society.H_BAND, -1, n + " survivors of " + Bands.name(w, b) + " came to live with us");
+        if (came > 0) Society.history(w, Society.H_BAND, -1, came + " survivors of " + Bands.name(w, b) + " came to live with us");
     }
 
     /** For the place screens: is p one of the incomers? */

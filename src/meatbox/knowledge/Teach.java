@@ -157,7 +157,7 @@ public final class Teach {
                     }
                 }
         } else shareByPlace(w, r, nb);
-        if (w.day % 365 == 17) for (int b = 0; b < nb; b++) bandLoss(w, b, r);
+        if (w.day % 365 < 30) for (int b = 0; b < nb; b++) bandLoss(w, b, r);
     }
 
     /**
@@ -218,17 +218,18 @@ public final class Teach {
     }
 
     /**
-     * Yearly: a small band may lose a skill nobody there kept up: [guess] 40 % x e^(-people / 10)
-     * per tech a year: 5 % at 20 people, 2 % at 30, 0.3 % at 50. Basic skills that need nothing
-     * else are never lost. Their neighbours (and we) can teach it back.
+     * Yearly: a small band may lose a skill nobody there kept up: [tune] 6.7 % x e^(-people / 10)
+     * per tech a year: 0.9 % at 20 people, 0.3 % at 30, 0.05 % at 50. Basic skills that need nothing
+     * else are never lost. Their neighbours (and we) can teach it back. (Until 2027 this was 40 %, but ran
+     * only one year in six; the pace of the Stone Age was tuned to that, so the rate is the same spread evenly.)
      */
     static void bandLoss(World w, int b, Rng r) {
         int pop = w.bandPop[b];
         if (pop <= 0) return;
-        int pct1000 = (int) Math.round(400 * Math.exp(-pop / 10.0));
-        if (pct1000 == 0) return;
+        int perMillion = (int) Math.round(66_667 * Math.exp(-pop / 10.0));
+        if (perMillion == 0) return;
         for (Techs.Tech t : Techs.ALL)
-            if (t.needIds.length > 0 && w.bandKnow[b * Know.N + t.id] && r.below(1000) < pct1000)
+            if (t.needIds.length > 0 && w.bandKnow[b * Know.N + t.id] && r.below(1_000_000) < perMillion)
                 w.bandKnow[b * Know.N + t.id] = false;
     }
 

@@ -59,8 +59,9 @@ public final class Play {
     /** Called from Mind (setGoal) once a day: how much of it was play? */
     public static void today(World w, int p, int goal) {
         if (OFF || w.age[p] < FROM * 365 || w.age[p] >= TO * 365) return;
-        w.playTime[p] += goal == G_SOCIAL || goal == G_CAMP || goal == G_IDLE || goal == G_FOLLOW || goal == G_EXPLORE ? 4
-                : goal == G_FORAGE || goal == G_REST ? (w.age[p] < 10 * 365 ? 2 : 1) : 0;    // [guess] at most 30 x 4, so a byte holds it
+        int quarters = goal == G_SOCIAL || goal == G_CAMP || goal == G_IDLE || goal == G_FOLLOW || goal == G_EXPLORE ? 4
+                : goal == G_FORAGE || goal == G_REST ? (w.age[p] < 10 * 365 ? 2 : 1) : 0;    // [guess]
+        w.playTime[p] = (byte) Math.min(120, w.playTime[p] + quarters);       // a month is at most 30 x 4: a child ill on lesson day carries it over, and a byte must hold it
     }
 
     /** % of a hunter's usual luck: 85 to 115. */

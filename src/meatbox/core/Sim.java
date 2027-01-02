@@ -66,6 +66,7 @@ public final class Sim {
     public void day() {
         w.day++;
         Climate.today(w);
+        meatbox.weather.Weather.day(w);  // rain, snow, wind, the soil's water, the river; disasters (own random numbers)
         Food.foldReturn(w);
         Trees.tick(w);
         meatbox.land.Soil.day(w);        // 1 Jan: the year's rain; soil rests, erodes, gets silt
@@ -82,6 +83,8 @@ public final class Sim {
         meatbox.education.University.day(w); // monthly: lectures; 1 September: who goes to college, goes on, graduates
         meatbox.society.Neighbours.day(w);   // monthly: marriages, families joining, trade
         meatbox.society.Society.day(w);      // monthly: couples, ties, leaders, faith, feuds, bands, war
+        meatbox.arts.Arts.day(w);        // evenings by the fire, new songs and tales, feasts (own random numbers)
+        meatbox.law.Laws.day(w);         // yearly: laws made, kept and dropped; daily: the common granary (own random numbers)
         meatbox.land.Camp.day(w);        // monthly: move camp if the land around has run out
         meatbox.land.Dirt.day(w);        // monthly: how fouled the water is, rats and mice (no random numbers)
         meatbox.lang.Speech.day(w);      // yearly: each group's speech may shift (no random numbers)

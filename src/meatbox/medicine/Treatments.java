@@ -82,9 +82,9 @@ public final class Treatments {
         r("spectacles",       HEAL, 90, false, "Short sight, Presbyopia");
         // ---- surgery ----
         r("anaesthesia",      HEAL, 45, true,  "Appendicitis, Strangulated hernia, Obstructed labour, Bowel obstruction, Perforated ulcer, Uterine rupture");
-        r("germ_theory",      HEAL, 60, true,  "Appendicitis, Strangulated hernia, Obstructed labour, Wound infection, Childbed fever, Crushed by tree, Axe cut, Stab wound, Gunshot wound");
+        r("germ_theory",      HEAL, 60, true,  "Appendicitis, Strangulated hernia, Obstructed labour, Wound infection, Childbed fever, Crushed by tree, Buried by a falling house, Axe cut, Stab wound, Gunshot wound");
         r("xray",             HEAL, 45, true,  "Tuberculosis, Fall, Collapsed lung, Dislocated shoulder, Road injury, Fall from a tree");
-        r("transfusion",      HEAL, 65, true,  "Birth haemorrhage, Bleeding ulcer, Axe cut, Crushed by tree, Road injury, Gunshot wound, Stab wound, Mauled by a predator, Haemophilia, Uterine rupture");
+        r("transfusion",      HEAL, 65, true,  "Birth haemorrhage, Bleeding ulcer, Axe cut, Crushed by tree, Buried by a falling house, Road injury, Gunshot wound, Stab wound, Mauled by a predator, Haemophilia, Uterine rupture");
         r("transfusion",      HEAL, 75, true,  BOWEL + ", Dehydration");       // the same drip gives salt water to those a bowel infection dries out [src~]
         r("incubator",        HEAL, 45, true,  "Premature birth, Birth asphyxia");
         r("mri",              HEAL, 50, true,  "Traumatic brain injury, Brain tumour, Ischaemic stroke, Multiple sclerosis, Subarachnoid haemorrhage");

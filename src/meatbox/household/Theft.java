@@ -52,6 +52,7 @@ public final class Theft {
             boolean hungry = w.larder[k] < need * 2 && w.fat[p] < FAT_OK;
             if (!hungry && !klepto) continue;
             int chance = hungry ? BASE_PER_MIL * (FAT_OK - w.fat[p]) / FAT_OK * 2 : 0;
+            chance = chance * (100 - meatbox.law.Laws.effect(w, meatbox.law.Laws.THEFT) / 2) / 100;   // the law and its trials
             chance = chance * (50 + w.psy[p * NPSY + PSY_IMPULSE] / 100) / 100;
             if (!meatbox.people.Personality.OFF) chance = chance * (160 - meatbox.people.Personality.eff(w, p, meatbox.people.Personality.AX_J) / 2) / 100;
             if (w.repute[p] < -3000) chance = chance * 3 / 2;
@@ -82,6 +83,7 @@ public final class Theft {
         int pct = CAUGHT_PCT + (w.popCount < 60 ? 25 : 0);
         if (r.below(100) >= pct) {
             w.stolenKcal += take;
+            meatbox.law.Laws.inquiry(w, p, victim, take);
             return;
         }
         Hearths.move(w, k, victim, take);                     // found out: it goes back

@@ -44,10 +44,10 @@ public final class Food {
      */
     public static void growDay(World w) {
         long gdd = Math.max(0, w.outT - GDD_BASE);
-        int land = 100;
+        int land = meatbox.weather.Weather.growPct(w);         // parched soil grows less
         int[] grow = new int[FORAGE_YIELD.length], cap = new int[FORAGE_YIELD.length];
         for (int t = 0; t < grow.length; t++) {
-            cap[t] = (int) ((long) CAP[t] * land / 100);
+            cap[t] = CAP[t];
             long y = (long) FORAGE_YIELD[t] * land / 100;
             long g = y * FORAGE_FLOOR_PCT / (100 * 365)
                    + y * (100 - FORAGE_FLOOR_PCT) * gdd / (100 * Climate.GDD_YEAR);
@@ -89,6 +89,7 @@ public final class Food {
         if (adult) w.gatherTry += base;
         int px = w.x[p] & 0xFF, py = w.y[p] & 0xFF;
         int carry = Camp.carryPct(w, px, py);
+        amount = amount * w.outdoorPct / 100;                  // rain, gales, deep snow (weather/Weather)
         amount = amount * carry / 100;                         // far from camp, much of the day is the walk home
         int got = gather(w, py * MAP_W + px, amount);
         for (int d = 0; d < 8 && got < amount; d++) {

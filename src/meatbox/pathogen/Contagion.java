@@ -138,6 +138,7 @@ public final class Contagion {
         if (pt != NOBODY && w.alive[pt]) tryInfect(w, h, r, pt, a, f, s, beta * CARER_WEIGHT, hla);
         // camp-mates (not from a sickbed; and the homeless meet more people)
         int k = inBed ? 0 : RANDOM_CONTACTS[f.route] + (home == NOBODY ? 2 : 0);
+        if (k > 0 && meatbox.law.Laws.made(w, meatbox.law.Laws.ISOLATE) && !a.has(meatbox.illness.Afflictions.QUIET) && r.below(100) < meatbox.law.Laws.effect(w, meatbox.law.Laws.ISOLATE)) k = 0;   // kept apart by law
         if (k == 0) return;
         int pl = Places.ofPerson(w, p);
         int n = x.placeStart[pl + 1] - x.placeStart[pl];

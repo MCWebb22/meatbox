@@ -276,7 +276,7 @@ public final class Browser {
             placeList.setSelectedValue(new Row(selPlace, ""), false);
 
             placeText.setText(selPlace == DEAD ? deadSummary() : selPlace == MOVED ? movedSummary()
-                    : selPlace == SOCIETY ? meatbox.society.Report.text(w, 500) + meatbox.lang.Speech.report(w) : placeSummary(selPlace));
+                    : selPlace == SOCIETY ? meatbox.law.Laws.report(w).stripLeading() + meatbox.arts.Arts.report(w) + meatbox.weather.Disasters.report(w) + meatbox.society.Report.text(w, 500) + meatbox.lang.Speech.report(w) : placeSummary(selPlace));
             placeText.setCaretPosition(0);
             List<Row> ppl = selPlace == DEAD ? deadRows() : selPlace == MOVED ? movedRows() : selPlace == SOCIETY ? standingRows() : peopleRows(selPlace);
             peopleLabel.setText(selPlace == DEAD ? " The dead (most recent first)" : selPlace == MOVED ? " Moved to other bands (most recent first)"
@@ -330,6 +330,7 @@ public final class Browser {
         long kcal = Places.forage(w, b);
         sb.append(String.format("%nResources:%n  wild food standing  %,d kcal (%,d person-days)%n", kcal, kcal / RATION));
         sb.append(String.format("  timber              %d trees to fell, %d growing%n", t[T_TREE], t[T_YOUNG] + t[T_SAPLING] + t[T_SEED]));
+        if (!meatbox.weather.Weather.OFF) sb.append("\nToday's sky: ").append(wrap(meatbox.weather.Weather.describe(w), 50, "  ")).append('\n');
         if (b == Places.camp(w)) {
             int pop = Math.max(1, w.popCount);
             sb.append(String.format("  the shared store    %,d kcal = %d days for everyone%n", w.food, w.food / RATION / pop));
@@ -534,7 +535,7 @@ public final class Browser {
             healthText.setCaretPosition(Math.min(pos, healthText.getDocument().getLength()));
         } else if (tabs.getSelectedIndex() == 2) {
             int pos = mindText.getCaretPosition();
-            mindText.setText(MindLog.format(w, p, l, 120));
+            mindText.setText((p >= 0 ? meatbox.arts.Arts.person(w, p) : "") + MindLog.format(w, p, l, 120));
             mindText.setCaretPosition(Math.min(pos, mindText.getDocument().getLength()));
         } else if (journalShownUid != l.uid || journalShownSize != l.entries.size() + l.dropped) {
             journalShownUid = l.uid;

@@ -318,6 +318,10 @@ Animals learn from being hunted, move with the seasons and live off each other (
 
 People build dugouts for lakes and rivers and, where the sea is within reach, skin boats, sailing boats and later ships (`boats/`, [docs/boats.md](docs/boats.md)). They go fishing when the land gives less, so fish matter most in winter and bad years. Fish stocks fall when they are overfished and grow back. Boats rot, and some are lost with their crews. Each June a sailing crew may visit a friendly people far along the coast. `-Dmeatbox.boats=off` turns it off and brings the previous world back exactly.
 
+## Play and sport
+
+Children play when they are not needed for work, and learn from it (`play/`, [docs/play.md](docs/play.md)). Chases, target games and playing house make better runners, hunters and gatherers, and playmates stay friends. Each summer the band plays a neighbour at wrestling, stickball or whatever games the age knows, for a stake of hides. A match can ease a quarrel or end in a brawl. Football leagues come with the telegraph. `-Dmeatbox.play=off` turns it off and brings the previous world back exactly.
+
 ## Hard times
 
 Farmers keep a small reserve, not years of grain, so a bad harvest is felt (`hardship/`, [docs/hardship.md](docs/hardship.md)). Food gets dear, families borrow grain at a third more, and after two bad years lose land to the lender and work the debt off in the lender's fields. Weddings are put off, poor children go into service, and hungry crowds may break open a barn. The band can wipe out debts or cap the price of food by law. `-Dmeatbox.hardship=off` turns it off and brings the previous world back exactly.

@@ -72,7 +72,7 @@ public final class MarketTest {
             if (w.hearth[p] == poor) { w.savings[p] = 0; w.income[p] = 0; }
         }
         w.food = w.larderSum = 0;
-        int before = w.foodPrice;
+        int before = w.foodPrice = Market.usual(w);          // from an ordinary price, whatever this year's harvest was
         long in = w.foodIn, coin = money(w), spent = w.coinOut, came = w.coinIn, food0 = w.food;
         while (w.day % 7 != 3 || w.day % 30 == 21 || w.day % 30 == 22) w.day++;
         Market.day(w);

@@ -369,7 +369,7 @@ public final class Browser {
         sb.append("Age: ").append(wrap(meatbox.knowledge.Ages.describe(w), 60, "  ")).append('\n');
         String sci = meatbox.knowledge.Scholars.describe(w), ind = meatbox.industry.Industry.report(w);
         if (!sci.isEmpty()) sb.append(sci).append('\n');
-        sb.append(meatbox.market.Market.report(w)).append(meatbox.wild.Beasts.report(w)).append(meatbox.boats.Boats.report(w)).append(meatbox.hardship.Hardship.report(w)).append(meatbox.education.Money.report(w)).append(meatbox.education.University.report(w));
+        sb.append(meatbox.market.Market.report(w)).append(meatbox.wild.Beasts.report(w)).append(meatbox.boats.Boats.report(w)).append(meatbox.play.Play.report(w)).append(meatbox.hardship.Hardship.report(w)).append(meatbox.education.Money.report(w)).append(meatbox.education.University.report(w));
         if (!ind.isEmpty()) sb.append("Industry:\n").append(ind).append('\n');
         if (w.vaccinated > 0 || meatbox.medicine.Treatments.care(w) > 0)
             sb.append(String.format("Medicine: doctors reach %d %% of people; %,d vaccinations%n", meatbox.medicine.Treatments.care(w), w.vaccinated));
@@ -535,7 +535,7 @@ public final class Browser {
             healthText.setCaretPosition(Math.min(pos, healthText.getDocument().getLength()));
         } else if (tabs.getSelectedIndex() == 2) {
             int pos = mindText.getCaretPosition();
-            mindText.setText((p >= 0 ? meatbox.arts.Arts.person(w, p) : "") + MindLog.format(w, p, l, 120));
+            mindText.setText((p >= 0 ? meatbox.arts.Arts.person(w, p) + meatbox.play.Play.person(w, p) : "") + MindLog.format(w, p, l, 120));
             mindText.setCaretPosition(Math.min(pos, mindText.getDocument().getLength()));
         } else if (journalShownUid != l.uid || journalShownSize != l.entries.size() + l.dropped) {
             journalShownUid = l.uid;

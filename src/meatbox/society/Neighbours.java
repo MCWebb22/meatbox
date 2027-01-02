@@ -287,6 +287,9 @@ public final class Neighbours {
             if (c == NOBODY) break;
             w.mother[c] = (char) mum; w.momSerial[c] = w.serial[mum];
             w.father[c] = (char) dad; w.dadSerial[c] = w.serial[dad];
+            meatbox.body.Genes.inherit(w, c, mum, dad);    // their parents' genes, not any two people's of that band
+            meatbox.body.Genes.express(w, w.health, c);
+            meatbox.people.Personality.inherit(w, c, mum, dad);
             meatbox.people.Names.give(w, c);               // a second name from their father
             if (!Society.OFF) Kin.born(w, c, mum, dad);
         }

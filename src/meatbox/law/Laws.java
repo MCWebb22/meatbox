@@ -132,9 +132,13 @@ public final class Laws {
         need[HEARTHS] = d[3] * 40;
         need[CLEAN] = d[4] * 400 / pop * (w.known[GERMS] ? 3 : 1) / 3;            // before germs people only suspect the water
         need[ISOLATE] = d[5] * 600 / pop;
-        for (int p = 0; p < w.popHi; p++) if (w.alive[p] && w.station[p] != Society.ST_FREE) need[FREEDOM] += 1500 / pop;
-        need[DEBT] = d[7] * 2500 / pop;
-        for (int p = 0; p < w.popHi; p++) if (w.alive[p] && meatbox.hardship.Debt.bonded(w, p)) need[DEBT] += 800 / pop;
+        int unfree = 0, bound = 0;                                                // counted first: a share each would round to nothing in a town
+        for (int p = 0; p < w.popHi; p++) if (w.alive[p]) {
+            if (w.station[p] != Society.ST_FREE) unfree++;
+            if (meatbox.hardship.Debt.bonded(w, p)) bound++;
+        }
+        need[FREEDOM] = unfree * 1500 / pop;
+        need[DEBT] = (d[7] * 2500 + bound * 800) / pop;
         need[PRICE] = d[8] * 70 + (w.foodPrice > 0 && w.dearDay > w.day - 365 ? 60 : 0);
         for (int k = 0; k < N; k++) w.lawNeed[k] = Math.min(100, (w.lawNeed[k] * 2 + Math.min(100, need[k])) / 3 + (need[k] >= 100 ? 10 : 0));
     }

@@ -192,7 +192,7 @@ public final class Thoughts {
         StringBuilder sb = new StringBuilder("The past month: ");
         String[] what = {"", "gathering", "felling trees", "resting", "around camp", "with mother", "in bed",
                          "carrying water", "building", "making things", "gathering materials", "at their trade", "hunting", "farming",
-                         "with the others", "exploring", "nursing the sick", "working about camp"};
+                         "with the others", "exploring", "nursing the sick", "working about camp", "studying"};
         int n = 0;
         for (int g = 1; g < NGOALS; g++) {
             if (l.goalDays[g] == 0) continue;

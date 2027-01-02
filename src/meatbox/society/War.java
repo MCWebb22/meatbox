@@ -441,11 +441,12 @@ public final class War {
     static void takeCaptives(World w, int b, int n, Rng r) {
         int hier = Culture.us(w, Culture.C_HIER);
         boolean slaves = hier > 150 && w.fx[meatbox.tech.Techs.FX_FORAGE] > 150;   // ranked farmers keep slaves
+        int stay = w.bandPop[b];                             // the raid already took the captives off this count; newcomer() would take them off again
         for (int k = 0; k < n; k++) {
             boolean child = r.below(100) < 45;
             int p = Neighbours.newcomer(w, b, child ? r.below(2) : SEX_F, child ? 2 + r.below(10) : 14 + r.below(16), null);
-            if (p == NOBODY) break;
-            w.bandPop[b] = Math.max(0, w.bandPop[b]);
+            w.bandPop[b] = stay;
+            if (p == NOBODY) { w.bandPop[b] += n - k; break; }   // no room here: the rest are let go home
             w.station[p] = (byte) (slaves ? Society.ST_SLAVE : Society.ST_CAPTIVE);
             w.prestige[p] = 0;
             if (!child && !slaves) {                         // taken as a wife by a raider

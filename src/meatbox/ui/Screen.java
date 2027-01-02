@@ -91,6 +91,7 @@ public final class Screen extends JPanel {
         asc = fm.getAscent();
         setPreferredSize(new Dimension(COLS * cw + 8, ROWS * chh + 8));
         setFocusable(true);
+        setFocusTraversalKeysEnabled(false);               // or Tab never reaches key()
         addKeyListener(new KeyAdapter() {
             @Override public void keyPressed(KeyEvent e) { key(e); }
         });

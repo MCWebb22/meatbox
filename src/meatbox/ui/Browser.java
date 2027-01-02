@@ -330,7 +330,6 @@ public final class Browser {
         long kcal = Places.forage(w, b);
         sb.append(String.format("%nResources:%n  wild food standing  %,d kcal (%,d person-days)%n", kcal, kcal / RATION));
         sb.append(String.format("  timber              %d trees to fell, %d growing%n", t[T_TREE], t[T_YOUNG] + t[T_SAPLING] + t[T_SEED]));
-        if (!meatbox.weather.Weather.OFF) sb.append("\nToday's sky: ").append(wrap(meatbox.weather.Weather.describe(w), 50, "  ")).append('\n');
         if (b == Places.camp(w)) {
             int pop = Math.max(1, w.popCount);
             sb.append(String.format("  the shared store    %,d kcal = %d days for everyone%n", w.food, w.food / RATION / pop));
@@ -343,6 +342,7 @@ public final class Browser {
             sb.append('\n');
             camp(sb);
         }
+        if (!meatbox.weather.Weather.OFF) sb.append("\nToday's sky: ").append(wrap(meatbox.weather.Weather.describe(w), 50, "  ")).append('\n');
         sb.append("\nAnimals around:\n  ").append(wrap(wild.describe(b), 50, "  ")).append('\n');
         if (b == Places.camp(w)) sb.append("Kept and camp animals:\n  ").append(wrap(wild.kept(), 50, "  ")).append('\n');
         int busy[] = new int[NGOALS], n = 0, kids = 0;

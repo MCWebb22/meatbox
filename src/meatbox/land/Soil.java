@@ -41,7 +41,7 @@ public final class Soil {
 
     static int threeField = -1, haber = -1, plough = -1;
     /** Resolves the three-field, Haber and plough tech ids, once. */
-    static void ids() {
+    static synchronized void ids() {
         if (threeField >= 0) return;
         threeField = Techs.get("three_field").id;
         haber = Techs.get("haber").id;

@@ -42,7 +42,7 @@ public final class Dirt {
 
     static int mouse = -1, rat = -1, wellId = -1, sewers = -1, soap, toilet, germs, chlorine, pesticides;
     /** Resolves the mouse, rat, well and sewer ids from the catalogues, once. */
-    static void ids() {
+    static synchronized void ids() {
         if (mouse >= 0) return;
         for (Animals.Animal a : Animals.ALL) {
             if (a.latin.equals("Mus musculus")) mouse = a.id;

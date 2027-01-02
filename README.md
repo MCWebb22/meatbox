@@ -19,7 +19,7 @@ v0.5 adds water, tools, houses, trades and a technology clock that starts in the
 | Any number of years | `java -jar meatbox.jar --headless 1000` |
 | Rebuild after editing | `build.bat` (needs a JDK: `javac` and `jar` on PATH) |
 | Regression, shortage, coverage, journal, making and people tests | `test.bat` (or `./test.sh`) |
-| Start in another year, or run history faster | `java -Dmeatbox.start=-5000 -Dmeatbox.pace=200 -jar meatbox.jar --headless` |
+| Start in another year, or run history faster | `java -Dmeatbox.start=-5000 -Dmeatbox.invent=200 -jar meatbox.jar --headless` |
 
 **Map window keys:** Space = pause · `+`/`-` = speed (1, 7, 30, 365 days per frame) · N/P, arrows or Tab = next/previous person · Q/Esc = quit.
 
@@ -60,7 +60,7 @@ Once you change any rule, the numbers will stop matching. That is expected: the 
 
 ## Speed
 
-A 300-year headless run takes ~13 s on one core; `./test.sh` runs its 17 test classes side by side on all cores (~2 minutes on 4). See [docs/performance.md](docs/performance.md) for measurements, what was sped up and why there is no GPU or per-person threading.
+A 300-year headless run takes ~13 s on one core; `./test.sh` runs its test classes side by side on all cores (~2 minutes on 4). See [docs/performance.md](docs/performance.md) for measurements, what was sped up and why there is no GPU or per-person threading.
 
 ## Regression test
 

@@ -169,7 +169,7 @@ public final class Headless {
         sb.append(String.format("%nwater: fetched %,d L, drunk %,d L%n", w.fetched / 1000, w.drunk / 1000));
         sb.append(String.format("neighbours: married in %d, married out %d, families joined %d, trade visits %d (%d loads); bands now",
                 w.marriedIn, w.marriedOut, w.familiesJoined, w.tradeVisits, w.tradeLoads));
-        for (int b = 0; b < meatbox.core.Config.NEIGHBOURS; b++) sb.append(' ').append(w.bandPop[b]);
+        for (int b = 0; b < (meatbox.society.Society.OFF ? meatbox.core.Config.NEIGHBOURS : w.nBands); b++) if (meatbox.society.Society.OFF || w.bandAlive[b]) sb.append(' ').append(w.bandPop[b]);
         sb.append('\n');
         sb.append(String.format("hunting: %d hunter-days, %d kills, %,d kg, %d hunters hurt%n", w.hunts, w.hunted, w.huntedKg, w.huntInjuries));
         sb.append(meatbox.land.Game.regionLine(w)).append('\n');

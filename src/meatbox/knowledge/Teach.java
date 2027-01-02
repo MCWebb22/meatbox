@@ -157,7 +157,7 @@ public final class Teach {
                     }
                 }
         } else shareByPlace(w, r, nb);
-        if (w.day % 365 == 17) for (int b = 0; b < nb; b++) bandLoss(w, b, r);
+        if (w.day % 365 < 30) for (int b = 0; b < nb; b++) bandLoss(w, b, r);
     }
 
     /**

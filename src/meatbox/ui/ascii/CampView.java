@@ -76,6 +76,7 @@ public final class CampView extends JPanel {
         boldFont = textFont.deriveFont(Font.BOLD);
         setPreferredSize(new Dimension(VIEW_W * CELL + KEY_W + 16, TOP + VIEW_H * CELL + BOTTOM));
         setFocusable(true);
+        setFocusTraversalKeysEnabled(false);               // or Tab never reaches key()
         addKeyListener(new KeyAdapter() { @Override public void keyPressed(KeyEvent e) { key(e); } });
         MouseAdapter ma = new MouseAdapter() {
             @Override public void mouseMoved(MouseEvent e) { mouseX = e.getX(); mouseY = e.getY(); repaint(); }

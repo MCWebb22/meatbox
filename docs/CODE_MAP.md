@@ -109,7 +109,7 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | change raids, war, massacres, conquest | `society/War.java`, realms in `society/Polity.java` |
 | change when the tribe forgets a skill | `Research.maybeForget` (`FORGET_POP`, `FORGET_PCT`) |
 | change tool wear and crafting | `build/Crafting.java`: `day` (wear, then plan), `need`, `work` |
-| change how fast history moves | `build/Research.java` (`day`), era pace in `tech/Eras.java`, `-Dmeatbox.start=` and `-Dmeatbox.pace=` |
+| change how fast history moves | `build/Research.java` (`day`), era pace in `tech/Eras.java`, `-Dmeatbox.start=` and `-Dmeatbox.invent=` (% of the usual rate of invention) |
 | regenerate the catalogue doc | `java -cp out meatbox.tech.TechCatalogue > docs/tech-catalogue.md` (the making test fails if you forget) |
 | change how food grows or is shared | `land/Food.java` (growing, gathering, the store) and `PersonDay.eat()` (who eats what) |
 | change how cold hurts | `PersonDay.eatAndWarm()` (how cold a person gets), `land/Fire.java` (firewood) |

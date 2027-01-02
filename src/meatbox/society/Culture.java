@@ -260,6 +260,24 @@ public final class Culture {
         }
     }
 
+    /** A world that begins in a farming age: its people have lived that way for generations, so their customs fit it. */
+    public static void settle(World w) {
+        if (Society.OFF || !meatbox.land.Farming.farms(w)) return;
+        int fx = Math.max(100, w.fx[meatbox.tech.Techs.FX_FORAGE]);
+        int[] to = targets(fx, w.popCount, false, false);
+        for (int t = 0; t < C_MARK0; t++) {
+            if (to[t] < 0) continue;
+            int d = to[t] - us(w, t);
+            for (int p = 0; p < w.popHi; p++) if (w.alive[p]) shift(w, p, t, d);
+        }
+        for (int b = 0; b < w.nBands; b++) {
+            if (!w.bandAlive[b]) continue;
+            int[] tb = targets(fx, w.bandPop[b], false, false);
+            for (int t = 0; t < C_MARK0; t++) if (tb[t] >= 0) shiftBand(w, b, t, tb[t] - FORAGER[t]);   // keeps how bands differ
+        }
+        means(w);
+    }
+
     /** What a way of life pulls each custom toward (-1 = no pull). */
     static int[] targets(int fx, int pop, boolean war, boolean realm) {
         int[] t = new int[N];

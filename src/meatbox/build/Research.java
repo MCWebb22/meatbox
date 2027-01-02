@@ -42,7 +42,10 @@ public final class Research {
     public static int calendar(World w) { return w.startYear + w.day / 365; }
 
     /** Start of the world: founders and neighbours know what was known by `startYear`. */
-    public static void start(World w, int startYear) { Know.start(w, startYear); }
+    public static void start(World w, int startYear) {
+        Know.start(w, startYear);
+        meatbox.society.Culture.settle(w);
+    }
 
     /** One day. */
     public static void day(World w) {

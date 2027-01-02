@@ -636,10 +636,24 @@ public final class World {
     public final int[]   lawTimes = new int[meatbox.law.Laws.N];       // times it has been made
     public final int[]   lawForce = new int[meatbox.law.Laws.N];       // how far people keep it, 0..100
     public final int[]   lawNeed = new int[meatbox.law.Laws.N];        // how badly it is wanted this year, 0..100
-    public final int[]   lawBase = new int[8];                          // last year's counters (Laws.measure)
+    public final int[]   lawBase = new int[9];                          // last year's counters (Laws.measure)
     public int lawForm, lawVotes, lawRefused, lawRepealed;             // form of government; assemblies' votes, laws voted down, laws dropped
     public int trials, convicted, wrongly;                             // thefts tried; judged guilty; of those, innocent
+    public int reserveDay = -9999;                                     // the granary was last open
     public long reserve, reserveIn, reserveOut;                        // the common granary, kcal; paid in; given out
+
+    // ---- hard times (meatbox.hardship) --------------------------------------------------------
+    public final Rng hardRng;          // its own random numbers
+    public final long[] owes = new long[MAX_POP];              // grain a head of household owes, kcal
+    public final char[] owesTo = new char[MAX_POP];            // to whom; their serial; harvests it was not paid
+    public final int[]  owesSer = new int[MAX_POP];
+    public final byte[] owesYears = new byte[MAX_POP];
+    public final char[] master = new char[MAX_POP];            // keeper of the household they serve in, NOBODY = none
+    public final int[]  masterSer = new int[MAX_POP];
+    public long otherFood, otherBase, hardYield;               // herds, gardens and orchards last year, kcal; a hectare's usual harvest
+    public int taleShare, leanDays, riotDay = -9999;           // % who know a tale of famine; days of empty stores; last riot
+    public int loans, loansPaid, loansVoid, noLoan, landTaken, landLost, bondedEver, served, riots, fled;   // statistics
+    public long lentKcal, repaidKcal, workedOff;
 
     // ---- the market (meatbox.market); money as in education/Money ----------------------------
     public final Rng mktRng;           // the market's own random numbers
@@ -673,6 +687,7 @@ public final class World {
         artRng = new Rng(seed ^ 0xA27F12E5L);
         lawRng = new Rng(seed ^ 0x1A3C0DE5L);
         mktRng = new Rng(seed ^ 0x3A2CE7L);
+        hardRng = new Rng(seed ^ 0xDEB7L);
         java.util.Arrays.fill(warePct, 100);
         java.util.Arrays.fill(stOrigin, (short) -1);
         java.util.Arrays.fill(bType, (short) -1);
@@ -789,6 +804,7 @@ public final class World {
         tongue[p] = (short) usLang; tongue2[p] = -1; fluent2[p] = 0;
         konst[p] = (byte) rng.below(17);
         meatbox.society.Society.clear(this, p);   // no spouse, ties, faith yet (no random numbers)
+        meatbox.hardship.Hardship.clear(this, p); // no debt, no master (no random numbers)
         meatbox.market.Market.clear(this, p);     // no belongings yet (no random numbers)
         meatbox.education.Money.clear(this, p);   // no money, debt or degree yet (no random numbers)
         meatbox.household.Hearths.clear(this, p); // no larder, land, herd or name yet (no random numbers)

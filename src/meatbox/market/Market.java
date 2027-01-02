@@ -94,7 +94,7 @@ public final class Market {
     //  THE PRICE OF FOOD
     // =====================================================================================
     /** The usual price of one person's food for a day. */
-    static int usual(World w) { return UNIT * FOOD_PCT[Ages.us(w)] / 100; }
+    public static int usual(World w) { return UNIT * FOOD_PCT[Ages.us(w)] / 100; }
 
     /** Price as % of usual when stores cover `havePct` % of what is needed until the harvest. */
     public static int scarcity(int havePct) {
@@ -104,10 +104,10 @@ public final class Market {
         return KING[i] + (KING[i + 1] - KING[i]) * (s % 10) / 10;
     }
 
-    /** Days of food people here want in hand today: until the next harvest and a month over; foragers 20. */
+    /** Days of food people here want in hand today: until the next harvest and the reserve they mean to keep (Hardship); foragers 20. */
     static int wantDays(World w) {
         if (!Farming.farms(w)) return 20;
-        return (HARVEST_DAY - w.day % 365 + 365) % 365 + 30;
+        return (HARVEST_DAY - w.day % 365 + 365) % 365 + (meatbox.hardship.Hardship.OFF ? 30 : meatbox.hardship.Hardship.reserveDays(w));
     }
 
     /** What a person's food costs outside, merchants' carriage left out: the usual price in good and bad years. */
@@ -121,9 +121,11 @@ public final class Market {
 
     /** Moves today's price a quarter of the way to what stores and the season call for. */
     static void price(World w) {
-        long need = (long) w.popCount * RATION * wantDays(w);
+        int days = !Farming.farms(w) || meatbox.hardship.Hardship.OFF ? wantDays(w) : meatbox.hardship.Hardship.toHarvest(w) + 30;
+        long need = (long) w.popCount * RATION * days;
         int have = (int) Math.min(400, w.food * 100 / Math.max(1, need));
         int want = usual(w) * scarcity(have) / 100;
+        if (meatbox.law.Laws.made(w, meatbox.law.Laws.PRICE)) want = Math.min(want, usual(w) * (150 + 4 * (100 - meatbox.law.Laws.effect(w, meatbox.law.Laws.PRICE))) / 100);   // the fair price, as far as it is kept
         w.foodPrice = w.foodPrice == 0 ? want : Math.max(1, w.foodPrice + (want - w.foodPrice) / 4);
         if (w.day % 365 < DAY) w.outsideFood = 75 + w.mktRng.below(31) + w.mktRng.below(31);      // the region's own year: 75 .. 135 % [guess]
         w.priceSum += (long) w.foodPrice * 100 / usual(w);
@@ -153,6 +155,7 @@ public final class Market {
         for (int k = 0; k < hi; k++) {
             if (!w.alive[k] || w.hearth[k] != k) continue;
             offer[k] = Math.max(0, w.larder[k] - (long) Hearths.need(w, k) * Math.max(want, TO_DAYS));
+            if (w.foodPrice > usual(w) * 13 / 10) offer[k] = offer[k] * (100 - meatbox.law.Laws.effect(w, meatbox.law.Laws.PRICE) / 2) / 100;   // held back from a market with a price ceiling
             offered += offer[k];
         }
         long cart = (long) w.popCount * RATION * CARRY_DAYS * reach(w) / 100;     // room on the merchants' carts

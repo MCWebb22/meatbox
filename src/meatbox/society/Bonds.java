@@ -100,13 +100,13 @@ public final class Bonds {
         int[] pool = new int[hi];
         for (int p = 0; p < hi; p++) if (w.alive[p] && w.sex[p] == SEX_M && years(w.age[p]) >= M_MIN && years(w.age[p]) <= M_MAX) pool[men++] = p;
         if (men == 0) return;
-        int polyg = Culture.us(w, Culture.C_POLYG);
+        int polyg = Culture.us(w, Culture.C_POLYG), courting = meatbox.hardship.Hardship.courting(w);   // fewer weddings in hard times
         for (int q = 0; q < hi; q++) {
             if (!w.alive[q] || w.sex[q] != SEX_F) continue;
             int y = years(w.age[q]);
             if (y < W_MIN || y > W_MAX || spouseOf(w, q) != NOBODY) continue;
             if (w.widowDay[q] > 0 && w.day - w.widowDay[q] < MOURN_DAYS) continue;
-            if (r.below(100) >= pct) continue;
+            if (r.below(100) >= pct * courting / 100) continue;
             int best = NOBODY, bestS = Integer.MIN_VALUE;
             for (int k = 0; k < LOOK; k++) {
                 // half the time she looks among the men she already likes
@@ -136,6 +136,7 @@ public final class Bonds {
         s -= Math.abs(gap) * (Math.abs(gap) > 10 ? 150 : 60);
         if (bMale) {
             s += w.prestige[b] / 4;
+            s -= meatbox.hardship.Hardship.badMatch(w, b);               // a man in debt
             int sp = spouseOf(w, b);
             if (sp != NOBODY) {                                          // he already has a wife
                 if (polyg < 120 || Culture.of(w, a, Culture.C_POLYG) < 110) return -100000;

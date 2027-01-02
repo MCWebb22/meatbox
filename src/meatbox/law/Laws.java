@@ -38,7 +38,7 @@ import static meatbox.core.World.*;
  *  town of hundreds with none of these a law is mostly words.
  *  effect() = the strength other files read, 0..100.
  *
- *  THE NINE LAWS and what reads them
+ *  THE ELEVEN LAWS and what reads them
  *    THEFT      thieves are sought out and pay double   household/Theft, inquiry()
  *    PEACE      no weapon drawn in the camp             society/Conflict
  *    WERGILD    a killing is paid for, not avenged      society/Conflict.justice
@@ -48,6 +48,8 @@ import static meatbox.core.World.*;
  *    CLEAN      filth is kept away from the water       land/Dirt
  *    ISOLATE    the sick are kept apart                 pathogen/Contagion
  *    FREEDOM    nobody may be held as a slave           year()
+ *    DEBT       debts wiped out, land safe, lenders shy  hardship/Debt
+ *    PRICE      a ceiling on the price of food, which also empties the stalls   market/Market
  *  [src~ blood money and fines for theft are among the oldest written laws (Ur-Nammu,
  *  ~2100 BCE); Ragusa set the first quarantine in 1377]
  *
@@ -59,10 +61,11 @@ public final class Laws {
 
     public static final boolean OFF = "off".equals(System.getProperty("meatbox.law")) || Society.OFF || Hearths.OFF;
 
-    public static final int THEFT = 0, PEACE = 1, WERGILD = 2, GRANARY = 3, GAME = 4, HEARTHS = 5, CLEAN = 6, ISOLATE = 7, FREEDOM = 8, N = 9;
+    public static final int THEFT = 0, PEACE = 1, WERGILD = 2, GRANARY = 3, GAME = 4, HEARTHS = 5, CLEAN = 6, ISOLATE = 7, FREEDOM = 8, DEBT = 9, PRICE = 10, N = 11;
     public static final String[] NAME = {"Thieves pay back double", "No weapon is drawn in the camp", "A killing is paid for, not avenged",
             "A tenth of every harvest goes to the common granary", "Animals that are running out are not hunted", "Fires are covered at night",
-            "Filth is kept away from the water", "The sick are kept apart", "Nobody may be held as a slave"};
+            "Filth is kept away from the water", "The sick are kept apart", "Nobody may be held as a slave",
+            "Debts are wiped out, and no land is taken for them", "Food is sold at a fair price"};
 
     public static final int TALK = 0, COUNCIL = 1, RULER = 2, ASSEMBLY = 3;
     static final String[] FORM = {"everyone talks it over", "a council of elders", "the ruler's word", "a voting assembly"};
@@ -115,7 +118,7 @@ public final class Laws {
     /** What went wrong this year, as a need for each law, 0..100, blended with the last years' (people forget slowly). */
     public static void measure(World w) {
         int pop = Math.max(20, w.popCount);
-        int[] now = {w.thefts, w.assaults, w.homicides, w.disCount[meatbox.weather.Disasters.K_FIRE], bowel(w), plague(w), w.gameExtinct, 0};
+        int[] now = {w.thefts, w.assaults, w.homicides, w.disCount[meatbox.weather.Disasters.K_FIRE], bowel(w), plague(w), w.gameExtinct, w.landTaken + w.bondedEver, w.riots};
         int[] d = new int[now.length];
         for (int i = 0; i < now.length; i++) { d[i] = Math.max(0, now[i] - w.lawBase[i]); w.lawBase[i] = now[i]; }
         int[] need = new int[N];
@@ -130,6 +133,9 @@ public final class Laws {
         need[CLEAN] = d[4] * 400 / pop * (w.known[GERMS] ? 3 : 1) / 3;            // before germs people only suspect the water
         need[ISOLATE] = d[5] * 600 / pop;
         for (int p = 0; p < w.popHi; p++) if (w.alive[p] && w.station[p] != Society.ST_FREE) need[FREEDOM] += 1500 / pop;
+        need[DEBT] = d[7] * 2500 / pop;
+        for (int p = 0; p < w.popHi; p++) if (w.alive[p] && meatbox.hardship.Debt.bonded(w, p)) need[DEBT] += 800 / pop;
+        need[PRICE] = d[8] * 70 + (w.foodPrice > 0 && w.dearDay > w.day - 365 ? 60 : 0);
         for (int k = 0; k < N; k++) w.lawNeed[k] = Math.min(100, (w.lawNeed[k] * 2 + Math.min(100, need[k])) / 3 + (need[k] >= 100 ? 10 : 0));
     }
 
@@ -176,6 +182,8 @@ public final class Laws {
             case GRANARY -> share / 3 - w.tier[p] * 10 + (w.known[WRITING] ? 10 : 0);
             case GAME -> w.killDay[p] >= 0 && w.day - w.killDay[p] < 365 ? -20 : 5;
             case FREEDOM -> (w.station[p] != Society.ST_FREE ? 80 : -10) - hier / 2 + (Culture.of(w, p, Culture.C_MERCY) - 128) / 2;
+            case DEBT -> (meatbox.hardship.Debt.owes(w, p) ? 60 : 0) + (1 - w.tier[p]) * 25 - hier / 3;   // those who lend are against it
+            case PRICE -> (1 - w.tier[p]) * 20 + share / 4;
             default -> 10;
         };
         return s > 0;
@@ -202,6 +210,7 @@ public final class Laws {
         w.lawSince[k] = w.day;
         w.lawTimes[k]++;
         w.lawForce[k] = can * 3 / 4;
+        if (k == DEBT) meatbox.hardship.Debt.cancel(w);
         String by = switch (w.lawForm) {
             case RULER -> Society.who(w, lead) + " laid down a law";
             case COUNCIL -> "the elders made a law, " + yes + " of " + all + " for it";
@@ -269,9 +278,10 @@ public final class Laws {
         if (w.reserve == 0) return;
         w.reserve -= w.reserve / 3650;
         if (w.reserve < RATION) { w.reserve = 0; return; }
-        if (w.food >= (long) w.popCount * RATION * 20) return;
+        if (w.food >= (long) w.popCount * RATION * 20 && meatbox.hardship.Hardship.hardness(w) < 35) return;
         long out = Math.min(w.reserve, (long) w.popCount * RATION * 7 / 10);
-        if (w.reserveOut == 0 || w.day % 365 == 1) w.log("the common granary is opened");
+        if (w.day - w.reserveDay > 60) w.log("the common granary is opened");
+        w.reserveDay = w.day;
         w.reserve -= out;
         w.reserveOut += out;
         w.food += out;                                                           // into the pot, shared by household/Hearths

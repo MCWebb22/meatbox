@@ -198,6 +198,8 @@ public final class Estate {
         for (int p = 0; p < w.popHi; p++) {
             if (!w.alive[p] || w.farmDays[p] == 0) continue;
             long g = kcal * w.farmDays[p] / days;
+            int h = meatbox.hardship.Debt.worksFor(w, p);      // half of it goes to a lender, where a debt is worked off
+            if (h != NOBODY) { long t = meatbox.hardship.Debt.workOff(w, h, g / 2); w.larder[w.owesTo[h]] += t; w.larder[p] -= t; }
             w.larder[p] += g;
             given += g;
         }
@@ -215,7 +217,7 @@ public final class Estate {
     }
 
     /** The household's head: her husband, else the keeper. */
-    static int head(World w, int k) {
+    public static int head(World w, int k) {
         int s = Bonds.spouseOf(w, k);
         return s != NOBODY && w.sex[k] == SEX_F ? s : k;
     }
@@ -411,6 +413,10 @@ public final class Estate {
         if (!meatbox.market.Market.OFF) {                       // their things: to the spouse, else the first heir
             int to = Bonds.spouseOf(w, p);
             meatbox.market.Market.pass(w, p, to != NOBODY ? to : heirs(w, p, false)[0]);
+        }
+        if (!meatbox.hardship.Hardship.OFF) {
+            int to = Bonds.spouseOf(w, p);
+            meatbox.hardship.Debt.pass(w, p, to != NOBODY ? to : heirs(w, p, false)[0]);
         }
         if (w.savings[p] > 0 || w.loan[p] > 0 || w.fee[p] > 0) meatbox.education.Money.pass(w, p, heirs(w, p, false));
         if (w.land[p] == 0 && w.herdSh[p] == 0) return;

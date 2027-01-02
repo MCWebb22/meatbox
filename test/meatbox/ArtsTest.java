@@ -3,6 +3,7 @@ package meatbox;
 import meatbox.arts.Arts;
 import meatbox.arts.Forms;
 import meatbox.arts.Works;
+import meatbox.core.Sim;
 import meatbox.core.World;
 import meatbox.illness.Catalogue;
 import meatbox.weather.Disasters;
@@ -80,6 +81,15 @@ public final class ArtsTest {
         World v = run(40);
         check(u.worksMade == v.worksMade && u.artShows == v.artShows && u.popCount == v.popCount
                 && java.util.Arrays.equals(u.wkTitle, v.wkTitle), "the same seed gives the same songs");
+
+        // songs pull customs toward their makers' views, never to the end of the scale
+        World c = Main.newWorld(101);
+        new Sim(c);
+        meatbox.build.Research.start(c, -6_000);
+        int was = meatbox.society.Culture.us(c, meatbox.society.Culture.C_SHARE);
+        for (int d = 0; d < 20 * 365; d++) c.sim.day();
+        int now = meatbox.society.Culture.us(c, meatbox.society.Culture.C_SHARE);
+        check(was < 190 && Math.abs(now - was) < 25, "a farming village's custom of sharing holds steady over 20 years: " + was + ", then " + now);
 
         System.out.println(fails == 0 ? "PASS" : "FAIL (" + fails + ")");
         System.exit(fails == 0 ? 0 : 1);

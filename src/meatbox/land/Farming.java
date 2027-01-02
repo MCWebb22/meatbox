@@ -90,6 +90,7 @@ public final class Farming {
     public static int wantHa(World w) {
         if (!farms(w)) return 0;
         int ha = w.popCount * FIELD_HA_PER_PERSON / 10;
+        if (!meatbox.hardship.Hardship.OFF) return meatbox.hardship.Hardship.sow(w, ha);
         long days = w.food / Math.max(1, (long) w.popCount * RATION);
         if (days <= 365) return ha;                                     // a year in store: sow less,
         return (int) (ha * Math.max(25, 100 - (days - 365) * 75 / 365) / 100);   // down to a quarter at two years
@@ -271,6 +272,8 @@ public final class Farming {
         int ha = (int) (done[1] / 100);
         int soilPct = Soil.harvest(w);                                // worn fields give less, and wear further
         long kcal = (long) ha * Crops.kcalHa(Research.year(w)) * techPct(w) / 100 * w.harvestPct / 100 * w.cropClim / 100 * soilPct / 100;
+        kcal = Math.max(0, kcal - meatbox.hardship.Hardship.seed(w, ha));   // next year's seed is kept back
+        meatbox.hardship.Hardship.harvested(w, ha, kcal, w.harvestPct);
         kcal -= meatbox.law.Laws.levy(w, kcal);                       // the common granary's tenth, where that is the law
         w.food += kcal;
         meatbox.diet.Diet.add(w, meatbox.diet.Diet.SRC_GRAIN, kcal);
@@ -387,7 +390,7 @@ public final class Farming {
                 w.mat[S_BONE] = Math.min(Gathering.stockCap(w) + w.needMat[S_BONE], w.mat[S_BONE] + (int) (a.kg * slaughter / BONE_KG));
             }
             if (dairy && a.milk > 0) {                                   // half are milking females
-                long milk = (long) (w.herd[i] / 200 * a.milk * 30 * care / 100);
+                long milk = (long) (w.herd[i] / 200 * a.milk * 30 * care / 100) * meatbox.hardship.Hardship.milk(w) / 100;
                 w.food += milk; meatbox.diet.Diet.add(w, meatbox.diet.Diet.SRC_MILK, milk); w.gathered += milk; w.herdKcal += milk;
             }
         }

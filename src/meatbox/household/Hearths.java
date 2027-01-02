@@ -147,6 +147,8 @@ public final class Hearths {
             return s;                                          // his first wife's hearth (w.spouse holds her)
         }
         if (depth >= 4) return p;
+        int boss = meatbox.hardship.Hardship.master(w, p);      // a servant eats where they serve
+        if (boss != NOBODY && boss != p) return keeper(w, boss, depth + 1);
         int m = w.livingMother(p);
         if (m != NOBODY) return keeper(w, m, depth + 1);
         int f = w.livingFather(p);

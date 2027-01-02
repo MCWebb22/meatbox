@@ -177,7 +177,8 @@ public final class Arts {
             if (!Society.OFF) {
                 if (r.below(400) < good) Ties.add(w, q, p, 2);
                 int t = w.wkTrait[k];
-                if (t >= 0 && r.below(1000) < good) Culture.shift(w, q, t, w.wkLean[k]);   // [guess] a step of 1 in 256 per ~20 good tellings
+                if (t >= 0 && r.below(5000) < good)                            // [guess] a step of 1 in 256 per ~100 good tellings,
+                    Culture.shift(w, q, t, Integer.signum((w.wkLean[k] & 0xFF) - Culture.of(w, q, t)));   // toward the maker's view, never past it
             }
             int y = years(w.age[q]);
             if (r.below(10_000) < LEARN_PCT * (y < 20 ? 3 : 1) * (50 + good)) learn(w, q, k, 25 + r.below(20) + w.artGift[q] / 4);

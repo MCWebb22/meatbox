@@ -678,6 +678,17 @@ public final class World {
     public int boatsBuilt, boatDays, wrecks, drowned, voyages, voyageFar;   // statistics
     public long fishKcal;
 
+    // ---- play and sport (meatbox.play) ------------------------------------------------------------
+    public final Rng playRng;          // its own random numbers
+    public final byte[]  playSkill = new byte[MAX_POP * meatbox.play.Play.N];   // learnt in play (Play.RUN, AIM, HANDS), 0..100; -1 not known yet
+    public final byte[]  playTime = new byte[MAX_POP];               // quarter days played this month
+    public final short[] caps = new short[MAX_POP], capsWon = new short[MAX_POP];   // matches played for the band; won
+    public final byte[]  form = new byte[MAX_BANDS];                 // how good each band is at sport now, -30..30
+    public final short[] met = new short[MAX_BANDS], beat = new short[MAX_BANDS];   // matches against each band; won
+    public final int[]   points = new int[MAX_BANDS + 1];            // this season's table; the last is ours
+    public int matches, matchesWon, matchesDrawn, sportHurt, brawls, feudsPlayed, seasons, titles, champion = -2;   // statistics; champion: -1 us, -2 none
+    public long playMonths, playAlone, playSum;
+
     // ---- the market (meatbox.market); money as in education/Money ----------------------------
     public final Rng mktRng;           // the market's own random numbers
     public int foodPrice, outsideFood = 100;                           // a person's food for a day; the region's price, % of usual
@@ -713,6 +724,7 @@ public final class World {
         hardRng = new Rng(seed ^ 0xDEB7L);
         wildRng = new Rng(seed ^ 0xB3A57L);
         boatRng = new Rng(seed ^ 0xB0A7L);
+        playRng = new Rng(seed ^ 0x91A7L);
         java.util.Arrays.fill(fishPct, meatbox.boats.Boats.FULL);
         java.util.Arrays.fill(warePct, 100);
         java.util.Arrays.fill(stOrigin, (short) -1);
@@ -831,6 +843,7 @@ public final class World {
         konst[p] = (byte) rng.below(17);
         meatbox.society.Society.clear(this, p);   // no spouse, ties, faith yet (no random numbers)
         boatDay[p] = -1;
+        meatbox.play.Play.clear(this, p);         // nothing learnt in play yet (no random numbers)
         meatbox.hardship.Hardship.clear(this, p); // no debt, no master (no random numbers)
         meatbox.market.Market.clear(this, p);     // no belongings yet (no random numbers)
         meatbox.education.Money.clear(this, p);   // no money, debt or degree yet (no random numbers)

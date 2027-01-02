@@ -608,6 +608,7 @@ public final class Mind {
         if (g != old) { w.mind[mb + M_GOAL] = (byte) g; w.mind[mb + M_GDAYS] = 0; }
         else { int d = w.mind[mb + M_GDAYS] & 0xFF; if (d < 255) w.mind[mb + M_GDAYS] = (byte) (d + 1); }
         goalDays[g]++;
+        meatbox.play.Play.today(w, p, g);
     }
 
     /** The map tile p stands on. */

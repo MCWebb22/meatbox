@@ -299,6 +299,7 @@ public final class Arts {
             int s = g == 0 ? (w.func[fb + FN_MOBILITY] + w.func[fb + FN_STAMINA]) / 2 : g == 1 ? w.func[fb + FN_WORK]
                     : (w.func[fb + FN_VISION] + w.func[fb + FN_WORK]) / 2;
             s = s * (100 - Math.abs(y - 26)) / 100 + w.konst[p] * 60 + r.below(2500);
+            if (!meatbox.play.Play.OFF) s += (meatbox.play.Play.skill(w, p, g >= 2 ? meatbox.play.Play.AIM : meatbox.play.Play.RUN) - 50) * 30;   // learnt in play
             if (s > bestS) { bestS = s; best = p; }
         }
         if (n < 4) return;

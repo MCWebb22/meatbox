@@ -181,6 +181,7 @@ public final class Game {
         chance32 = chance32 * w.func[p * meatbox.core.World.NFN + meatbox.core.World.FN_MOBILITY] / HP_MAX;
         chance32 = chance32 * w.outdoorPct / 100;             // foul weather (weather/Weather)
         chance32 = chance32 * meatbox.wild.Beasts.ease(w, b) / 100;   // wary game
+        chance32 = chance32 * meatbox.play.Play.huntPct(w, p) / 100;  // aim learnt in play
         meatbox.wild.Beasts.stalked(w, b);
         w.hunts++;
         if (w.rng.next32() >= chance32 || kg == 0) return 0;

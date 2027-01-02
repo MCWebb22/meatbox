@@ -56,7 +56,7 @@ public final class WildTest {
         w.day = w.day / 365 * 365 + 5 * 30;
         Beasts.migrate(w);
         long here = all(w, rein), gone = w.wildAway[rein];
-        check(before > 0 && here < before / 5 && gone >= before - here, "in June the reindeer leave: " + before / 100 + " head, then " + here / 100);
+        check(before > 0 && here < before / 2 && gone >= before - here, "in June the reindeer leave: " + before / 100 + " head, then " + here / 100);
         w.day += 5 * 30;
         Beasts.migrate(w);
         check(w.wildAway[rein] == 0 && all(w, rein) > before / 2, "in November " + all(w, rein) / 100 + " are back");

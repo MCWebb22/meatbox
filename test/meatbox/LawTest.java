@@ -35,6 +35,7 @@ public final class LawTest {
         check(!Laws.made(w, Laws.FREEDOM) && !Laws.made(w, Laws.GRANARY), "foragers with no slaves and no fields make no laws about them");
 
         // ---- 2. a problem makes a law -------------------------------------------------
+        w.lawSince[Laws.THEFT] = 0;                                     // the band may have made one by itself
         for (int y = 0; y < 15 && !Laws.made(w, Laws.THEFT); y++) {
             w.thefts += 20;
             Laws.measure(w);

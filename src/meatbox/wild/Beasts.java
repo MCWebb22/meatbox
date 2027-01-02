@@ -50,12 +50,13 @@ public final class Beasts {
     public static final boolean OFF = "off".equals(System.getProperty("meatbox.wild"));
 
     static final int KILL_WARY = 20, KIN_WARY = 3, HUNT_WARY = 1, FORGET_PCT = 10;   // [guess] learnt at a kill, by its kind and the others, and from every hunt; forgotten a month
-    static final int NAIVE = 115, WARY_COST = 45;                     // [tune] hunting success %: nobody hunted here .. all wary
+    static final int NAIVE = 120, WARY_COST = 45;                     // [tune] hunting success %: nobody hunted here .. all wary
+    static final int STAY_PCT = 30;                // [guess] of a migrating kind stay all year
     static final double NEED_KG = 12;              // [src~] prey a month = 12 x kg^0.6: wolf 110 kg, lion 290, lynx 72
     static final int TAKE_PCT = 6;                 // [guess] % of the prey standing in a place that predators can catch in a month
     static final int STARVE_PCT = 8;               // [guess] % of predators lost a month when there is nothing at all
     static final int SNOW = 800, SNOW_BAD = 170;   // [guess] lying snow any deer can cope with, tenths of mm of water (40 cm); hard from this % of the usual most
-    static final int WINTER_KILL = 40, HERD_KILL = 15;   // [guess] % of grazers lost in the very worst winter, wild and kept
+    static final int WINTER_KILL = 20, HERD_KILL = 15;   // [guess] % of grazers lost in the very worst winter, wild and kept
     static final int RAID_PCT = 3;                 // [tune] chance of a raid a week per predator near camp
     static final int DOG_PCT = 25;                 // [src] each dog cuts raids by 25 %
     static final int CROP_MAX = 25;                // [src~] most of a harvest that animals take
@@ -169,7 +170,7 @@ public final class Beasts {
             if (away(w, s)) {
                 long out = 0;
                 for (int b = 0; b < Places.N; b++) {
-                    int i = b * Game.NS + s, go = w.game[i] - w.game[i] / 10;       // stragglers stay
+                    int i = b * Game.NS + s, go = (int) ((long) w.game[i] * (100 - STAY_PCT) / 100);   // some herds never leave
                     w.game[i] -= go;
                     out += go;
                 }

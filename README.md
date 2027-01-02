@@ -314,6 +314,10 @@ Once a band has coin, every seventh day is market day (`market/`, [docs/market.m
 
 Animals learn from being hunted, move with the seasons and live off each other (`wild/`, [docs/animals.md](docs/animals.md)). Game grows wary where it is hunted. Reindeer leave for the summer and storks for the winter. Wolves need deer, and take sheep and calves at night unless dogs keep them off. Deer and boar eat part of the standing grain, hard winters starve the herds, and once in a lifetime a wolf or a bear begins to hunt people until someone kills it. `-Dmeatbox.wild=off` turns it off and brings the previous world back exactly.
 
+## Boats and fishing
+
+People build dugouts for lakes and rivers and, where the sea is within reach, skin boats, sailing boats and later ships (`boats/`, [docs/boats.md](docs/boats.md)). They go fishing when the land gives less, so fish matter most in winter and bad years. Fish stocks fall when they are overfished and grow back. Boats rot, and some are lost with their crews. Each June a sailing crew may visit a friendly people far along the coast. `-Dmeatbox.boats=off` turns it off and brings the previous world back exactly.
+
 ## Hard times
 
 Farmers keep a small reserve, not years of grain, so a bad harvest is felt (`hardship/`, [docs/hardship.md](docs/hardship.md)). Food gets dear, families borrow grain at a third more, and after two bad years lose land to the lender and work the debt off in the lender's fields. Weddings are put off, poor children go into service, and hungry crowds may break open a barn. The band can wipe out debts or cap the price of food by law. `-Dmeatbox.hardship=off` turns it off and brings the previous world back exactly.

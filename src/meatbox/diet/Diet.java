@@ -52,8 +52,8 @@ public final class Diet {
 
     // ---- where food comes from --------------------------------------------------------
     public static final int SRC_WILD = 0, SRC_GAME = 1, SRC_GRAIN = 2, SRC_GARDEN = 3, SRC_FRUIT = 4,
-                            SRC_HERD = 5, SRC_MILK = 6, NSRC = 7;
-    public static final String[] SRC_NAME = {"wild plants", "game", "grain", "garden", "fruit", "herd meat", "milk"};
+                            SRC_HERD = 5, SRC_MILK = 6, SRC_FISH = 7, NSRC = 8;
+    public static final String[] SRC_NAME = {"wild plants", "game", "grain", "garden", "fruit", "herd meat", "milk", "fish"};
 
     // ---- nutrients ---------------------------------------------------------------------
     public static final int N_PROT = 0, N_VITC = 1, N_IRON = 2, N_VITD = 3, N_CARIO = 4, NNUT = 5;
@@ -79,6 +79,7 @@ public final class Diet {
      *   garden: legumes, greens, roots (lentils, peas, cabbage...).
      *   fruit: orchard fruit, much vitamin C and sugar, little protein.
      *   herd: fattier domestic meat. milk: ~50 g protein per 1000 kcal, lactose.
+     *   fish: lean and oily kinds mixed, the best food there is for vitamin D [src~].
      */
     public static final int[][] PER = {
         //  prot  vitC  ironAbs  vitD  cario
@@ -89,6 +90,7 @@ public final class Diet {
         {    8,   200,     30,     0,   60},   // fruit
         {  110,     8,    420,    10,    0},   // herd meat
         {   50,    15,     10,    12,   15},   // milk
+        {  180,     5,    120,    60,    0},   // fish
     };
 
     /** Stored food loses this share of its vitamin C a day [src~ dried/stored foods keep little after weeks]. */

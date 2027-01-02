@@ -31,6 +31,7 @@ Short sections. Read only the one you need.
 | `arts/` | songs, tales, dances, carvings and more: made by people, learned at the evening fire, forgotten or written down; feasts and games | `Forms`, `Works`, `Arts` |
 | `law/` | how the band decides, the nine laws, how well they are kept, trials, the common granary | `Laws` |
 | `market/` | market day: the price of food, households buying and selling food and 20 wares, merchants from outside; treasures passed from band to band before coin (docs/market.md) | `Wares`, `Market`, `Exotics` |
+| `boats/` | boats, fishing from them, fish stocks, shipwreck, voyages (docs/boats.md) | `Boats` |
 | `wild/` | what wild animals do: learn to fear hunters, migrate, eat each other, starve in hard winters, raid herds and fields, turn on people (docs/animals.md) | `Beasts` |
 | `hardship/` | what a bad harvest does: how much grain to keep and sow, loans of grain, land lost to lenders, service, riots, flight, famine (docs/hardship.md) | `Debt`, `Hardship` |
 | `body/` | organs, bones, blood, abilities, genes, a person's illnesses | `Body`, `Bones`, `Skeleton`, `Health`, `BodyChemistry`, `Abilities`, `Genes` (disease genes and the read API for looks and ancestry), `Genome` (128 loci: skin, eyes, hair, height, lactase, immunity genes, HLA, neutral markers, lineages, band gene pools) |
@@ -68,6 +69,7 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | change how dirty the water gets with crowding, herds and wells | `land/Dirt.java` |
 | change rain, wind, snow or how weather slows work | `weather/Weather.java` (`WET_AFTER_DRY`, `MEAN_MM10`, `outdoor`, `chill`) |
 | change how often disasters strike or what they do | `weather/Disasters.java`: one method per kind |
+| add a kind of boat | one line in `Boats.KINDS` |
 | change wariness, wolves, migration, raids, man-eaters | `wild/Beasts.java` (constants at the top) |
 | change reserves, famine, service, riots | `hardship/Hardship.java` (constants at the top) |
 | change what loans cost and when land is lost | `hardship/Debt.java` |
@@ -140,7 +142,7 @@ Each folder has a `package-info.java` with a one-line description of every file 
 4. `Soil.day` : 1 January: the year's rain; soil rests, erodes, gets silt; this year's growth per tile
 5. `Food.growDay` : wild food grows and rots on every tile
 6. `Game.day` : monthly: wild animals breed and wander
-7. `Beasts.day` : weekly: raids on the herds, man-eaters (its monthly part runs inside `Game.day`); then `Farming.day` : 1 January: plan the fields, age the orchards; harvest day (fields, garden, flax, trade plot); orchard day; monthly: the herds
+7. `Beasts.day` : weekly: raids on the herds, man-eaters (its monthly part runs inside `Game.day`); `Boats.day` : yesterday's wrecks, monthly boat building, the June voyage; then `Farming.day` : 1 January: plan the fields, age the orchards; harvest day (fields, garden, flax, trade plot); orchard day; monthly: the herds
 8. `Research.day` : the dead take their know-how with them, incomers bring theirs (`Know.sweep`); people learn from each other and from neighbours (`Teach.day`); someone may find something new (`Invent.day`); `w.known`/`w.fx` updated
 9. `Crafting.day` : tools and clothes wear; what to make next
 10. `Settlement.day` : monthly: decay, homes, plans, who works where; daily: workplace bonuses

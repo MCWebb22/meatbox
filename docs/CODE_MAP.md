@@ -219,5 +219,7 @@ Name prefixes: `T_` tile (`T_WATER` = river, `T_FIELD` = field, `T_ORCHARD` = or
 - `./test.sh` (or `test.bat`): about 3 minutes (farming populations grow to 1,000+ in the shortage test). It runs the 300-year fixed-seed run against `test/baseline.txt`, the 6-seed world fingerprint against `test/fingerprints.txt`, then the shortage, coverage, journal and making tests (making = catalogue checks, the doc is current, water before food before shelter).
 - `./test.sh --quick`: about 10 seconds. Only the fingerprint, coverage, journal and making tests. Use it after each small step while tidying; run the full one before you commit.
 - **Tidying code without changing rules?** The fingerprint must not move. It catches a moved random draw that the one-seed statistics can miss for decades.
+- Work that is yearly but hangs on a monthly day: ask `w.day % 365 < 30` inside the monthly branch. `w.day % 365 == 17` inside `w.day % 30 == 17` is true only one year in six (`FaultsTest` checks the ones we have).
+- A new goal (`G_*`) needs its words in `World.GOAL_NAME`, `ui/Thoughts.monthSummary` and `ui/MindLog.SHORT`; `FaultsTest` fails if one is missing.
 - If you changed a rule on purpose, the regression test fails and shows the lines that moved. If the new numbers look right, accept them with `./test.sh --update` and commit `test/baseline.txt` and `test/fingerprints.txt` with your change.
 - `java -jar meatbox.jar --headless` prints the 300-year statistics; `-Devery=1` prints every year.

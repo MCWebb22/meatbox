@@ -51,6 +51,8 @@ java -cp out-test meatbox.BoatTest
 if errorlevel 1 exit /b 1
 java -cp out-test meatbox.PlayTest
 if errorlevel 1 exit /b 1
+java -cp out-test meatbox.FaultsTest
+if errorlevel 1 exit /b 1
 java -cp out-test meatbox.WildTest
 if errorlevel 1 exit /b 1
 java -cp out-test meatbox.HardshipTest

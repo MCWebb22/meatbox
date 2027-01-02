@@ -283,7 +283,7 @@ public final class Neighbours {
         if (mum == NOBODY || dad == NOBODY) return;
         int kids = w.rng.below(3);
         for (int k = 0; k < kids; k++) {
-            int c = newcomer(w, b, w.rng.below(2), 1 + w.rng.below(Math.min(12, years(w.age[mum]) - 16)), null);   // born when she was 16 or more
+            int c = newcomer(w, b, w.rng.below(2), 1 + w.rng.below(Math.min(12, Math.min(years(w.age[mum]), years(w.age[dad])) - 16)), null);   // born when both were grown
             if (c == NOBODY) break;
             w.mother[c] = (char) mum; w.momSerial[c] = w.serial[mum];
             w.father[c] = (char) dad; w.dadSerial[c] = w.serial[dad];

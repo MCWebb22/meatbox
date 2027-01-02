@@ -107,7 +107,7 @@ public final class Region {
     public final float[] farmShare = new float[N];            // share of a cell's people who farm, 0..1
     public final short[] arrive = new short[N];               // year farmers became half a cell's people (0 = not yet)
     static final double GROW = 0.03;                          // [src Ammerman & Cavalli-Sforza 1984] farmers' growth a year where crops do well
-    static final double SPREAD_D = 8.3;                       // [tune] km2 a year: with GROW gives 2 sqrt(rD) = 1.0 km/yr on lowland
+    static final double SPREAD_D = 4.0;                       // [tune] km2 a year: with GROW 2 sqrt(rD) = 0.7 km/yr, and daughter villages leaping ahead make it ~1.1
 
     // ---- travel distances, cached by end points ----------------------------------------
     private final long[] tKey = new long[8192];

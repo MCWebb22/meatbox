@@ -41,7 +41,7 @@ public final class Headless {
     /** Same as above, but writes to {@code out} - the regression test captures it this way. */
     public static void run(World w, Sim sim, int years, java.io.PrintStream out) {
         long t0 = System.nanoTime();
-        int every = Integer.getInteger("every", years <= 100 ? 5 : 25);
+        int every = Math.max(1, Integer.getInteger("every", years <= 100 ? 5 : 25));
         out.println("year    pop  births  deaths  disab  food(d/p)  wood/p  fire%  trees  fat%  harvest%"
                   + "  land(d/p)  gath(d/p)  return%  coldest  winter-dead  water(d)  thirsty  homes  homeless  tech year    wood%  soil%  rain%  moves");
         long gath0 = 0;

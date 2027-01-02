@@ -32,6 +32,7 @@ Short sections. Read only the one you need.
 | `law/` | how the band decides, the nine laws, how well they are kept, trials, the common granary | `Laws` |
 | `market/` | market day: the price of food, households buying and selling food and 20 wares, merchants from outside; treasures passed from band to band before coin (docs/market.md) | `Wares`, `Market`, `Exotics` |
 | `boats/` | boats, fishing from them, fish stocks, shipwreck, voyages (docs/boats.md) | `Boats` |
+| `play/` | children's games and what they teach, playmates; matches against other bands, brawls, leagues (docs/play.md) | `Play`, `Sport` |
 | `wild/` | what wild animals do: learn to fear hunters, migrate, eat each other, starve in hard winters, raid herds and fields, turn on people (docs/animals.md) | `Beasts` |
 | `hardship/` | what a bad harvest does: how much grain to keep and sow, loans of grain, land lost to lenders, service, riots, flight, famine (docs/hardship.md) | `Debt`, `Hardship` |
 | `body/` | organs, bones, blood, abilities, genes, a person's illnesses | `Body`, `Bones`, `Skeleton`, `Health`, `BodyChemistry`, `Abilities`, `Genes` (disease genes and the read API for looks and ancestry), `Genome` (128 loci: skin, eyes, hair, height, lactase, immunity genes, HLA, neutral markers, lineages, band gene pools) |
@@ -69,6 +70,7 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | change how dirty the water gets with crowding, herds and wells | `land/Dirt.java` |
 | change rain, wind, snow or how weather slows work | `weather/Weather.java` (`WET_AFTER_DRY`, `MEAN_MM10`, `outdoor`, `chill`) |
 | change how often disasters strike or what they do | `weather/Disasters.java`: one method per kind |
+| add a game or sport | one line in `Sport.GAMES` |
 | add a kind of boat | one line in `Boats.KINDS` |
 | change wariness, wolves, migration, raids, man-eaters | `wild/Beasts.java` (constants at the top) |
 | change reserves, famine, service, riots | `hardship/Hardship.java` (constants at the top) |
@@ -147,7 +149,7 @@ Each folder has a `package-info.java` with a one-line description of every file 
 9. `Crafting.day` : tools and clothes wear; what to make next
 10. `Settlement.day` : monthly: decay, homes, plans, who works where; daily: workplace bonuses
 11. `Money.day`, `University.day`, `Market.day` : incomes; college; market day once a week; then `Neighbours.day` : monthly: marriages across band lines, families joining, trade; then `Hardship.day` : weekly loans and riots, yearly debts, service and flight
-12. `Arts.day` : evenings by the fire, new works, feasts; `Laws.day` : each February's laws, the granary; `Camp.day` : monthly: move camp if a much better site is in reach
+12. `Arts.day` : evenings by the fire, new works, feasts; `Play.day` : monthly what children learn in play, the July match or league rounds; `Laws.day` : each February's laws, the granary; `Camp.day` : monthly: move camp if a much better site is in reach
 13. `Mind.dayStart` : distance maps (steps to food, a tree, water)
 14. `Fire.burnToday` : firewood burnt; `w.fireQ` = share of heat needed that was met
 15. `Food.openStore` : spoilage; today's ration share `w.foodQ`; fertility from food `w.fertQ`

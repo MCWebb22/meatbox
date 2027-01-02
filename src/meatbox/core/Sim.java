@@ -87,6 +87,7 @@ public final class Sim {
         meatbox.society.Neighbours.day(w);   // monthly: marriages, families joining, trade
         meatbox.society.Society.day(w);      // monthly: couples, ties, leaders, faith, feuds, bands, war
         meatbox.arts.Arts.day(w);        // evenings by the fire, new songs and tales, feasts (own random numbers)
+        meatbox.play.Play.day(w);        // monthly: what children learn in play; the summer match or the league (own random numbers)
         meatbox.law.Laws.day(w);         // yearly: laws made, kept and dropped; daily: the common granary (own random numbers)
         meatbox.hardship.Hardship.day(w);    // debts, service, riots, famine (own random numbers)
         meatbox.land.Camp.day(w);        // monthly: move camp if the land around has run out

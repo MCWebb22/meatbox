@@ -306,6 +306,10 @@ Full detail in [docs/weather-arts-law.md](docs/weather-arts-law.md).
 
 `-Dmeatbox.weather=off`, `-Dmeatbox.arts=off` and `-Dmeatbox.law=off` turn each off; with all three off the previous world comes back exactly.
 
+## Markets and things
+
+Once a band has coin, every seventh day is market day (`market/`, [docs/market.md](docs/market.md)). The price of food follows how short the stores are, by the table Davenant printed in 1699. Households with plenty sell, hungry ones buy if they can pay, and merchants carry food in when it is dear and out when it is cheap. Families buy 20 kinds of things, from salt and pots to cars, made by the town's own workshops or brought from outside. Before coin, obsidian, shells and amber travel from band to band. `-Dmeatbox.market=off` turns it off and brings the previous world back exactly.
+
 ## Ages, scientists and industry (v0.9)
 
 **Essential technologies.** Each age has an array of technologies (`Eras.ESSENTIAL`) that must all be known before anything of the next age can be found, by us or by a neighbouring band. The Industrial Revolution needs the Watt engine, puddled iron, vaccination, the railway, the telegraph, Bessemer steel and germ theory. The gate only says what must be known. When it is found is still chance, so an age can last a year or a thousand.

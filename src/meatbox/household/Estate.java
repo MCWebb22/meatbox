@@ -408,6 +408,10 @@ public final class Estate {
                 }
             }
         }
+        if (!meatbox.market.Market.OFF) {                       // their things: to the spouse, else the first heir
+            int to = Bonds.spouseOf(w, p);
+            meatbox.market.Market.pass(w, p, to != NOBODY ? to : heirs(w, p, false)[0]);
+        }
         if (w.savings[p] > 0 || w.loan[p] > 0 || w.fee[p] > 0) meatbox.education.Money.pass(w, p, heirs(w, p, false));
         if (w.land[p] == 0 && w.herdSh[p] == 0) return;
         int[] h = heirs(w, p, true);

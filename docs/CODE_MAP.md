@@ -30,6 +30,7 @@ Short sections. Read only the one you need.
 | `weather/` | each day's rain, snow, wind and storms, the soil's water and the river; floods, gales, hail, drought, wildfire, house fires, earthquakes (docs/weather-arts-law.md) | `Weather`, `Disasters` |
 | `arts/` | songs, tales, dances, carvings and more: made by people, learned at the evening fire, forgotten or written down; feasts and games | `Forms`, `Works`, `Arts` |
 | `law/` | how the band decides, the nine laws, how well they are kept, trials, the common granary | `Laws` |
+| `market/` | market day: the price of food, households buying and selling food and 20 wares, merchants from outside; treasures passed from band to band before coin (docs/market.md) | `Wares`, `Market`, `Exotics` |
 | `body/` | organs, bones, blood, abilities, genes, a person's illnesses | `Body`, `Bones`, `Skeleton`, `Health`, `BodyChemistry`, `Abilities`, `Genes` (disease genes and the read API for looks and ancestry), `Genome` (128 loci: skin, eyes, hair, height, lactase, immunity genes, HLA, neutral markers, lineages, band gene pools) |
 | `pathogen/` | catching diseases: who meets whom, strains that mutate, immune memory, new diseases from animals | `Profiles` (route, r0, mutation, immunity per disease), `Strains`, `Contagion`, `Spillover` |
 | `medicine/` | nursing the sick, remedies, what people believe works and how they learn it | `Herbs` (32 remedies, true effects), `Healers` (beliefs, teaching, the healer), `Care` (carers, doses, effects), `Treatments` (medical techs and vaccines) |
@@ -65,6 +66,8 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | change how dirty the water gets with crowding, herds and wells | `land/Dirt.java` |
 | change rain, wind, snow or how weather slows work | `weather/Weather.java` (`WET_AFTER_DRY`, `MEAN_MM10`, `outdoor`, `chill`) |
 | change how often disasters strike or what they do | `weather/Disasters.java`: one method per kind |
+| add a thing people buy | one line in `market/Wares.java` (and raise `Wares.N`) |
+| change food prices, merchants or who buys what | `market/Market.java` (`scarcity`, `food`, `shop`) |
 | add a kind of art | one line in `arts/Forms.java` |
 | change what songs and tales are about, or their titles | `arts/Works.java` (`subject`) |
 | change how art is learned, lost, or helps people | `arts/Arts.java` (`perform`, `month`, `year`, `warned`) |
@@ -136,7 +139,7 @@ Each folder has a `package-info.java` with a one-line description of every file 
 8. `Research.day` : the dead take their know-how with them, incomers bring theirs (`Know.sweep`); people learn from each other and from neighbours (`Teach.day`); someone may find something new (`Invent.day`); `w.known`/`w.fx` updated
 9. `Crafting.day` : tools and clothes wear; what to make next
 10. `Settlement.day` : monthly: decay, homes, plans, who works where; daily: workplace bonuses
-11. `Neighbours.day` : monthly: marriages across band lines, families joining, trade
+11. `Money.day`, `University.day`, `Market.day` : incomes; college; market day once a week; then `Neighbours.day` : monthly: marriages across band lines, families joining, trade
 12. `Arts.day` : evenings by the fire, new works, feasts; `Laws.day` : each February's laws, the granary; `Camp.day` : monthly: move camp if a much better site is in reach
 13. `Mind.dayStart` : distance maps (steps to food, a tree, water)
 14. `Fire.burnToday` : firewood burnt; `w.fireQ` = share of heat needed that was met

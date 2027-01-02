@@ -179,6 +179,7 @@ public final class Contagion {
     /** One contact: one draw for the exposure, then protection, then the case (maybe a new strain). */
     static void tryInfect(World w, Health h, Rng r, int q, Aff a, Profiles.Prof f, int s, long beta, int srcHla) {
         if (!w.alive[q]) return;
+        if (f.route == Profiles.FECAL) beta = beta * meatbox.market.Market.hands(w, q) / 100;    // soap in the house
         if (r.next32() >= Math.min(beta, 0xFFFFFFFFL)) return;
         int target = a.spreadId;
         if (h.hasAff(q, target)) return;

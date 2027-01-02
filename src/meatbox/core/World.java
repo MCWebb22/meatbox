@@ -641,6 +641,19 @@ public final class World {
     public int trials, convicted, wrongly;                             // thefts tried; judged guilty; of those, innocent
     public long reserve, reserveIn, reserveOut;                        // the common granary, kcal; paid in; given out
 
+    // ---- the market (meatbox.market); money as in education/Money ----------------------------
+    public final Rng mktRng;           // the market's own random numbers
+    public int foodPrice, outsideFood = 100;                           // a person's food for a day; the region's price, % of usual
+    public final short[] wares = new short[MAX_POP * meatbox.market.Wares.N];   // things owned, kept with the hearth's keeper
+    public final byte[]  exo = new byte[MAX_POP * meatbox.market.Exotics.N];    // treasures from far away
+    public final int[]   wareStock = new int[meatbox.market.Wares.N], warePct = new int[meatbox.market.Wares.N];   // on the stalls; price, % of cost
+    public final long[]  wareWork = new long[meatbox.market.Wares.N];           // work put in that is not yet a whole thing
+    public final int[]   wareMaker = new int[meatbox.market.Wares.N], wareMakerSer = new int[meatbox.market.Wares.N];   // who made the last of them
+    public final boolean[] wareMade = new boolean[meatbox.market.Wares.N];      // made here this week
+    public final int[]   exoCame = new int[meatbox.market.Exotics.N];           // statistics, to the end of this block
+    public int marketDays, priceHigh, dearDay = -9999, exoLost;
+    public long priceSum, foodSold, foodIn, foodOut, foodWanted, tooPoor, coinSpent, coinIn, coinOut, waresSold, waresIn, waresMade;
+
     /**
      * An empty world for `seed`: every array allocated, and the separate random streams (main,
      * personality, society, land, genes, households, climate) seeded from it, so one part drawing
@@ -659,6 +672,8 @@ public final class World {
         skyRng = new Rng(seed ^ 0x5C1E5700DL);
         artRng = new Rng(seed ^ 0xA27F12E5L);
         lawRng = new Rng(seed ^ 0x1A3C0DE5L);
+        mktRng = new Rng(seed ^ 0x3A2CE7L);
+        java.util.Arrays.fill(warePct, 100);
         java.util.Arrays.fill(stOrigin, (short) -1);
         java.util.Arrays.fill(bType, (short) -1);
         java.util.Arrays.fill(bWorker, (char) NOBODY);
@@ -774,6 +789,7 @@ public final class World {
         tongue[p] = (short) usLang; tongue2[p] = -1; fluent2[p] = 0;
         konst[p] = (byte) rng.below(17);
         meatbox.society.Society.clear(this, p);   // no spouse, ties, faith yet (no random numbers)
+        meatbox.market.Market.clear(this, p);     // no belongings yet (no random numbers)
         meatbox.education.Money.clear(this, p);   // no money, debt or degree yet (no random numbers)
         meatbox.household.Hearths.clear(this, p); // no larder, land, herd or name yet (no random numbers)
     }

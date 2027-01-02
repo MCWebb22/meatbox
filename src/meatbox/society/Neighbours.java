@@ -133,7 +133,20 @@ public final class Neighbours {
             int q = w.socRng.below(w.popHi);
             if (w.alive[q] && !w.doomed[q] && w.sex[q] == SEX_F && years(w.age[q]) >= 16 && Status.leader(w) != q) mom = q;
         }
-        if (mom == NOBODY) return;
+        if (mom != NOBODY) familyGoes(w, mom, b, "in a hungry time");
+    }
+
+    /** A family goes to live with a friendly band, or the biggest at peace with us. False if there is none to take them. */
+    public static boolean familyLeaves(World w, int mom, String why) {
+        int b = partnerBand(w);
+        if (b < 0) b = biggestAtPeace(w);
+        if (b < 0 || Status.leader(w) == mom) return false;
+        familyGoes(w, mom, b, why);
+        return true;
+    }
+
+    /** A mother, her husband and her children under 15 move to band b. */
+    static void familyGoes(World w, int mom, int b, String why) {
         int dad = Bonds.spouseOf(w, mom);
         String name = Society.who(w, mom);
         int n = 0;
@@ -146,7 +159,7 @@ public final class Neighbours {
         w.bandPop[b]++; w.leave(mom); n++;
         w.leavingTo = -1;
         w.dispersed += n;
-        Society.history(w, Society.H_BAND, -1, name + "'s family (" + n + ") went to live with " + Bands.name(w, b) + " in a hungry time");
+        Society.history(w, Society.H_BAND, -1, name + "'s family (" + n + ") went to live with " + Bands.name(w, b) + " " + why);
     }
 
     // =====================================================================================

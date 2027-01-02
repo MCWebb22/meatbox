@@ -85,7 +85,7 @@ public final class Works {
     /** Is work k still alive: remembered, standing, or written down? */
     public static boolean alive(World w, int k) { return k >= 0 && k < w.nWorks && w.wkEnd[k] == 0; }
 
-    /** The view its maker holds most strongly, as the work's lesson: a trait and a direction (0 = none). */
+    /** The view its maker holds most strongly, as the work's lesson: a trait, and how far they hold it. */
     static void lesson(World w, int k, int p) {
         int best = -1, far = 40;
         if (!Society.OFF)
@@ -94,7 +94,7 @@ public final class Works {
                 if (Math.abs(d) > far) { far = Math.abs(d); best = t; }
             }
         w.wkTrait[k] = (byte) (best < 0 || w.artRng.below(100) >= 70 ? -1 : best);
-        w.wkLean[k] = (byte) (best < 0 ? 0 : Integer.signum(Culture.of(w, p, best) - 128));
+        w.wkLean[k] = (byte) (best < 0 ? 0 : Culture.of(w, p, best));
     }
 
     /** What it is about, from the maker's life first and the band's memory second; sets the theme and the title. */

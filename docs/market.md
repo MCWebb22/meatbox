@@ -26,4 +26,4 @@ Each world has one source each of obsidian, sea shells and amber, 80 to 600 km a
 
 ## Limits
 
-Almost all prices and amounts are guesses in proportion to the work in a thing, and marked so in the code. Wages do not react to prices. There is no debt other than college loans. Neighbouring bands have no markets of their own.
+Almost all prices and amounts are guesses in proportion to the work in a thing, and marked so in the code. Wages do not react to prices. Debts of grain are in [hardship.md](hardship.md). Neighbouring bands have no markets of their own.

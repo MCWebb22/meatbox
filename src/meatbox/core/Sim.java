@@ -86,6 +86,7 @@ public final class Sim {
         meatbox.society.Society.day(w);      // monthly: couples, ties, leaders, faith, feuds, bands, war
         meatbox.arts.Arts.day(w);        // evenings by the fire, new songs and tales, feasts (own random numbers)
         meatbox.law.Laws.day(w);         // yearly: laws made, kept and dropped; daily: the common granary (own random numbers)
+        meatbox.hardship.Hardship.day(w);    // debts, service, riots, famine (own random numbers)
         meatbox.land.Camp.day(w);        // monthly: move camp if the land around has run out
         meatbox.land.Dirt.day(w);        // monthly: how fouled the water is, rats and mice (no random numbers)
         meatbox.lang.Speech.day(w);      // yearly: each group's speech may shift (no random numbers)

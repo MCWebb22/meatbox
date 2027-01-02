@@ -46,8 +46,8 @@ public final class Disasters {
     private Disasters() {}
 
     /** Kinds, for tales (Arts), counts and the report. */
-    public static final int K_FLOOD = 0, K_GALE = 1, K_DROUGHT = 2, K_WILDFIRE = 3, K_FIRE = 4, K_QUAKE = 5, K_HAIL = 6, K_FAMINE = 7, NK = 8;
-    public static final String[] NAME = {"flood", "great gale", "drought", "wildfire", "house fire", "earthquake", "hailstorm", "famine"};
+    public static final int K_FLOOD = 0, K_GALE = 1, K_DROUGHT = 2, K_WILDFIRE = 3, K_FIRE = 4, K_QUAKE = 5, K_HAIL = 6, K_FAMINE = 7, K_BEAST = 8, NK = 9;
+    public static final String[] NAME = {"flood", "great gale", "drought", "wildfire", "house fire", "earthquake", "hailstorm", "famine", "man-eater"};
 
     public static final int FLOOD = 1400;          // [tune] w.river: out of its banks every few years
     static final int FLOOD_GAP = 60;               // days before another high water counts as a new flood
@@ -379,8 +379,8 @@ public final class Disasters {
         StringBuilder sb = new StringBuilder(String.format("%nweather: %.0f mm of rain a year on %.0f wet days, %.0f with snow, %.0f with thunder, %.1f gales a year; now %s%n",
                 w.rainTotal / 10.0 / yrs, w.wetDays / yrs, w.snowDays / yrs, w.thunderDays / yrs, w.galeDays / yrs, Weather.describe(w)));
         sb.append("disasters:");
-        int last = w.disCount[K_FAMINE] > 0 ? NK : K_FAMINE;                       // famine only where there was one
-        for (int k = 0; k < last; k++) sb.append(String.format(" %s %d (%d hurt)%s", NAME[k], w.disCount[k], w.disHurt[k], k < last - 1 ? "," : ""));
+        for (int k = 0; k < NK; k++)
+            if (k < K_FAMINE || w.disCount[k] > 0) sb.append(String.format("%s %s %d (%d hurt)", k > 0 ? "," : "", NAME[k], w.disCount[k], w.disHurt[k]));   // the rare kinds only where there were any
         sb.append(String.format("; %.1f km2 of woods burned, %d buildings wrecked%n", w.burnedTiles / 4.0, w.disWrecked));
         return sb.toString();
     }

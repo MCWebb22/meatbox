@@ -183,6 +183,8 @@ public final class Headless {
                 w.gardenKcal, w.orchardHa, meatbox.land.Farming.orchardTotal(w), w.orchardKcal, w.fibreGrown, w.goodsGrown));
         sb.append(meatbox.weather.Disasters.report(w));
         sb.append(meatbox.market.Market.report(w));
+        sb.append(meatbox.wild.Beasts.report(w));
+        sb.append(meatbox.boats.Boats.report(w));
         sb.append(meatbox.hardship.Hardship.report(w));
         sb.append(meatbox.arts.Arts.report(w));
         sb.append(meatbox.law.Laws.report(w));

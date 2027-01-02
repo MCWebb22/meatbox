@@ -301,9 +301,9 @@ public final class Region {
     }
 
     /** km east / south of the first camp of local tile (x, y)'s centre. */
-    static double localKmX(Region g, int x) { return (x - g.firstX) * TILE_KM; }
+    public static double localKmX(Region g, int x) { return (x - g.firstX) * TILE_KM; }
     /** km south of the first camp of local tile row y's centre. */
-    static double localKmY(Region g, int y) { return (y - g.firstY) * TILE_KM; }
+    public static double localKmY(Region g, int y) { return (y - g.firstY) * TILE_KM; }
     static final double TILE_KM = 0.5;
 
     /**

@@ -123,16 +123,19 @@ public final class Game {
                 kTot[s] += k / H;
                 if (w.gameWild[s] == 0) k = 0;                              // hunted out of the region
                 double v = w.game[i], r = SPECIES[s].r / 12;
-                if (k >= H && v < 20) v += 10.0 * w.gameWild[s] / REGION_FULL;   // a newcomer drifts in from outside
+                if (k >= H && v < 20 && !meatbox.wild.Beasts.away(w, s)) v += 10.0 * w.gameWild[s] / REGION_FULL;   // a newcomer drifts in from outside
+                v += meatbox.wild.Beasts.roam(w, s, v, k);                   // packs and bears wander in from the region
                 v += k <= 0 ? -v * 0.3 : r * v * (1 - v / k);
+                if (!meatbox.wild.Beasts.OFF) v = Math.max(0, v);           // fast breeders far over k would overshoot below nothing
                 int out = (int) (v * (k > 0 && v > k ? 0.15 : 0.03));       // wander off, more when crowded
                 v -= out;
                 for (int j : nb) move[j * NS + s] += out / nb.length;
-                w.game[i] = (int) Math.max(0, v);
+                w.game[i] = (int) Math.max(0, meatbox.wild.Beasts.OFF || k <= 0 ? v : Math.round(v));   // rounding down kept rare kinds (wolves) from ever growing
             }
         }
         for (int i = 0; i < move.length; i++) w.game[i] += move[i];
         region(w, kTot);
+        meatbox.wild.Beasts.month(w);                                       // wariness, migration, predators and prey, hard winters
         Hazards.countPredators(w);
     }
 
@@ -177,6 +180,8 @@ public final class Game {
         long chance32 = 4294967296L / 100 * HUNT_PCT * w.kitEff[Items.K_HUNT] / 100 * dense / HP_MAX;
         chance32 = chance32 * w.func[p * meatbox.core.World.NFN + meatbox.core.World.FN_MOBILITY] / HP_MAX;
         chance32 = chance32 * w.outdoorPct / 100;             // foul weather (weather/Weather)
+        chance32 = chance32 * meatbox.wild.Beasts.ease(w, b) / 100;   // wary game
+        meatbox.wild.Beasts.stalked(w, b);
         w.hunts++;
         if (w.rng.next32() >= chance32 || kg == 0) return 0;
         // the quarry: weighted by head x kg
@@ -191,7 +196,9 @@ public final class Game {
         Animal a = SPECIES[s];
         int heads = (int) Math.max(1, Math.min(w.game[b * NS + s] / H, Math.round(HUNT_SMALL_KG / a.kg)));
         w.game[b * NS + s] -= heads * H;
+        if (!meatbox.wild.Beasts.OFF) w.game[b * NS + s] = Math.max(0, w.game[b * NS + s]);
         w.gameKills[s] += heads;
+        meatbox.wild.Beasts.killed(w, b, s);
         int kcal = (int) (a.kg * heads * MEAT_PCT / 100 * KCAL_PER_KG);
         w.food += kcal;
         meatbox.diet.Diet.add(w, meatbox.diet.Diet.SRC_GAME, kcal);

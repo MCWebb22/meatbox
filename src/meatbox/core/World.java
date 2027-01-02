@@ -655,6 +655,29 @@ public final class World {
     public int loans, loansPaid, loansVoid, noLoan, landTaken, landLost, bondedEver, served, riots, fled;   // statistics
     public long lentKcal, repaidKcal, workedOff;
 
+    // ---- what wild animals do (meatbox.wild) ---------------------------------------------------
+    public final Rng wildRng;          // its own random numbers
+    public final byte[] wary = new byte[meatbox.land.Places.N * meatbox.land.Game.NS];   // how well each kind in each place knows hunters, 0..100
+    public final int[]  wildAway = new int[meatbox.land.Game.NS];     // head x100 gone for the season
+    public short beast = -1;                                         // species of the man-eater about, -1 none
+    public int beastDay, beastHurt, beastsKilled, packHunger, cropEaten;   // since when; its victims; killed so far; predators' want, %; last harvest eaten, %
+    public int herdRaids, raidHead, wolvesShot, hardWinters, winterKilled;     // statistics
+    public int snowMost, snowUsual;                                  // deepest snow this winter; in a usual one
+    public long preyEaten, easeSum, easeN;
+
+    // ---- boats and fishing (meatbox.boats) ------------------------------------------------------
+    public final Rng boatRng;          // its own random numbers
+    public final int[] boats = new int[meatbox.boats.Boats.N];       // boats of each kind
+    public final long[] fishRoom = new long[2];                      // kg of fish the inland water and the sea in reach carry
+    public final int[] fishPct = new int[2];                         // the stock, hundredths of a % of that
+    public final int[] boatDay = new int[MAX_POP];                   // the last day each person was out in a boat
+    public final boolean[] boatSea = new boolean[MAX_POP];           // ...was that at sea?
+    public final int[] seatsToday = new int[2], seatsUsed = new int[2];   // per water: seats fit to go out; taken
+    public int boatMoves = -1, seaKm = 9999;                         // camp moves already seen; km to the sea
+    public final double[] fishOwed = new double[2];                  // part of a step of fishPct caught but not yet taken off
+    public int boatsBuilt, boatDays, wrecks, drowned, voyages, voyageFar;   // statistics
+    public long fishKcal;
+
     // ---- the market (meatbox.market); money as in education/Money ----------------------------
     public final Rng mktRng;           // the market's own random numbers
     public int foodPrice, outsideFood = 100;                           // a person's food for a day; the region's price, % of usual
@@ -688,6 +711,9 @@ public final class World {
         lawRng = new Rng(seed ^ 0x1A3C0DE5L);
         mktRng = new Rng(seed ^ 0x3A2CE7L);
         hardRng = new Rng(seed ^ 0xDEB7L);
+        wildRng = new Rng(seed ^ 0xB3A57L);
+        boatRng = new Rng(seed ^ 0xB0A7L);
+        java.util.Arrays.fill(fishPct, meatbox.boats.Boats.FULL);
         java.util.Arrays.fill(warePct, 100);
         java.util.Arrays.fill(stOrigin, (short) -1);
         java.util.Arrays.fill(bType, (short) -1);
@@ -804,6 +830,7 @@ public final class World {
         tongue[p] = (short) usLang; tongue2[p] = -1; fluent2[p] = 0;
         konst[p] = (byte) rng.below(17);
         meatbox.society.Society.clear(this, p);   // no spouse, ties, faith yet (no random numbers)
+        boatDay[p] = -1;
         meatbox.hardship.Hardship.clear(this, p); // no debt, no master (no random numbers)
         meatbox.market.Market.clear(this, p);     // no belongings yet (no random numbers)
         meatbox.education.Money.clear(this, p);   // no money, debt or degree yet (no random numbers)

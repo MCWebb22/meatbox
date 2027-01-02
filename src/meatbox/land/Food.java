@@ -80,6 +80,8 @@ public final class Food {
      * Returns kcal brought in.
      */
     public static int forageAct(World w, int p, int years, int cap) {
+        int fish = meatbox.boats.Boats.fish(w, p, years, cap);
+        if (fish > 0) return fish;                             // out in a boat instead (boats/Boats)
         int base = GATHER_ADULT * meatbox.people.Rearing.foragePct(w, p, years) / 100;
         if ((cap & Body.ARMS) != Body.ARMS) base >>= 1;
         if ((cap & Body.LEGS) != Body.LEGS) base >>= 1;

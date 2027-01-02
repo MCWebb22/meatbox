@@ -25,6 +25,7 @@ Short sections. Read only the one you need.
 | `tech/` | the encyclopedia, data only: eras, techs, buildings, trades, items, materials, animals, crops | `Units`, `Eras`, `Techs`, `Structures`, `Professions`, `Items`, `Materials`, `Animals`, `Crops`, `Effects` (what each tech does), `TechCatalogue` |
 | `build/` | what people make of it: water, materials, kit, houses and workplaces, and the daily know-how step | `Water`, `Gathering`, `Crafting`, `Settlement`, `Research` |
 | `knowledge/` | know-how held by people: who can do what, invention, teaching, loss; the essential techs of each age and the scientists working on them | `Know`, `Invent`, `Teach`, `Ages`, `Scholars` |
+| `education/` | family incomes, savings, how well people handle money; school, college: places, cost, grants, loans, degrees | `Money`, `University` |
 | `industry/` | mines, works and power stations: what they make, what they burn, what stops without it | `Goods`, `Plants`, `Industry` |
 | `body/` | organs, bones, blood, abilities, genes, a person's illnesses | `Body`, `Bones`, `Skeleton`, `Health`, `BodyChemistry`, `Abilities`, `Genes` (disease genes and the read API for looks and ancestry), `Genome` (128 loci: skin, eyes, hair, height, lactase, immunity genes, HLA, neutral markers, lineages, band gene pools) |
 | `pathogen/` | catching diseases: who meets whom, strains that mutate, immune memory, new diseases from animals | `Profiles` (route, r0, mutation, immunity per disease), `Strains`, `Contagion`, `Spillover` |
@@ -66,7 +67,9 @@ Each folder has a `package-info.java` with a one-line description of every file 
 | add a technology | one `t(...)` line in `tech/Techs.java`, in date order. `.fx(FX_..., n)` gives it an effect in the sim |
 | change which techs an age must have before the next | `tech/Eras.java` (`ESSENTIAL`, one array per age); the gate is `knowledge/Ages.java` |
 | change how much faster research gets with each age | `knowledge/Scholars.java` (`GROWTH`, `speed`) |
-| change how many scientists a nation has, or who may become one (schooling, family income, later) | `knowledge/Scholars.java` (`PER_MILLION`, `qualified`) |
+| change how many scientists a nation has, or how much a degree counts | `knowledge/Scholars.java` (`PER_MILLION`, `DEGREE_X`) |
+| change how many go to college, what it costs, grants and loans | the tables at the top of `education/University.java` |
+| change what people earn, save, or how well they handle money | `education/Money.java` (`pay`, `month`, `skills`) |
 | change what a mine, works or power station makes and burns | `industry/Plants.java` (one line per plant), `industry/Goods.java` (use per person); what a tech runs on is `.runsOn(...)` in `tech/Techs.java` |
 | change what a medicine or vaccine does | one `r(...)` line in `medicine/Treatments.java` |
 | add a building or a trade's workplace | one `s(...)` line in `tech/Structures.java` (`.home(people, warmth)` or `.work(trade, W_..., pct, minPop)`), and the trade in `tech/Professions.java` |

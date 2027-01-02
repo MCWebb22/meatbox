@@ -88,6 +88,12 @@ public final class Estate {
         return meatbox.tech.Crops.kcalHa(meatbox.build.Research.year(w)) * Farming.techPct(w) / 100 / 100;
     }
 
+    /** What a hundredth of a hectare is worth beside a sheep: its year's crop, kcal (education/Money). */
+    public static long landValue(World w) { return landKcal100(w); }
+
+    /** p's land and herd, in kcal: what brings in rent (education/Money). */
+    public static long property(World w, int p, long landV) { return w.land[p] * landV + w.herdSh[p] * SHEEP_KCAL / 1000; }
+
     /** What p owns, in kcal: land (a year's crop), herd, and (for a keeper) the larder. */
     public static long wealth(World w, int p, long landV) {
         long v = w.land[p] * landV + w.herdSh[p] * SHEEP_KCAL / 1000;
@@ -402,6 +408,7 @@ public final class Estate {
                 }
             }
         }
+        if (w.savings[p] > 0 || w.loan[p] > 0 || w.fee[p] > 0) meatbox.education.Money.pass(w, p, heirs(w, p, false));
         if (w.land[p] == 0 && w.herdSh[p] == 0) return;
         int[] h = heirs(w, p, true);
         int n = 0;
